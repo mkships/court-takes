@@ -62,7 +62,17 @@ describe("the case for each player", () => {
     expect(why.points.a.find((p) => p.claim.includes("grass."))!.proof).toBe("Won all 13 matches there in 2017. Alcaraz won 8 of 13.");
     expect(why.points.a.length).toBeLessThanOrEqual(4);
     expect(why.rows.map((r) => r.label)).toEqual(caseRows("grass"));
-    expect(why.rows.find((r) => r.label === "Serve points won")).toEqual({ label: "Serve points won", a: "72% (+6)", b: "67% (+1)", better: "a" });
+    expect(why.rows.find((r) => r.label === "Serve points won")).toEqual({ label: "Serve points won", a: "72% (+6)", b: "67% (+1)", better: "a", bars: { a: 0.72, b: 0.67 } });
+  });
+
+  it("draws the numbers it says, from each player's side", () => {
+    const why = caseFor(match(), facts());
+    expect(why.points.a.find((p) => p.claim === "Nobody beat Federer on grass.")!.figure).toEqual({ unit: "share", mine: 100, theirs: 62 });
+    const champion = facts([...rogers, ...times(3, () => result(roger, "x", { event: "Wimbledon", level: "slam", round: "F" }))]);
+    expect(caseFor(match(), champion).points.a.find((p) => p.claim.includes("slams on grass"))!.figure).toEqual({ unit: "slams", mine: 4, theirs: 0 });
+    const met = [...times(5, () => result(carlos, roger)), result(roger, carlos)];
+    expect(caseFor(match(), facts(rogers, carlosHas, met)).points.b.find((p) => p.claim.includes("rivalry"))!.figure).toEqual({ unit: "count", mine: 5, theirs: 1 });
+    for (const row of why.rows) for (const bar of [row.bars!.a, row.bars!.b]) expect(bar >= 0 && bar <= 1).toBe(true);
   });
 
   it("gives the underdog what is level, and never the same to both", () => {

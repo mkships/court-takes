@@ -81,9 +81,17 @@ export function meetingsFrom(results: Result[], a: string, b: string): Meetings 
   return Object.fromEntries(COURT_KEYS.map((court) => [court, tally(byCourt(met, court), a)])) as Meetings;
 }
 
+/** The numbers behind a reason, for the picture beside it: a share in per cent, points above or below the tour, slams, or a plain count. */
+export interface Figure {
+  unit: "share" | "tour" | "slams" | "count";
+  mine: number;
+  theirs: number;
+}
+
 export interface Point {
   claim: string;
   proof: string;
+  figure?: Figure;
 }
 
 export interface Case {
@@ -92,7 +100,7 @@ export interface Case {
   /** What speaks for each player, the strongest first. Never empty. */
   points: Record<Side, Point[]>;
   /** The two versions in numbers. */
-  rows: { label: string; a: string; b: string; better: Side | null }[];
+  rows: { label: string; a: string; b: string; better: Side | null; bars?: Record<Side, number> }[];
 }
 
 type Kind = "record" | "court" | "soFar" | "courtSlams" | "topTen" | "serve" | "return" | "slams" | "tiebreaks" | "deciders" | "meetings";
@@ -137,23 +145,27 @@ function edges(matchup: Matchup, facts: Facts): { clear: Edge[]; even: Record<Si
   /** The years for the second player in a sentence, left out when they are the same. */
   const then = (s: Side) => (span.a === span.b ? "" : ` ${span[s]}`);
   const court = COURTS[surface];
-  const add = (kind: Kind, side: Side, weight: number, claim: string, proof: string) => clear.push({ kind, side, weight: Math.min(3, weight) * VALUE[kind], claim, proof: tidy(proof) });
+  /** Both numbers of a figure, player a's first. */
+  type Pair = [Figure["unit"], number, number];
+  const seenBy = (side: Side, [unit, x, y]: Pair): Figure => ({ unit, mine: side === "a" ? x : y, theirs: side === "a" ? y : x });
+  const add = (kind: Kind, side: Side, weight: number, claim: string, proof: string, figure: Pair) => clear.push({ kind, side, weight: Math.min(3, weight) * VALUE[kind], claim, proof: tidy(proof), figure: seenBy(side, figure) });
   /** Nobody is ahead, which speaks for whoever is behind everywhere else. */
-  const level = (kind: Kind, claim: (side: Side) => string, proof: (side: Side) => string) => {
-    for (const side of ["a", "b"] as const) even[side].push({ kind, side, weight: VALUE[kind], claim: claim(side), proof: tidy(proof(side)) });
+  const level = (kind: Kind, claim: (side: Side) => string, proof: (side: Side) => string, figure: Pair) => {
+    for (const side of ["a", "b"] as const) even[side].push({ kind, side, weight: VALUE[kind], claim: claim(side), proof: tidy(proof(side)), figure: seenBy(side, figure) });
   };
 
   /** Compares two shares of matches. Both need `enough` matches, and the gap has to be `gap` per cent. */
   const compare = (kind: Kind, [x, y]: [Tally, Tally], enough: number, gap: number, claim: (side: Side, mine: Tally) => string, proof: (side: Side, mine: Tally, theirs: Tally) => string, same?: (side: Side) => string) => {
     if (matchesIn(x) < enough || matchesIn(y) < enough) return;
     const lead = whole(x) - whole(y);
+    const shares: Pair = ["share", whole(x), whole(y)];
     const tell = (side: Side) => (side === "a" ? proof(side, x, y) : proof(side, y, x));
     if (Math.abs(lead) < gap) {
-      if (same) level(kind, same, tell);
+      if (same) level(kind, same, tell, shares);
       return;
     }
     const side: Side = lead > 0 ? "a" : "b";
-    add(kind, side, Math.abs(lead) / gap, claim(side, lead > 0 ? x : y), tell(side));
+    add(kind, side, Math.abs(lead) / gap, claim(side, lead > 0 ? x : y), tell(side), shares);
   };
 
   compare(
@@ -183,12 +195,12 @@ function edges(matchup: Matchup, facts: Facts): { clear: Edge[]; even: Record<Si
   );
   const [few, many]: Side[] = matchesIn(career.a) < matchesIn(career.b) ? ["a", "b"] : ["b", "a"];
   if (matchesIn(career[few]) < 8 && matchesIn(career[many]) >= 15 && whole(career[many]) >= 55)
-    add("soFar", many, 2, `${name(many)} knew ${court} far better.`, `Had played ${matches(matchesIn(career[many]))} there ${until(many)} and won ${career[many].won}. ${name(few)} had played ${matchesIn(career[few]) || "none"}.`);
+    add("soFar", many, 2, `${name(many)} knew ${court} far better.`, `Had played ${matches(matchesIn(career[many]))} there ${until(many)} and won ${career[many].won}. ${name(few)} had played ${matchesIn(career[few]) || "none"}.`, ["count", matchesIn(career.a), matchesIn(career.b)]);
   const majors = career.a.slams - career.b.slams;
   if (majors) {
     const side: Side = majors > 0 ? "a" : "b";
     const theirs = career[flip(side)].slams;
-    add("courtSlams", side, Math.abs(majors) * 0.8, `${name(side)} had won more slams on ${court}.`, `Had won a slam there ${times(career[side].slams)} ${until(side)}. ${name(flip(side))} had ${theirs ? `done it ${times(theirs)}` : "not won one there"}.`);
+    add("courtSlams", side, Math.abs(majors) * 0.8, `${name(side)} had won more slams on ${court}.`, `Had won a slam there ${times(career[side].slams)} ${until(side)}. ${name(flip(side))} had ${theirs ? `done it ${times(theirs)}` : "not won one there"}.`, ["slams", career.a.slams, career.b.slams]);
   }
 
   compare(
@@ -208,17 +220,18 @@ function edges(matchup: Matchup, facts: Facts): { clear: Edge[]; even: Record<Si
       const [mine, theirs] = side === "a" ? [x, y] : [y, x];
       return `Won ${mine.won}% of ${kind} points${onCourt ? ` on ${court}` : ""} ${span[side]}, ${than(mine)}${matchup[side].era.years ? " at the time" : ""}. ${name(flip(side))} won ${theirs.won}%, ${than(theirs)}.`;
     };
-    const gap = x.won - x.tour - (y.won - y.tour);
+    const above: Pair = ["tour", x.won - x.tour, y.won - y.tour];
+    const gap = above[1] - above[2];
     const side: Side = gap > 0 ? "a" : "b";
-    if (Math.abs(gap) >= 2) add(kind, side, Math.abs(gap) / 2, `${owned(name(side))} ${kind} was the bigger weapon.`, tell(side));
-    else level(kind, (s) => `${owned(name(s))} ${kind} was just as good.`, tell);
+    if (Math.abs(gap) >= 2) add(kind, side, Math.abs(gap) / 2, `${owned(name(side))} ${kind} was the bigger weapon.`, tell(side), above);
+    else level(kind, (s) => `${owned(name(s))} ${kind} was just as good.`, tell, above);
   }
 
   const slams = of.a.slams.length - of.b.slams.length;
   if (slams) {
     const side: Side = slams > 0 ? "a" : "b";
     const theirs = of[flip(side)].slams;
-    add("slams", side, Math.abs(slams), `${name(side)} was winning the biggest titles.`, `Won ${list(of[side].slams.map(cup))} ${span[side]}. ${name(flip(side))} won ${theirs.length ? list(theirs.map(cup)) : "no slam"}${then(flip(side))}.`);
+    add("slams", side, Math.abs(slams), `${name(side)} was winning the biggest titles.`, `Won ${list(of[side].slams.map(cup))} ${span[side]}. ${name(flip(side))} won ${theirs.length ? list(theirs.map(cup)) : "no slam"}${then(flip(side))}.`, ["slams", of.a.slams.length, of.b.slams.length]);
   }
 
   const small = (s: Side, mine: Tally, theirs: Tally) => `Won ${mine.won} of ${matchesIn(mine)} ${span[s]}. ${name(flip(s))} won ${theirs.won} of ${matchesIn(theirs)}${then(flip(s))}.`;
@@ -234,8 +247,8 @@ function edges(matchup: Matchup, facts: Facts): { clear: Edge[]; even: Record<Si
     const where = onCourt ? ` on ${court}` : "";
     const score = (s: Side, m: Tally) => (s === "a" ? `${m.won}–${m.lost}` : `${m.lost}–${m.won}`);
     const tell = (s: Side) => `They really met ${times(total)}${where}, and it ended ${score(s, t)} for ${name(s)}.${onCourt && matchesIn(met.all) > total ? ` On all courts it was ${score(s, met.all)}.` : ""} That covers both whole careers, not only these years.`;
-    if (total >= 2 && won / total >= 0.58) add("meetings", side, (won / total - 0.5) * 4 + total / 12, `${name(side)} won the real rivalry${where}.`, tell(side));
-    else if (total >= 4) level("meetings", (s) => `${name(s)} kept the real rivalry${where} close.`, (s) => tell(s).replace(/ended (\S+) for .+?\./, "ended $1."));
+    if (total >= 2 && won / total >= 0.58) add("meetings", side, (won / total - 0.5) * 4 + total / 12, `${name(side)} won the real rivalry${where}.`, tell(side), ["count", t.won, t.lost]);
+    else if (total >= 4) level("meetings", (s) => `${name(s)} kept the real rivalry${where} close.`, (s) => tell(s).replace(/ended (\S+) for .+?\./, "ended $1."), ["count", t.won, t.lost]);
   }
   return { clear: clear.sort((x, y) => y.weight - x.weight), even };
 }
@@ -264,10 +277,10 @@ function rowsFor(matchup: Matchup, facts: Facts): Case["rows"] {
   const of = { a: facts.versions[matchup.a.era.id], b: facts.versions[matchup.b.era.id] };
   if (!of.a || !of.b) return [];
   const [all, court, soFar, top, serve, back, slams] = caseRows(surface);
-  const row = (label: string, a: string, b: string, gap: number | null) => ({ label, a, b, better: !gap ? null : gap > 0 ? ("a" as const) : ("b" as const) });
+  const row = (label: string, a: string, b: string, gap: number | null, bars: [number, number]) => ({ label, a, b, better: !gap ? null : gap > 0 ? ("a" as const) : ("b" as const), bars: { a: bars[0], b: bars[1] } });
   const record = (label: string, x: Tally, y: Tally) => {
     const show = (t: Tally) => (matchesIn(t) ? `${t.won}–${t.lost}` : "None");
-    return row(label, show(x), show(y), matchesIn(x) && matchesIn(y) ? whole(x) - whole(y) : matchesIn(x) - matchesIn(y));
+    return row(label, show(x), show(y), matchesIn(x) && matchesIn(y) ? whole(x) - whole(y) : matchesIn(x) - matchesIn(y), [x, y].map((t) => (matchesIn(t) ? whole(t) / 100 : 0)) as [number, number]);
   };
   const points = (label: string, key: "serve" | "back"): Case["rows"] => {
     const onCourt = of.a.courts[surface][key] && of.b.courts[surface][key];
@@ -275,7 +288,7 @@ function rowsFor(matchup: Matchup, facts: Facts): Case["rows"] {
     const [x, y] = [pick(of.a), pick(of.b)];
     if (!x && !y) return [];
     const show = (s?: Share) => (s ? `${s.won}% (${signed(s.won - s.tour)})` : "No data");
-    return [row(label, show(x), show(y), x && y ? x.won - x.tour - (y.won - y.tour) : x ? 1 : -1)];
+    return [row(label, show(x), show(y), x && y ? x.won - x.tour - (y.won - y.tour) : x ? 1 : -1, [(x?.won ?? 0) / 100, (y?.won ?? 0) / 100])];
   };
   return [
     record(all, of.a.courts.all, of.b.courts.all),
@@ -284,7 +297,7 @@ function rowsFor(matchup: Matchup, facts: Facts): Case["rows"] {
     record(top, of.a.topTen, of.b.topTen),
     ...points(serve, "serve"),
     ...points(back, "back"),
-    row(slams, String(of.a.slams.length), String(of.b.slams.length), of.a.slams.length - of.b.slams.length),
+    row(slams, String(of.a.slams.length), String(of.b.slams.length), of.a.slams.length - of.b.slams.length, [of.a.slams.length / 4, of.b.slams.length / 4]),
   ];
 }
 

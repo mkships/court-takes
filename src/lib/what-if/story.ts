@@ -127,6 +127,8 @@ export interface NumberRow {
   a: string;
   b: string;
   better: Side | null;
+  /** How long each player's bar is, from 0 to 1. */
+  bars?: Record<Side, number>;
 }
 
 const NUMBERS = ["Points won", "Won on serve", "Break points taken", "Games in a row"];
@@ -142,10 +144,10 @@ export function numbersFor(played?: PlayedMatch): NumberRow[] {
   });
   const { a, b } = played.stats;
   const serve = (s: typeof a) => Math.round((s.serveWon / s.servePoints) * 100);
-  const row = (label: string, x: number, y: number, text: [string, string] = [String(x), String(y)]): NumberRow => ({ label, a: text[0], b: text[1], better: x === y ? null : x > y ? "a" : "b" });
+  const row = (label: string, x: number, y: number, text: [string, string] = [String(x), String(y)], most = Math.max(x, y, 1)): NumberRow => ({ label, a: text[0], b: text[1], better: x === y ? null : x > y ? "a" : "b", bars: { a: x / most, b: y / most } });
   return [
     row(NUMBERS[0], a.points, b.points),
-    row(NUMBERS[1], serve(a), serve(b), [`${serve(a)}%`, `${serve(b)}%`]),
+    row(NUMBERS[1], serve(a), serve(b), [`${serve(a)}%`, `${serve(b)}%`], 100),
     row(NUMBERS[2], a.breaks, b.breaks, [`${a.breaks} of ${a.breakPoints}`, `${b.breaks} of ${b.breakPoints}`]),
     row(NUMBERS[3], run.a, run.b),
   ];

@@ -1,0 +1,314 @@
+/* A whole court in the ticket's colours, with the players behind their own baselines. */
+.frame {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 168px;
+  padding-block: 26px;
+  border-radius: var(--round);
+  background: var(--ticket-ink);
+  color: var(--ticket-chalk);
+}
+
+.court {
+  position: relative;
+  height: 250px;
+  background: var(--ticket);
+  outline: 3px solid var(--ticket-chalk);
+  outline-offset: -3px;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding-inline: 12px;
+  text-align: center;
+}
+
+.photo {
+  width: 88px;
+  height: 88px;
+  font-size: 28px;
+}
+
+.player > span:last-child {
+  display: grid;
+}
+
+.player b {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.player > span > span {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The part of the court the left player holds, as in a chance bar. */
+.ground {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  max-width: calc(100% - 6px);
+  background: var(--ticket-ink);
+  opacity: 0.42;
+}
+
+.lines i {
+  position: absolute;
+  background: var(--ticket-chalk);
+}
+
+.lines i:nth-child(-n + 2) {
+  inset-inline: 0;
+  height: 2px;
+}
+
+.lines i:nth-child(1) {
+  top: 12.5%;
+}
+
+.lines i:nth-child(2) {
+  bottom: 12.5%;
+}
+
+.lines i:nth-child(3),
+.lines i:nth-child(4) {
+  top: 12.5%;
+  bottom: 12.5%;
+  width: 2px;
+}
+
+.lines i:nth-child(3) {
+  left: 23%;
+}
+
+.lines i:nth-child(4) {
+  right: 23%;
+}
+
+.lines i:nth-child(5) {
+  top: calc(50% - 1px);
+  left: 23%;
+  right: 23%;
+  height: 2px;
+}
+
+.net {
+  position: absolute;
+  inset: -10px auto -10px calc(50% - 2px);
+  width: 4px;
+  border-radius: 2px;
+  background: var(--ticket-chalk);
+}
+
+.path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.path line {
+  stroke: var(--ball);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The mark a ball leaves, with the chance so far. */
+.shot {
+  position: absolute;
+}
+
+.shot i {
+  position: absolute;
+  width: 16px;
+  height: 11px;
+  margin: -5px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--ball);
+}
+
+.shot b {
+  position: absolute;
+  top: -13px;
+  left: 18px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: var(--ticket-ink);
+  font-size: 15px;
+  line-height: 26px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.shot[data-left] b {
+  right: 18px;
+  left: auto;
+}
+
+.shot[data-shot="3"] i {
+  display: none;
+}
+
+.shot[data-shot="3"] b {
+  top: -16px;
+  left: 24px;
+  background: var(--ticket-chalk);
+  color: var(--ticket-ink);
+  font-size: 19px;
+  line-height: 32px;
+  font-weight: 760;
+}
+
+.shot[data-shot="3"][data-left] b {
+  right: 24px;
+  left: auto;
+}
+
+.ball {
+  position: absolute;
+  top: var(--y3, 50%);
+  left: var(--x3, 50%);
+  margin: -15px 0 0 -15px;
+}
+
+/* The rally: from the net to the last shot, and each mark appears when the ball gets there. */
+.frame[data-played] .ball {
+  animation: rally 2.1s 0.25s both;
+}
+
+.frame[data-played] .ground {
+  animation: hold 2.1s 0.25s both;
+}
+
+.frame[data-played] :is(.shot, .path line) {
+  animation: land 0.25s ease-out both;
+}
+
+.frame[data-played] :is([data-shot="1"], .path line:nth-child(1)) {
+  animation-delay: 0.85s;
+}
+
+.frame[data-played] :is([data-shot="2"], .path line:nth-child(2)) {
+  animation-delay: 1.6s;
+}
+
+.frame[data-played] :is([data-shot="3"], .path line:nth-child(3)) {
+  animation-delay: 2.3s;
+}
+
+@keyframes rally {
+  0% {
+    top: 50%;
+    left: 50%;
+    animation-timing-function: ease-out;
+  }
+  15% {
+    transform: scale(1.35);
+  }
+  30%,
+  34% {
+    top: var(--y1);
+    left: var(--x1);
+    transform: none;
+  }
+  49% {
+    transform: scale(1.35);
+  }
+  64%,
+  68% {
+    top: var(--y2);
+    left: var(--x2);
+    transform: none;
+  }
+  84% {
+    transform: scale(1.35);
+  }
+  100% {
+    top: var(--y3);
+    left: var(--x3);
+    transform: none;
+  }
+}
+
+@keyframes hold {
+  0% {
+    width: 50%;
+  }
+  30%,
+  34% {
+    width: var(--x1);
+  }
+  64%,
+  68% {
+    width: var(--x2);
+  }
+  100% {
+    width: var(--x3);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+  }
+}
+
+/* On a phone the players stand above their own half. */
+@media (max-width: 860px) {
+  .frame {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+    padding: 16px 14px 18px;
+  }
+
+  .court {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 190px;
+  }
+
+  .player {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 0;
+    text-align: left;
+  }
+
+  .player[data-side="b"] {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  .photo {
+    width: 56px;
+    height: 56px;
+    font-size: 19px;
+  }
+
+  .player b {
+    font-size: 30px;
+    line-height: 32px;
+  }
+
+  .player > span > span {
+    font-size: 15px;
+    line-height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame :is(.ball, .ground, .shot, .path line) {
+    animation: none !important;
+  }
+}

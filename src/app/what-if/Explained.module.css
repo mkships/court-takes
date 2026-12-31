@@ -67,8 +67,8 @@
   position: relative;
   display: flex;
   gap: 3px;
-  height: 64px;
-  margin: 8px 0 12px;
+  height: 88px;
+  margin: 10px 0 14px;
 }
 
 .flow::before {
@@ -80,20 +80,20 @@
 
 .flow i {
   position: relative;
-  flex: 0 1 14px;
-  height: 11px;
-  margin-top: 34px;
+  flex: 0 1 16px;
+  height: 15px;
+  margin-top: 46px;
   border-radius: 0 0 2px 2px;
   background: var(--ring);
 }
 
 .flow [data-side="a"] {
-  margin-top: 20px;
+  margin-top: 28px;
   border-radius: 2px 2px 0 0;
 }
 
 .flow [data-swing] {
-  height: 29px;
+  height: 41px;
 }
 
 .flow [data-swing][data-side="a"] {
@@ -124,10 +124,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 44px 64px;
-}
-
-.pair table {
-  margin-top: 6px;
 }
 
 .bars {
@@ -216,111 +212,74 @@
   font-weight: 600;
 }
 
-/* What each player has going for them. */
-.cases {
+.rally {
+  margin-top: 20px;
+}
+
+/* The three shots of the rally in words. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
   margin-top: 22px;
 }
 
-.cases h3 {
+.steps h3 {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 2px solid var(--ink);
   font-size: 18px;
   line-height: 32px;
   font-weight: 650;
 }
 
-.cases h3[data-lead] {
-  border-bottom: 2px solid var(--ink);
-}
-
-.cases h3 b {
+.steps b {
+  margin-left: auto;
   font-size: 28px;
-  font-weight: 500;
+  font-weight: 720;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
-.cases h3[data-lead] b {
-  font-weight: 720;
+.steps p {
+  min-height: 66px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+
+/* What each player has going for them. */
+.cases h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
 }
 
 .cases li {
-  padding: 14px 0;
+  padding: 16px 0 14px;
 }
 
 .cases li + li {
   border-top: 1px solid var(--line);
 }
 
-.cases strong {
-  font-size: 17px;
-  line-height: 24px;
+.cases h3 {
+  font-size: 18px;
+  line-height: 25px;
   font-weight: 650;
 }
 
 .cases p {
   min-height: 44px;
-  margin-top: 2px;
   color: var(--muted);
   font-size: 15px;
   line-height: 22px;
   text-wrap: pretty;
-}
-
-.steps {
-  margin-top: 6px;
-}
-
-.steps li {
-  display: flex;
-  gap: 14px;
-  padding: 14px 0;
-}
-
-.steps li + li {
-  border-top: 1px solid var(--line);
-}
-
-.steps svg {
-  flex: none;
-  margin-top: 1px;
-}
-
-.steps div {
-  flex: 1;
-  min-width: 0;
-}
-
-.steps h3 {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 650;
-}
-
-.steps p {
-  min-height: 44px;
-  font-size: 15px;
-  line-height: 22px;
-  text-wrap: pretty;
-}
-
-.steps b {
-  flex: none;
-  width: 62px;
-  font-size: 24px;
-  line-height: 28px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.steps li:last-child b {
-  font-weight: 720;
 }
 
 /* The second half: this one simulation. */
@@ -329,64 +288,8 @@
   border-top: 1px solid var(--line);
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table caption {
-  padding: 0 0 6px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 20px;
-  text-align: left;
-}
-
-.table :is(th, td) {
-  padding-inline: 0;
-}
-
-.table th {
-  text-align: left;
-  font-weight: 600;
-}
-
-.table th svg {
-  margin-right: 9px;
-  vertical-align: -0.2em;
-}
-
-.table thead th {
-  padding-block: 4px 8px;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.table th:not(:first-child),
-.table td {
-  text-align: right;
-}
-
-.table tbody > tr > * {
-  padding-block: 12px;
-  border-top: 1px solid var(--line);
-}
-
-.table td {
-  color: var(--muted);
-  font-size: 20px;
-  line-height: 28px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.table [data-current] {
-  color: var(--ink);
-  font-weight: 750;
-}
-
 /* Everything opens at once with the pick. */
-.explained[data-played] :is(.lead, .sets p, .sets b, .cases li, .cases b, .steps p, .steps b, td) {
+.explained[data-played] :is(.lead, .sets p, .sets b, .cases li, .steps p, .steps b, td) {
   animation: appear 0.5s ease-out both;
 }
 
@@ -402,6 +305,15 @@
 
 .flow [data-side="b"] {
   transform-origin: top;
+}
+
+/* Nothing moves before the fan can see it. */
+.explained [data-scene]:not([data-seen]) :is(*, *::before) {
+  animation-play-state: paused !important;
+}
+
+.explained [data-scene]:not([data-seen]) {
+  animation-play-state: paused !important;
 }
 
 @keyframes open-bar {
@@ -475,6 +387,11 @@
 
   .sets p:not(:empty) {
     margin-top: 6px;
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
   :is(.cases, .steps) p {

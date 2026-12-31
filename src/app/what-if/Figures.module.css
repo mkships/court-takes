@@ -1,0 +1,307 @@
+/* One reason: the player it speaks for is dark, the other pale. */
+.versus {
+  display: grid;
+  gap: 5px;
+  margin: 9px 0 8px;
+}
+
+.versus > div {
+  display: grid;
+  grid-template-columns: minmax(0, 118px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 24px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.versus > div:first-child {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.versus > div > span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* 52px is the room for the number after the bar. */
+.bar i {
+  width: max(4px, calc((100% - 52px) * var(--share)));
+  height: 16px;
+  border-radius: 0 5px 5px 0;
+  background: var(--rest);
+  transform-origin: left;
+  animation: grow 0.7s 0.1s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.versus > div:first-child i {
+  background: var(--ink);
+}
+
+.bar b {
+  font-weight: inherit;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+}
+
+.cups svg {
+  animation: land 0.35s ease-out both;
+}
+
+.cups svg:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.cups svg:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.cups svg:nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.cups svg:nth-child(n + 5) {
+  animation-delay: 0.32s;
+}
+
+/* The two versions, or the two sides of one match. */
+.facing {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.facing thead th {
+  padding: 8px 0 6px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.facing thead th:last-child {
+  text-align: right;
+}
+
+.facing td {
+  position: relative;
+  width: 36%;
+  height: 46px;
+  padding: 0;
+  font-weight: 650;
+}
+
+.facing td:last-child {
+  text-align: right;
+}
+
+.facing td[data-behind] {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.facing tbody th {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 19px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.arm {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: 0;
+  width: calc((100% - 76px) * var(--share));
+  height: 16px;
+  border-radius: 5px 0 0 5px;
+  background: var(--ink);
+  transform-origin: right;
+  animation: grow 0.7s 0.1s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.arm[data-side="b"] {
+  right: auto;
+  left: 0;
+  border-radius: 0 5px 5px 0;
+  transform-origin: left;
+}
+
+[data-behind] > .arm {
+  background: var(--rest);
+}
+
+/* The three courts in their own colours. */
+.courts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 16px;
+}
+
+.court {
+  position: relative;
+  display: block;
+  height: 128px;
+  padding: 16px 18px;
+  border-radius: var(--round-small);
+  background: var(--ticket-ink);
+}
+
+.court svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ticket);
+}
+
+.court > svg path {
+  fill: none;
+  stroke: var(--ticket-chalk);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.court > svg path + path {
+  stroke-width: 3;
+}
+
+.court > span {
+  position: absolute;
+  inset: 0 18px;
+}
+
+.court i {
+  position: absolute;
+  top: calc(50% - 12px);
+  margin-left: -12px;
+}
+
+.court i svg {
+  width: 24px;
+  height: 24px;
+  background: none;
+}
+
+.courts h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 650;
+}
+
+.courts small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.courts dl {
+  margin-top: 4px;
+}
+
+.courts dl div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 28px;
+}
+
+.courts dd {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.courts [data-now] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 860px) {
+  /* A court beside its numbers, one under the other. */
+  .courts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .courts li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 16px;
+    align-content: center;
+  }
+
+  .court {
+    grid-row: 1 / 3;
+    height: 92px;
+    padding: 12px 14px;
+  }
+
+  .court > span {
+    inset-inline: 14px;
+  }
+
+  .courts h3 {
+    align-self: end;
+    margin-top: 0;
+    font-size: 17px;
+  }
+
+  .courts dl {
+    margin: 0;
+  }
+
+  .courts dl div {
+    line-height: 25px;
+  }
+
+  .arm {
+    width: calc((100% - 72px) * var(--share));
+  }
+
+  .facing td {
+    width: 37%;
+  }
+
+  .facing tbody th {
+    font-size: 14px;
+    line-height: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar i,
+  .arm,
+  .cups svg {
+    animation: none;
+  }
+}
