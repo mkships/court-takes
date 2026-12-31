@@ -39,7 +39,7 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
         aria-label={`${state === "open" ? "Pick " : ""}${player.name}, ${chance}%, ${points} points`}
         aria-pressed={picked}
         disabled={state !== "open"}
-        onClick={() => togglePick(match.id, side)}
+        onClick={() => togglePick(match, side)}
       >
         {photos && (
           <span className={styles.photo}>

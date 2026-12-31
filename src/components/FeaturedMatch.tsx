@@ -9,6 +9,9 @@ import { Compare, type CompareRow } from "./Compare";
 import { Court } from "./Court";
 import styles from "./FeaturedMatch.module.css";
 import { Mark } from "./Mark";
+import { MatchPlace } from "./MatchPlace";
+import { PickProblem } from "./PickProblem";
+import { PickReason } from "./PickReason";
 
 /** One match as a court to pick on, with its reason and its numbers. Use it once on a page. */
 export function FeaturedMatch({ match, surface, title, detail, state }: { match: BoardMatch; surface: Surface; title: string; detail: string; state: MatchState }) {
@@ -25,17 +28,22 @@ export function FeaturedMatch({ match, surface, title, detail, state }: { match:
         <h2>{title}</h2>
         <span>{detail}</span>
       </div>
+      <MatchPlace match={match} state={state} />
       <Court match={match} surface={surface} state={state} />
-      {state === "open" ? (
-        <p className={styles.note} aria-live="polite">
-          {pick ? takeNote(match, pick) : "Tap a side of the court to pick."}
-        </p>
-      ) : (
-        <p className={styles.note}>
-          {pick && state === "over" ? <Mark result={settle(match, pick).result} /> : pick && <Ball size={22} />}
-          <span>{pick ? `You picked ${match[pick].short}. ${state === "over" ? settledNote(match, pick) : "Picks are locked."}` : state === "over" ? "You didn’t pick this one." : "Picks are locked."}</span>
-        </p>
-      )}
+      <div className={styles.after}>
+        {state === "open" ? (
+          <p className={styles.note} aria-live="polite">
+            {pick ? takeNote(match, pick) : "Tap a side of the court to pick."}
+          </p>
+        ) : (
+          <p className={styles.note}>
+            {pick && state === "over" ? <Mark result={settle(match, pick).result} /> : pick && <Ball size={22} />}
+            <span>{pick ? `You picked ${match[pick].short}. ${state === "over" ? settledNote(match, pick) : "Picks are locked."}` : state === "over" ? "You didn’t pick this one." : "Picks are locked."}</span>
+          </p>
+        )}
+        <PickReason match={match} locked={state !== "open"} />
+        <PickProblem matchId={match.id} />
+      </div>
       <p className={styles.why}>{state === "over" ? resultText(match) : match.why}</p>
       {rows.length > 0 && <Compare a={a.short} b={b.short} rows={rows} />}
     </section>

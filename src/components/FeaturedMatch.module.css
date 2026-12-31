@@ -10,17 +10,24 @@
   color: var(--muted);
 }
 
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 44px;
+  margin-top: 6px;
+}
+
 .note {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 24px;
-  margin-top: 14px;
   font-weight: 600;
 }
 
 .why {
-  margin: 6px 0 18px;
+  margin: 0 0 18px;
   font-size: 18px;
   line-height: 1.45;
 }
