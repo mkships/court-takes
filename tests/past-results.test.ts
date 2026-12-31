@@ -170,4 +170,42 @@ describe("writeUpcoming", () => {
     await writeUpcoming({ client });
     expect(create).toHaveBeenCalledTimes(1);
   });
+
+  it("takes in a new ranking list, and rewrites only text that it makes wrong", async () => {
+    await everySeason();
+    await ready("soon");
+    await testDb.update(schema.players).set({ short: "Alvarez" }).where(eq(schema.players.id, "soon-a"));
+    await testDb.update(schema.players).set({ short: "Brandt" }).where(eq(schema.players.id, "soon-b"));
+    await testDb.update(schema.ratings).set({ rank: 22 }).where(eq(schema.ratings.playerId, "soon-a"));
+    await testDb.update(schema.ratings).set({ rank: 40 }).where(eq(schema.ratings.playerId, "soon-b"));
+    await writeUpcoming({});
+    const [{ take: plain }] = await previews();
+    const saying = (n: number) => ({ ...plain, favourite: [{ text: `Alvarez is ranked No. ${n} in the world.`, facts: ["rank_a"] }] });
+    const create = vi.fn(async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(saying(12)) }], usage: { input_tokens: 1000, output_tokens: 500 } }));
+    const client = { messages: { create } } as never;
+    const list = (a: number, b: number) => testDb.insert(schema.rankings).values([
+      { sourceId: "x-a", tour: "WTA", position: a, points: 100, asOf: "2026-12-28", name: "A", playerId: "soon-a" },
+      { sourceId: "x-b", tour: "WTA", position: b, points: 90, asOf: "2026-12-28", name: "B", playerId: "soon-b" },
+    ]);
+    const store = (take: typeof plain) => testDb.update(schema.matchPreviews).set({ take, source: "ai", costUsd: 0.5 });
+
+    // The text gives no ranking, so only the numbers change, even with no AI.
+    await store(plain);
+    await list(12, 30);
+    expect(await writeUpcoming({})).toMatchObject({ reranked: 1, ai: 0, plain: 0 });
+    let [p] = await previews();
+    expect([p.stats.a.rank, p.stats.b.rank, p.source, p.costUsd]).toEqual([12, 30, "ai", 0.5]);
+    expect(p.take).toEqual(plain);
+
+    // The text says No. 22, so it is written again and both versions count towards the month.
+    await testDb.update(schema.matchPreviews).set({ take: saying(22), stats: { ...p.stats, a: { ...p.stats.a, rank: 22 } } });
+    expect(await writeUpcoming({ client })).toMatchObject({ reranked: 0, ai: 1, problems: [] });
+    [p] = await previews();
+    expect(p.stats.a.rank).toBe(12);
+    expect(p.take.favourite[0].text).toContain("No. 12");
+    expect(p.costUsd).toBeGreaterThan(0.5);
+
+    expect(await writeUpcoming({ client })).toMatchObject({ reranked: 0, ai: 0, plain: 0 });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
 });

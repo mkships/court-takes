@@ -1,6 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { and, asc, eq, gt, inArray, isNotNull, isNull, lt, max, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, lt, max, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { dailyEight, matches, matchPreviews, pastResults, players, predictions, ratings, tournaments } from "@/db/schema";
@@ -8,6 +8,8 @@ import type { PlayerRatings } from "@/lib/elo";
 import { rankNow } from "@/lib/rankings/store";
 import { resultsTo } from "@/lib/results/update";
 import type { BestOf } from "@/lib/types";
+import { checkTake } from "./check.ts";
+import { buildFacts } from "./facts.ts";
 import { MONTHLY_LIMIT_USD, writePreview } from "./generate.ts";
 import { spentThisMonth } from "./load.ts";
 import { buildStats, type PastMatch, type UpcomingMatch } from "./stats.ts";
@@ -20,6 +22,8 @@ const DAY = 86_400_000;
 export interface PreviewReport {
   ai: number;
   plain: number;
+  /** Previews that only needed the new rankings, because their text still holds. */
+  reranked: number;
   costUsd: number;
   /** Why the check turned an attempt down, by match. */
   rejected: Record<string, string[]>;
@@ -37,17 +41,18 @@ const toRatings = (r: RatingRow): PlayerRatings => ({
 /**
  * Writes the preview of every match that starts soon and has a prediction. Without an API key, or
  * once the month's money is spent, the text is plain. Plain text that cost nothing is tried again
- * on later runs, until the match starts.
+ * on later runs, until the match starts. When a new ranking list comes in before the match, the
+ * preview gets the new rankings, and is written again if its text no longer passes the check.
  */
 export async function writeUpcoming({ now = new Date(), until = Infinity, client }: { now?: Date; until?: number; client?: Pick<Anthropic, "messages"> }): Promise<PreviewReport> {
-  const report: PreviewReport = { ai: 0, plain: 0, costUsd: 0, rejected: {}, problems: [] };
+  const report: PreviewReport = { ai: 0, plain: 0, reranked: 0, costUsd: 0, rejected: {}, problems: [] };
   const spent = await spentThisMonth(now);
   const limitUsd = MONTHLY_LIMIT_USD;
   const canUseAi = !!client && spent < limitUsd;
 
   const a = alias(players, "a"), b = alias(players, "b"), ra = alias(ratings, "ra"), rb = alias(ratings, "rb");
   const rows = await db()
-    .select({ m: matches, t: tournaments, a, b, ra, rb, rankA: rankNow(tournaments.tour, matches.playerA, ra.rank), rankB: rankNow(tournaments.tour, matches.playerB, rb.rank), chanceA: predictions.chanceA })
+    .select({ m: matches, t: tournaments, a, b, ra, rb, rankA: rankNow(tournaments.tour, matches.playerA, ra.rank), rankB: rankNow(tournaments.tour, matches.playerB, rb.rank), chanceA: predictions.chanceA, old: matchPreviews })
     .from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
     .innerJoin(predictions, eq(predictions.matchId, matches.id))
@@ -61,22 +66,30 @@ export async function writeUpcoming({ now = new Date(), until = Infinity, client
       eq(matches.status, "scheduled"),
       gt(matches.startsAt, now),
       lt(matches.startsAt, new Date(now.getTime() + AHEAD)),
-      canUseAi ? or(isNull(matchPreviews.matchId), and(eq(matchPreviews.source, "plain"), eq(matchPreviews.costUsd, 0))) : isNull(matchPreviews.matchId),
     ))
     // The Daily Eight get the money first.
     .orderBy(sql`${dailyEight.position} is null`, asc(matches.startsAt));
   // A match that moved to another day can be in two days' eights.
-  const queue = rows.filter((r, i) => rows.findIndex((x) => x.m.id === r.m.id) === i);
+  const queue = rows
+    .filter((r, i) => rows.findIndex((x) => x.m.id === r.m.id) === i)
+    .map((r) => ({ ...r, ...usable(r.rankA, r.rankB) }))
+    .filter(({ old, rankA, rankB }) => !old || (canUseAi && old.source === "plain" && old.costUsd === 0) || old.stats.a.rank !== rankA || old.stats.b.rank !== rankB);
 
   const statsTo = queue.length ? { ATP: await newestResult("ATP"), WTA: await newestResult("WTA") } : null;
 
-  async function write({ m, t, a, b, ra, rb, rankA, rankB, chanceA }: (typeof queue)[number]) {
+  async function write({ m, t, a, b, ra, rb, rankA, rankB, chanceA, old }: (typeof queue)[number]) {
+    if (old && !(canUseAi && old.source === "plain" && old.costUsd === 0)) {
+      const stats = { ...old.stats, a: { ...old.stats.a, rank: rankA }, b: { ...old.stats.b, rank: rankB } };
+      if (checkTake(old.take, stats, buildFacts(stats)).length === 0) {
+        await db().update(matchPreviews).set({ stats }).where(eq(matchPreviews.matchId, m.id));
+        report.reranked++;
+        return;
+      }
+    }
     const to = statsTo![t.tour];
     if (!to) return;
-    // Before the first official list, a ranking is from the player's last tournament. Two players on the same one means that one is out of date.
-    const ranked = rankA !== rankB;
-    const player = (p: typeof a, seed: number | null, rank: number | null) => ({
-      id: p.id, name: p.name, short: p.short, country: p.country ?? undefined, seed: seed ?? undefined, rank: (ranked && rank) || undefined,
+    const player = (p: typeof a, seed: number | null, rank?: number) => ({
+      id: p.id, name: p.name, short: p.short, country: p.country ?? undefined, seed: seed ?? undefined, rank,
     });
     const match: UpcomingMatch = {
       matchId: m.id, tour: t.tour, event: t.name, round: m.round, surface: t.surface, bestOf: m.bestOf as BestOf, startsAt: m.startsAt!.toISOString(),
@@ -90,7 +103,7 @@ export async function writeUpcoming({ now = new Date(), until = Infinity, client
     report.costUsd += preview.costUsd;
     report[preview.source]++;
     if (preview.rejected.length) report.rejected[m.id] = preview.rejected;
-    const row = { stats, take: preview.take, source: preview.source, model: preview.model, costUsd: preview.costUsd, createdAt: new Date() };
+    const row = { stats, take: preview.take, source: preview.source, model: preview.model, costUsd: (old?.costUsd ?? 0) + preview.costUsd, createdAt: new Date() };
     await db().insert(matchPreviews).values({ matchId: m.id, ...row }).onConflictDoUpdate({ target: matchPreviews.matchId, set: row });
   }
 
@@ -110,6 +123,9 @@ export async function writeUpcoming({ now = new Date(), until = Infinity, client
   }));
   return report;
 }
+
+/** Before the first official list, a ranking is from the player's last tournament. Two players on the same one means that one is out of date. */
+const usable = (a: number | null, b: number | null) => (a === b ? { rankA: undefined, rankB: undefined } : { rankA: a ?? undefined, rankB: b ?? undefined });
 
 /** The newest day we hold a result for, from either table. */
 async function newestResult(tour: "ATP" | "WTA") {
