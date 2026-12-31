@@ -36,6 +36,13 @@
       "when": 1798701477575,
       "tag": "0004_accounts_picks_follows",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798702497987,
+      "tag": "0005_title_chances",
+      "breakpoints": true
     }
   ]
 }
