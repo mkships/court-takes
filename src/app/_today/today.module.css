@@ -8,7 +8,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 32px;
-  padding-top: 10px;
+  padding-top: 26px;
 }
 
 /* One match at a time, and all of it on a laptop's screen */
@@ -23,6 +23,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 48px;
+  margin-bottom: 10px;
 }
 
 .bar h1 {
@@ -423,10 +424,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .game {
+    padding-top: 14px;
+  }
+
   .bar {
     display: grid;
     grid-template: "title title title" 32px "back meter next" 44px / auto 1fr auto;
     gap: 0;
+    margin-bottom: 4px;
   }
 
   .bar h1 {
@@ -470,5 +476,11 @@
 
   .picks {
     padding-inline: 16px;
+  }
+}
+
+@media (max-width: 384px) {
+  .balls button {
+    width: 26px;
   }
 }

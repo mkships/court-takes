@@ -27,7 +27,7 @@
 .half {
   position: relative;
   display: grid;
-  grid-template: "photo name" 1fr "photo chance" 1fr / var(--back) minmax(0, 1fr);
+  grid-template: "back name" 1fr "back chance" 1fr / var(--back) minmax(0, 1fr);
   min-width: 0;
   height: 344px;
   padding: calc(var(--alley) + 2px) 0;
@@ -39,7 +39,7 @@
 }
 
 .half[data-side="b"] {
-  grid-template: "name photo" 1fr "chance photo" 1fr / minmax(0, 1fr) var(--back);
+  grid-template: "name back" 1fr "chance back" 1fr / minmax(0, 1fr) var(--back);
 }
 
 .half:disabled {
@@ -63,7 +63,7 @@
   outline-offset: -5px;
 }
 
-.half[data-lost] :is(.name, .chance) {
+.half[data-lost] :is(.name, .chance, .facts) {
   opacity: 0.7;
 }
 
@@ -132,12 +132,40 @@
 
 .photo {
   position: relative;
-  grid-area: photo;
+  grid-area: back;
   place-self: center;
   width: 128px;
   height: 128px;
   outline: 3px solid var(--on-court);
   font-size: 42px;
+}
+
+/* The photo and the numbers share the backcourt. */
+.photo:has(+ .facts) {
+  translate: 0 -30px;
+}
+
+.facts {
+  position: relative;
+  grid-area: back;
+  align-self: center;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding-inline: 10px;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: center;
+  translate: 0 72px;
+}
+
+.facts b {
+  display: block;
+  font-size: 24px;
+  line-height: 27px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .name,
@@ -234,6 +262,23 @@
     font-size: 33px;
   }
 
+  .photo:has(+ .facts) {
+    translate: 0 -27px;
+  }
+
+  .facts {
+    grid-auto-columns: auto;
+    justify-content: space-evenly;
+    padding-inline: 2px;
+    font-size: 13.5px;
+    translate: 0 59px;
+  }
+
+  .facts b {
+    font-size: 21px;
+    line-height: 24px;
+  }
+
   .name b {
     font-size: 25px;
   }
@@ -268,7 +313,7 @@
   .court {
     --apron: 10px;
     --alley: 20px;
-    --back: 46%;
+    --back: 50%;
     grid-template: auto 4px auto / minmax(0, 1fr);
   }
 
@@ -277,14 +322,14 @@
   }
 
   .half[data-side] {
-    grid-template: "photo name name" var(--back) "chance chance mark" minmax(0, 1fr) / 84px minmax(0, 1fr) 50%;
-    height: 184px;
+    grid-template: "back name name" minmax(0, 1fr) "back facts facts" auto "chance chance mark" 50% / 84px minmax(0, 1fr) 50%;
+    height: 188px;
     padding: 0 var(--alley);
   }
 
   .half[data-side="b"] {
-    grid-template-areas: "chance chance mark" "photo name name";
-    grid-template-rows: minmax(0, 1fr) var(--back);
+    grid-template-areas: "chance chance mark" "back name name" "back facts facts";
+    grid-template-rows: 50% minmax(0, 1fr) auto;
   }
 
   .half[data-side] .lines i:nth-child(1) {
@@ -339,6 +384,34 @@
     font-size: 21px;
   }
 
+  .photo:has(+ .facts),
+  .facts {
+    translate: none;
+  }
+
+  /* One line under the name. */
+  .facts {
+    grid-area: facts;
+    grid-auto-columns: auto;
+    justify-content: start;
+    gap: 12px;
+    font-size: 14px;
+    white-space: nowrap;
+    padding: 0 0 7px 8px;
+  }
+
+  .facts > span {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 5px;
+  }
+
+  .facts b {
+    font-size: 15px;
+    line-height: 20px;
+    letter-spacing: 0;
+  }
+
   .name {
     padding-left: 8px;
   }
@@ -359,6 +432,12 @@
     font-size: 21px;
   }
 
+  /* On one line, so the numbers fit under it. */
+  .name[data-long] b {
+    font-size: 19px;
+    line-height: 26px;
+  }
+
   .half[data-side] .chance {
     padding-left: 14px;
   }
@@ -375,5 +454,21 @@
   .mark svg {
     width: 38px;
     height: 38px;
+  }
+}
+
+/* The smallest phones. */
+@container (max-width: 325px) {
+  .facts {
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .facts > span {
+    gap: 4px;
+  }
+
+  .name[data-long] b {
+    font-size: 16px;
   }
 }

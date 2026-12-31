@@ -16,9 +16,17 @@ const sizeOf = (name: string) => {
   return longest > 12 ? "small" : longest > 8 ? "medium" : undefined;
 };
 
+/** The two numbers a fan weighs up before a pick. Each is left out for both players when we don't have it. */
+const factsOf = ({ rankA, rankB, winsA, winsB }: BoardMatch, side: Side) => {
+  const facts: { label: string; value: number | string }[] = [];
+  if (rankA || rankB) facts.push({ label: "Ranking", value: (side === "a" ? rankA : rankB) ?? "None" });
+  if (winsA !== undefined && winsB !== undefined) facts.push({ label: "H2H wins", value: side === "a" ? winsA : winsB });
+  return facts;
+};
+
 /**
  * A match on one court seen from above, in the colour of its surface. Each player stands in their backcourt, with their
- * name in one service box and their chance in the other. Tap a side to pick it, and a ball drops there.
+ * ranking and head-to-head wins, their name in one service box and their chance in the other. Tap a side to pick it, and a ball drops there.
  */
 export function Court({ match, surface, state }: { match: BoardMatch; surface: Surface; state: MatchState }) {
   const pick = useTakes().picks[match.id] as Side | undefined;
@@ -29,13 +37,14 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
     const points = pointsFor(chance);
     const picked = pick === side;
     const [first, last] = splitName(player);
+    const facts = factsOf(match, side);
     return (
       <button
         type="button"
         className={styles.half}
         data-side={side}
         data-lost={(state === "over" && match.outcome && match.outcome.winner !== side) || undefined}
-        aria-label={`${state === "open" ? "Pick " : ""}${player.name}, ${chance}%, ${points} points`}
+        aria-label={`${state === "open" ? "Pick " : ""}${player.name}, ${chance}%, ${points} points${facts.map(({ label, value }) => `, ${label} ${value}`).join("")}`}
         aria-pressed={picked}
         disabled={state !== "open"}
         onClick={() => togglePick(match, side)}
@@ -48,7 +57,16 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
           <i />
         </span>
         <PlayerPhoto player={player} size={128} className={styles.photo} />
-        <span className={styles.name} data-size={sizeOf(last)}>
+        {facts.length > 0 && (
+          <span className={styles.facts}>
+            {facts.map(({ label, value }) => (
+              <span key={label}>
+                <b>{value}</b> {label}
+              </span>
+            ))}
+          </span>
+        )}
+        <span className={styles.name} data-size={sizeOf(last)} data-long={last.length > 12 || undefined}>
           <small>
             <Flag country={player.country} width={24} />
             <span>
