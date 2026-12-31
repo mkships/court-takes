@@ -19,7 +19,7 @@ const RESULTS_EVERY = 3 * HOUR;
 /** The shortest a real match takes. No point asking for a result before this. */
 const MIN_MATCH = 50 * 60_000;
 /** Most matches are over by this, so one request is usually enough for each. */
-const LIKELY_OVER = { 3: 95 * 60_000, 5: 150 * 60_000 };
+export const LIKELY_OVER = { 3: 95 * 60_000, 5: 150 * 60_000 };
 /** Retirements and suspended matches never get a full score here, so after this they wait for the results list. */
 const LOOK_UNTIL = 6 * HOUR;
 /** Past this, a match that never showed as in play is over or was put off. */

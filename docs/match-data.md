@@ -31,6 +31,15 @@ In a simulation, a United Cup day of five to eight matches takes 17 to 25 reques
 
 The look-up of one match reads the API's unofficial score. It has no tiebreak points, and a match that stopped early gets nothing from it, so those wait for the results list.
 
+### Backup for scores
+
+When a Daily Eight match should be over and the Tennis API failed, had no requests left for it, or still has no score 4 hours after the start (6 for best of five), `src/lib/matches/backup.ts` reads `https://tenisscore.com/api/directo`. That is at most one request an hour for all matches together, it stops 12 hours after the start, and it does not count towards the 50.
+
+- It only fills in a missing score. It never adds a match, moves a start or changes a result we have. If the results list later says something else, that wins.
+- Its ids are its own, so a match counts as the same when both players' names fit and the starts are within 12 hours. Names can be short, such as `Teichmann J.`.
+- `terminados` holds about a day of finished matches. `est` is `final` once confirmed, `gan` is the winner (1 or 2), `m.g` is each player's games by set, `m.tbp` the tiebreak points and `fin` the reason a match stopped early. We take only confirmed, complete scores.
+- It is another site's file with no promise behind it, read on 2026-12-31. If it changes or goes away, the run reports a problem and carries on.
+
 ### Draws
 
 Vercel calls `/api/cron/titles` once an hour, half an hour after the matches. `planDraws` asks for a tournament's draw once its first matches are listed, so most tournaments cost one request in all. It asks again only if a qualifier is still missing after play begins, and never when 12 or fewer requests are left. The requests count in `match_fetches` as `draw`.

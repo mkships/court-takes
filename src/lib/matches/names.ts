@@ -51,3 +51,10 @@ export function findPlayer(known: Map<string, Known[]>, given: string, country: 
   const here = same.filter((p) => p.country !== null && p.country === country);
   return here.length === 1 ? here[0]! : "unclear";
 }
+
+/** Whether two sources can mean the same player. Also reads "Teichmann J.". Only safe when both players of a match agree. */
+export function sameName(ours: string, theirs: string): boolean {
+  const [mine, other] = [words(ALSO[ours] ?? ours), words(ALSO[theirs] ?? theirs)];
+  const fits = (w: string) => mine.includes(w) || (w.length === 1 && mine.some((m) => m.startsWith(w)));
+  return (other.length > 1 && other.some((w) => w.length > 1) && other.every(fits)) || within(mine, other);
+}
