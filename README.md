@@ -9,12 +9,14 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Pages that need no data work without a database. For the rest, copy `.env.example` to `.env.local`, set `DATABASE_URL` and run `npm run db:migrate`.
+Open http://localhost:3000. Pages that need no data work without a database. For the rest, copy `.env.example` to `.env.local`, set `DATABASE_URL`, then run `npm run db:migrate` and `npm run db:load`.
 
 | Command | What it does |
 | --- | --- |
 | `npm test` | Runs the tests in `tests/` |
 | `npm run lint` and `npm run typecheck` | Check the code |
+| `npm run ratings -- <archive folder>` | Calculates the ratings again from a copy of the [match archive](https://github.com/Aneeshers/tennis-sackmann-archive) |
+| `npm run db:load` | Puts the players and ratings in the database |
 | `npm run db:generate` | Writes a migration after a change to `src/db/schema.ts` |
 
 ## Where things are
@@ -28,6 +30,8 @@ Open http://localhost:3000. Pages that need no data work without a database. For
 | `src/lib/scoring.ts` | Points, and which matches count |
 | `src/lib/nav.ts` | The pages in the menus |
 | `src/db/schema.ts` | Database tables |
+| `src/data` | Calculated ratings |
+| `scripts` | The ratings calculation and the database load |
 | `drizzle` | Database migrations |
 
 The product decisions and the design rules are in [AGENTS.md](AGENTS.md).

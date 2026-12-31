@@ -54,7 +54,7 @@ export const tournaments = pgTable("tournaments", {
 export const matches = pgTable(
   "matches",
   {
-    /** The schedule source's own stable key. */
+    /** Tour, tournament, round and both players, so it is the same from schedule to result. */
     id: text("id").primaryKey(),
     tournamentId: text("tournament_id").notNull().references(() => tournaments.id),
     round: text("round").notNull(),
@@ -89,6 +89,9 @@ export const predictions = pgTable(
 export const ratings = pgTable("ratings", {
   playerId: text("player_id").primaryKey().references(() => players.id),
   asOf: date("as_of").notNull(),
+  lastPlayed: date("last_played"),
+  /** The ranking at that tournament. */
+  rank: integer("rank"),
   overall: real("overall").notNull(),
   hard: real("hard").notNull(),
   clay: real("clay").notNull(),
@@ -98,6 +101,29 @@ export const ratings = pgTable("ratings", {
   clayMatches: integer("clay_matches").notNull(),
   grassMatches: integer("grass_matches").notNull(),
 });
+
+export const eraKind = pgEnum("era_kind", ["peak", "season"]);
+
+/** Players at one point in their careers, for What If. The rules are on `EraRow` in src/lib/ratings.ts. */
+export const playerEras = pgTable(
+  "player_eras",
+  {
+    /** Such as `atp-103819-peak` or `atp-103819-2017`. */
+    id: text("id").primaryKey(),
+    playerId: text("player_id").notNull().references(() => players.id),
+    kind: eraKind("kind").notNull(),
+    season: integer("season"),
+    startsOn: date("starts_on").notNull(),
+    endsOn: date("ends_on").notNull(),
+    wins: integer("wins").notNull(),
+    losses: integer("losses").notNull(),
+    overall: real("overall").notNull(),
+    hard: real("hard").notNull(),
+    clay: real("clay").notNull(),
+    grass: real("grass").notNull(),
+  },
+  (t) => [index().on(t.playerId)],
+);
 
 /** The same eight for every fan. Position 1 is the match of the day. */
 export const dailyEight = pgTable(
