@@ -46,3 +46,15 @@ export interface Event {
   surface: Surface;
   round: string;
 }
+
+/** Everything the Today page needs for one day. */
+export interface Day {
+  id: string;
+  /** A past round, played for fun. Its picks stay in the browser and never count. */
+  practice?: boolean;
+  event: Event;
+  season: number;
+  /** Match ids, best first. The first is match of the day. */
+  eight: string[];
+  matches: BoardMatch[];
+}

@@ -16,6 +16,7 @@ Open http://localhost:3000. Pages that need no data work without a database. For
 | `npm test` | Runs the tests in `tests/` |
 | `npm run lint` and `npm run typecheck` | Check the code |
 | `npm run ratings -- <archive folder> <TennisMyLife folder>` | Calculates the ratings again. See below |
+| `npm run practice -- <archive folder>` | Writes the practice day that Today shows until the live schedule is connected |
 | `npm run db:load` | Puts the players and ratings in the database |
 | `npm run db:generate` | Writes a migration after a change to `src/db/schema.ts` |
 
@@ -43,6 +44,8 @@ The script prints how often the favourite won against what the model expected, a
 | `src/lib/types.ts` | The shapes every feature shares |
 | `src/lib/elo.ts` | The ratings model. Every win chance comes from `winChance` |
 | `src/lib/scoring.ts` | Points, and which matches count |
+| `src/lib/daily-eight.ts` | How the eight matches are chosen |
+| `src/lib/takes.ts` | The fan's picks |
 | `src/lib/nav.ts` | The pages in the menus |
 | `src/db/schema.ts` | Database tables |
 | `src/data` | Calculated ratings |

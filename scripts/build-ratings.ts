@@ -140,7 +140,11 @@ for (const tour of ["ATP", "WTA"] as Tour[]) {
     const bio = people.get(id);
     const name = spelled(bio ? `${bio.first} ${bio.last}`.trim() : latest.get(id)!.name);
     const words = name.split(" ");
-    const last = bio?.last ? words.slice(-bio.last.trim().split(/[\s]+/).length).join(" ") : words.at(-1)!;
+    // Counted by name part, because the archive writes Auger-Aliassime as two words.
+    let parts = bio?.last.trim().split(/[\s-]+/).length || 1;
+    let from = words.length;
+    while (parts > 0 && from > 1) parts -= words[--from].split("-").length;
+    const last = words.slice(from).join(" ");
     return { name, last, first: words[0] };
   };
   const current = (id: string) => latest.get(id)!.date >= activeSince && (latest.get(id)!.rank ?? 9999) <= 250;

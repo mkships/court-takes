@@ -11,6 +11,9 @@ export const pointsFor = (chance: number) => Math.round(5000 / chance);
 /** The side the model picks. An exact 50-50 goes to `a`, so the model always has a pick. */
 export const modelPick = (match: Pick<BoardMatch, "chanceA">): Side => (match.chanceA >= 50 ? "a" : "b");
 
+/** A pick against the favourite. A 50-50 match has none. */
+export const isHotTake = (match: Pick<BoardMatch, "chanceA">, pick: Side) => chanceOf(match, pick) < 50;
+
 /** A match counts when it was finished, or when at least one set was. Walkovers are void. */
 export const counts = (outcome: Outcome) =>
   outcome.kind === "completed" || (outcome.kind === "retired" && outcome.setsCompleted >= 1);
