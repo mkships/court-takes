@@ -48,7 +48,7 @@ The look is calm and dense, with a few moments that pop.
 - The top banner is always blue. Every other accent takes the colour of the day's court: wrap a page or a block in `data-surface="hard"`, `"clay"` or `"grass"`.
 - Lime marks what is active, picked or ready to share. Never use it as decoration, on large areas or for text on a light page.
 - A gradient or a bright colour needs a job. Without one it looks like AI slop, so leave it out.
-- Archivo is the only typeface. Names, percentages and scores use its condensed width, through the `figures` class.
+- Archivo is the only typeface. Names, percentages and scores use its condensed width, through the `figures` class. The one exception is the What If ticket, which uses Besley to look like an old match ticket.
 - Mark right and wrong picks with ticks and crosses, not green and red: green means grass and clay is close to red.
 - Never: hero banners, cards inside cards, rows of pills or badges, sparkle icons, headshots made by AI.
 - Design for a 390px phone first. Tap targets are at least 44px.

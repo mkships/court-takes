@@ -28,6 +28,7 @@ Open http://localhost:3000. Pages that need no data work without a database. For
 | `src/lib/types.ts` | The shapes every feature shares |
 | `src/lib/elo.ts` | The ratings model. Every win chance comes from `winChance` |
 | `src/lib/scoring.ts` | Points, and which matches count |
+| `src/lib/what-if` | Match maths, players and shared links for What If |
 | `src/lib/nav.ts` | The pages in the menus |
 | `src/db/schema.ts` | Database tables |
 | `src/data` | Calculated ratings |
