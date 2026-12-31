@@ -33,6 +33,14 @@ Buttons and instructions can use plain words such as "pick".
 - A 50-50 match has no favourite, so neither side is a Hot Take.
 - A practice day replays a past round. Its picks stay in the browser and never count for points, streaks or the leaderboard.
 
+## Match previews
+
+- The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
+- Loosen the check only with a test for the sentence it wrongly refused.
+- A preview is written once per match and stored with its stats. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Opus 5.6 writes until $16 is spent, then Claude Sonnet 5.6, then plain text. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
+- Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form.
+- The board's one-line reason is `take.line.text`.
+
 ## Data
 
 - Never commit source data files or offer them for download. `/data` is ignored by git.
