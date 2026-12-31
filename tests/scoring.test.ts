@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modelPick, pointsFor, settle, tally } from "@/lib/scoring";
+import { isHotTake, modelPick, pointsFor, settle, tally } from "@/lib/scoring";
 import type { BoardMatch, Outcome } from "@/lib/types";
 
 const match = (chanceA: number, outcome?: Outcome): BoardMatch => ({
@@ -12,6 +12,14 @@ const match = (chanceA: number, outcome?: Outcome): BoardMatch => ({
   chanceA,
   why: "",
   outcome,
+});
+
+describe("Hot Takes", () => {
+  it("are picks against the favourite, and a 50-50 match has none", () => {
+    expect(isHotTake(match(80), "b")).toBe(true);
+    expect(isHotTake(match(80), "a")).toBe(false);
+    expect(isHotTake(match(50), "a") || isHotTake(match(50), "b")).toBe(false);
+  });
 });
 
 describe("points", () => {

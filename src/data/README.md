@@ -7,6 +7,7 @@
 | `players.json` | Everyone who has a rating here |
 | `ratings.json` | Today's ratings, for players active since January last year |
 | `eras.json` | Seasons and best 52 weeks, for What If |
+| `practice-day.json` | One past round with our chances, for Today. `npm run practice` writes it |
 | `serve.json` | Share of service points won by tour and surface |
 
 Do not import `players.json` or `eras.json` into a page: they are large. `npm run db:load` puts them in the database.
