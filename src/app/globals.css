@@ -56,6 +56,8 @@
   --ball-light: #e3e694;
   --ball-shade: #b3b748;
   --ball-seam: #fbfbf0;
+  /* The cream paper of a What If ticket. */
+  --ticket-paper: #f4ecd8;
 }
 
 /* Court colours. They mark a surface: the court on the match of the day, or a small square beside a tournament. */
@@ -63,23 +65,31 @@
 [data-surface="hard"] {
   --court: #3a6cc9;
   --court-edge: #274b99;
-  /* What If tickets: tinted paper and one ink, the same in Day and Night. */
-  --ticket: #c3d5ee;
-  --ticket-ink: #1a2f5e;
+  /* What If tickets, the same in Day and Night: the blue and green of the Australian and US Open courts. */
+  --ticket-band: #2a62a8;
+  --ticket-second: #5f8f4e;
+  --ticket-ink: #16335f;
+  --ticket-number: #2a62a8;
 }
 
 [data-surface="clay"] {
   --court: #a8583b;
   --court-edge: #8a442b;
-  --ticket: #f0c6ac;
-  --ticket-ink: #5b2412;
+  /* Roland Garros: terracotta and dark green. */
+  --ticket-band: #b04a25;
+  --ticket-second: #0e4b38;
+  --ticket-ink: #4d2112;
+  --ticket-number: #b04a25;
 }
 
 [data-surface="grass"] {
   --court: #47794d;
   --court-edge: #36613c;
-  --ticket: #caddbd;
-  --ticket-ink: #1e3d25;
+  /* Wimbledon: green and purple. */
+  --ticket-band: #1d6b3d;
+  --ticket-second: #4a2a7a;
+  --ticket-ink: #12381f;
+  --ticket-number: #4a2a7a;
 }
 
 [data-theme="night"] {

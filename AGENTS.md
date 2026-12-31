@@ -55,6 +55,20 @@ Buttons and instructions can use plain words such as "pick".
 - `past_results` holds every tour-level singles match since 1968. `updateResults` in `src/lib/results/update.ts` fills it from the archive and TennisMyLife every eight hours, and may replace any row, so never store a row's id. Sort by `played_on`, then `position`. No preview is written until every season is in, because head-to-heads would be wrong.
 - `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
 
+## What If
+
+- It is a game, and MK calls it the most exciting feature: "this is something that is not present on other apps". The fan sets up a match, calls the winner, and only then is it played. Nothing about the chances or the result shows before the pick. MK: "If at the first instance, we already show what can happen - there is not much incentive for user to then click".
+- A pick draws a ticket number, and that number plays the match: the same number and matchup always give the same score. Other players or years make a new match that waits for a pick. Another court or length plays it again at once with the same pick, because MK sees the surface debate as "a big draw".
+- An address with `no` is a played ticket, and one without is a match still to play. `toQuery` and `fromQuery` in `src/lib/what-if/matchup.ts` keep to that, and so do the page's description and the share picture.
+- A pick that came with a link stays on the ticket but is not the visitor's: no ball, no "You called it".
+- The chance is `winChance` and nothing else. The count of right calls lasts for the visit and is never saved.
+- The examples under the heading are pills, as MK asked. That is the only row of pills on the site.
+- Photos are small here. MK: "Images are not our forte as of now".
+- The ticket is a vintage one and leans into it: cream paper, Besley, "CourtTakes" above "What If" on a band in the tournament's colours. Hard is the blue and green of the Australian and US Open courts, clay the terracotta and green of Roland Garros, grass the green and purple of Wimbledon.
+- The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. Elsewhere it is still the Model's Take.
+- Every line on the ticket says something about the match. MK called "Admits one argument" AI slop. "Simulated match, not a real result." stays, as fine print.
+- `src/app/what-if/ticket/route.tsx` draws the share picture with next/og, so its colours are written out. Change them together with the `--ticket` colours in `globals.css`.
+
 ## Title chances
 
 - They are worked out exactly from the draw, with `winChance` for every match. There is no simulation and no second model.
@@ -113,14 +127,14 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 **The header**
 
 - Two rows on one blue gradient, on every page. `Header` draws the first: the name, five tabs, one small Day or Night button and the account. Keep it calm: MK took the pick count out, because it says nothing on other pages and made the header noisy. MK wants the gradient: it "gives it the look". It is the only one on the site.
-- `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the surface and sets on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page.
+- `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the tour on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page. What If keeps its court and match length in the page, because they are part of the game.
 - Put `data-extra` on words a phone can do without.
 
 **Colour**
 
 - **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their pick, their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
-- Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one. Share cards are the exception.
+- Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one. Share cards and the What If ticket are the exceptions.
 - **The court** is the one loud thing on a page, so draw it once. Each player's usual square photo, only bigger, is in the backcourt. The name is in one service box and the chance in the other. No cut-out players: MK said they looked badly added.
 - **A picked player gets a soft blue box** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that. On the court the picked half is navy (`--court-picked`). Lists were navy too until people MK showed it to found eight dark bars too strong.
 - **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls, the points cup and the marks in the header use them. MK found the old neon lime "too much like AI".

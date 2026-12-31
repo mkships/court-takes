@@ -1,7 +1,7 @@
 .page {
   display: grid;
-  grid-template: "top top" auto "matchup side" auto "more side" 1fr / minmax(0, 1fr) 360px;
-  gap: 40px 56px;
+  grid-template: "top top" auto "game side" auto "more side" 1fr / minmax(0, 1fr) 360px;
+  gap: 28px 56px;
   align-items: start;
   padding-block: 36px 56px;
 }
@@ -11,68 +11,73 @@
   min-width: 0;
 }
 
-.matchup {
-  grid-area: matchup;
-  margin-top: -32px;
-}
-
-.side {
-  grid-area: side;
-  margin-top: -32px;
-}
-
-.more {
-  grid-area: more;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 36px 48px;
+.lead {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.45;
 }
 
 .try {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
-  margin-top: 6px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
   color: var(--muted);
-  line-height: 44px;
+}
+
+.try ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
 }
 
 .try button {
-  padding: 0;
-  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
   background: none;
-  color: var(--blue-text);
+  font-weight: 550;
+  white-space: nowrap;
 }
 
 .try button:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  border-color: var(--ring);
 }
 
 .try [aria-current] {
-  color: var(--ink);
-  font-weight: 600;
+  border-color: var(--softer);
+  background: var(--softer);
 }
 
-.table i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--court);
+/* One card for the whole game: who plays, where, and the call. */
+.game {
+  grid-area: game;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--surface);
 }
 
-.table i {
-  display: inline-block;
-  margin-right: 10px;
-}
-
-.versus {
+.players {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-  align-items: end;
-  gap: 0 28px;
-  padding: 18px 0 8px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px 20px 10px;
+}
+
+.player + .player {
+  border-left: 1px solid var(--line);
 }
 
 .name {
@@ -82,34 +87,28 @@
   min-width: 0;
 }
 
-.name[data-side="b"] {
-  align-items: flex-end;
-}
-
 .name > button {
   max-width: 100%;
   padding: 0;
   border: 0;
   background: none;
-  text-align: inherit;
-}
-
-.name[data-side="b"] > button {
-  text-align: right;
+  text-align: left;
 }
 
 .first {
   display: block;
   color: var(--muted);
+  font-size: 15px;
+  line-height: 20px;
 }
 
 .last {
   display: block;
   overflow-wrap: break-word;
-  font-size: 34px;
-  line-height: 1.05;
+  font-size: 26px;
+  line-height: 1.1;
   font-weight: 720;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
 }
 
 .chevron {
@@ -119,9 +118,9 @@
 }
 
 .last .chevron {
-  width: 15px;
-  height: 10px;
-  margin-left: 10px;
+  width: 13px;
+  height: 8px;
+  margin-left: 8px;
   color: var(--muted);
   vertical-align: 0.12em;
 }
@@ -156,27 +155,150 @@
   pointer-events: none;
 }
 
-/* Sits on the line of the last names, above the row with the years. */
-.chance {
-  padding-bottom: 46px;
-  font-size: 44px;
-  line-height: 0.9;
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 20px;
+  border-block: 1px solid var(--line);
+  background: var(--soft);
+}
+
+/* A row of buttons where exactly one is on. */
+.segments {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: var(--round-button);
+  background: var(--surface);
+}
+
+.segments button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.segments button:hover:not([aria-pressed="true"]) {
+  color: var(--ink);
+}
+
+.segments [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.call {
+  padding: 16px 20px 20px;
+}
+
+.ask {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ask h2 {
+  color: var(--ink);
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.picks button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 6px 18px 6px 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--round-button);
+  background: none;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 650;
+  text-align: left;
+}
+
+.picks button > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.picks b {
+  font-size: 20px;
   font-weight: 500;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.chance[data-favourite] {
-  font-weight: 720;
+.picks button:hover:not([aria-pressed="true"]) {
+  border-color: var(--ring);
+  background: var(--soft);
 }
 
-.why {
-  margin-top: 20px;
-  font-size: 18px;
-  line-height: 1.45;
+.picks [aria-pressed="true"] {
+  border-color: var(--picked);
+  background: var(--picked);
 }
 
-.buttons,
+.side {
+  grid-area: side;
+  scroll-margin-top: 12px;
+}
+
+/* The same height before and after a pick, so the ticket stays where it is. */
+.verdict {
+  min-height: 62px;
+  padding-bottom: 12px;
+}
+
+.verdict h2,
+.verdict p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verdict p {
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* It waits for the last set to be printed. */
+.verdict[data-played] {
+  animation: verdict 0.3s ease-out both;
+  animation-delay: calc(0.45s + var(--i) * 0.4s);
+}
+
+@keyframes verdict {
+  from {
+    opacity: 0;
+  }
+}
+
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -184,48 +306,25 @@
   margin-top: 18px;
 }
 
-.buttons button,
 .actions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 0;
-  min-height: 52px;
-  padding: 6px 12px;
-  border: 1px solid var(--edge);
-  border-radius: var(--round-button);
-  background: none;
-  font-weight: 600;
-  line-height: 1.2;
+  padding-inline: 8px;
 }
 
-.buttons button:hover:not([aria-pressed="true"]),
-.again:hover {
-  border-color: var(--ring);
+.more {
+  grid-area: more;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 36px 48px;
 }
 
-.buttons [aria-pressed="true"] {
-  border-color: var(--picked);
-  background: var(--picked);
-  color: var(--ink);
-}
-
-.actions .share {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--on-blue);
-}
-
-.agree {
-  min-height: 24px;
-  margin-top: 12px;
-  font-weight: 600;
-}
-
-.agree:empty {
-  min-height: 0;
-  margin: 0;
+.table i {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 3px;
+  background: var(--court);
 }
 
 .note {
@@ -385,12 +484,11 @@
 
 @media (max-width: 1040px) {
   .page {
-    grid-template: "top" "matchup" "side" "more" / minmax(0, 1fr);
+    grid-template: "top" "game" "side" "more" / minmax(0, 1fr);
   }
 
   .side {
     width: 100%;
-    margin-top: 0;
     max-width: 420px;
     margin-inline: auto;
   }
@@ -398,76 +496,79 @@
 
 @media (max-width: 720px) {
   .page {
-    gap: 32px;
+    gap: 24px;
     padding-block: 24px 36px;
   }
 
-  .matchup {
-    margin-top: -24px;
+  .lead {
+    font-size: 16px;
   }
 
   /* One line that scrolls sideways, to the edge of the screen. */
   .try {
-    flex-wrap: nowrap;
     margin-inline: -20px;
     padding-inline: 20px;
     overflow-x: auto;
     scrollbar-width: none;
-    white-space: nowrap;
   }
 
-  .try > * {
-    flex: none;
+  .try ul {
+    flex-wrap: nowrap;
+    padding-right: 20px;
   }
 
-  .try :focus-visible {
-    outline-offset: -3px;
+  .try button {
+    height: 44px;
+    border-radius: 22px;
   }
 
-  .versus {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    gap: 0 12px;
-    padding-top: 14px;
+  .players {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .last {
-    font-size: 26px;
+  .player {
+    padding: 12px 16px 4px;
   }
 
-  .last .chevron {
-    width: 12px;
-    height: 8px;
-    margin-left: 7px;
+  .player + .player {
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
 
-  .chance {
-    order: 1;
-    padding-bottom: 6px;
-    font-size: 36px;
+  .settings {
+    padding: 12px 16px;
   }
 
-  .chance[data-side="b"] {
-    text-align: right;
+  .segments {
+    flex: 1 1 100%;
   }
 
-  .why {
-    font-size: 16px;
+  .segments button {
+    min-height: 40px;
+    padding: 0 6px;
   }
 
-  .buttons,
-  .actions {
+  .call {
+    padding: 14px 16px 16px;
+  }
+
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
-  .buttons button {
-    gap: 6px;
-    padding-inline: 4px;
-    font-size: 14.5px;
+  .picks button {
+    min-height: 56px;
   }
 
   .more {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict[data-played] {
+    animation: none;
   }
 }
 

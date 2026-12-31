@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SubHeader } from "@/components/SubHeader";
-import { fromQuery, inSets, percentFor, playedFor, sideName, toQuery } from "@/lib/what-if/matchup";
+import { fromQuery, inSets, isPlayed, percentFor, playedFor, sideName, toQuery } from "@/lib/what-if/matchup";
 import { loadMatchups } from "@/lib/what-if/players";
 import { WhatIf } from "./WhatIf";
 import styles from "./WhatIf.module.css";
@@ -17,12 +17,16 @@ async function read(searchParams: Props["searchParams"]) {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { matchup } = await read(searchParams);
   if (!matchup) return { title: "What If" };
-  const { winner, sets } = playedFor(matchup);
   const [a, b] = [sideName(matchup, "a"), sideName(matchup, "b")];
   const title = `What if ${a} played ${b}?`;
-  const chance = percentFor(matchup);
-  const favourite = chance >= 50 ? `${a} ${chance}%` : `${b} ${100 - chance}%`;
-  const description = `This simulated match went to ${sideName(matchup, winner)} ${inSets(sets.length)}. The Model's Take: ${favourite}. What's yours?`;
+  // A link to a match that is still to play gives nothing away.
+  let description = `On ${matchup.surface}, over best of ${matchup.bestOf}. Call the winner, then see the match played.`;
+  if (isPlayed(matchup)) {
+    const { winner, sets } = playedFor(matchup);
+    const chance = percentFor(matchup);
+    const ours = chance === 50 ? "a coin flip" : chance > 50 ? `${a} ${chance}%` : `${b} ${100 - chance}%`;
+    description = `This simulated match went to ${sideName(matchup, winner)} ${inSets(sets.length)}. CourtTake: ${ours}. What's yours?`;
+  }
   const image = { url: `/what-if/ticket?${toQuery(matchup)}`, width: 1200, height: 630, alt: `A match ticket for ${a} v ${b}` };
   return {
     title,
@@ -51,7 +55,7 @@ function Waiting({ children }: { children?: string }) {
   return (
     <>
       <SubHeader>
-        <span>Any two players, on any court</span>
+        <span>Any two players, from any year</span>
       </SubHeader>
       <div className={`wrap ${styles.page}`}>
         <div className={styles.waiting}>

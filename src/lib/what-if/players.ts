@@ -68,7 +68,7 @@ export const loadMatchups = cache(async (a: string, b: string): Promise<{ tries:
   };
   const tries = EXAMPLES.flatMap((e): Matchup[] => {
     const [first, second] = [find(e.a), find(e.b)];
-    return first && second ? [{ ...e, a: first, b: second, ticket: 4219 }] : [];
+    return first && second ? [{ ...e, a: first, b: second }] : [];
   });
   return { tries, find, asOf };
 });
