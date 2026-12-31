@@ -43,10 +43,13 @@ export function rateMatch(winner: Rating, loser: Rating, grandSlam: boolean) {
 }
 
 /**
- * Raw ratings are too sure of the favourite in best of 3. These factors shrink the
- * gap to match what happened, fitted in OpenTennisData on 248,529 matches.
+ * Raw ratings are too sure of the favourite in best of 3. These factors shrink the gap
+ * to match what happened. The best-of-3 ones are fitted on our own ratings for tour
+ * matches from 2015 to 2024 and checked on 2025 and 2026: the favourite won 62.8% there
+ * for ATP and 65.2% for WTA, and the model expects 63.2% and 64.9%. The best-of-5 one is
+ * from OpenTennisData, because a new fit was no clear improvement.
  */
-const CALIBRATION = { ATP: { 3: 0.8, 5: 1.05 }, WTA: { 3: 0.89 } } as const;
+const CALIBRATION = { ATP: { 3: 0.685, 5: 1.05 }, WTA: { 3: 0.75 } } as const;
 
 /** Turns a best-of-3 chance into best of 5 through the chance of winning one set. */
 export function bestOfFiveFrom(bestOfThree: number) {
