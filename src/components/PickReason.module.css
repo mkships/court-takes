@@ -1,4 +1,3 @@
-/* Takes its colours from whatever it sits on, so it works on the court and on the page. */
 .ask {
   display: inline-flex;
   align-items: center;
@@ -20,7 +19,7 @@
   padding: 0 2px;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: var(--blue-text);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;

@@ -1,5 +1,5 @@
 .page {
-  padding-block: 6px 40px;
+  padding-block: 12px 40px;
 }
 
 .lead {
@@ -11,26 +11,21 @@
   display: grid;
   grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
   align-items: start;
-  gap: 32px 56px;
+  gap: 40px 64px;
 }
 
 .streakHead {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.streakHead h1 {
-  font-size: 44px;
+  gap: 4px 16px;
+  margin-bottom: 18px;
 }
 
 .streakHead p {
-  max-width: 84px;
-  font-size: 13px;
-  line-height: 17px;
-  text-align: right;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .calendar {
@@ -73,13 +68,14 @@
 }
 
 .rule {
-  margin-top: 12px;
+  margin-top: 14px;
+  color: var(--muted);
   font-size: 14px;
 }
 
 .days {
   display: grid;
-  gap: 28px;
+  gap: 40px;
 }
 
 .dayHead {
@@ -104,70 +100,80 @@
 
 .table td,
 .table th {
-  padding: 9px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 14px;
   font-weight: 400;
   text-align: left;
 }
 
 .table td:first-child {
-  width: 44px;
-}
-
-.table td:first-child svg {
-  display: block;
+  width: 36px;
 }
 
 .table td:last-child {
+  padding-left: 12px;
+  font-size: 14px;
   text-align: right;
   white-space: nowrap;
 }
 
-.table [data-result="right"] td {
+.table td:last-child :global(.figures) {
+  font-size: 19px;
+}
+
+.table [data-result="right"] td:last-child {
   color: var(--ink);
 }
 
-.table th span {
-  color: var(--ink);
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
 }
 
-.table th span,
-.table td span:global(.figures) {
-  font-size: 20px;
-  line-height: 26px;
-}
-
-.table small {
-  font-size: 13px;
-}
-
-.table th small {
-  margin-left: 10px;
-}
-
-.table th .reason {
+.pick b,
+.pick small {
   display: block;
-  margin: 0;
+}
+
+.pick b {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+}
+
+.pick small {
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .table tfoot td,
 .table tfoot th {
+  padding-top: 12px;
   border: 0;
-  border-top: 1px solid var(--ink);
   color: var(--ink);
   font-weight: 600;
 }
 
+/* The fan's own score, so it is blue. */
 .table tfoot td:last-child {
+  color: var(--blue-text);
   font-size: 32px;
-  line-height: 34px;
-  font-weight: 800;
+  line-height: 1.1;
 }
 
 @media (max-width: 860px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Links in running text. */
+.lead a,
+.rule a {
+  color: var(--blue-text);
 }
