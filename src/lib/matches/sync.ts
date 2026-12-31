@@ -10,7 +10,7 @@ export interface MatchStore {
   /** Swaps the API's player ids for ours. Leaves out matches it can't place, and says why. */
   resolve(matches: FetchedMatch[]): Promise<{ matches: FetchedMatch[]; problems: string[] }>;
   save(matches: FetchedMatch[]): Promise<void>;
-  state(now: Date): Promise<{ lastScheduleAt: Date | null; usedLastDay: number }>;
+  state(now: Date): Promise<{ lastScheduleAt: Date | null; lastResultsAt: Date | null; usedLastDay: number }>;
   record(entry: { kind: Call["kind"] | "draw"; requests: number; ok: boolean; at: Date }): Promise<void>;
 }
 
@@ -38,7 +38,7 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
     changed.add(m.id);
   };
 
-  for (const call of planCalls({ now, matches: held, lastScheduleAt: state.lastScheduleAt, remaining })) {
+  for (const call of planCalls({ now, matches: held, ...state, remaining })) {
     if (remaining <= 0) break;
     let got: Fetched;
     try {
@@ -58,7 +58,9 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
     remaining = Math.min(remaining - got.requests, got.remaining ?? Infinity);
     await store.record({ kind: call.kind, requests: got.requests, ok: true, at: now });
 
-    const placed = await store.resolve(got.matches);
+    // A look-up leaves out the tournament and round, which we hold already.
+    const asked = call.kind === "match" ? all.get(call.id) : undefined;
+    const placed = await store.resolve(asked && got.score ? [{ ...asked, ...got.score }] : got.matches);
     report.problems.push(...placed.problems);
     for (const m of placed.matches) put(merge(all.get(m.id), m));
 
@@ -70,7 +72,7 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
           put({ ...m, status: "cancelled", updatedAt: now.toISOString() });
     }
     // A match that leaves the live list stays "in progress" until its result arrives.
-    for (const id of got.live ?? []) {
+    for (const id of got.live) {
       const m = all.get(id);
       if (m && !isDone(m) && m.status !== "in_progress") put({ ...m, status: "in_progress", updatedAt: now.toISOString() });
     }

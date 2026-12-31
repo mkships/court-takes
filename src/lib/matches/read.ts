@@ -37,7 +37,7 @@ export async function loadBoard(): Promise<Board> {
     db()
       .select({ at: max(matchFetches.at) })
       .from(matchFetches)
-      .where(and(eq(matchFetches.ok, true), inArray(matchFetches.kind, ["results", "schedule"]))),
+      .where(and(eq(matchFetches.ok, true), inArray(matchFetches.kind, ["results", "schedule", "match"]))),
   ]);
   return {
     updatedAt: scores?.at?.toISOString() ?? null,

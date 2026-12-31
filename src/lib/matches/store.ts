@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, gt, gte, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
-import { matches, matchFetches, playerIds, players, tournaments } from "@/db/schema";
+import { dailyEight, matches, matchFetches, playerIds, players, tournaments } from "@/db/schema";
 import { findPlayer, nameKey, shortName, type Known } from "./names";
 import type { MatchStore } from "./sync";
 import type { Tour } from "@/lib/types";
@@ -72,11 +72,12 @@ export const matchStore: MatchStore = {
   async recent(now) {
     const since = new Date(now.getTime() - 3 * DAY);
     const rows = await db()
-      .select({ m: matches, t: tournaments, a, b })
+      .select({ m: matches, t: tournaments, a, b, eight: dailyEight.matchId })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
       .innerJoin(b, eq(b.id, matches.playerB))
+      .leftJoin(dailyEight, eq(dailyEight.matchId, matches.id))
       .where(
         or(
           gte(matches.startsAt, since),
@@ -85,7 +86,7 @@ export const matchStore: MatchStore = {
           and(isNull(matches.startsAt), or(eq(matches.status, "scheduled"), gte(matches.updatedAt, since))),
         ),
       );
-    return rows.map(({ m, t, a, b }) => ({
+    return rows.map(({ m, t, a, b, eight }) => ({
       id: m.id,
       tour: t.tour,
       tournament: { id: t.id, name: t.name, sourceName: t.sourceName ?? t.name, level: t.level, surface: t.surface, startsOn: t.startsOn },
@@ -98,6 +99,7 @@ export const matchStore: MatchStore = {
       winner: m.winner,
       sets: m.sets,
       updatedAt: m.updatedAt.toISOString(),
+      eight: eight !== null,
     }));
   },
 
@@ -159,14 +161,17 @@ export const matchStore: MatchStore = {
   },
 
   async state(now) {
+    const last = (kind: string) => sql<string | null>`max(${matchFetches.at}) filter (where ${matchFetches.kind} = ${kind} and ${matchFetches.ok})`;
+    const date = (at?: string | null) => (at ? new Date(at) : null);
     const [row] = await db()
       .select({
         used: sql<number>`coalesce(sum(${matchFetches.requests}) filter (where ${matchFetches.at} > ${new Date(now.getTime() - DAY).toISOString()}::timestamptz), 0)::int`,
-        last: sql<string | null>`max(${matchFetches.at}) filter (where ${matchFetches.kind} = 'schedule' and ${matchFetches.ok})`,
+        schedule: last("schedule"),
+        results: last("results"),
       })
       .from(matchFetches)
       .where(gt(matchFetches.at, new Date(now.getTime() - 7 * DAY)));
-    return { usedLastDay: row?.used ?? 0, lastScheduleAt: row?.last ? new Date(row.last) : null };
+    return { usedLastDay: row?.used ?? 0, lastScheduleAt: date(row?.schedule), lastResultsAt: date(row?.results) };
   },
 
   async record(entry) {
