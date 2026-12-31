@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import button from "@/components/Button.module.css";
 import { isDay } from "@/lib/recap/day";
 import { CARD_SIZES } from "@/lib/share/card";
 import { imagePath } from "@/lib/share/code";
@@ -45,7 +46,7 @@ async function Shared({ params }: Pick<Props, "params">) {
       <>
         <h1>This link has no takes in it</h1>
         <p className={styles.text}>It may have been cut short when it was copied.</p>
-        <Link href="/" className={styles.cta}>
+        <Link href="/" className={button.main}>
           See today’s matches
         </Link>
       </>
@@ -57,7 +58,7 @@ async function Shared({ params }: Pick<Props, "params">) {
       <Image className={styles.card} src={imagePath(day, code, "wide")} alt={`${cardTitle(card)}. ${cardText(card)}`} {...CARD_SIZES.wide} unoptimized priority />
       <p className={styles.text}>Eight matches a day, ATP and WTA. Pick your winners and see if you beat the model. It’s free, and you don’t need an account.</p>
       <div className={styles.links}>
-        <Link href="/" className={styles.cta}>
+        <Link href="/" className={button.main}>
           Make my takes
         </Link>
         {final && isDay(day) && (

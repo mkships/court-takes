@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import type { Tour } from "@/lib/types";
 import type { EraPlayer } from "@/lib/what-if/matchup";
 import styles from "./PlayerPicker.module.css";
@@ -59,7 +60,8 @@ export function PlayerPicker({ tour, onPick, onClose }: { tour: Tour; onPick: (p
             {result.players.map((p) => (
               <li key={p.id}>
                 <button type="button" onClick={() => onPick(p)}>
-                  <strong className="figures">{p.name}</strong>
+                  <PlayerPhoto player={p} size={40} />
+                  <strong>{p.name}</strong>
                   <span>{p.eras[0].label}</span>
                 </button>
               </li>

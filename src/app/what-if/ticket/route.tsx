@@ -6,11 +6,12 @@ import type { Side, Surface } from "@/lib/types";
 import { fromQuery, inSets, percentFor, playedFor, shortName, sideName, ticketNumber } from "@/lib/what-if/matchup";
 import { loadMatchups } from "@/lib/what-if/players";
 
-// The picture can't read globals.css. Keep these the same as --ticket, --ticket-ink and --court-edge there.
-const COLOURS: Record<Surface, { paper: string; ink: string; edge: string; place: string }> = {
-  hard: { paper: "#c3d5ee", ink: "#1a2f5e", edge: "#274b99", place: "On hard court" },
-  clay: { paper: "#f0c6ac", ink: "#5b2412", edge: "#8a442b", place: "On clay" },
-  grass: { paper: "#caddbd", ink: "#1e3d25", edge: "#36613c", place: "On grass" },
+// The picture can't read globals.css. Keep these the same as --soft, --ticket and --ticket-ink there.
+const PAGE = "#f3f6fb";
+const COLOURS: Record<Surface, { paper: string; ink: string; place: string }> = {
+  hard: { paper: "#c3d5ee", ink: "#1a2f5e", place: "On hard court" },
+  clay: { paper: "#f0c6ac", ink: "#5b2412", place: "On clay" },
+  grass: { paper: "#caddbd", ink: "#1e3d25", place: "On grass" },
 };
 
 const font = (weight: 500 | 900) => readFile(join(process.cwd(), `src/app/what-if/ticket/Besley-${weight}.ttf`));
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
   const { sets, winner } = playedFor(matchup);
   const chance = percentFor(matchup);
   const favourite: Side | undefined = chance === 50 ? undefined : chance > 50 ? "a" : "b";
-  const { paper, ink, edge, place } = COLOURS[surface];
+  const { paper, ink, place } = COLOURS[surface];
   const line = `1px solid ${ink}`;
 
   const row = (side: Side) => {
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
   );
 
   const picture = (
-    <div style={{ display: "flex", width: "100%", height: "100%", padding: 44, background: edge, color: ink, fontFamily: "Besley", fontWeight: 500 }}>
+    <div style={{ display: "flex", width: "100%", height: "100%", padding: 44, background: PAGE, color: ink, fontFamily: "Besley", fontWeight: 500 }}>
       <div style={{ position: "relative", display: "flex", flex: 1, background: paper }}>
         <div style={{ display: "flex", flexDirection: "column", width: 780, margin: 18, padding: "18px 28px", border: `3px solid ${ink}` }}>
           <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 12, borderBottom: line, fontSize: 26, fontWeight: 900 }}>
@@ -81,8 +82,8 @@ export async function GET(request: NextRequest) {
             <div style={{ display: "flex" }}>Simulated, not a real result</div>
           </div>
         </div>
-        <div style={{ display: "flex", position: "absolute", top: -15, left: 801, width: 30, height: 30, borderRadius: 15, background: edge }} />
-        <div style={{ display: "flex", position: "absolute", bottom: -15, left: 801, width: 30, height: 30, borderRadius: 15, background: edge }} />
+        <div style={{ display: "flex", position: "absolute", top: -15, left: 801, width: 30, height: 30, borderRadius: 15, background: PAGE }} />
+        <div style={{ display: "flex", position: "absolute", bottom: -15, left: 801, width: 30, height: 30, borderRadius: 15, background: PAGE }} />
       </div>
     </div>
   );

@@ -1,6 +1,9 @@
 import Link from "next/link";
+import button from "@/components/Button.module.css";
 import { Mark } from "@/components/Mark";
-import { ScoreCourt } from "@/components/ScoreCourt";
+import { PhotoPair } from "@/components/PlayerPhoto";
+import { PlayerRow } from "@/components/PlayerRow";
+import { ScorePanel } from "@/components/ScorePanel";
 import { ShareButton } from "@/components/ShareButton";
 import { ShareCardPreview } from "@/components/ShareCardPreview";
 import {
@@ -40,7 +43,7 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
   const average = over ? averageFan(day.matches, fans) : null;
 
   return (
-    <div data-surface={day.event.surface} className={styles.columns}>
+    <div className={styles.columns}>
       <div className={styles.main}>
         <header className={styles.head}>
           <h1>{over ? `How ${name} went` : `${name} so far`}</h1>
@@ -54,9 +57,9 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
             )}
           </p>
         </header>
-        <ScoreCourt
+        <ScorePanel
           label="My Takes against the Model’s Take"
-          left={{ label: "My Takes", figure: mine ? String(mine.right) : "–", detail: mine ? points(mine.points) : "No picks this day" }}
+          left={{ label: "My Takes", figure: mine ? String(mine.right) : "–", detail: mine ? points(mine.points) : "No picks this day", mine: !!mine }}
           right={{ label: "Model’s Take", figure: String(model.right), detail: points(model.points) }}
           leftAhead={!!mine && mine.right > model.right}
           line={verdict(summary)}
@@ -65,7 +68,11 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
         {upset && <UpsetOfTheDay day={day.day} upset={upset} fans={fans} picks={picks} />}
         <section aria-labelledby="matches" className={styles.list}>
           <h2 id="matches">Match by match</h2>
-          <Matches day={day} picks={picks} fans={fans} hasPicks={!!mine} />
+          <ol>
+            {day.matches.map((m) => (
+              <Row key={m.id} m={m} picks={picks} fans={fans} hasPicks={!!mine} />
+            ))}
+          </ol>
         </section>
       </div>
       <div className={styles.side}>
@@ -78,7 +85,7 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
         <section className={styles.next}>
           <h2>{day.practice ? "Fancy another go?" : over ? "Ready for the next eight?" : "The day isn’t over"}</h2>
           <p>{day.practice ? "Practice takes never count, so clear them and try again." : over ? "Anyone can pick, no account needed." : "Any match that hasn’t started is still open."}</p>
-          <Link href="/" className={styles.cta}>
+          <Link href="/" className={button.main}>
             {day.practice ? "Back to the Daily Eight" : "Make my takes"}
           </Link>
         </section>
@@ -95,24 +102,28 @@ function detail({ mine, picked, left, stillToWin }: Summary, total: number, aver
 
 function UpsetOfTheDay({ day, upset: { match, winner, chance }, fans, picks }: { day: string; upset: Upset; fans: FanTakes; picks: Picks }) {
   const share = fanShare(fans, match.id, winner);
-  const [won, lost] = [match[winner].short, match[otherSide(winner)].short];
+  const [won, lost] = [match[winner], match[otherSide(winner)]];
   const yours = picks[match.id] === winner;
   return (
     <section aria-labelledby="upset" className={styles.upset}>
-      <span className={`figures ${styles.upsetFigure}`}>{chance}%</span>
-      <div>
-        <h2 id="upset">Upset of the day</h2>
-        <p className={`figures ${styles.upsetNames}`}>
-          {won} beat {lost}
-        </p>
-        <p className={styles.sub}>
-          The model gave {won} {chance}%.{share !== null && ` ${share}% of Fan Takes had it.`}
-          {yours && " You had it."}
-        </p>
+      <h2 id="upset">Upset of the day</h2>
+      <PhotoPair players={[won, lost]} />
+      <div className={styles.story}>
+        <div>
+          <h3>
+            The model gave {won.short} {chance}%. {won.short} beat {lost.short} anyway.
+          </h3>
+          {(share !== null || yours) && (
+            <p className={styles.sub}>
+              {share !== null && `${share}% of Fan Takes had it.`}
+              {yours && " You had it."}
+            </p>
+          )}
+        </div>
+        <ShareButton path={sharePath(day, UPSET)} title={`${won.short} beat ${lost.short}. The model said ${chance}%`} className={button.quiet}>
+          Share the upset
+        </ShareButton>
       </div>
-      <ShareButton path={sharePath(day, UPSET)} title={`${won} beat ${lost}. The model said ${chance}%`} className={styles.secondary}>
-        Share the upset
-      </ShareButton>
     </section>
   );
 }
@@ -125,94 +136,103 @@ function Share({ day, picks }: { day: EightDay; picks: Picks }) {
   return <ShareCardPreview day={day.day} code={code} title={title} label={isOver(day) ? "Share my result" : "Share my takes"} alt={`${title}. ${cardText(card)}`} />;
 }
 
-function Matches({ day, picks, fans, hasPicks }: { day: EightDay; picks: Picks; fans: FanTakes; hasPicks: boolean }) {
-  const hasFans = day.matches.some((m) => m.outcome && fanShare(fans, m.id, m.outcome.winner) !== null);
-  return (
-    <ol className={styles.matches} data-picks={hasPicks ? "" : undefined}>
-      {day.matches.map((m) => (
-        <Row key={m.id} m={m} picks={picks} fans={fans} hasPicks={hasPicks} hasFans={hasFans} />
-      ))}
-    </ol>
-  );
-}
-
-function Row({ m, picks, fans, hasPicks, hasFans }: { m: DayMatch; picks: Picks; fans: FanTakes; hasPicks: boolean; hasFans: boolean }) {
+function Row({ m, picks, fans, hasPicks }: { m: DayMatch; picks: Picks; fans: FanTakes; hasPicks: boolean }) {
   const pick = picks[m.id];
   const favourite = modelPick(m);
   const mine = pick && settle(m, pick);
-  const share = m.outcome ? fanShare(fans, m.id, m.outcome.winner) : null;
+  const model = settle(m, favourite);
+  const { outcome } = m;
+  // The winner stands first, or the favourite until there is one.
+  const first = outcome?.winner ?? favourite;
   return (
     <li>
-      <div className={styles.result}>
-        {m.outcome ? (
-          <p>
-            <span className={`figures ${styles.name}`}>{winnerOf(m)!.short}</span> beat {loserOf(m)!.short}
-          </p>
-        ) : (
-          <p>
-            <span className={`figures ${styles.name}`}>{m[favourite].short}</span> v {m[otherSide(favourite)].short}
-          </p>
-        )}
-        <p className={styles.score}>
-          <Score m={m} />
-        </p>
-      </div>
-      {hasPicks && (
-        <div className={styles.take}>
-          <span className={styles.who}>My Takes</span>
-          <Mark result={mine ? mine.result : undefined} />
-          <span>
-            {pick ? m[pick].short : "No pick"} {pick && isHotTake(m, pick) && <span className={styles.hot}>Hot Take</span>}
+      <div className={styles.players}>
+        {[first, otherSide(first)].map((side) => (
+          <PlayerRow
+            key={side}
+            player={m[side]}
+            value={outcome ? outcome.kind !== "walkover" && <Sets score={outcome.score} won={side === first} /> : `${chanceOf(m, side)}%`}
+            strong={side === first}
+            mine={side === pick}
+            lost={outcome && side !== first}
+          />
+        ))}
+        {outcome && outcome.kind !== "walkover" && (
+          <span className="srOnly">
+            {m[first].short} won {outcome.score}
           </span>
-        </div>
-      )}
-      <div className={styles.take}>
-        <span className={styles.who}>Model’s Take</span>
-        <Mark result={settle(m, favourite).result} />
-        <span>
-          {m[favourite].short} <span className={styles.chance}>{chanceOf(m, favourite)}%</span>
-        </span>
+        )}
       </div>
-      {hasFans && (
-        <p className={styles.fans}>
-          {share !== null && (
-            <>
-              <span>Fan Takes</span> {share}% {winnerOf(m)!.short}
-            </>
-          )}
-        </p>
-      )}
-      {hasPicks && <p className={`figures ${styles.points}`}>{!mine || mine.result === "pending" ? "–" : mine.result === "void" ? "void" : mine.points ? `+${mine.points}` : "0"}</p>}
+      <div className={styles.takes}>
+        {hasPicks && <TakeLine name={pick ? m[pick].short : "No pick"} detail={pick && isHotTake(m, pick) ? "My Hot Take" : "My Take"} settled={mine || undefined} mine={!!pick} />}
+        <TakeLine name={m[favourite].short} detail={`Model’s Take, ${chanceOf(m, favourite)}%`} settled={model} />
+      </div>
+      <Note m={m} fans={fans} />
     </li>
   );
 }
 
-function Score({ m }: { m: DayMatch }) {
+/** What someone said about a match, and what it earned. */
+function TakeLine({ name, detail, settled, mine }: { name: string; detail: string; settled?: ReturnType<typeof settle>; mine?: boolean }) {
+  return (
+    <div className={styles.take} data-mine={mine || undefined}>
+      <Mark result={settled?.result} />
+      <span>
+        <span className={styles.name}>{name}</span>
+        <span className={styles.detail}>{detail}</span>
+      </span>
+      {settled && settled.result !== "pending" && <span className={styles.points}>{settled.result === "void" ? "Void" : settled.points ? `+${settled.points}` : "0"}</span>}
+    </div>
+  );
+}
+
+/** One player's games in each set, with a lost tie-break's points raised beside them. */
+function Sets({ score, won }: { score: string; won: boolean }) {
+  return (
+    <span className={styles.sets} aria-hidden="true">
+      {setsOf(score).map((set, i) => {
+        const [winner, loser, tiebreak] = (set.match(/\d+/g) ?? []).map(Number);
+        const [games, other] = won ? [winner, loser] : [loser, winner];
+        return (
+          <span key={i} data-won={games > other || undefined}>
+            {games}
+            {tiebreak !== undefined && games < other && <sup>{tiebreak}</sup>}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function Note({ m, fans }: { m: DayMatch; fans: FanTakes }) {
   const { outcome } = m;
   if (!outcome)
-    return m.inPlay ? (
-      <>
-        In progress.{" "}
-        <a href={OFFICIAL[m.tour]} target="_blank" rel="noreferrer">
-          Official live scores
-        </a>
-      </>
-    ) : m.startsAt ? (
-      <>
-        Not before <Clock iso={m.startsAt} />
-      </>
-    ) : (
-      "Not started"
+    return (
+      <p className={styles.note}>
+        {m.inPlay ? (
+          <>
+            In progress.{" "}
+            <a href={OFFICIAL[m.tour]} target="_blank" rel="noreferrer">
+              Official live scores
+            </a>
+          </>
+        ) : m.startsAt ? (
+          <>
+            Not before <Clock iso={m.startsAt} />
+          </>
+        ) : (
+          "Not started"
+        )}
+      </p>
     );
-  if (outcome.kind === "walkover") return "Walkover, so it doesn’t count";
-  return (
-    <>
-      {setsOf(outcome.score).map((set, i) => (
-        <span key={i}>{set}</span>
-      ))}
-      {outcome.kind === "retired" && <span>{counts(outcome) ? "Retired" : "Retired in the first set, so it doesn’t count"}</span>}
-    </>
-  );
+  const winner = winnerOf(m)!.short;
+  const share = fanShare(fans, m.id, outcome.winner);
+  const notes = [
+    outcome.kind === "walkover" && "Walkover, so it doesn’t count.",
+    outcome.kind === "retired" && `${loserOf(m)!.short} retired${counts(outcome) ? "." : " in the first set, so it doesn’t count."}`,
+    share !== null && `${share}% of Fan Takes had ${winner}.`,
+  ].filter(Boolean);
+  return notes.length ? <p className={styles.note}>{notes.join(" ")}</p> : null;
 }
 
 function Week({ week, days, picks }: { week: string[]; days: EightDay[]; picks: Picks }) {
@@ -221,14 +241,14 @@ function Week({ week, days, picks }: { week: string[]; days: EightDay[]; picks: 
   const played = rows.some((r) => r.mine !== null);
   if (!rows.some((r) => r.model !== null)) return null;
   const line = (label: string, key: "mine" | "model", other: "mine" | "model") => (
-    <tr>
+    <tr data-mine={key === "mine" || undefined}>
       <th scope="row">{label}</th>
       {rows.map((r) => (
         <td key={r.day} data-ahead={(r[key] ?? -1) > (r[other] ?? -1) ? "" : undefined}>
           {r[key] ?? "–"}
         </td>
       ))}
-      <td className="figures">{sum(key)}</td>
+      <td>{sum(key)}</td>
     </tr>
   );
   const gap = sum("mine") - sum("model");

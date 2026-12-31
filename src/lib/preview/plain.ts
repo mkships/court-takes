@@ -1,8 +1,8 @@
 // The preview without AI: used when the check fails twice, the budget is spent or the API is down.
 
-import type { Side } from "../types";
-import { favourite, onSurface, otherSide, type Fact, type MatchStats } from "./facts";
-import type { Sentence, Take } from "./check";
+import type { Side } from "../types.ts";
+import { favourite, onSurface, otherSide, type Fact, type MatchStats } from "./facts.ts";
+import type { Sentence, Take } from "./check.ts";
 
 const ORDER = ["return", "serve", "form", "h2h_surface", "h2h", "last_meeting"];
 

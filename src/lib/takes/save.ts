@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { matches, picks, predictions } from "@/db/schema";
 import { stillOpen } from "@/lib/account/merge";
 import type { Side } from "@/lib/types";
+import type { Reason } from "./reasons";
 
 export type SaveResult = { ok: true } | { ok: false; reason: "locked" | "unavailable" };
 
@@ -20,7 +21,7 @@ export async function pickable(matchId: string): Promise<SaveResult> {
 }
 
 /** Saves, changes or (with null) removes one pick. */
-export async function writePick(userId: string, matchId: string, side: Side | null): Promise<SaveResult> {
+export async function writePick(userId: string, matchId: string, side: Side | null, reason: Reason | null = null): Promise<SaveResult> {
   const allowed = await pickable(matchId);
   if (!allowed.ok) return allowed;
   if (side === null) {
@@ -37,7 +38,7 @@ export async function writePick(userId: string, matchId: string, side: Side | nu
   if (!rows.length) return { ok: false, reason: "unavailable" };
   await db()
     .insert(picks)
-    .values({ userId, matchId, side, day: rows[0].day })
-    .onConflictDoUpdate({ target: [picks.userId, picks.matchId], set: { side, updatedAt: sql`now()` } });
+    .values({ userId, matchId, side, reason, day: rows[0].day })
+    .onConflictDoUpdate({ target: [picks.userId, picks.matchId], set: { side, reason, updatedAt: sql`now()` } });
   return { ok: true };
 }

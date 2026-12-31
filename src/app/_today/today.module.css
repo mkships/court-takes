@@ -99,6 +99,14 @@
   line-height: 1.45;
 }
 
+.titles {
+  display: block;
+  border-top: 1px solid var(--line);
+  color: var(--blue-text);
+  line-height: 52px;
+  text-underline-offset: 3px;
+}
+
 /* The other seven */
 .eight,
 .others {
@@ -143,6 +151,14 @@
   font-weight: 620;
 }
 
+.say a {
+  display: inline-block;
+  margin-bottom: -10px;
+  padding: 10px 0;
+  color: var(--blue-text);
+  text-underline-offset: 3px;
+}
+
 .finish {
   align-self: center;
   padding: 20px 0 20px 36px;
@@ -157,6 +173,10 @@
 
 .finish p {
   color: var(--muted);
+}
+
+.actions:empty {
+  display: none;
 }
 
 .actions {
@@ -211,6 +231,14 @@
   border-top: 1px solid var(--line);
   font-weight: 400;
   text-align: left;
+}
+
+.tables th a {
+  display: block;
+  margin: -9px 0;
+  padding: 12px 0;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 3px;
 }
 
 .tables td,

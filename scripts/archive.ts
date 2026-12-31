@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { ServePoints } from "../src/lib/preview/stats.ts";
 import type { Surface, Tour } from "../src/lib/types.ts";
 
 /** One tour-level singles match from the archive, in the order it was played. */
@@ -20,6 +21,8 @@ export interface ArchiveMatch {
   season: number;
   /** Service points played and won by both players together, where they were recorded. */
   serve?: { played: number; won: number };
+  /** The same for each player. */
+  served?: { winner: ServePoints; loser: ServePoints };
 }
 
 export interface ArchivePlayer {
@@ -73,7 +76,8 @@ export function toMatch(get: (key: string) => string, tour: Tour, season: number
   const surface = get("surface").toLowerCase();
   const score = get("score");
   const number = (key: string) => Number(get(key)) || 0;
-  const played = number("w_svpt") + number("l_svpt");
+  const points = (side: string): ServePoints => ({ played: number(`${side}_svpt`), won: number(`${side}_1stWon`) + number(`${side}_2ndWon`) });
+  const served = { winner: points("w"), loser: points("l") };
   const player = (side: string): ArchivePlayer => ({
     id: `${tour.toLowerCase()}-${get(`${side}_id`)}`,
     name: get(`${side}_name`),
@@ -94,7 +98,8 @@ export function toMatch(get: (key: string) => string, tour: Tour, season: number
     loser: player("loser"),
     score,
     season,
-    serve: played ? { played, won: number("w_1stWon") + number("w_2ndWon") + number("l_1stWon") + number("l_2ndWon") } : undefined,
+    serve: served.winner.played + served.loser.played ? { played: served.winner.played + served.loser.played, won: served.winner.won + served.loser.won } : undefined,
+    served: served.winner.played && served.loser.played ? served : undefined,
     walkover: /W\/?O|walkover/i.test(score),
     order: ROUNDS.indexOf(get("round")) * 10000 + Number(get("match_num")),
   };
