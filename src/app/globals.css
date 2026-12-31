@@ -44,6 +44,7 @@
 :root,
 [data-surface="hard"] {
   --court: #3a6cc9;
+  --court-edge: #274b99;
   /* What If tickets: tinted paper and one ink, the same in Day and Night. */
   --ticket: #c3d5ee;
   --ticket-ink: #1a2f5e;
@@ -51,12 +52,14 @@
 
 [data-surface="clay"] {
   --court: #a8583b;
+  --court-edge: #8a442b;
   --ticket: #f0c6ac;
   --ticket-ink: #5b2412;
 }
 
 [data-surface="grass"] {
   --court: #47794d;
+  --court-edge: #36613c;
   --ticket: #caddbd;
   --ticket-ink: #1e3d25;
 }
