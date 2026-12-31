@@ -11,7 +11,7 @@ describe("the answer to a pick", () => {
   });
 
   it("names the kind of take and its points", () => {
-    expect(takeFeedback(match(56), "a", "open")).toMatchObject({ title: "With the model", points: { amount: "89" } });
+    expect(takeFeedback(match(56), "a", "open")).toMatchObject({ title: "With CourtTake", points: { amount: "89" } });
     expect(takeFeedback(match(56), "b", "playing")).toMatchObject({ title: "Hot Take", points: { amount: "114" } });
     expect(takeFeedback(match(50), "a", "locked").title).toBe("Coin flip");
   });

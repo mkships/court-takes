@@ -11,7 +11,7 @@ const archivo = Archivo({ subsets: ["latin", "latin-ext"], variable: "--font-arc
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "CourtTakes: debate tennis takes", template: "%s | CourtTakes" },
-  description: "Eight matches a day, honest win chances with a reason for each, and your takes against the model's. Free, for ATP and WTA fans.",
+  description: "Eight matches a day, honest win chances with a reason for each, and your takes against CourtTake's. Free, for ATP and WTA fans.",
   // Not ready for visitors yet. Remove this at launch.
   robots: { index: false, follow: false },
 };

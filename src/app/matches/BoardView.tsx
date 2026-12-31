@@ -9,7 +9,7 @@ import { takeOut } from "@/lib/follows/board";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
 import { titleKey } from "@/lib/titles/view";
 import type { Surface, Tour } from "@/lib/types";
-import { clock, MatchLine } from "./MatchLine";
+import { byAi, clock, MatchLine } from "./MatchLine";
 import styles from "./matches.module.css";
 
 const never = () => () => {};
@@ -67,11 +67,11 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
               <div className={styles.title}>
                 <h2>Your players</h2>
               </div>
-              <span className={styles.label}>Model’s Take</span>
+              <Label rows={mine} />
             </header>
             <ul>
               {mine.map((r) => (
-                <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} showTour showEvent showRound />
+                <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={mine.some(byAi)} showTour showEvent showRound />
               ))}
             </ul>
           </section>
@@ -130,11 +130,11 @@ function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; w
             </p>
           </div>
         </div>
-        {group.rows.some((r) => r.chanceA !== null) && <span className={styles.label}>Model’s Take</span>}
+        <Label rows={group.rows} />
       </header>
       <ul>
         {group.rows.map((r) => (
-          <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} showTour={tours.size > 1} showRound={rounds.size > 1} />
+          <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={group.rows.some(byAi)} showTour={tours.size > 1} showRound={rounds.size > 1} />
         ))}
       </ul>
       {waiting.length > 0 && (
@@ -149,6 +149,12 @@ function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; w
       )}
     </section>
   );
+}
+
+/** Heads the column with the reasons. Where AI wrote one it says so, and `MatchLine` marks the ones it didn't write. */
+function Label({ rows }: { rows: BoardRow[] }) {
+  if (rows.every((r) => r.chanceA === null)) return null;
+  return <span className={styles.label}>{rows.some(byAi) ? "CourtTake AI" : "CourtTake"}</span>;
 }
 
 function Pair({ row }: { row: BoardRow }) {

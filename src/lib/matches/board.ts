@@ -16,6 +16,8 @@ export interface BoardRow {
   /** The model's locked chance for `a`, or null before it is made. */
   chanceA: number | null;
   why: string | null;
+  /** AI wrote `why`. Otherwise it is a sentence built from our own numbers. */
+  ai?: boolean;
   /** Whether it has a page at /match/<id>. */
   preview: boolean;
 }

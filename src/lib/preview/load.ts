@@ -9,6 +9,7 @@ import { PRACTICE_DAY } from "@/lib/today";
 import type { BoardMatch } from "@/lib/types";
 import type { Take } from "./check.ts";
 import type { MatchStats } from "./facts.ts";
+import { named } from "./line.ts";
 import { SAMPLES } from "./samples.ts";
 
 export interface LoadedPreview {
@@ -26,7 +27,7 @@ export interface LoadedPreview {
 }
 
 const boardMatch = ({ matchId, tour, round, bestOf, startsAt, a, b, chance, surface, meetings }: MatchStats, take: Take): BoardMatch => ({
-  id: matchId, tour, round, bestOf, startsAt, a, b, chanceA: chance[surface], why: take.line.text, rankA: a.rank, rankB: b.rank,
+  id: matchId, tour, round, bestOf, startsAt, a, b, chanceA: chance[surface], why: named(take.line.text), rankA: a.rank, rankB: b.rank,
   winsA: meetings.filter((x) => x.winner === "a").length, winsB: meetings.filter((x) => x.winner === "b").length,
 });
 

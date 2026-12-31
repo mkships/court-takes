@@ -10,6 +10,7 @@ import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { SavedTakes } from "@/components/SavedTakes";
 import type { Sentence } from "@/lib/preview/check";
 import { chanceHere, favourite, isFresh, onSurface, type MatchStats, type PreviewPlayer } from "@/lib/preview/facts";
+import { named } from "@/lib/preview/line";
 import { loadPreview } from "@/lib/preview/load";
 import type { Side, Surface } from "@/lib/types";
 import { SubHeader } from "@/components/SubHeader";
@@ -62,7 +63,7 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
             {p.match.real && <Suspense><SavedTakes matchIds={[p.match.id]} /></Suspense>}
 
             <section aria-labelledby="take">
-              <h2 id="take">Model’s Take</h2>
+              <h2 id="take">{p.source === "ai" ? "CourtTake AI" : "CourtTake"}</h2>
               <div className={styles.cases}>
                 {SIDES.map((s) => (
                   <Case key={s} player={m[s]} linked={current} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
@@ -111,7 +112,7 @@ function Case({ player, linked, hotTake, sentences }: { player: PreviewPlayer; l
       <h3><PlayerPhoto player={player} size={40} /> <span>The case for {linked ? <Link href={`/player/${player.id}`} prefetch={false}>{player.short}</Link> : player.short}</span></h3>
       {sentences.length === 0 && <p>Nothing in the stats favours {player.short} here.{hotTake && " That is what makes it a Hot Take."}</p>}
       {sentences.map((s) => (
-        <p key={s.text}>{withNumbers(s.text)}</p>
+        <p key={s.text}>{withNumbers(named(s.text))}</p>
       ))}
     </div>
   );
@@ -191,7 +192,7 @@ function SideBySide({ m }: { m: MatchStats }) {
       <h2>Side by side</h2>
       <p className={styles.names} aria-hidden="true"><span>{m.a.short}</span><span>{m.b.short}</span></p>
       <Compare a={m.a.short} b={m.b.short} rows={rows} />
-      <p className={styles.note}>Serve and return are on {onSurface(m.surface)} over the last 52 weeks.{few.map((s) => ` ${m[s].short} has only ${m[s].serve!.matches} matches there, so the model’s reasons leave those numbers out.`)}</p>
+      <p className={styles.note}>Serve and return are on {onSurface(m.surface)} over the last 52 weeks.{few.map((s) => ` ${m[s].short} has only ${m[s].serve!.matches} matches there, so CourtTake’s reasons leave those numbers out.`)}</p>
 
       <h2 className={styles.formTitle}>{isFresh(m) ? "Recent form" : "Last results we have"}</h2>
       {SIDES.map((s) => m[s].recent && (
@@ -222,7 +223,7 @@ function FanTakes({ m, fansA }: { m: MatchStats; fansA: number }) {
       <h2>Fan Takes</h2>
       <p>
         <b className={styles.share}>{share}%</b>
-        of fans say {m[s].short}. {s === fav ? `The model agrees, at ${chanceHere(m, s)}%.` : `The model gives ${m[fav].short} ${chanceHere(m, fav)}%.`}
+        of fans say {m[s].short}. {s === fav ? `CourtTake agrees, at ${chanceHere(m, s)}%.` : `CourtTake gives ${m[fav].short} ${chanceHere(m, fav)}%.`}
       </p>
     </section>
   );

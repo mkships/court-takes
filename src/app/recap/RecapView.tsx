@@ -59,9 +59,9 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
           </p>
         </header>
         <ScorePanel
-          label="My Takes against the Model’s Take"
+          label="My Takes against CourtTake"
           left={{ label: "My Takes", figure: mine ? String(mine.right) : "–", detail: mine ? points(mine.points) : "No picks this day", mine: !!mine }}
-          right={{ label: "Model’s Take", figure: String(model.right), detail: points(model.points) }}
+          right={{ label: "CourtTake", figure: String(model.right), detail: points(model.points) }}
           leftAhead={!!mine && mine.right > model.right}
           line={verdict(summary)}
           detail={detail(summary, total, average)}
@@ -108,7 +108,7 @@ function UpsetOfTheDay({ day, upset: { match, winner, chance }, fans, picks }: {
       <div className={styles.story}>
         <div>
           <h3>
-            The model gave {won.short} {chance}%. {won.short} beat {lost.short} anyway.
+            CourtTake gave {won.short} {chance}%. {won.short} beat {lost.short} anyway.
           </h3>
           {(share !== null || yours) && (
             <p className={styles.sub}>
@@ -117,7 +117,7 @@ function UpsetOfTheDay({ day, upset: { match, winner, chance }, fans, picks }: {
             </p>
           )}
         </div>
-        <ShareButton path={sharePath(day, UPSET)} title={`${won.short} beat ${lost.short}. The model said ${chance}%`} className={button.quiet}>
+        <ShareButton path={sharePath(day, UPSET)} title={`${won.short} beat ${lost.short}. CourtTake said ${chance}%`} className={button.quiet}>
           Share the upset
         </ShareButton>
       </div>
@@ -162,7 +162,7 @@ function Row({ m, picks, fans, hasPicks }: { m: DayMatch; picks: Picks; fans: Fa
       </div>
       <div className={styles.takes}>
         {hasPicks && <TakeLine name={pick ? m[pick].short : "No pick"} detail={pick && isHotTake(m, pick) ? "My Hot Take" : "My Take"} hot={!!pick && isHotTake(m, pick)} settled={mine || undefined} mine={!!pick} />}
-        <TakeLine name={m[favourite].short} detail={`Model’s Take, ${chanceOf(m, favourite)}%`} settled={model} />
+        <TakeLine name={m[favourite].short} detail={`CourtTake, ${chanceOf(m, favourite)}%`} settled={model} />
       </div>
       <Note m={m} fans={fans} />
     </li>
@@ -269,7 +269,7 @@ function Week({ week, days, picks }: { week: string[]; days: EightDay[]; picks: 
         </thead>
         <tbody>
           {played && line("Me", "mine", "model")}
-          {line("Model", "model", "mine")}
+          {line("CourtTake", "model", "mine")}
         </tbody>
       </table>
       <p>

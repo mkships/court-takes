@@ -19,7 +19,7 @@ export async function loadBoard(): Promise<Board> {
   const b = alias(players, "b");
   const [rows, [scores]] = await Promise.all([
     db()
-      .select({ m: matches, t: tournaments, a, b, p: predictions, line: sql<string | null>`${matchPreviews.take}->'line'->>'text'` })
+      .select({ m: matches, t: tournaments, a, b, p: predictions, line: sql<string | null>`${matchPreviews.take}->'line'->>'text'`, source: matchPreviews.source })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
@@ -43,7 +43,7 @@ export async function loadBoard(): Promise<Board> {
   return {
     updatedAt: scores?.at?.toISOString() ?? null,
     rows: rows.map(
-      ({ m, t, a, b, p, line }): BoardRow => ({
+      ({ m, t, a, b, p, line, source }): BoardRow => ({
         id: m.id,
         tour: t.tour,
         event: { id: t.id, name: t.name, country: t.country ?? undefined, level: t.level, surface: t.surface },
@@ -56,6 +56,7 @@ export async function loadBoard(): Promise<Board> {
         b: { id: b.id, name: b.name, short: b.short, country: b.country ?? undefined, seed: m.seedB ?? undefined },
         chanceA: p?.chanceA ?? null,
         why: reasonOf(line, p?.why),
+        ai: source === "ai",
         preview: line !== null,
       }),
     ),

@@ -47,13 +47,13 @@ describe("a day's summary", () => {
   it("never names a winner that the points would contradict", () => {
     const totals = (mine: [number, number], model: [number, number]) => ({ ...summarise(day(favourite), {}), mine: { right: mine[0], of: 8, points: mine[1] }, model: { right: model[0], of: 8, points: model[1] } });
     expect(verdict(totals([5, 419], [5, 400]))).toBe("Level on right picks, and 19 points ahead.");
-    expect(verdict(totals([6, 390], [5, 480]))).toBe("You got one more right than the model.");
-    expect(verdict(totals([3, 283], [6, 492]))).toBe("The model got three more right than you.");
+    expect(verdict(totals([6, 390], [5, 480]))).toBe("You got one more right than CourtTake.");
+    expect(verdict(totals([3, 283], [6, 492]))).toBe("CourtTake got three more right than you.");
   });
   it("speaks for the model when there are no picks", () => {
     const s = summarise(day(upset, favourite), {});
     expect(s.mine).toBeNull();
-    expect(verdict(s)).toBe("The model got 1 of 2.");
+    expect(verdict(s)).toBe("CourtTake got 1 of 2.");
   });
   it("finds the biggest upset, and never a walkover", () => {
     expect(upsetOf([favourite, upset, walkover])).toMatchObject({ winner: "b", chance: 16 });

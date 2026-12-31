@@ -8,7 +8,7 @@ import styles from "./record.module.css";
 
 const TABS = [
   { value: "mine", label: "My Takes" },
-  { value: "model", label: "Model’s Take" },
+  { value: "model", label: "CourtTake" },
 ] as const;
 
 export type RecordTab = (typeof TABS)[number]["value"];

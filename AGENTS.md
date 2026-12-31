@@ -16,7 +16,8 @@ Read this before you change anything. Add to it when a decision changes.
 | Daily Eight | The day's eight matches, the same for every fan: four ATP and four WTA |
 | My Takes | The fan's own picks |
 | Fan Takes | How fans split on a match |
-| Model's Take | The model's prediction |
+| CourtTake | The model's prediction. It was called Model's Take until MK chose the brand for it |
+| CourtTake AI | A text that AI wrote. Never a win chance, because those come from our ratings |
 | Hot Takes | Picks against the favourite |
 | What If | The simulator |
 | Track Record | Past predictions, the fan's and the model's |
@@ -30,7 +31,7 @@ Buttons and instructions can use plain words such as "pick".
 - The model's prediction is written once and never changed. Picks lock at the earliest time a match could start.
 - A streak counts days with picks, not right picks. Days with no matches do not break it.
 - Anyone can pick without an account.
-- The leaderboard counts the Daily Eight only, by week or by slam. The Model's Take is shown without a rank.
+- The leaderboard counts the Daily Eight only, by week or by slam. CourtTake is shown without a rank.
 - Other fans see a fan name, never a real name or an email.
 - A 50-50 match has no favourite, so neither side is a Hot Take.
 - A practice day replays a past round. Its picks stay in the browser and never count for points, streaks or the leaderboard.
@@ -47,6 +48,7 @@ Buttons and instructions can use plain words such as "pick".
 ## Match previews
 
 - The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
+- The AI, the facts and the check all say "the model". `named` turns that into CourtTake where a page shows it.
 - Loosen the check only with a test for the sentence it wrongly refused.
 - `writeUpcoming` in `src/lib/preview/upcoming.ts` runs every hour and is the only code that writes `match_previews`. It covers matches that start within 30 hours and have a prediction, the Daily Eight first, and uses the prediction's own chance.
 - A preview is written once per match and stored with its stats. Plain text that cost nothing, because there was no key, no money or no API, is replaced when AI is available again. The one other exception is a new ranking list before the match: every hour `writeUpcoming` puts the new rankings into the stored stats, and writes the text again only if it no longer passes `checkTake`. The cost of both versions is added up, and the limit still holds. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Sonnet 5.6 writes (MK's pick from `npm run previews:compare`), Claude Opus 5.6 steps in when Sonnet is down or declines, and plain text is used once the limit is reached. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
@@ -77,7 +79,7 @@ Buttons and instructions can use plain words such as "pick".
 - The photos are lower than on other pages. MK: "Images are not our forte as of now".
 - The whole ticket is in the court's colour with one chalk white printed on it. MK turned down a coloured band over cream paper. Hard is Australian Open blue, clay Roland Garros terracotta and grass Wimbledon green. The type is Besley.
 - There is an empty box for every set the match could have, so nothing moves when the score is printed. The winner of a set has the filled box.
-- The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. Elsewhere it is still the Model's Take.
+- The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. The rest of the site has followed.
 - Every line on the ticket says something about the match. MK called "Admits one argument" AI slop. "Simulated match, not a real result." stays, as fine print.
 - Under the result the ticket says how often that happens ("That happens 15 times in 100."), because people MK showed it to didn't believe a 56% favourite could win in three. MK: "this stat being in the ticket helps a lot". It is about this winner in this many sets, the same number as in "How often it ends like this".
 - `src/app/what-if/ticket/route.tsx` draws the share picture with next/og, so its colours are written out. Change them together with the `--ticket` colours in `globals.css`.
@@ -111,8 +113,8 @@ Buttons and instructions can use plain words such as "pick".
 ## Matches
 
 - **It is a plain list, and it stays one.** MK: "this is simple stuff like a tennistack feature. Just list matches in a clean, nice way". The title is the date and nothing more. MK called a line such as "4 matches, the first at 07:30" and a panel of highlights beside the date AI slop.
-- One block for each tournament (`Event`), one line for each match (`MatchLine`): time, players with their chances or score, then the model's reason. The columns are set once, on the block. The whole line opens the preview.
-- The reason has its own column in dark text under the label "Model's Take", because MK found it "not even given the importance". After a match the column has who the model had, with a tick or a cross.
+- One block for each tournament (`Event`), one line for each match (`MatchLine`): time, players with their chances or score, then CourtTake's reason. The columns are set once, on the block. The whole line opens the preview.
+- The reason has its own column in dark text because MK found it "not even given the importance". It is headed "CourtTake AI" as soon as AI wrote one of the reasons, since MK wants to say so, and the others then say "From our ratings". After a match the column has who CourtTake had, with a tick or a cross.
 - Say a thing once: a tour or round that every match shares stands in the heading, not on each line.
 - A tournament has the flag of the country it is played in, level with the top of its name, and the court icon stands beside "Hard", both as MK asked. `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
 - Players have a flag and no photo here, because half of them would be initials.

@@ -56,13 +56,13 @@ export function meetingLines(two: Two, meetings: Result[], chance: Record<Surfac
     if (ahead && picks.size === 1 && pick && pick !== ahead) {
       const low = Math.min(...all.map(({ a }) => (pick === "a" ? a : 100 - a)));
       lines.push({
-        claim: `History says ${name(ahead)}. The model says ${name(pick)}.`,
-        proof: `${name(ahead)} leads ${line(total, ahead)}, but the model gives ${name(pick)} at least ${low}% on every surface.`,
+        claim: `History says ${name(ahead)}. CourtTake says ${name(pick)}.`,
+        proof: `${name(ahead)} leads ${line(total, ahead)}, but CourtTake gives ${name(pick)} at least ${low}% on every surface.`,
       });
     } else if (picks.has("a") && picks.has("b")) {
       const best = [...all].sort((x, y) => y.a - x.a);
       const [first, last] = [best[0]!, best.at(-1)!];
-      lines.push({ claim: "The court picks the favourite.", proof: `The model gives ${name("a")} ${first.a}% on ${onCourts(first.s)} and ${name("b")} ${100 - last.a}% on ${onCourts(last.s)}.` });
+      lines.push({ claim: "The court picks the favourite.", proof: `CourtTake gives ${name("a")} ${first.a}% on ${onCourts(first.s)} and ${name("b")} ${100 - last.a}% on ${onCourts(last.s)}.` });
     }
   }
 

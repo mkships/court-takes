@@ -25,10 +25,15 @@ const STATUS: Partial<Record<BoardRow["status"], string>> = {
 export const clock = (at: string, timeZone: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(at));
 
+/** Shows a reason that AI wrote. Once a match is over the result stands there instead. */
+export const byAi = (row: BoardRow) => !!row.ai && !!row.why && !isDone(row);
+
 interface Props {
   row: BoardRow;
   timeZone: string;
   now: string;
+  /** The column above is headed "CourtTake AI", so a reason that isn't from AI says where it comes from. */
+  mixed?: boolean;
   /** Leave out what the heading above the list already says. */
   showTour?: boolean;
   showRound?: boolean;
@@ -36,7 +41,7 @@ interface Props {
 }
 
 /** One match in a list: when, who with the chance or the score, and the model's reason. The whole line opens the preview. */
-export function MatchLine({ row, timeZone, now, showTour, showRound, showEvent }: Props) {
+export function MatchLine({ row, timeZone, now, mixed, showTour, showRound, showEvent }: Props) {
   const done = isDone(row);
   const live = row.status === "in_progress" || (row.status === "scheduled" && row.startsAt !== null && row.startsAt <= now);
   return (
@@ -52,7 +57,13 @@ export function MatchLine({ row, timeZone, now, showTour, showRound, showEvent }
         <Player row={row} side="b" done={done} />
       </div>
       <div className={styles.take}>
-        {done ? <Verdict row={row} /> : row.why && <p>{row.why}</p>}
+        {done ? <Verdict row={row} /> : row.why && (
+          <>
+            <span className={styles.source}>{byAi(row) ? "CourtTake AI" : "CourtTake"}</span>
+            <p>{row.why}</p>
+            {mixed && !byAi(row) && <span className={styles.plain}>From our ratings</span>}
+          </>
+        )}
         {live && (
           <a href={OFFICIAL[row.tour]} target="_blank" rel="noreferrer">
             Official live scores
@@ -77,7 +88,7 @@ function Verdict({ row }: { row: BoardRow }) {
   return (
     <p className={styles.verdict}>
       {right !== undefined && <Mark result={right ? "right" : "wrong"} size={20} />}
-      {row[side].short} {chanceOf(match, side)}%
+      CourtTake had {row[side].short} at {chanceOf(match, side)}%
     </p>
   );
 }

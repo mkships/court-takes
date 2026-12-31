@@ -66,7 +66,7 @@ function reason(m: ArchiveMatch, past: ArchiveMatch[], a: MatchPlayer, b: MatchP
     if (!l) add("meetings", w >= 3 ? 9 : 7, `${ahead.short} has won ${w === 2 ? "both" : `all ${word(w)}`} of their meetings${ahead === dog ? `, but ${fav.short} has the better rating` : ""}.`);
     else if (w - l >= 2) add("meetings", 7, `${ahead.short} leads ${behind.short} ${w}–${l} in their meetings.`);
     else add("meetings", 4, w === l ? `Their meetings stand at ${w}–${l}.` : `${ahead.short} has a narrow ${w}–${l} lead in their meetings.`);
-  } else if (meetings.length === 1 && dogWins) add("upset", 5, `${dog.short} won their only meeting. The model still prefers ${fav.short}.`);
+  } else if (meetings.length === 1 && dogWins) add("upset", 5, `${dog.short} won their only meeting. CourtTake still prefers ${fav.short}.`);
   else if (meetings.length === 1) add("met", 3, `${fav.short} won their only meeting.`);
 
   if (favRank && dogRank && favRank > dogRank + 2) add("ranking", 7, `${fav.short} is ranked ${favRank} to ${dog.short}’s ${dogRank}, ${chance <= 51 ? "yet their ratings are level" : "but has the better rating"}.`);

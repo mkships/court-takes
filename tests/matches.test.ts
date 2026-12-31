@@ -288,7 +288,7 @@ describe("the model after a match", () => {
 describe("the line under a match", () => {
   it("uses the prediction's reason when the preview only repeats the chances", () => {
     expect(reasonOf("The model leans Kym.", "Kym rates higher.")).toBe("Kym rates higher.");
-    expect(reasonOf("The model leans Kym.", null)).toBe("The model leans Kym.");
+    expect(reasonOf("The model leans Kym.", null)).toBe("CourtTake leans Kym.");
     expect(reasonOf("Kym serves better.", "Kym rates higher.")).toBe("Kym serves better.");
     expect(reasonOf(null, undefined)).toBeNull();
   });

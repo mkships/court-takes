@@ -108,6 +108,18 @@
   gap: 8px;
 }
 
+/* On a phone the reasons have no column of their own, so each says whose it is. */
+.source {
+  display: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.plain {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* Above the link that covers the line. */
 .take a {
   position: relative;
@@ -163,8 +175,19 @@
     margin-top: 4px;
   }
 
-  .take p {
+  .take {
     margin-top: 6px;
+  }
+
+  .take p {
     font-size: 16px;
+  }
+
+  .source {
+    display: block;
+  }
+
+  .plain {
+    display: none;
   }
 }
