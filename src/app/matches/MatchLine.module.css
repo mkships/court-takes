@@ -36,7 +36,7 @@
 .player {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 32px;
   font-size: 17px;
   line-height: 1.25;
@@ -45,6 +45,7 @@
 
 .name {
   flex: 1;
+  padding-left: 4px;
   min-width: 0;
 }
 
@@ -66,6 +67,30 @@
 
 .player[data-strong] .chance {
   color: var(--ink);
+}
+
+.number {
+  width: 52px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 450;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.players[data-numbers] .chance {
+  width: 52px;
+  text-align: right;
+}
+
+/* Said aloud everywhere, seen only on a phone. */
+.words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .sets {
@@ -100,6 +125,14 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   text-wrap: pretty;
+}
+
+.take .more {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 450;
+  letter-spacing: 0;
 }
 
 .take .verdict {
@@ -150,7 +183,7 @@
   outline-offset: -2px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1040px) {
   .line {
     grid-template-columns: minmax(0, 1fr) auto;
     padding-block: 14px;
@@ -183,11 +216,43 @@
     font-size: 16px;
   }
 
+  .take .more {
+    font-size: 15px;
+  }
+
   .source {
     display: block;
   }
 
   .plain {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .number {
+    display: none;
+  }
+
+  .player:has(.words) {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: 3px;
+  }
+
+  .words {
+    position: static;
+    display: flex;
+    order: 1;
+    gap: 14px;
+    width: 100%;
+    height: auto;
+    padding-left: 36px;
+    clip-path: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 450;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
   }
 }

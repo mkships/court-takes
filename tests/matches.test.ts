@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { boardFor, untimed, type BoardRow } from "@/lib/matches/board";
+import { boardFor, numbersOf, untimed, type BoardRow } from "@/lib/matches/board";
 import { findPlayer, nameKey, type Known } from "@/lib/matches/names";
 import { merge, parseLive, parseMatch, parseResult, parseScheduled, parseSets } from "@/lib/matches/parse";
 import { planCalls } from "@/lib/matches/plan";
 import { syncMatches, type MatchStore } from "@/lib/matches/sync";
-import { reasonOf } from "@/lib/preview/line";
+import { moreOf, reasonOf } from "@/lib/preview/line";
 import { modelWasRight } from "@/lib/matches/verdict";
 import type { FetchedMatch as Match } from "@/lib/matches/types";
 
@@ -165,11 +165,32 @@ describe("asking for one match", () => {
   });
 });
 
+describe("more from CourtTake AI", () => {
+  const says = (text: string, ...facts: string[]) => ({ text, facts });
+  it("gives each player a point, new facts first, and skips what the columns say", () => {
+    expect(moreOf({
+      line: says("Putintseva returns better.", "return"),
+      favourite: [says("Return.", "return"), says("The model likes the serve.", "serve"), says("Form.", "form")],
+      underdog: [says("Rank.", "rank_a", "rank_b"), says("Last meeting.", "last_meeting")],
+    })).toEqual(["CourtTake likes the serve.", "Last meeting."]);
+    expect(moreOf({ line: says("Level.", "h2h"), favourite: [says("Level at 4–4.", "h2h")], underdog: [] })).toEqual([]);
+  });
+});
+
 describe("board", () => {
   const row = (over: Partial<BoardRow> = {}): BoardRow => ({
     id: "1", tour: "ATP", event: { id: "e1", name: "Brisbane", level: "tour", surface: "hard" }, round: "Round 1",
     startsAt: "2026-12-31T20:00:00Z", status: "scheduled", winner: null, sets: [], chanceA: null, why: null, preview: false,
     a: { id: "atp-1", name: "A", short: "A" }, b: { id: "atp-2", name: "B", short: "B" }, ...over,
+  });
+  it("takes a player's ranking, wins against the other and last ten from the preview's stats", () => {
+    const met = (winner: "a" | "b") => ({ year: 2026, event: "Rome", surface: "clay" as const, winner, score: "6–3 6–2" });
+    const stats = {
+      a: { id: "atp-1", name: "A", short: "A", rank: 7, recent: [true, true, false] },
+      b: { id: "atp-2", name: "B", short: "B" },
+      meetings: [met("a"), met("b"), met("a")],
+    };
+    expect(numbersOf(stats)).toEqual({ a: { rank: 7, h2h: 2, form: "2–1" }, b: { rank: undefined, h2h: 1, form: undefined } });
   });
   it("puts a match on the fan's own day", () => {
     expect(boardFor([row()], { day: "2027-01-01", timeZone: "Asia/Kolkata" })).toHaveLength(1);

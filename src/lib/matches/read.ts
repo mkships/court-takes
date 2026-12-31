@@ -4,8 +4,8 @@ import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { matches, matchFetches, matchPreviews, players, predictions, tournaments } from "@/db/schema";
-import { reasonOf } from "@/lib/preview/line";
-import type { Board, BoardRow } from "./board";
+import { moreOf, reasonOf } from "@/lib/preview/line";
+import { numbersOf, type Board, type BoardRow } from "./board";
 
 export const MATCHES_TAG = "matches";
 
@@ -19,7 +19,7 @@ export async function loadBoard(): Promise<Board> {
   const b = alias(players, "b");
   const [rows, [scores]] = await Promise.all([
     db()
-      .select({ m: matches, t: tournaments, a, b, p: predictions, line: sql<string | null>`${matchPreviews.take}->'line'->>'text'`, source: matchPreviews.source })
+      .select({ m: matches, t: tournaments, a, b, p: predictions, take: matchPreviews.take, source: matchPreviews.source, stats: matchPreviews.stats })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
@@ -43,7 +43,7 @@ export async function loadBoard(): Promise<Board> {
   return {
     updatedAt: scores?.at?.toISOString() ?? null,
     rows: rows.map(
-      ({ m, t, a, b, p, line, source }): BoardRow => ({
+      ({ m, t, a, b, p, take, source, stats }): BoardRow => ({
         id: m.id,
         tour: t.tour,
         event: { id: t.id, name: t.name, country: t.country ?? undefined, level: t.level, surface: t.surface },
@@ -55,9 +55,11 @@ export async function loadBoard(): Promise<Board> {
         a: { id: a.id, name: a.name, short: a.short, country: a.country ?? undefined, seed: m.seedA ?? undefined },
         b: { id: b.id, name: b.name, short: b.short, country: b.country ?? undefined, seed: m.seedB ?? undefined },
         chanceA: p?.chanceA ?? null,
-        why: reasonOf(line, p?.why),
+        why: reasonOf(take?.line.text, p?.why),
         ai: source === "ai",
-        preview: line !== null,
+        more: take && source === "ai" ? moreOf(take) : undefined,
+        preview: take !== null,
+        numbers: stats ? numbersOf(stats) : undefined,
       }),
     ),
   };

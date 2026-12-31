@@ -1,7 +1,9 @@
+import previews from "@/data/practice-previews.json";
 import round from "@/data/practice-round.json";
 import practiceDay from "@/data/practice-day.json";
 import type { SetScore } from "@/db/schema";
-import { shiftDay, type Board, type BoardRow } from "../matches/board";
+import type { MatchStats } from "@/lib/preview/facts";
+import { numbersOf, shiftDay, type Board, type BoardRow } from "../matches/board";
 import type { Status } from "../matches/types";
 import type { BoardMatch, MatchPlayer, Side, Surface, Tour } from "../types";
 
@@ -30,10 +32,12 @@ export function practiceBoard(at: Date): { board: Board; now: string } {
   const before = (round as unknown as (PracticeRow & { a: MatchPlayer; b: MatchPlayer })[]).map(
     (m, i, all): BoardRow => ({ ...base, ...m, round: "Round 2", startsAt: time(shiftDay(today, -1), i % (all.length / 2), all.length / 2) }),
   );
+  const stats = new Map((previews as unknown as { stats: MatchStats }[]).map((p) => [p.stats.matchId, p.stats]));
   const next = (practiceDay.matches as unknown as BoardMatch[]).map(
     (m, i, all): BoardRow => ({
       ...base, id: m.id, tour: m.tour, round: m.round, a: m.a, b: m.b, chanceA: m.chanceA, why: m.why, preview: true,
       startsAt: time(today, i, all.length), status: "scheduled", winner: null, sets: [],
+      numbers: stats.has(m.id) ? numbersOf(stats.get(m.id)!) : undefined,
     }),
   );
   return { board: { rows: [...before, ...next], updatedAt: null }, now: `${today}T04:30:00.000Z` };

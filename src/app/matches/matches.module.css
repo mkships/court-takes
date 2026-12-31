@@ -13,8 +13,8 @@
 }
 
 .event {
-  --columns: 84px minmax(0, 400px) minmax(0, 1fr) 20px;
-  --gap: 32px;
+  --columns: 68px minmax(0, 470px) minmax(0, 1fr) 20px;
+  --gap: 28px;
   --side: 20px;
   margin-top: 24px;
   overflow: hidden;
@@ -22,19 +22,19 @@
   border-radius: var(--round);
 }
 
-/* The label lines up with the reasons under it. */
+/* The labels line up with the columns under them. */
 .head {
   display: grid;
   grid-template-columns: var(--columns);
   align-items: end;
-  gap: 0 var(--gap);
-  padding: 16px var(--side) 12px;
+  gap: 10px var(--gap);
+  padding: 16px var(--side) 10px;
   background: var(--soft);
 }
 
 .title {
   display: flex;
-  grid-column: 1 / 3;
+  grid-column: 1 / -1;
   align-items: flex-start;
   gap: 14px;
 }
@@ -70,9 +70,26 @@
   text-underline-offset: 3px;
 }
 
-.label {
+.label,
+.numbers {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
+}
+
+.label {
+  grid-column: 3;
+}
+
+.numbers {
+  display: flex;
+  grid-column: 2;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.numbers span {
+  width: 52px;
+  text-align: right;
 }
 
 .unset {
@@ -122,20 +139,26 @@
   line-height: 32px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1040px) {
   .event {
     --side: 16px;
   }
 
   .head {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .title {
-    grid-column: 1 / -1;
+  .numbers {
+    grid-column: 1;
   }
 
   .label {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .numbers {
     display: none;
   }
 }
