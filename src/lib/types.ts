@@ -7,7 +7,7 @@ export type BestOf = 3 | 5;
 export type Side = "a" | "b";
 
 export interface MatchPlayer {
-  /** Our own id: tour and Sackmann number, such as `wta-216347`. */
+  /** Our own id: tour and Sackmann number, such as `wta-216347`, or `atp-tml-D0Q0` for someone not in his list. */
   id: string;
   /** Full name with accents, such as "Iga Świątek". */
   name: string;

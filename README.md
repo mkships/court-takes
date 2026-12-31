@@ -15,9 +15,24 @@ Open http://localhost:3000. Pages that need no data work without a database. For
 | --- | --- |
 | `npm test` | Runs the tests in `tests/` |
 | `npm run lint` and `npm run typecheck` | Check the code |
-| `npm run ratings -- <archive folder>` | Calculates the ratings again from a copy of the [match archive](https://github.com/Aneeshers/tennis-sackmann-archive) |
+| `npm run ratings -- <archive folder> <TennisMyLife folder>` | Calculates the ratings again. See below |
 | `npm run db:load` | Puts the players and ratings in the database |
 | `npm run db:generate` | Writes a migration after a change to `src/db/schema.ts` |
+
+## Update the ratings
+
+The ratings need a copy of the [match archive](https://github.com/Aneeshers/tennis-sackmann-archive), which ends with the 2026 French Open, and the results since then from [TennisMyLife](https://stats.tennismylife.org/tennis-match-database). Git ignores `data/`, so keep both there. Download last year's results too, because they help to match the players in the two sources.
+
+```bash
+git clone --depth 1 https://github.com/Aneeshers/tennis-sackmann-archive data/archive
+for file in 2025 2025_wta 2026 2026_wta; do
+  curl -sSf --create-dirs -o "data/tennismylife/$file.csv" "https://stats.tennismylife.org/data/$file.csv"
+done
+npm run ratings -- data/archive data/tennismylife
+npm run db:load
+```
+
+The script prints how often the favourite won against what the model expected, and any player it could not find in the archive.
 
 ## Where things are
 
@@ -38,4 +53,4 @@ The product decisions and the design rules are in [AGENTS.md](AGENTS.md).
 
 ## Data
 
-Ratings are calculated from the tennis datasets compiled by Jeff Sackmann, which are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The source files are not in this repository.
+Ratings are calculated from the tennis datasets compiled by Jeff Sackmann, which are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Results since the 2026 French Open come from [TennisMyLife](https://stats.tennismylife.org/tennis-match-database), which allows personal, educational and non-commercial research use. The source files are not in this repository.
