@@ -1,7 +1,11 @@
+.rows {
+  padding: 3px 4px;
+}
+
 .pick {
   display: block;
   width: 100%;
-  padding: 0 14px 0 12px;
+  padding: 0 10px 0 8px;
   border: 0;
   border-radius: var(--round-small);
   background: none;
@@ -9,7 +13,7 @@
 }
 
 .pick + .pick {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .pick:disabled {
@@ -27,55 +31,5 @@
 @media (hover: hover) {
   .pick:hover:enabled:not([aria-pressed="true"]) {
     background: var(--soft);
-  }
-}
-
-.columns {
-  display: none;
-}
-
-/* Narrow columns with short headings, in a card half a page wide. PlayerRow has the same widths. */
-@container (min-width: 500px) {
-  .columns {
-    display: flex;
-    justify-content: flex-end;
-    padding-right: 14px;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 24px;
-    text-align: right;
-  }
-
-  .columns span {
-    width: 48px;
-  }
-
-  .columns i {
-    font-style: normal;
-  }
-
-  .columns b {
-    display: none;
-    font-weight: 400;
-  }
-
-  /* The gap in PlayerRow, and the width of its chance. */
-  .columns span:last-child {
-    width: 72px;
-    margin-left: 14px;
-  }
-}
-
-@container (min-width: 540px) {
-  .columns span:not(:last-child) {
-    width: 92px;
-  }
-
-  .columns i {
-    display: none;
-  }
-
-  .columns b {
-    display: inline;
   }
 }

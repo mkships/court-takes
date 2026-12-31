@@ -16,9 +16,9 @@ export function FeaturedMatch({ match, surface, title, state, preview }: { match
   return (
     <section aria-label={title}>
       <h2 className={styles.title}>{title}</h2>
-      <MatchCard match={match} state={state} preview={preview} stacked>
+      <MatchCard match={match} state={state} preview={preview}>
         <Court match={match} surface={surface} state={state} />
-        <TakePanel match={match} state={state} wide hint="Tap a side of the court to pick" />
+        <TakePanel match={match} state={state} wide />
         {rows.length > 0 && (
           <div className={styles.numbers}>
             <Compare a={a.short} b={b.short} rows={rows} />

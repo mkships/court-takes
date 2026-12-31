@@ -55,100 +55,56 @@
   text-underline-offset: 3px;
 }
 
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+/* Eight of these fit on a laptop's screen. */
+.card[data-compact] .strip {
+  gap: 0 12px;
+  min-height: 25px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 
-/* The players keep their place when the words beside them are longer. */
-/* A container, so the rows can show their numbers in columns when there is room. */
-.body > :first-child {
-  container-type: inline-size;
-  align-self: center;
-  padding: 10px;
+.card[data-compact] .strip a {
+  line-height: 25px;
 }
 
-.body > :nth-child(2) {
-  border-left: 1px solid var(--line);
+.card[data-compact] .place {
+  flex: 1;
+  gap: 6px;
 }
 
-.card[data-stacked] .body {
-  display: block;
-}
-
-.card[data-stacked] .body > :first-child {
-  padding: 0;
-}
-
-.card[data-stacked] .body > :nth-child(2) {
-  border: 0;
-}
-
-/* Half a page wide: the take goes under the players, and everything starts below the ring. */
-@media (min-width: 961px) {
-  .card:not([data-stacked]) .strip {
-    flex-wrap: wrap;
-    padding: 0 24px 0 22px;
-  }
-
-  .card:not([data-stacked]) .kind {
-    line-height: 44px;
-  }
-
-  /* The tournament and the time get a line of their own, as on a phone. */
-  .card:not([data-stacked]) .place {
-    order: 1;
-    width: 100%;
-    margin-top: -8px;
-    padding-bottom: 11px;
-  }
-
-  .card:not([data-stacked]) .place b {
-    margin-left: auto;
-  }
-
-  .body {
-    display: block;
-  }
-
-  .card:not([data-stacked]) .body > :nth-child(2) {
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
+.card[data-compact] .place b {
+  margin-left: auto;
 }
 
 @media (max-width: 720px) {
-  .strip {
+  .card:not([data-compact]) .strip {
     flex-wrap: wrap;
     justify-content: space-between;
     padding: 0 16px;
   }
 
-  .kind {
+  .card:not([data-compact]) .kind {
     line-height: 44px;
   }
 
-  .place {
+  .card:not([data-compact]) .place {
     order: 1;
     width: 100%;
     margin-top: -8px;
     padding-bottom: 11px;
   }
 
-  .place b {
+  .card:not([data-compact]) .place b {
     margin-left: auto;
   }
 
-  .body {
-    display: block;
+  .card[data-compact] .strip {
+    min-height: 40px;
   }
 
-  .body > :first-child {
-    padding: 8px 6px;
-  }
-
-  .body > :nth-child(2) {
-    border: 0;
-    border-top: 1px solid var(--line);
+  /* As tall as a thumb needs, without a taller strip. */
+  .card[data-compact] .strip a {
+    margin-block: -2px;
+    line-height: 44px;
   }
 }

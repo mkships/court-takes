@@ -23,16 +23,18 @@ interface Props {
   /** The fan picked this player. */
   mine?: boolean;
   lost?: boolean;
-  /** Numbers about this player. In columns where there is room, and in the small line under the name where there isn't. */
+  /** Numbers about this player, in the small line under the name. */
   stats?: PlayerStat[];
+  /** Lower, for a day's eight on one screen. */
+  tight?: boolean;
 }
 
 /** One player in a match: face, name, a small detail and a number. Two of these, one above the other, make a match. */
-export function PlayerRow({ player, mark, value, strong, mine, lost, stats }: Props) {
+export function PlayerRow({ player, mark, value, strong, mine, lost, stats, tight }: Props) {
   return (
-    <span className={styles.row} data-mine={mine || undefined} data-lost={lost || undefined}>
+    <span className={styles.row} data-mine={mine || undefined} data-lost={lost || undefined} data-tight={tight || undefined}>
       {mark}
-      <PlayerPhoto player={player} />
+      <PlayerPhoto player={player} className={tight ? styles.face : undefined} />
       <span className={styles.who} data-stats={!!stats?.length || undefined}>
         <span className={styles.name}>
           <Flag country={player.country} />

@@ -76,3 +76,27 @@
     background: var(--soft);
   }
 }
+
+.ask[data-short] {
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.ask[data-short] .open {
+  height: 22px;
+  font-weight: 550;
+}
+
+.ask[data-short] .list {
+  right: -8px;
+  left: auto;
+  max-width: none;
+}
+
+@media (max-width: 720px) {
+  /* The room for a thumb reaches over the lines around it. */
+  .ask[data-short] .open {
+    height: 44px;
+    margin-block: -6px;
+  }
+}

@@ -59,7 +59,7 @@
   }
 }
 
-/* With numbers: the seed and the numbers share the small line, and the flag stands for the country. */
+/* The seed and the numbers share the small line, and the flag stands for the country. */
 .who[data-stats] {
   display: flex;
   flex-wrap: wrap;
@@ -99,49 +99,55 @@
   clip-path: inset(50%);
 }
 
-/* The headings above the columns are in PickRow, with the same widths. */
-@container (min-width: 500px) {
-  .who[data-stats] {
-    display: grid;
-    grid-template: "name stats" "detail stats" / minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0 12px;
-  }
-
-  .who[data-stats] .name {
-    grid-area: name;
-    width: auto;
-  }
-
-  .who[data-stats] .stats {
-    grid-area: stats;
-    gap: 0;
-    font-size: 16px;
-    text-align: right;
-  }
-
-  .stats > span {
-    width: 48px;
-  }
-
-  .stats i {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
-  .who[data-stats] + .value {
-    width: 72px;
-    text-align: right;
-  }
-
-  .country {
-    position: static;
-    clip-path: none;
-  }
+.row[data-tight] {
+  gap: 10px;
+  min-height: 36px;
 }
 
-@container (min-width: 540px) {
-  .stats > span {
-    width: 92px;
+.row[data-tight] .face {
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
+}
+
+.row[data-tight] .name {
+  font-size: 15px;
+  line-height: 18px;
+}
+
+.row[data-tight] .detail,
+.row[data-tight] .stats {
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.row[data-tight] .who {
+  padding-block: 1px;
+}
+
+.row[data-tight] .value {
+  font-size: 17px;
+}
+
+@media (max-width: 720px) {
+  .row[data-tight] {
+    min-height: 52px;
+  }
+
+  .row[data-tight] .face {
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
+
+  .row[data-tight] .name {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .row[data-tight] .detail,
+  .row[data-tight] .stats {
+    font-size: 13px;
+    line-height: 17px;
   }
 }

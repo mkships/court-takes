@@ -18,8 +18,8 @@ export interface TakeCall {
 export function takeCall(match: BoardMatch, pick: Side | undefined, state: MatchState): TakeCall {
   if (!pick) {
     if (state !== "open") return { icon: "closed", title: state === "over" ? "No pick" : "Picks are closed", detail: "You didn’t pick this one" };
-    if (match.chanceA === 50) return { icon: "points", title: "100 points", detail: "Either way, if you’re right" };
-    return { icon: "points", title: `${worth(match, "a")} or ${points(worth(match, "b"))}`, detail: "If your pick is right" };
+    if (match.chanceA === 50) return { icon: "points", title: "100 points", detail: "either way, if you’re right" };
+    return { icon: "points", title: `${worth(match, "a")} or ${points(worth(match, "b"))}`, detail: "if your pick is right" };
   }
   const kind = match.chanceA === 50 ? ({ icon: "coinFlip", title: "Coin flip" } as const) : isHotTake(match, pick) ? ({ icon: "hotTake", title: "Hot Take" } as const) : ({ icon: "withModel", title: "With the model" } as const);
   if (state !== "over") return { ...kind, detail: `${points(worth(match, pick))} if right` };

@@ -71,6 +71,7 @@ Buttons and instructions can use plain words such as "pick".
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
 - `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card looks the same in Day and Night.
 - A card is a poster, not a piece of a page: MK found the white version "bland and like a screenshot". It lies on the corner of a court in the surface's colour, with a ball on the line, and the players are on a white sheet. No line passes behind words. This is the one place where a court colour fills the background.
+- The card never lies in a page: MK found that "weird". `ShareDialog` is a button that opens it in a pop-up, with Share link and Save image. It stands where the picks or the score are summed up: the bar under the Daily Eight, and the score panel of the recap.
 - Give the words above and below the sheet room: one title, then a number with its label under it. MK found them "too tightly maintained".
 - Cards use the site's icons through `CardIcon` in the same file, which draws `Icon.tsx` and fills in the colours: the flame before a Hot Take and the cup before a total. Not on every row's points, and MK's "no need to overdo it" counts here too.
 - A card travels without the footer, so one line of fine print points to the credits page. That is enough for photos under CC0, public domain or version 4.0 of the CC licences. Older versions ask for the photographer's name with every copy, so those players get initials on a card (`creditByLink`).
@@ -132,7 +133,8 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 - Archivo is the only typeface, at its normal width. The What If ticket is the one exception. Weight and size show what matters, not capitals or colour.
 - Names come first, and details are small and grey underneath.
 - Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
-- **A match to pick is one card** (`MatchCard`): what it is on top, the two players stacked, and right under them what the fan's take means (`TakePanel`). On a computer two cards stand side by side, because MK saw a full-width card waste its right half: `pairTours` puts one tour on each side, and what to do next takes the place an odd number leaves empty. Between 721 and 960px one card takes the width, with the take beside the players. The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card: the ranking and head-to-head wins of each player are in it too, in columns where there is room and in the small line under the name on a phone.
+- **All eight picks fit on one laptop screen** (1440 by 800), because MK found it bad UX to scroll between the cards, the meter and the points. Today has the eight small cards two by two (`pairTours` puts one tour on each side), `DayPanel` and "Worth arguing about" stay in view on the right, and the match of the day comes again on the court in the second fold. Both places show the same pick. On a phone the meter stays at the top. Measure the last card before you add a line to any of these.
+- **A match to pick is one card** (`MatchCard`, `compact` on Today): what it is on top, the two players stacked, and right under them what the fan's take means (`TakePanel`). The take is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card: the ranking and head-to-head wins of each player are in the small line under the name.
 - Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.
 
@@ -143,7 +145,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 | `PlayerRow` | One player in a match: photo, name, detail and number |
 | `PickRows` | The same two rows as pick buttons |
 | `MatchCard`, `TakePanel` | A match to pick, and what the take means: its kind, its points, one fact and why |
-| `FeaturedMatch` | The same card with a court in it. Once on a page |
+| `FeaturedMatch` | The larger card, with a court in it. Once on a page |
 | `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 520px |
 | `SubHeader`, `SubNav`, `Choice` | The second row of the header |
 | `Icon` | The site's own icons |
@@ -154,6 +156,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
 | `ScorePanel` | Two scores facing each other, the fan's in blue |
+| `ShareDialog` | The button that opens the share card |
 | `Button.module.css` | The main button, and the quiet one beside it |
 
 **Photos**

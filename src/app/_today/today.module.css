@@ -5,94 +5,129 @@
 }
 
 .title {
-  padding: 32px 0 26px;
-  scroll-margin-top: 16px;
+  padding: 20px 0 8px;
 }
 
 .title p {
-  margin-top: 6px;
+  margin-top: 4px;
   color: var(--muted);
 }
 
-.title .yours {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 20px;
-  margin-top: 14px;
-  color: var(--ink);
+/* All eight and what they add up to on one screen, then the court. The right side stays in view beside both. */
+.game {
+  display: grid;
+  grid-template: "eight side" auto "lead side" 1fr / minmax(0, 1fr) 280px;
+  gap: 48px 32px;
+  padding-top: 14px;
 }
 
-.yours a {
+.eight {
+  grid-area: eight;
+}
+
+.lead {
+  grid-area: lead;
+}
+
+.side {
+  grid-area: side;
+}
+
+.side > div {
+  position: sticky;
+  top: 12px;
+}
+
+.matches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+/* The place an odd number of matches leaves empty. */
+.rest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: var(--round);
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.rest a {
   color: var(--blue-text);
+  font-weight: 550;
+  line-height: 44px;
   text-underline-offset: 3px;
 }
 
-.top {
+/* How many are picked. On a phone it stays at the top while the cards go by. */
+.meter {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 24px;
+  min-height: 26px;
 }
 
-.title .progress {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0;
-  color: var(--ink);
-  font-weight: 600;
+.meter b {
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
 }
 
 .balls {
   display: flex;
-  gap: 6px;
+  gap: 5px;
 }
 
-.lead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  align-items: start;
-  gap: 64px;
+.bar {
+  display: none;
 }
 
-/* You against the model */
+/* The fan's day against the model */
 .board {
-  padding: 20px 22px 18px;
+  padding: 14px 18px 16px;
   border-radius: var(--round);
   background: var(--soft);
 }
 
+.board h2 {
+  margin-bottom: 4px;
+}
+
 .board dl {
-  margin: 14px 0 0;
+  margin: 10px 0 0;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
 }
 
 .board dl > div {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 0;
+  padding: 3px 0;
 }
 
 .board dt {
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.3;
 }
 
 .board small {
-  display: block;
+  margin-left: 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
 }
 
 .board dd {
   margin: 0;
-  font-size: 40px;
-  line-height: 1;
+  font-size: 26px;
+  line-height: 32px;
   font-weight: 680;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -100,134 +135,39 @@
   color: var(--blue-text);
 }
 
-.board p {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-/* Worth arguing about */
-.arguments {
-  margin-top: 36px;
-}
-
-.arguments h2 {
-  margin-bottom: 12px;
-}
-
-.arguments article {
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-}
-
-.arguments h3 {
-  font-size: 17px;
-  line-height: 1.3;
-  font-weight: 620;
-  letter-spacing: -0.012em;
-}
-
-.arguments p {
+.board > p:not(.meter) {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.45;
+  font-size: 13.5px;
+  line-height: 1.4;
 }
 
-.titles {
-  display: block;
-  border-top: 1px solid var(--line);
-  color: var(--blue-text);
-  line-height: 52px;
-  text-underline-offset: 3px;
-}
-
-/* The other seven */
-.eight,
-.others {
-  margin-top: 56px;
-}
-
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.head span {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.matches {
-  display: grid;
-  gap: 16px;
-}
-
-/* What to do next, once the picks are in. */
-.finish {
+.actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
-  padding: 20px 22px;
-  border-radius: var(--round);
-  background: var(--soft);
-}
-
-.finish h3 {
-  font-size: 20px;
-  line-height: 1.25;
-  font-weight: 680;
-  letter-spacing: -0.02em;
-}
-
-.finish p {
-  color: var(--muted);
-}
-
-/* Two cards side by side. What to do next fills the place beside the last match, or a row of its own. */
-@media (min-width: 961px) {
-  .matches {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-  }
-
-  .finish:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .finish:nth-child(even) {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 24px 32px;
-  }
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .actions:empty {
   display: none;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+.actions > * {
+  flex: 1 1 auto;
 }
 
 .main,
 .quiet {
   display: grid;
   place-items: center;
-  min-height: 52px;
-  padding: 0 24px;
+  min-height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--blue);
   border-radius: var(--round-button);
   background: var(--blue);
   color: var(--on-blue);
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -238,9 +178,63 @@
   color: var(--ink);
 }
 
-.share {
-  max-width: 560px;
+.yours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.yours b {
+  width: 100%;
+}
+
+.yours a {
+  color: var(--blue-text);
+  text-underline-offset: 3px;
+}
+
+/* Worth arguing about */
+.arguments {
   margin-top: 24px;
+}
+
+.arguments h2 {
+  margin-bottom: 8px;
+}
+
+.arguments article {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.arguments h3 {
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+}
+
+.arguments p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.titles {
+  display: block;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  color: var(--blue-text);
+  font-size: 14px;
+  line-height: 22px;
+  text-underline-offset: 3px;
+}
+
+.others {
+  margin-top: 56px;
 }
 
 /* The rest of the round: one line for each match. */
@@ -291,37 +285,86 @@
   font-weight: 620;
 }
 
-/* One column: the match, the rest of the eight, then the scoreboard. */
-@media (max-width: 960px) {
-  .lead {
-    display: contents;
+/* The panel says the same beside the cards, which start higher without it. */
+@media (min-width: 1121px) {
+  .title {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+/* Under the cards the day and the talking points stand side by side. */
+@media (max-width: 1120px) {
+  .game {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    padding-top: 0;
   }
 
-  .side {
-    order: 1;
-    margin-top: 44px;
+  /* The title and the bar above the cards have these. */
+  .board h2,
+  .board .meter,
+  .how {
+    display: none;
   }
 
-  .eight {
-    margin-top: 40px;
+  .board dl {
+    margin-top: 0;
+    border: 0;
+  }
+
+  .side > div {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 32px;
+  }
+
+  .arguments:first-child {
+    margin-top: 0;
+  }
+
+  .bar {
+    position: sticky;
+    z-index: 4;
+    top: 0;
+    display: block;
+    margin-inline: -32px;
+    padding: 8px 32px;
+    background: var(--page);
   }
 
   .others {
-    order: 2;
     margin-top: 40px;
   }
 }
 
-@media (max-width: 720px) {
-  .title {
-    padding: 24px 0 20px;
+/* Below this a take no longer fits on its line in half the width. */
+@media (max-width: 800px) {
+  .matches {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
+  .rest {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
   .page {
     padding-bottom: 36px;
   }
 
-  .tables {
+  .tables,
+  .side > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bar {
+    margin-inline: -20px;
+    padding-inline: 20px;
   }
 }

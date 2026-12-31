@@ -8,10 +8,7 @@ import { Mark } from "./Mark";
 import styles from "./PickRow.module.css";
 import { PlayerRow, type PlayerStat } from "./PlayerRow";
 
-/** Above wide columns there is room for the whole word. */
-const HEADINGS: Record<string, string> = { Rank: "Ranking", H2H: "Head-to-head" };
-
-/** Both players of a match as pick buttons. Tap a player to pick them, and again to take it back. Their rankings and wins against each other stand beside them. */
+/** Both players of a match as pick buttons. Tap a player to pick them, and again to take it back. Their rankings and wins against each other are under the names. */
 export function PickRows({ match, pick, state }: { match: BoardMatch; pick?: Side; state: MatchState }) {
   const { rankA, rankB, winsA, winsB } = match;
   const stats: Record<Side, PlayerStat[]> = { a: [], b: [] };
@@ -23,18 +20,7 @@ export function PickRows({ match, pick, state }: { match: BoardMatch; pick?: Sid
   if (winsA !== undefined && winsB !== undefined) add("H2H", winsA, winsB);
   const outcome = state === "over" ? match.outcome : undefined;
   return (
-    <div role="group" aria-label={`${match.a.name} against ${match.b.name}`}>
-      {stats.a.length > 0 && (
-        <p className={styles.columns} aria-hidden="true">
-          {stats.a.map(({ label }) => (
-            <span key={label}>
-              <i>{label}</i>
-              <b>{HEADINGS[label]}</b>
-            </span>
-          ))}
-          <span>Win chance</span>
-        </p>
-      )}
+    <div role="group" className={styles.rows} aria-label={`${match.a.name} against ${match.b.name}`}>
       {(["a", "b"] as const).map((side) => {
         const picked = pick === side;
         const chance = chanceOf(match, side);
@@ -43,9 +29,10 @@ export function PickRows({ match, pick, state }: { match: BoardMatch; pick?: Sid
           <button key={side} type="button" className={styles.pick} aria-pressed={picked} disabled={state !== "open"} onClick={() => togglePick(match, side)}>
             <PlayerRow
               player={match[side]}
-              mark={result ? <Mark result={result} /> : picked ? <Ball size={22} drop={wasJustPicked(match.id)} /> : <Ring size={22} hidden={state !== "open"} />}
+              mark={result ? <Mark result={result} size={20} /> : picked ? <Ball size={20} drop={wasJustPicked(match.id)} /> : <Ring size={20} hidden={state !== "open"} />}
               value={`${chance}%`}
               stats={stats[side]}
+              tight
               strong={chance >= 50}
               mine={picked}
               lost={outcome && outcome.winner !== side}

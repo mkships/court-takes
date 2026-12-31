@@ -1,33 +1,32 @@
+/* Two lines: the take and its points with the reason on the right, then the fact. */
 .panel {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 14px 20px 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 3px 12px 6px;
+  border-top: 1px solid var(--line);
 }
 
 .call {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  gap: 7px;
+  min-height: 22px;
   color: var(--muted);
-}
-
-.call b,
-.call small {
-  display: block;
 }
 
 .call b {
   color: var(--ink);
-  font-size: 18px;
-  line-height: 23px;
+  font-size: 14px;
   font-weight: 680;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 .call small {
-  font-size: 14px;
-  line-height: 19px;
+  margin-left: 7px;
+  font-size: 13px;
 }
 
 /* As dark as the words beside it once there is a pick. */
@@ -35,51 +34,58 @@
   color: var(--ink);
 }
 
-.fact {
-  margin-top: 10px;
-  font-size: 15px;
-  line-height: 1.42;
-}
-
 .reason {
-  min-height: 44px;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 44px;
+  font-size: 13px;
 }
 
-.reason:not(:has(:not(:empty))) {
-  min-height: 10px;
+.fact {
+  order: 1;
+  width: 100%;
+  font-size: 13px;
+  line-height: 17px;
 }
 
-/* Under the players in half a page: the take and its fact side by side, then the reason. */
-@media (min-width: 961px) {
-  .panel:not([data-wide]) {
-    display: grid;
-    grid-template: "call fact" auto "reason reason" auto / minmax(184px, 2fr) minmax(0, 3fr);
-    gap: 0 20px;
-    padding: 14px 24px 2px 22px;
-  }
-
-  .panel:not([data-wide]) .fact {
-    margin: 1px 0 0;
-  }
-
-  .panel:not([data-wide]) .reason {
-    grid-area: reason;
-  }
+.panel > [role="status"] {
+  order: 2;
+  width: 100%;
 }
 
 /* Under a court there is room for the fact beside the take. */
 .panel[data-wide] {
   display: grid;
-  grid-template: "call fact" auto "reason fact" auto / minmax(0, 2fr) minmax(0, 3fr);
+  grid-template: "call fact" auto "reason fact" auto "problem problem" auto / minmax(0, 2fr) minmax(0, 3fr);
   gap: 0 24px;
   padding: 14px 20px 6px;
+  border: 0;
 }
 
 .panel[data-wide] .call {
   grid-area: call;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.panel[data-wide] .call b,
+.panel[data-wide] .call small {
+  display: block;
+  margin: 0;
+}
+
+.panel[data-wide] .call b {
+  font-size: 18px;
+  line-height: 23px;
+  letter-spacing: -0.015em;
+}
+
+.panel[data-wide] .call small {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+/* It stands on its own line here, not after the points. */
+.panel[data-wide] .call small::first-letter {
+  text-transform: uppercase;
 }
 
 .panel[data-wide] .fact {
@@ -87,20 +93,52 @@
   align-self: center;
   margin: 0 0 8px;
   font-size: 17px;
+  line-height: 1.42;
 }
 
 .panel[data-wide] .reason {
   grid-area: reason;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 44px;
+}
+
+.panel[data-wide] .reason:empty {
+  min-height: 10px;
+}
+
+.panel[data-wide] > [role="status"] {
+  grid-area: problem;
 }
 
 @media (max-width: 720px) {
-  .panel,
+  .panel {
+    padding: 6px 14px 11px;
+  }
+
+  .call,
+  .reason {
+    min-height: 32px;
+  }
+
+  .call b {
+    font-size: 15px;
+  }
+
+  .fact {
+    font-size: 14px;
+    line-height: 19px;
+  }
+
   .panel[data-wide] {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     padding: 12px 16px 4px;
   }
 
   .panel[data-wide] .fact {
+    order: 0;
     margin: 8px 0 0;
     font-size: 16px;
   }
