@@ -3,9 +3,9 @@ import type { Side, Surface, Tour } from "@/lib/types";
 import type { FetchedMatch as Match, FetchedPlayer, Level, Status } from "./types";
 
 /*
- * Turns Tennis API rows into our Match shape. Written from the published field
- * tables (docs.tennis-api.com, read 2026-12-31), so every field is treated as
- * possibly missing, and a row we can't identify is dropped, never guessed.
+ * Turns Tennis API rows into our Match shape. Checked against real responses on
+ * 2026-12-31: see docs/match-data.md. Any field can still be missing, and a row
+ * we can't identify is dropped, never guessed.
  */
 
 type Row = Record<string, unknown>;
@@ -28,6 +28,26 @@ const time = (v: unknown): string | null => {
 
 /** API tour levels. 0 and 1 are ITF and Challenger, which the site leaves out. */
 const LEVELS: Record<number, Level> = { 2: "tour", 3: "masters", 4: "slam", 5: "team", 7: "finals" };
+/** Zone groups are far below tour level, though the API gives them the same rank as the Davis Cup itself. */
+const MINOR_TIE = /\bGroup (I|II|III|IV|V)\b/i;
+const UNITED_CUP = /^United Cup\b/i;
+
+function levelOf(t: Row): Level | undefined {
+  const level = LEVELS[int(t.rankId) ?? int(obj(t.rank).id) ?? -1];
+  const name = str(t.name) ?? "";
+  if (level === "team" && MINOR_TIE.test(name)) return undefined;
+  return level === "tour" && UNITED_CUP.test(name) ? "team" : level;
+}
+
+/** "Wimbledon - London" is Wimbledon, and "Davis Cup, World Group, Q, HUN-USA 0-4" must not carry the score. */
+function eventName(name: string, level: Level): string {
+  const plain = name.replace(/\s+\d+-\d+$/, "");
+  const at = plain.lastIndexOf(" - ");
+  if (at < 0) return plain;
+  const [title, city] = [plain.slice(0, at), plain.slice(at + 3)];
+  return level === "slam" || level === "team" || title.toLowerCase().includes(city.toLowerCase()) ? title : plain;
+}
+
 const SURFACES: Record<string, Surface> = {
   "1": "hard", hard: "hard", acrylic: "hard",
   "2": "clay", clay: "clay",
@@ -42,6 +62,9 @@ const ROUNDS: Record<number, string> = {
 };
 const QUALIFYING = new Set([0, 1, 2, 3, 22, 25]);
 
+/** What the API calls a player it has not identified. */
+const UNKNOWN = "Unknown Player";
+
 export function matchId(tour: Tour, tournamentId: number, roundId: number, p1: number, p2: number): string {
   // A result row lists the winner first, so ids are sorted to find the same match again.
   return [tour.toLowerCase(), tournamentId, roundId, Math.min(p1, p2), Math.max(p1, p2)].join("-");
@@ -51,8 +74,9 @@ function player(row: Row, n: 1 | 2): FetchedPlayer | null {
   const p = obj(row[`player${n}`]);
   const id = int(p.id) ?? int(row[`player${n}Id`]);
   const name = str(p.name);
-  if (id === null || id <= 0 || !name || name.includes("/")) return null; // "/" marks a doubles team
-  return { id: String(id), name, country: str(p.countryAcr), seed: int(p.seed) ?? int(row[`seed${n}`]) }; // "WC" and "Q" are not seeds
+  if (id === null || id <= 0 || !name || name.includes("/") || name === UNKNOWN) return null; // "/" marks a doubles team
+  const country = str(p.countryAcr);
+  return { id: String(id), name, country: country === "N/A" ? null : country, seed: int(p.seed) ?? int(row[`seed${n}`]) }; // "WC" and "Q" are not seeds
 }
 
 /** Whether a row is a singles match the site covers, so one we then can't read is worth reporting. */
@@ -62,8 +86,8 @@ export function isCovered(row: unknown): boolean {
   const names = [obj(r.player1).name, obj(r.player2).name].map((n) => str(n) ?? "");
   const round = int(r.roundId) ?? int(obj(r.round).id) ?? -1;
   return (
-    (int(t.rankId) ?? int(obj(t.rank).id) ?? -1) in LEVELS &&
-    r.playersToBeDecided !== true && !QUALIFYING.has(round) && names.every((n) => n !== "" && !n.includes("/"))
+    levelOf(t) !== undefined &&
+    r.playersToBeDecided !== true && !QUALIFYING.has(round) && names.every((n) => n !== "" && n !== UNKNOWN && !n.includes("/"))
   );
 }
 
@@ -73,20 +97,23 @@ function base(row: Row, tour: Tour, now: string): Match | null {
   const b = player(row, 2);
   const tid = int(t.id) ?? int(row.tournamentId);
   const roundId = int(row.roundId) ?? int(obj(row.round).id);
-  const level = LEVELS[int(t.rankId) ?? int(obj(t.rank).id) ?? -1];
+  const level = levelOf(t);
   const name = str(t.name);
   if (!a || !b || tid === null || roundId === null || !level || !name) return null;
   if (QUALIFYING.has(roundId)) return null;
   const court = str(t.courtId) ?? str(obj(t.court).id) ?? str(obj(t.court).name) ?? str(t.court) ?? str(row.court);
   const surface = court ? SURFACES[court.toLowerCase()] : undefined;
-  const startsOn = time(t.date)?.slice(0, 10) ?? time(row.date)?.slice(0, 10);
+  // The event's date is its nominal Monday, which can fall after its first matches.
+  const days = [time(t.date), time(t.firstMatchDate)].flatMap((d) => (d ? [d.slice(0, 10)] : [])).sort();
+  const startsOn = days[0] ?? time(row.date)?.slice(0, 10);
   if (!surface || !startsOn) return null;
   return {
     id: matchId(tour, tid, roundId, Number(a.id), Number(b.id)),
     tour,
-    tournament: { id: `api-${tour.toLowerCase()}-${tid}`, name, level, surface, startsOn },
+    tournament: { id: `api-${tour.toLowerCase()}-${tid}`, name: eventName(name, level), level, surface, startsOn },
     round: ROUNDS[roundId] ?? "Main draw",
-    bestOf: tour === "ATP" && level === "slam" ? 5 : 3,
+    // The schedule leaves best_of out, and results leave it empty for retirements.
+    bestOf: (int(row.best_of) ?? (tour === "ATP" && level === "slam" ? 5 : 3)) === 5 ? 5 : 3,
     startsAt: null,
     a,
     b,
@@ -106,7 +133,7 @@ export function parseScheduled(row: unknown, now: string): Match | null {
   return { ...m, startsAt: r.startTimeStatus === "not_scheduled" ? null : time(r.date) };
 }
 
-/** "7-6(4) 6-4", first number is the winner's. Returns [] for walkovers. */
+/** "7-6(4) 6-4" or "6-3 2-1 ret.", first number is the winner's. Returns [] for walkovers ("w/o"). */
 export function parseSets(score: string | null): SetScore[] {
   return [...(score ?? "").matchAll(/(\d{1,2})-(\d{1,2})(?:\s*\((\d{1,2})\))?/g)].map(([, a, b, t]) => ({
     a: Number(a),

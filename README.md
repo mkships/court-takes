@@ -11,6 +11,8 @@ npm run dev
 
 Open http://localhost:3000. Pages that need no data work without a database. For the rest, copy `.env.example` to `.env.local`, set `DATABASE_URL`, then run `npm run db:migrate` and `npm run db:load`.
 
+The sample match previews are at `/match/sample-gauff-osaka` and `/match/sample-first-meeting`. They never open on the public site.
+
 | Command | What it does |
 | --- | --- |
 | `npm test` | Runs the tests in `tests/` |
@@ -44,6 +46,8 @@ The script prints how often the favourite won against what the model expected, a
 | `src/lib/types.ts` | The shapes every feature shares |
 | `src/lib/elo.ts` | The ratings model. Every win chance comes from `winChance` |
 | `src/lib/scoring.ts` | Points, and which matches count |
+| `src/lib/what-if` | Match maths, players and shared links for What If |
+| `src/lib/preview` | Match previews: `facts.ts` lists what the stats say, `generate.ts` has the prompt, `check.ts` rejects text the stats do not back, `plain.ts` writes it without AI |
 | `src/lib/matches` | Fetches the schedule and scores: see [docs/match-data.md](docs/match-data.md) |
 | `src/lib/daily-eight.ts` | How the eight matches are chosen |
 | `src/lib/takes.ts` | The fan's picks |

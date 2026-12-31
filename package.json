@@ -10,12 +10,13 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
     "ratings": "node scripts/build-ratings.ts",
     "db:load": "node --env-file-if-exists=.env.local scripts/load-ratings.ts",
     "practice": "node scripts/build-practice-day.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "pg": "^8.23.1",
