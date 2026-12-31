@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
+import { tennisApiKey } from "@/lib/cron";
 import { MATCHES_TAG } from "@/lib/matches/read";
 import { matchStore } from "@/lib/matches/store";
 import { syncMatches } from "@/lib/matches/sync";
@@ -18,7 +19,7 @@ function allowed(request: Request) {
 /** Vercel calls this every hour (vercel.json) with CRON_SECRET. */
 export async function GET(request: Request) {
   if (!allowed(request)) return new Response("Not allowed", { status: 401 });
-  const key = process.env.RAPIDAPI_KEY;
+  const key = tennisApiKey();
   if (!key) return Response.json({ error: "RAPIDAPI_KEY is not set" }, { status: 500 });
   const report = await syncMatches(matchStore, key);
   // Every hour, even when nothing was fetched: a day's eight opens by the clock.

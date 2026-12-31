@@ -9,3 +9,6 @@ export function isCron(request: Request) {
   const wanted = Buffer.from(`Bearer ${secret}`);
   return given.length === wanted.length && timingSafeEqual(given, wanted);
 }
+
+/** MK saved the key on Vercel as `tennis_api_key`, and a sensitive setting can't be renamed there, so both names work. */
+export const tennisApiKey = () => process.env.RAPIDAPI_KEY || process.env.tennis_api_key;
