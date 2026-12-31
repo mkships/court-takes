@@ -51,6 +51,8 @@ export interface BoardMatch {
   surface?: Surface;
   /** Set on a match of a real day: its picks are saved and count. Without it they stay in the browser. */
   real?: boolean;
+  /** Set on a real match once its preview is written. Every practice match has one. */
+  preview?: boolean;
   /** Its place in the Daily Eight. A real day can have gaps, after a match was called off. */
   position?: number;
   /** Under way when the scores were last updated. */

@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import type { ServePoints } from "../src/lib/preview/stats.ts";
-import type { Surface, Tour } from "../src/lib/types.ts";
+// Reads results files in the layout of Jeff Sackmann's archive. It gets their text, so scripts and the site share it.
+
+import type { ServePoints } from "../preview/stats.ts";
+import type { Surface, Tour } from "../types.ts";
 
 /** One tour-level singles match from the archive, in the order it was played. */
 export interface ArchiveMatch {
@@ -22,7 +22,18 @@ export interface ArchiveMatch {
   /** Service points played and won by both players together, where they were recorded. */
   serve?: { played: number; won: number };
   /** The same for each player. */
-  served?: { winner: ServePoints; loser: ServePoints };
+  served?: { winner: ServeCounts; loser: ServeCounts };
+}
+
+/** One player's serving in one match. Null where a number was not recorded. */
+export interface ServeCounts extends ServePoints {
+  aces: number | null;
+  doubleFaults: number | null;
+  firstIn: number | null;
+  firstWon: number | null;
+  secondWon: number | null;
+  breaksFaced: number | null;
+  breaksSaved: number | null;
 }
 
 export interface ArchivePlayer {
@@ -55,9 +66,11 @@ function parseLine(line: string) {
   return [...cells, cell];
 }
 
-/** The rows of a results file. Each one looks up a column by name. */
-export function readRows(path: string): ((key: string) => string)[] {
-  const [header, ...lines] = readFileSync(path, "utf8").replace(/^\uFEFF/, "").trimEnd().split(/\r?\n/);
+/** One line of a results file. It looks up a column by name. */
+export type Row = (key: string) => string;
+
+export function parseRows(text: string): Row[] {
+  const [header, ...lines] = text.replace(/^\uFEFF/, "").trimEnd().split(/\r?\n/);
   const column = new Map(parseLine(header).map((key, i) => [key, i]));
   return lines.map((line) => {
     const cells = parseLine(line);
@@ -71,13 +84,19 @@ export const isoDay = (day: string) => `${day.slice(0, 4)}-${day.slice(4, 6)}-${
 export type OrderedMatch = ArchiveMatch & { order: number };
 
 /** Turns a row into a match, or nothing if it is not a tour-level one. `level` is in the archive's letters. */
-export function toMatch(get: (key: string) => string, tour: Tour, season: number, level: string): OrderedMatch | undefined {
+export function toMatch(get: Row, tour: Tour, season: number, level: string): OrderedMatch | undefined {
   if (!TOUR_LEVEL[tour].test(level) || SKIPPED.test(get("tourney_name")) || !get("winner_id") || !get("loser_id")) return;
   const surface = get("surface").toLowerCase();
   const score = get("score");
-  const number = (key: string) => Number(get(key)) || 0;
-  const points = (side: string): ServePoints => ({ played: number(`${side}_svpt`), won: number(`${side}_1stWon`) + number(`${side}_2ndWon`) });
-  const served = { winner: points("w"), loser: points("l") };
+  const count = (key: string) => (get(key) === "" ? null : Number(get(key)));
+  const serving = (side: string): ServeCounts => {
+    const [firstWon, secondWon] = [count(`${side}_1stWon`), count(`${side}_2ndWon`)];
+    return {
+      played: count(`${side}_svpt`) ?? 0, won: (firstWon ?? 0) + (secondWon ?? 0), firstWon, secondWon, firstIn: count(`${side}_1stIn`),
+      aces: count(`${side}_ace`), doubleFaults: count(`${side}_df`), breaksFaced: count(`${side}_bpFaced`), breaksSaved: count(`${side}_bpSaved`),
+    };
+  };
+  const served = { winner: serving("w"), loser: serving("l") };
   const player = (side: string): ArchivePlayer => ({
     id: `${tour.toLowerCase()}-${get(`${side}_id`)}`,
     name: get(`${side}_name`),
@@ -108,16 +127,9 @@ export function toMatch(get: (key: string) => string, tour: Tour, season: number
 export const inOrder = (x: OrderedMatch, y: OrderedMatch) =>
   x.date.localeCompare(y.date) || x.tournamentId.localeCompare(y.tournamentId) || x.order - y.order;
 
-/** Reads every tour-level match of the Open era for one tour. `folder` is a copy of the archive. */
-export function readArchive(folder: string, tour: Tour): ArchiveMatch[] {
-  const name = tour.toLowerCase();
-  const files = readdirSync(join(folder, name)).filter((f) => new RegExp(`^${name}_matches_\\d{4}\\.csv$`).test(f) && f.slice(12, 16) >= "1968");
-  if (!files.length) throw new Error(`No ${name}_matches_YYYY.csv files in ${join(folder, name)}`);
-  return files
-    .flatMap((file) => readRows(join(folder, name, file)).map((get) => toMatch(get, tour, Number(file.slice(12, 16)), get("tourney_level"))))
-    .filter((m) => m !== undefined)
-    .sort(inOrder);
-}
+/** The tour-level matches in one season's file, in the order they were played. */
+export const parseSeason = (text: string, tour: Tour, season: number): ArchiveMatch[] =>
+  parseRows(text).map((get) => toMatch(get, tour, season, get("tourney_level"))).filter((m) => m !== undefined).sort(inOrder);
 
 export interface Biography {
   first: string;
@@ -127,9 +139,9 @@ export interface Biography {
 }
 
 /** Every player in the archive's own list, by our id. */
-export function readPlayers(folder: string, tour: Tour): Map<string, Biography> {
+export function parsePlayers(text: string, tour: Tour): Map<string, Biography> {
   const name = tour.toLowerCase();
-  const [header, ...lines] = readFileSync(join(folder, name, `${name}_players.csv`), "utf8").trimEnd().split(/\r?\n/);
+  const [header, ...lines] = text.trimEnd().split(/\r?\n/);
   const keys = parseLine(header);
   const at = (key: string) => keys.indexOf(key);
   return new Map(

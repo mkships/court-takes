@@ -1,7 +1,5 @@
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
-import type { Tour } from "../src/lib/types.ts";
-import { inOrder, isoDay, readRows, toMatch, type ArchiveMatch, type Biography, type OrderedMatch } from "./archive.ts";
+import type { Tour } from "../types.ts";
+import { inOrder, isoDay, parseRows, toMatch, type ArchiveMatch, type Biography, type OrderedMatch, type Row } from "./archive.ts";
 import { plain } from "./names.ts";
 
 /**
@@ -19,17 +17,16 @@ const DAY = 86_400_000;
 /** Ages in the files put a birthday up to nine days off. */
 const BIRTHDAY_MARGIN = 10;
 
-type Row = (key: string) => string;
-
 /** Spacing and punctuation vary: Soonwoo Kwon and Soon Woo Kwon, O'Connell and OConnell. */
 const compact = (name: string) => plain(name).replaceAll(" ", "");
 const wordsOf = (name: string) => plain(name).split(" ").filter((w) => w.length > 1);
 
-/** `folder` holds YYYY.csv and YYYY_wta.csv. Returns the matches of tournaments that began after the archive's last one. */
-export function readRecent(folder: string, tour: Tour, archive: ArchiveMatch[], people: Map<string, Biography>) {
-  const files = readdirSync(folder).filter((f) => (tour === "ATP" ? /^\d{4}\.csv$/ : /^\d{4}_wta\.csv$/).test(f));
-  if (!files.length) throw new Error(`No TennisMyLife files for ${tour} in ${folder}`);
-  const rows = files.flatMap((file) => readRows(join(folder, file)).map((get) => ({ get, season: Number(file.slice(0, 4)) })));
+/** A match with the day it was played. */
+export type RecentMatch = ArchiveMatch & { day: string };
+
+/** `files` are the seasons' files for one tour. Returns the matches of tournaments that began after the archive's last one. */
+export function parseRecent(files: { season: number; text: string }[], tour: Tour, archive: ArchiveMatch[], people: Map<string, Biography>) {
+  const rows = files.flatMap(({ season, text }) => parseRows(text).map((get) => ({ get, season })));
 
   const starts = new Map<string, string>();
   for (const { get } of rows) {
@@ -42,7 +39,7 @@ export function readRecent(folder: string, tour: Tour, archive: ArchiveMatch[], 
   // Some nationalities in these files are out of date, so the archive's come first.
   const countries = new Map([...people].map(([id, p]) => [id, p.country]));
   for (const m of archive) for (const p of [m.winner, m.loser]) countries.set(p.id, p.country);
-  const matches: OrderedMatch[] = [];
+  const matches: (OrderedMatch & RecentMatch)[] = [];
   for (const { get, season } of rows) {
     const date = starts.get(get("tourney_id"))!;
     if (date <= archiveEnds) continue;
@@ -56,10 +53,10 @@ export function readRecent(folder: string, tour: Tour, archive: ArchiveMatch[], 
     }
     // Group matches share a round, so their own days put them in order.
     match.order += ((Date.parse(match.date) - Date.parse(date)) / DAY) * 100;
-    matches.push({ ...match, date });
+    matches.push({ ...match, day: match.date, date });
   }
   if (!matches.length) throw new Error(`The TennisMyLife files have no ${tour} matches after ${archiveEnds}`);
-  return { matches: matches.sort(inOrder) as ArchiveMatch[], unknown };
+  return { matches: matches.sort(inOrder) as RecentMatch[], unknown };
 }
 
 /**

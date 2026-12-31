@@ -12,7 +12,7 @@ for (const file of readdirSync("drizzle").filter((name) => name.endsWith(".sql")
 }
 
 export const emptyTables = () =>
-  client.exec("truncate users, sessions, accounts, verifications, rate_limits, fan_profiles, picks, follows, daily_eight, predictions, ratings, matches, tournaments, player_ids, players cascade");
+  client.exec("truncate users, sessions, accounts, verifications, rate_limits, fan_profiles, picks, follows, daily_eight, match_previews, past_results, predictions, ratings, matches, tournaments, player_ids, players cascade");
 
 const hours = (n: number) => new Date(Date.now() + n * 3_600_000);
 

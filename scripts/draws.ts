@@ -1,5 +1,5 @@
 import type { DrawMatch, Slot } from "../src/lib/titles/chances.ts";
-import type { ArchiveMatch } from "./archive.ts";
+import type { ArchiveMatch } from "../src/lib/results/archive.ts";
 
 const ROUNDS = ["F", "SF", "QF", "R16", "R32", "R64", "R128"];
 

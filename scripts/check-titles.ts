@@ -6,7 +6,8 @@
 import { newRatings, winChance, type PlayerRatings } from "../src/lib/elo.ts";
 import { bestOfIn, titleChances } from "../src/lib/titles/chances.ts";
 import type { Tour } from "../src/lib/types.ts";
-import { readArchive, type ArchiveMatch } from "./archive.ts";
+import type { ArchiveMatch } from "../src/lib/results/archive.ts";
+import { readArchive } from "./files.ts";
 import { rebuildDraw } from "./draws.ts";
 import { replay } from "./history.ts";
 

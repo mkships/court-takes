@@ -7,6 +7,7 @@ import { Compare, type CompareRow } from "@/components/Compare";
 import { FanReasons } from "@/components/FanReasons";
 import { LocalTime } from "@/components/LocalTime";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
+import { SavedTakes } from "@/components/SavedTakes";
 import type { Sentence } from "@/lib/preview/check";
 import { chanceHere, favourite, isFresh, onSurface, type MatchStats, type PreviewPlayer } from "@/lib/preview/facts";
 import { loadPreview } from "@/lib/preview/load";
@@ -52,7 +53,8 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
 
       <div className={styles.columns}>
         <div className={styles.main}>
-          <YourTake match={p.match} practiceDay={p.practiceDay} />
+          <YourTake match={p.match} practiceDay={p.practiceDay} calledOff={p.calledOff} />
+          {p.match.real && <Suspense><SavedTakes matchIds={[p.match.id]} /></Suspense>}
 
           <section aria-labelledby="take">
             <h2 id="take">Model’s Take</h2>
