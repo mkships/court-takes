@@ -1,32 +1,28 @@
-/* The second row of the banner, so it carries on the same blue. */
-.strip {
-  background: var(--banner);
+/* The court seen from the stands: the surround runs to both edges of the screen. */
+.stands {
+  background: var(--court-edge);
   color: #fff;
-  font-size: 14px;
-  line-height: 20px;
 }
 
-.stripRow {
-  position: relative;
+.stands section {
+  padding: 18px 0 26px;
+}
+
+.event {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 28px;
-  padding-block: 12px 14px;
-}
-
-.stripRow::before {
-  content: "";
-  position: absolute;
-  inset: 0 32px auto;
-  border-top: 1px solid rgb(255 255 255 / 0.24);
+  gap: 2px 24px;
+  padding-top: 18px;
+  font-size: 15px;
+  line-height: 21px;
 }
 
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 328px;
   column-gap: 56px;
   align-items: start;
-  padding-block: 26px 48px;
+  padding-block: 24px 48px;
 }
 
 .main {
@@ -34,7 +30,11 @@
 }
 
 .side {
-  grid-area: 1 / 2 / span 2;
+  grid-column: 2;
+}
+
+.rest {
+  grid-column: 1 / -1;
 }
 
 .title {
@@ -42,23 +42,22 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 4px 24px;
-  scroll-margin-top: 16px;
+  gap: 8px 24px;
+  padding-top: 4px;
+}
+
+.title h1 {
+  font-size: clamp(48px, 6.4vw, 80px);
 }
 
 .practice {
-  max-width: 68ch;
-  margin-top: 6px;
+  max-width: 74ch;
   color: var(--muted);
   font-size: 14px;
   line-height: 20px;
 }
 
-.main > section {
-  margin-top: 16px;
-}
-
-.main > h2 {
+.rest h2 {
   margin: 34px 0 8px;
 }
 
@@ -81,9 +80,9 @@
 }
 
 .balls i {
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid var(--muted);
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid rgb(255 255 255 / 0.7);
   border-radius: 50%;
 }
 
@@ -123,11 +122,6 @@
   font-weight: 600;
 }
 
-.sides {
-  display: flex;
-  gap: 8px;
-}
-
 .why {
   color: var(--muted);
   font-size: 14px;
@@ -144,34 +138,43 @@
   font-weight: 600;
 }
 
+.duel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface);
+}
+
+.duel > :last-child {
+  grid-column: 1 / -1;
+}
+
 .pick {
-  position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 0;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-  height: 56px;
+  height: 58px;
   padding: 0 14px;
-  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
+  border-bottom: 0;
+  border-radius: 0;
+  background: none;
   text-align: left;
 }
 
-.pick > * {
-  position: relative;
+/* The second player mirrors the first, so the chances meet in the middle. */
+.pick[data-side="b"] {
+  flex-direction: row-reverse;
+  border-left: 0;
+  text-align: right;
 }
 
-.pick > .fill {
-  position: absolute;
-  inset: 0 auto 0 0;
+.pick:hover:enabled:not([aria-pressed="true"]) {
   background: var(--tint);
 }
 
-.pick:hover:enabled {
-  border-color: var(--figure);
+.pick:focus-visible {
+  outline-offset: -3px;
 }
 
 .pick[aria-pressed="true"] {
@@ -180,17 +183,12 @@
   color: var(--on-pick);
 }
 
-.pick[aria-pressed="true"] .fill {
-  background: var(--pick-fill);
-}
-
 .pick:disabled {
-  color: var(--ink);
   cursor: default;
 }
 
-.pick[aria-pressed="true"]:disabled {
-  color: var(--on-pick);
+.pick:disabled:not([aria-pressed="true"]) {
+  color: var(--ink);
 }
 
 .pick[data-lost] .pickName,
@@ -200,34 +198,37 @@
 
 .pickWho {
   display: flex;
-  align-items: center;
-  gap: 0 8px;
+  flex-direction: column;
   min-width: 0;
 }
 
+.pick[data-side="b"] .pickWho {
+  align-items: flex-end;
+}
+
 .pickName {
-  font-size: 23px;
-  line-height: 28px;
+  font-size: 25px;
+  line-height: 26px;
 }
 
 .pickName[data-long] {
-  font-size: 19px;
+  font-size: 21px;
   line-height: 20px;
 }
 
 .pickMeta {
   font-size: 12px;
+  line-height: 15px;
   white-space: nowrap;
 }
 
 .pickChance {
   margin-left: auto;
-  font-size: 23px;
-  font-weight: 500;
+  font-size: 25px;
 }
 
-.pickChance[data-favourite] {
-  font-weight: 800;
+.pick[data-side="b"] .pickChance {
+  margin-inline: 0 auto;
 }
 
 .finish {
@@ -246,7 +247,6 @@
   margin-top: 8px;
   padding: 16px 20px;
   border: 0;
-  border-radius: 8px;
   background: var(--court-edge);
   color: #fff;
 }
@@ -263,12 +263,12 @@
   min-height: 48px;
   padding: 0 22px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .go {
-  background: var(--lime);
-  color: var(--on-lime);
+  background: #fff;
+  color: var(--banner-ink);
   font-size: 17px;
   font-weight: 700;
 }
@@ -280,124 +280,146 @@
   font-weight: 600;
 }
 
-/* Scoreboard */
-.board {
-  padding: 16px 18px 14px;
-  border-radius: 8px;
-  background: var(--board);
-  color: var(--on-board);
+/* Like the score in the corner of a broadcast */
+.board h2 {
+  margin-bottom: 10px;
 }
 
 .board table {
   width: 100%;
-  margin-top: 8px;
   border-collapse: collapse;
-  font-size: 16px;
-  line-height: 22px;
+  background: var(--board);
+  color: var(--on-board);
   font-variant-numeric: tabular-nums;
+}
+
+.board thead {
+  background: var(--page);
+  color: var(--muted);
 }
 
 .board th,
 .board td {
-  padding: 8px 0;
-  text-align: right;
+  padding: 0;
+  text-align: center;
 }
 
 .board thead th {
-  padding: 0 0 6px 8px;
-  color: var(--board-muted);
+  padding-bottom: 4px;
   font-size: 12px;
   font-weight: 500;
 }
 
 .board tbody th {
-  font-weight: 600;
+  padding-left: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  font-stretch: 84%;
   text-align: left;
 }
 
-.board tbody > tr > * {
+.board tbody tr + tr > * {
   border-top: 1px solid var(--board-line);
 }
 
+.board tbody td {
+  width: 60px;
+  height: 58px;
+  font-size: 18px;
+}
+
 .board tbody td:last-child {
+  width: 104px;
+  background: var(--court);
+  color: #fff;
   font-size: 40px;
-  line-height: 40px;
+  line-height: 1;
 }
 
 .board p {
-  margin-top: 6px;
-  color: var(--board-muted);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-/* Talking points */
-.arguments h2 {
-  margin: 28px 0 14px;
-}
-
-.arguments > div {
-  padding: 14px 0 16px;
-  border-top: 1px solid var(--line);
-}
-
-.arguments h3 {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-}
-
-.arguments p {
+  margin-top: 8px;
   color: var(--muted);
   font-size: 14px;
   line-height: 20px;
 }
 
-.arguments p span {
-  display: block;
+/* Talking points, set as takes */
+.arguments h2 {
+  margin: 30px 0 4px;
+}
+
+.arguments li {
+  padding: 12px 0 14px;
+}
+
+.arguments li + li {
+  border-top: 1px solid var(--line);
+}
+
+.arguments h3 {
   color: var(--figure);
-  font-size: 44px;
-  line-height: 46px;
+  font-size: 29px;
+  line-height: 30px;
+  font-weight: 800;
+  font-stretch: 70%;
+  text-wrap: balance;
+}
+
+.arguments p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 /* The rest of the round */
 .others {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 16px 40px;
+  gap: 20px 56px;
   align-items: start;
 }
 
-.others table {
-  border-collapse: collapse;
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.others th,
-.others td {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-weight: 400;
-  text-align: left;
-}
-
-.others td,
-.others thead th:last-child {
-  padding-left: 12px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.others thead th {
+.others h3 {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
-.others b {
-  font-weight: 600;
+.others li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.others li > :last-child {
+  text-align: right;
+}
+
+.others [data-strong] {
+  font-weight: 700;
+}
+
+.odds {
+  display: grid;
+  grid-template-columns: 18px clamp(84px, 14vw, 180px) 18px;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.odds > :first-child {
+  text-align: right;
+}
+
+.score {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 @media (max-width: 1080px) {
@@ -406,31 +428,29 @@
   }
 
   .side {
-    grid-area: auto;
+    grid-column: 1;
     margin-top: 28px;
   }
 }
 
 @media (max-width: 720px) {
-  .strip {
-    font-size: 13px;
-  }
-
-  .stripRow {
+  .event {
     justify-content: space-between;
-    padding-block: 10px 12px;
-  }
-
-  .stripRow::before {
-    inset-inline: 16px;
+    padding-top: 14px;
+    font-size: 13px;
+    line-height: 18px;
   }
 
   .wide {
     display: none;
   }
 
+  .stands section {
+    padding: 14px 0 18px;
+  }
+
   .page {
-    padding-block: 18px 24px;
+    padding-block: 16px 24px;
   }
 
   .row {
@@ -445,18 +465,13 @@
   }
 
   .pick {
-    gap: 6px;
-    padding: 0 12px;
-  }
-
-  .pickWho {
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 7px;
+    padding: 0 10px;
   }
 
   .pickName,
   .pickChance {
-    font-size: 20px;
+    font-size: 21px;
     line-height: 22px;
   }
 
@@ -465,8 +480,8 @@
     line-height: 16px;
   }
 
-  .pickMeta {
-    line-height: 15px;
+  .others li {
+    gap: 6px;
   }
 
   .finish button {

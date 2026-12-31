@@ -1,6 +1,5 @@
 .surround {
   padding: 14px 24px 16px;
-  border-radius: 8px;
   background: var(--court-edge);
   color: #fff;
 }
@@ -12,16 +11,16 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 2px 24px;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 15px;
+  line-height: 21px;
 }
 
 .top {
-  padding-bottom: 14px;
+  padding-bottom: 16px;
 }
 
 .foot {
-  padding-top: 14px;
+  padding-top: 18px;
 }
 
 .foot strong {
@@ -30,48 +29,41 @@
 
 .court {
   display: flex;
-  border: 2px solid #fff;
+  border: 3px solid #fff;
 }
 
+/* The net posts stand outside the sidelines. */
 .net {
   flex: none;
   z-index: 1;
-  width: 4px;
-  margin: -8px 0;
+  width: 5px;
+  margin: -12px 0;
   background: #fff;
 }
 
 .half {
   position: relative;
+  container-type: inline-size;
   display: grid;
   grid-template-rows: 1fr 1fr;
   flex: 1 1 0;
   min-width: 0;
-  height: 204px;
-  padding: 14px 20px;
+  height: 248px;
+  padding: 16px 0;
   border: 0;
   border-radius: 0;
-  background: var(--court);
+  background: var(--court-texture), var(--court);
   color: #fff;
   text-align: left;
-  transition: background-color 0.15s;
-}
-
-.a {
-  padding-left: 66px;
-}
-
-.b {
-  padding-right: 66px;
 }
 
 .half:hover:enabled:not([aria-pressed="true"]) {
-  background: color-mix(in srgb, var(--court) 88%, #fff);
+  background-color: color-mix(in srgb, var(--court) 88%, #fff);
 }
 
 .half:focus-visible {
-  outline: 3px solid var(--lime);
-  outline-offset: -5px;
+  outline: 3px solid #fff;
+  outline-offset: -8px;
 }
 
 .half[aria-pressed="true"] {
@@ -96,7 +88,7 @@
 .lines i {
   position: absolute;
   background: currentColor;
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 .lines i:nth-child(1),
@@ -107,16 +99,16 @@
 }
 
 .lines i:nth-child(1) {
-  top: 12px;
+  top: 14px;
 }
 
 .lines i:nth-child(2) {
-  bottom: 12px;
+  bottom: 14px;
 }
 
 .lines i:nth-child(3) {
-  top: 14px;
-  bottom: 14px;
+  top: 16px;
+  bottom: 16px;
   width: 2px;
 }
 
@@ -126,20 +118,20 @@
 }
 
 .a .lines i:nth-child(3) {
-  left: 44px;
+  left: 38px;
 }
 
 .a .lines i:nth-child(4) {
-  left: 46px;
+  left: 40px;
   right: 0;
 }
 
 .b .lines i:nth-child(3) {
-  right: 44px;
+  right: 38px;
 }
 
 .b .lines i:nth-child(4) {
-  right: 46px;
+  right: 40px;
   left: 0;
 }
 
@@ -148,120 +140,128 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
+  padding-inline: 60px 20px;
 }
 
+.b .who,
+.b .odds {
+  flex-direction: row-reverse;
+  padding-inline: 20px 60px;
+}
+
+/* The chances face each other across the net. */
 .odds {
+  flex-direction: row-reverse;
   justify-content: space-between;
 }
 
-.name,
-.chance {
-  font-size: 60px;
-  line-height: 62px;
+.b .odds {
+  flex-direction: row;
 }
 
+/* Fits the name to its side of the net: a letter is up to 0.48 of the type size wide. */
 .name {
+  font-size: min(92px, calc((100cqi - 128px) / (var(--letters) * 0.48)));
+  line-height: 1;
   white-space: nowrap;
 }
 
-.name[data-long] {
-  font-size: 34px;
+.chance {
+  font-size: min(92px, 24cqi);
+  line-height: 1;
 }
 
-.meta,
-.worth {
-  font-size: 14px;
+.meta {
+  font-size: 15px;
+  line-height: 21px;
   white-space: nowrap;
 }
 
-.who > svg {
-  margin-left: auto;
+.meta span {
+  display: block;
 }
 
-@media (max-width: 1180px) and (min-width: 721px) {
-  .name,
-  .chance {
-    font-size: 46px;
-  }
-
-  .name[data-long] {
-    font-size: 28px;
-  }
+.b .meta {
+  text-align: right;
 }
 
-/* On a phone the court stands upright, with the net across the middle. */
+/* On a phone the court stands upright, with the net across it. */
 @media (max-width: 720px) {
   .surround {
     padding: 12px 16px 14px;
   }
 
+  .top,
+  .foot {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
   .court {
     flex-direction: column;
+    height: 292px;
   }
 
   .net {
     width: auto;
-    height: 4px;
-    margin: 0 -8px;
+    height: 5px;
+    margin: 0 -10px;
   }
 
   .half {
-    flex: none;
-    grid-template: 1fr / minmax(0, 62fr) 38fr;
+    grid-template: 1fr / minmax(0, 1fr) auto;
     width: 100%;
-    height: 112px;
-    padding: 0 16px 0 24px;
+    min-height: 92px;
+    height: auto;
+    padding: 0 26px;
   }
 
   .a {
-    padding-top: 18px;
+    padding-top: 14px;
   }
 
   .b {
-    padding-bottom: 18px;
+    padding-bottom: 14px;
+  }
+
+  .who,
+  .b .who,
+  .odds,
+  .b .odds {
+    flex-direction: row;
+    padding-inline: 0;
   }
 
   .who {
-    flex-flow: row wrap;
-    align-content: center;
-    gap: 0 8px;
-    padding-right: 8px;
+    gap: 10px;
   }
 
-  .odds {
+  .odds,
+  .b .odds {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: center;
     gap: 0;
-    padding-left: 14px;
   }
 
-  .name,
+  .name {
+    font-size: min(46px, calc((100cqi - 176px) / (var(--letters) * 0.46)));
+  }
+
   .chance {
-    font-size: 42px;
-    line-height: 42px;
-  }
-
-  .name[data-long] {
-    font-size: 25px;
-    line-height: 34px;
-  }
-
-  .meta,
-  .worth {
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 46px;
   }
 
   .meta {
-    order: 1;
-    flex-basis: 100%;
+    font-size: 13px;
+    line-height: 17px;
   }
 
-  .who > svg {
-    margin-left: 0;
+  .meta span {
+    display: inline;
+    margin-left: 6px;
   }
 
   .half .lines i:nth-child(n) {
@@ -277,41 +277,30 @@
   }
 
   .half .lines i:nth-child(1) {
-    left: 10px;
+    left: 12px;
   }
 
   .half .lines i:nth-child(2) {
-    right: 10px;
+    right: 12px;
   }
 
   .half .lines i:nth-child(3) {
-    left: 12px;
-    right: 12px;
+    left: 14px;
+    right: 14px;
     width: auto;
     height: 2px;
   }
 
+  /* The centre line would run through the names on an upright court. */
   .half .lines i:nth-child(4) {
-    left: calc(24px + (100% - 40px) * 0.62);
-    width: 2px;
-    height: auto;
+    display: none;
   }
 
   .a .lines i:nth-child(3) {
-    top: 16px;
-  }
-
-  .a .lines i:nth-child(4) {
-    top: 18px;
-    bottom: 0;
+    top: 12px;
   }
 
   .b .lines i:nth-child(3) {
-    bottom: 16px;
-  }
-
-  .b .lines i:nth-child(4) {
-    top: 0;
-    bottom: 18px;
+    bottom: 12px;
   }
 }

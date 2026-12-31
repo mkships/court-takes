@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { chanceOf, pointsFor, settle } from "@/lib/scoring";
 import { resultText, settledNote, takeNote } from "@/lib/take-text";
 import { togglePick, useTakes, wasJustPicked } from "@/lib/takes";
@@ -8,8 +9,9 @@ import { Ball, Mark } from "./Ball";
 import styles from "./Court.module.css";
 
 /**
- * One match drawn as a court, a player on each side of the net. Tap a side to pick it.
- * `settled` shows the result and locks the picks.
+ * One match drawn as a court, a player on each side of the net. The net stands where the
+ * model puts it: a 56% favourite gets 56% of the court. Tap a side to pick it. `settled`
+ * shows the result and locks the picks.
  */
 export function Court({ match, title, detail, settled = false }: { match: BoardMatch; title: string; detail: string; settled?: boolean }) {
   const pick = useTakes().picks[match.id] as Side | undefined;
@@ -21,7 +23,15 @@ export function Court({ match, title, detail, settled = false }: { match: BoardM
     const chance = chanceOf(match, side);
     const lost = settled && match.outcome && match.outcome.winner !== side;
     return (
-      <button type="button" className={`${styles.half} ${styles[side]}`} aria-pressed={picked} disabled={settled} data-lost={lost || undefined} onClick={() => togglePick(match.id, side)}>
+      <button
+        type="button"
+        className={`${styles.half} ${styles[side]}`}
+        style={{ flexGrow: chance, "--letters": player.short.length } as CSSProperties}
+        aria-pressed={picked}
+        disabled={settled}
+        data-lost={lost || undefined}
+        onClick={() => togglePick(match.id, side)}
+      >
         <span className={styles.lines} aria-hidden="true">
           <i />
           <i />
@@ -29,15 +39,15 @@ export function Court({ match, title, detail, settled = false }: { match: BoardM
           <i />
         </span>
         <span className={styles.who}>
-          <span className={`figures ${styles.name}`} data-long={player.short.length > 11 || undefined}>
-            {player.short}
-          </span>
-          <span className={styles.meta}>{[player.seed && `(${player.seed})`, player.country].filter(Boolean).join(" ")}</span>
-          {picked && (result === "right" || result === "wrong" ? <Mark right={result === "right"} size={24} /> : <Ball size={26} drop={wasJustPicked(match.id)} />)}
+          <span className={`figures ${styles.name}`}>{player.short}</span>
+          {picked && (result === "right" || result === "wrong" ? <Mark right={result === "right"} size={28} /> : <Ball size={30} drop={wasJustPicked(match.id)} />)}
         </span>
         <span className={styles.odds}>
           <span className={`figures ${styles.chance}`}>{chance}%</span>
-          <span className={styles.worth}>{pointsFor(chance)} points</span>
+          <span className={styles.meta}>
+            {[player.seed && `(${player.seed})`, player.country].filter(Boolean).join(" ")}
+            <span>{pointsFor(chance)} points</span>
+          </span>
         </span>
       </button>
     );
@@ -49,7 +59,7 @@ export function Court({ match, title, detail, settled = false }: { match: BoardM
         <h2>{title}</h2>
         <span>{detail}</span>
       </div>
-      <div className={styles.court}>
+      <div className={styles.court} style={{ "--net": `${match.chanceA}%` } as CSSProperties}>
         {half("a")}
         <span className={styles.net} aria-hidden="true" />
         {half("b")}

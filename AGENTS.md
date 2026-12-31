@@ -44,15 +44,18 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Design
 
-The look is calm and dense, with a few moments that pop.
+The site looks like a court seen from the stands. It is calm and dense, with a few moments that pop.
 
-- Use the colours in `src/app/globals.css`, never a raw hex. Day is the default theme. Check Night too.
-- The top banner is always blue. Every other accent takes the colour of the day's court: wrap a page or a block in `data-surface="hard"`, `"clay"` or `"grass"`.
-- Lime marks what is active, picked or ready to share. Never use it as decoration, on large areas or for text on a light page.
-- A gradient or a bright colour needs a job. Without one it looks like AI slop, so leave it out.
+- **The net is our signature.** It stands where the model puts it, so a 62% favourite gets 62% of the court. `Court` draws it large and `NetBar` draws it small. Use `NetBar` wherever two players share a win chance, not a plain progress bar.
+- **The wall is plum**, on every page: the header, the scoreboard and a picked player. It never changes with the surface.
+- **The court takes the day's surface.** Wrap a page or a block in `data-surface="hard"`, `"clay"` or `"grass"`. Courts, links and headlines pick it up.
+- **Lines are white and corners are square**, as on a court.
+- **Optic yellow is only ever a tennis ball.** Not a button, an outline or a highlight. Mark the active page with a white line, and make the main button white on a court or plum on a page.
+- Use the colours in `src/app/globals.css`, never a raw hex. No gradients. Day is the default theme. Check Night too.
 - Archivo is the only typeface. Names, percentages and scores use its condensed width, through the `figures` class.
+- Talking points are written as takes, in a full sentence, not as a big number with a label.
 - Mark right and wrong picks with ticks and crosses, not green and red: green means grass and clay is close to red.
-- Never: hero banners, cards inside cards, rows of pills or badges, sparkle icons, headshots made by AI.
+- Never: cards inside cards, rows of pills or badges, sparkle icons, headshots made by AI, or another tennis site's look.
 - Design for a 390px phone first. Tap targets are at least 44px.
 
 ## Working in the repo

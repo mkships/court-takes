@@ -15,31 +15,28 @@ export function Arguments({ eight, rest }: { eight: BoardMatch[]; rest: BoardMat
   return (
     <section className={styles.arguments}>
       <h2>Worth arguing about</h2>
-      <div>
-        <h3>Closest match</h3>
-        <p>
-          <span className="figures">
-            {closest.chanceA}–{100 - closest.chanceA}
-          </span>
-          is {closest.a.short} against {closest.b.short}. {closest.why}
-        </p>
-      </div>
-      <div>
-        <h3>Biggest Hot Take</h3>
-        <p>
-          <span className="figures">{pointsFor(outsiderChance)}</span>
-          points if you pick {outsider.short} and you’re right. The model gives that {outsiderChance}%.
-        </p>
-      </div>
-      {safest && (
-        <div>
-          <h3>Safest match of the round</h3>
-          <p>
-            <span className="figures">{favouriteChance(safest)}%</span>
-            for {safest[modelPick(safest)].short} against {safest[otherSide(modelPick(safest))].short}. Is anyone brave enough to argue?
-          </p>
-        </div>
-      )}
+      <ul>
+        <li>
+          <h3>
+            {closest.a.short} against {closest.b.short} is {favouriteChance(closest) < 53 ? "a coin flip" : "the closest call"}.
+          </h3>
+          <p>{closest.why}</p>
+        </li>
+        <li>
+          <h3>
+            {outsider.short} beating {boldest[modelPick(boldest)].short} is worth {pointsFor(outsiderChance)} points.
+          </h3>
+          <p>It’s the biggest Hot Take of the day. The model gives it {outsiderChance}%.</p>
+        </li>
+        {safest && (
+          <li>
+            <h3>Nobody is safer than {safest[modelPick(safest)].short}.</h3>
+            <p>
+              {favouriteChance(safest)}% against {safest[otherSide(modelPick(safest))].short}. Is anyone brave enough to argue?
+            </p>
+          </li>
+        )}
+      </ul>
     </section>
   );
 }

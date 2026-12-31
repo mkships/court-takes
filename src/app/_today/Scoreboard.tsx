@@ -35,7 +35,7 @@ export function Scoreboard({ dayId, eight }: { dayId: string; eight: BoardMatch[
           <tr>
             <td />
             <th scope="col">{settled ? "Right" : "Picks"}</th>
-            <th scope="col">{settled ? "Points" : "Points if all right"}</th>
+            <th scope="col">{settled ? "Points" : "If all right"}</th>
           </tr>
         </thead>
         <tbody>
@@ -43,7 +43,9 @@ export function Scoreboard({ dayId, eight }: { dayId: string; eight: BoardMatch[
             <tr key={name}>
               <th scope="row">{name}</th>
               <td>{score.count}</td>
-              <td className="figures">{score.points}</td>
+              <td>
+                <span className="figures">{score.points}</span>
+              </td>
             </tr>
           ))}
         </tbody>

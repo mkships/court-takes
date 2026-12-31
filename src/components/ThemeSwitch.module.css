@@ -17,6 +17,6 @@
 }
 
 .group button[aria-pressed="true"] {
-  background: var(--lime);
-  color: var(--on-lime);
+  background: #fff;
+  color: var(--banner-ink);
 }

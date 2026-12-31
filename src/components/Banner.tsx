@@ -11,9 +11,10 @@ export async function Banner() {
   return (
     <header className={styles.banner}>
       <div className={`wrap ${styles.row}`}>
-        <Link href="/" className={styles.name}>
-          CourtTakes
-          <span className={styles.dot} aria-hidden="true" />
+        <Link href="/" className={styles.name} aria-label="CourtTakes, today">
+          Court
+          <span className={styles.net} aria-hidden="true" />
+          Takes
         </Link>
         <nav aria-label="Main" className={styles.nav}>
           {NAV.map((item) => (

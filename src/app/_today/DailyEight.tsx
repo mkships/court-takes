@@ -5,7 +5,7 @@ import { isHotTake } from "@/lib/scoring";
 import { listOf, resultText, settledNote, stakes, takeNote } from "@/lib/take-text";
 import { reveal, startAgain, useTakes } from "@/lib/takes";
 import type { BoardMatch } from "@/lib/types";
-import { PickButton } from "./PickButton";
+import { Duel } from "./Duel";
 import styles from "./today.module.css";
 
 export function Progress({ eight }: { eight: BoardMatch[] }) {
@@ -25,16 +25,21 @@ export function Progress({ eight }: { eight: BoardMatch[] }) {
   );
 }
 
+export function MatchOfTheDay({ dayId, match }: { dayId: string; match: BoardMatch }) {
+  const settled = useTakes().revealed.includes(dayId);
+  return <Court match={match} title="Match of the day" detail={`${match.tour}, best of ${match.bestOf}`} settled={settled} />;
+}
+
+/** The seven rows under the match of the day, and what comes after the last pick. */
 export function DailyEight({ dayId, eight }: { dayId: string; eight: BoardMatch[] }) {
   const { picks, revealed } = useTakes();
   const settled = revealed.includes(dayId);
-  const [first, ...rest] = eight;
+  const rest = eight.slice(1);
   const left = eight.filter((m) => !picks[m.id]).length;
   const hotTakes = eight.filter((m) => picks[m.id] && isHotTake(m, picks[m.id])).map((m) => m[picks[m.id]].short);
 
   return (
     <>
-      <Court match={first} title="Match of the day" detail={`${first.tour}, best of ${first.bestOf}`} settled={settled} />
       <ul className={styles.rows}>
         {rest.map((m) => {
           const pick = picks[m.id];
@@ -43,10 +48,7 @@ export function DailyEight({ dayId, eight }: { dayId: string; eight: BoardMatch[
               <div className={styles.when}>
                 <b>{m.tour}</b> Best of {m.bestOf}
               </div>
-              <div className={styles.sides} role="group" aria-label={`${m.a.name} against ${m.b.name}`}>
-                <PickButton match={m} side="a" pick={pick} settled={settled} />
-                <PickButton match={m} side="b" pick={pick} settled={settled} />
-              </div>
+              <Duel match={m} pick={pick} settled={settled} />
               <p className={styles.why}>
                 {settled ? resultText(m) : m.why} <strong data-picked={!!pick || undefined}>{settled ? settledNote(m, pick) : pick ? takeNote(m, pick) : stakes(m)}</strong>
               </p>

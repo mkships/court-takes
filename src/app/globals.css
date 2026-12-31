@@ -1,32 +1,33 @@
 /*
- * The design rules live in AGENTS.md. In short: the banner is always blue, lime marks
- * what is active, picked or ready to share, and every other accent takes the colour of
- * the day's court through [data-surface].
+ * The design rules live in AGENTS.md. In short: the site looks like a court from the
+ * stands. The plum back wall never changes, the court takes the day's surface through
+ * [data-surface], lines are chalk white, and optic yellow is only ever a ball.
  */
 :root {
-  --banner-top: #274893;
-  --banner: #3568c7;
-  --banner-ink: #152c57;
-  --lime: #dcef67;
-  --on-lime: #122443;
+  --banner-top: #38213f;
+  --banner: #38213f;
+  --banner-ink: #271530;
+  --lime: #dbe64c;
+  --on-lime: #271530;
 
-  --page: #f4f6fa;
+  --page: #f6f4f7;
   --surface: #ffffff;
-  --line: #dbe2ee;
-  --ink: #122443;
-  --muted: #53617a;
-  --pick: #152c57;
-  --pick-fill: #28519c;
+  --line: #dfd8e3;
+  --ink: #26182d;
+  --muted: #64586b;
+  --pick: #4a2b56;
+  --pick-fill: #654073;
   --on-pick: #ffffff;
-  --board: #122443;
+  --board: #38213f;
   --on-board: #ffffff;
-  --board-muted: #b7c4dc;
-  --board-line: #31456b;
+  --board-muted: #cbbdd2;
+  --board-line: #5b4264;
 
-  --court: #3a6cc9;
-  --court-edge: #274b99;
-  --tint: #d2dff6;
-  --figure: #2f5fba;
+  --court: #2b76a3;
+  --court-edge: #1f587c;
+  --court-texture: none;
+  --tint: #c6dfec;
+  --figure: #1e6893;
 
   --condensed: 72%;
   --wrap: 1240px;
@@ -34,55 +35,57 @@
 }
 
 [data-surface="clay"] {
-  --court: #a8583b;
-  --court-edge: #8a442b;
-  --tint: #f3dcd2;
-  --figure: #a04e31;
+  --court: #b2542f;
+  --court-edge: #8d3f20;
+  --tint: #f2d3c4;
+  --figure: #9c451f;
 }
 
+/* Mown stripes. */
 [data-surface="grass"] {
-  --court: #47794d;
-  --court-edge: #36613c;
-  --tint: #d5e7d6;
-  --figure: #3b6f42;
+  --court: #4a7c46;
+  --court-edge: #365f34;
+  --court-texture: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 44px, transparent 44px 88px);
+  --tint: #cfe2ca;
+  --figure: #3a6c37;
 }
 
 [data-theme="night"] {
-  --banner-top: #182b5b;
-  --banner: #25498f;
+  --banner-top: #2c1a33;
+  --banner: #2c1a33;
 
-  --page: #172131;
-  --surface: #202d42;
-  --line: #34445e;
-  --ink: #e8edf5;
-  --muted: #a9b6ca;
-  --pick: #eadfc8;
-  --pick-fill: #d8c79f;
-  --on-pick: #172131;
-  --board: #202d42;
-  --on-board: #e8edf5;
-  --board-muted: #a9b6ca;
-  --board-line: #3c4e6c;
+  --page: #18111d;
+  --surface: #241a2a;
+  --line: #403149;
+  --ink: #f2edf4;
+  --muted: #b8acbf;
+  --pick: #f2edf4;
+  --pick-fill: #d8cbdf;
+  --on-pick: #241a2a;
+  --board: #2c1a33;
+  --on-board: #f2edf4;
+  --board-muted: #b8acbf;
+  --board-line: #4d3a57;
 
-  --court: #2f5daf;
-  --court-edge: #213f7c;
-  --tint: #2b4778;
-  --figure: #97b8f3;
+  --court: #246488;
+  --court-edge: #194761;
+  --tint: #28495c;
+  --figure: #8fcaeb;
   color-scheme: dark;
 }
 
 [data-theme="night"] [data-surface="clay"] {
-  --court: #9a4e33;
-  --court-edge: #6e3522;
-  --tint: #5a3527;
-  --figure: #f0a587;
+  --court: #9b4827;
+  --court-edge: #6d311a;
+  --tint: #5a3323;
+  --figure: #f2a988;
 }
 
 [data-theme="night"] [data-surface="grass"] {
-  --court: #3e6e45;
-  --court-edge: #2a4d30;
-  --tint: #2b4c31;
-  --figure: #9fd1a5;
+  --court: #3f6c3c;
+  --court-edge: #2a4a29;
+  --tint: #2e4a2c;
+  --figure: #a3d49d;
 }
 
 * {

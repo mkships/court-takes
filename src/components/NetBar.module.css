@@ -1,0 +1,24 @@
+.bar {
+  display: flex;
+  align-items: center;
+  height: 8px;
+}
+
+.bar i {
+  height: 100%;
+  background: var(--tint);
+}
+
+.bar i[data-favourite] {
+  background: var(--court);
+}
+
+/* Taller than the strip, like net posts. */
+.bar b {
+  flex: none;
+  width: 3px;
+  height: 16px;
+  margin-inline: -1px;
+  z-index: 1;
+  background: var(--ink);
+}

@@ -1,10 +1,10 @@
 .banner {
-  background: linear-gradient(180deg, var(--banner-top), var(--banner));
+  background: var(--banner);
   color: #fff;
 }
 
 .banner :focus-visible {
-  outline-color: var(--lime);
+  outline-color: #fff;
 }
 
 .row {
@@ -16,20 +16,20 @@
 
 .name {
   display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  font-size: 23px;
+  align-items: center;
+  font-size: 27px;
   line-height: 44px;
   font-weight: 800;
-  font-stretch: 78%;
+  font-stretch: 70%;
   text-decoration: none;
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lime);
+/* The net between the two halves of the name, a little taller than the letters. */
+.net {
+  width: 2px;
+  height: 30px;
+  margin-inline: 4px;
+  background: #fff;
 }
 
 .nav {
@@ -51,7 +51,7 @@
 .link[aria-current] {
   font-weight: 700;
   text-decoration: none;
-  box-shadow: inset 0 -3px 0 var(--lime);
+  box-shadow: inset 0 -3px 0 #fff;
 }
 
 .tools {
