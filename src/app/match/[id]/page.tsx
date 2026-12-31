@@ -38,6 +38,8 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
   if (!p) notFound();
   const { stats: m, take } = p;
   const fav = favourite(m);
+  // The players' own pages include every result, so on a practice day they would give away who won.
+  const current = !p.sample && !p.practiceDay;
 
   return (
     <div className={`wrap ${styles.page}`}>
@@ -60,7 +62,7 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
             <h2 id="take">Model’s Take</h2>
             <div className={styles.cases}>
               {SIDES.map((s) => (
-                <Case key={s} player={m[s]} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
+                <Case key={s} player={m[s]} linked={current} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
               ))}
             </div>
             <p className={styles.note}>
@@ -77,6 +79,7 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
           <section aria-labelledby="h2h">
             <h2 id="h2h">Head-to-head</h2>
             <HeadToHead m={m} />
+            {current && <Link className={styles.whatIf} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</Link>}
           </section>
         </div>
 
@@ -98,10 +101,10 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
 
 const Square = ({ surface }: { surface: Surface }) => <i className={styles.square} data-surface={surface} aria-hidden="true" />;
 
-function Case({ player, hotTake, sentences }: { player: PreviewPlayer; hotTake: boolean; sentences: Sentence[] }) {
+function Case({ player, linked, hotTake, sentences }: { player: PreviewPlayer; linked: boolean; hotTake: boolean; sentences: Sentence[] }) {
   return (
     <div className={styles.case}>
-      <h3><PlayerPhoto player={player} size={40} /> The case for {player.short}</h3>
+      <h3><PlayerPhoto player={player} size={40} /> <span>The case for {linked ? <Link href={`/player/${player.id}`} prefetch={false}>{player.short}</Link> : player.short}</span></h3>
       {sentences.length === 0 && <p>Nothing in the stats favours {player.short} here.{hotTake && " That is what makes it a Hot Take."}</p>}
       {sentences.map((s) => (
         <p key={s.text}>{withNumbers(s.text)}</p>

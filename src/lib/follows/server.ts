@@ -33,14 +33,14 @@ export const topPlayers = (tour: Tour, limit = 8): Promise<PlayerChoice[]> =>
 const plain = (value: unknown) =>
   sql`lower(translate(regexp_replace(normalize(${value}::text, NFD), '[\\u0300-\\u036f]', '', 'g'), 'łŁđĐøØ', 'lLdDoO'))`;
 
-export async function findPlayers(query: string, limit = 12): Promise<PlayerChoice[]> {
+export async function findPlayers(query: string, limit = 12, tour?: Tour): Promise<PlayerChoice[]> {
   const term = query.trim().replace(/[\\%_]/g, "\\$&");
   if (term.length < 2) return [];
   return db()
     .select(choice)
     .from(players)
     .leftJoin(ratings, eq(ratings.playerId, players.id))
-    .where(sql`${plain(players.name)} like '%' || ${plain(term)} || '%'`)
+    .where(and(tour && eq(players.tour, tour), sql`${plain(players.name)} like '%' || ${plain(term)} || '%'`))
     .orderBy(sql`${ratings.rank} asc nulls last`, players.name)
     .limit(limit);
 }

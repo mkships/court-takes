@@ -76,6 +76,17 @@ Buttons and instructions can use plain words such as "pick".
 - Fan Takes stay hidden for a match until 20 fans have picked it.
 - The record does not compare the model with the rankings: rankings are not stored with each prediction.
 
+## Player and head-to-head pages
+
+- `/players` lists both tours by rating, `/player/<id>` is one player and `/h2h/<id>/<id>` is any two from the same tour. All of them read `past_results` through `src/lib/players/read.ts`.
+- `results.ts` does the counting and `lines.ts` and `h2h/compare.ts` write the talking points. A line appears only when its numbers are clear, so some pages have fewer than three, or none.
+- A place on the ratings needs ten matches in the last 52 weeks. Without them a rating is out of date, as after a comeback, so the page shows the career instead.
+- "Last 52 weeks" counts back from the tour's newest result, not from today.
+- There is no win chance once either player has stopped. The page links to What If instead.
+- They say the results are still loading (`ResultsComing`) until every season of `past_results` is loaded (`resultsTo`), because totals and head-to-heads would be wrong before that.
+- Never link to them from a practice day: they include its results.
+- Walkovers are listed and never counted. Team events have no titles.
+
 ## Data
 
 - Never commit source data files or offer them for download. `/data` is ignored by git.
@@ -136,7 +147,7 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 ## Working in the repo
 
 - Each feature gets its own folder in `src/app` and `src/lib`. Put a part in `src/components` once two pages use it.
-- Add a page to `src/lib/nav.ts` when it exists, not before.
+- Add a page to `src/lib/nav.ts` when it exists, not before. The phone's bottom bar has room for five, so mark any other page `wide`: it then shows in the header and the footer only.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `FeaturedMatch` and `PickRows` draw them.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `PickReason` asks for it, and `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.
