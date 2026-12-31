@@ -55,6 +55,32 @@ Buttons and instructions can use plain words such as "pick".
 - `past_results` holds every tour-level singles match since 1968. `updateResults` in `src/lib/results/update.ts` fills it from the archive and TennisMyLife every eight hours, and may replace any row, so never store a row's id. Sort by `played_on`, then `position`. No preview is written until every season is in, because head-to-heads would be wrong.
 - `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
 
+## What If
+
+- It is a game, and MK calls it the most exciting feature: "this is something that is not present on other apps". The fan sets up a match, calls the winner, and only then is it played. Nothing about the chances or the result shows before the pick. MK: "If at the first instance, we already show what can happen - there is not much incentive for user to then click".
+- A pick draws a ticket number, and that number plays the match: the same number and matchup always give the same score. Other players or years make a new match that waits for a pick. Another court or length plays it again at once with the same pick, because MK sees the surface debate as "a big draw".
+- **A pick stands.** The other side fades and can't be picked any more, as MK asked. "Simulate again" makes the page blank for a new call.
+- An address with `no` is a played ticket, and one without is a match still to play. `toQuery` and `fromQuery` in `src/lib/what-if/matchup.ts` keep to that, and so do the page's description and the share picture.
+- A pick that came with a link stays on the ticket but is not the visitor's: no ball, no "You called it".
+- The chance is `winChance` and nothing else. The count of right calls lasts for the visit and is never saved.
+- The second row of the header has "Dream matches", with the examples as pills, and "Any two players", with a search for each side. The names in the match are plain text: MK wants no second way to change a player there. That is the only row of pills on the site.
+- `Career` shows the versions of a player: every season is a bar, as high as the player was good on the chosen court, and a tap or a drag picks one. Bars are measured against the player's own career, so they say nothing about the match.
+- `Explained` has two halves, in this order. **Why the favourite wins it that often** comes first, because MK missed it: "why would Federer win 60% of time in this rivalry and on this surface". It has a case for each player, the two versions in numbers, and how the chance builds up from 50%. Then comes how this one match went, set by set, with its numbers and how usual the score is.
+- `src/lib/what-if/why.ts` writes the cases from real results of those exact years (`facts.ts` reads them), and serve and return are measured against the tour of the time. They are the reasons behind the ratings, not a second model: the chance stays `winChance`. A claim needs enough matches and a clear gap, and a player without one gets what is level.
+- **The explanation is drawn, and every picture has numbers in it.** MK called the information perfect and asked for "some visual pop and flair". `ChanceCourt` draws the chance on a court as wide as 100%: the net is 50%, and the ball lies on the chance. It has that one number only, because MK asked what the steps in between were when they lay on the court too. They are under "How it adds up", each with the chance before and after. `Figures.tsx` has the rest: a trophy for every slam, a bar for each player, numbers that face each other, and the three courts in the ticket's colours. The words beside a picture say the same, so nothing is only drawn.
+- **Each slam has its own trophy** (`Trophy`), as MK asked, and the women's differ from the men's except at the US Open. MK wants them "small and tiny", 28px at most, and turned down a simpler, rounder set: keep the drawings as they are and change only the size. They are our own: `scripts/draw-trophies.ts` makes the seven files in `public/trophies`, and its colours are written out there. MK sent photos of the real cups to draw from. Never put those on the site or in the repo: only the two Wimbledon photos have an open licence. The count and the name of the slam stand beside them. `slamOf` in `why.ts` brings together the spellings in past results.
+- These pictures move once, when the fan scrolls to them (`data-scene`), and stand still for a fan who prefers less motion.
+- `src/lib/what-if/story.ts` writes the match from the simulated points. None of this is AI, because fans can simulate without a limit. Never let it say how a real player plays: the serves are the tour's average, bent to fit the chance.
+- `playMatch` counts more than the score. A change to it must not draw random numbers in another order, or every shared ticket gets a new result.
+- **Blank, then everything.** The page has its full shape before a pick, with dashes, an empty chart and a blank ticket. The pick opens all of it at once, within about a second. MK: "Just show everything blank, let them pick a side and then boom show everything". Nothing moves when it opens, except that the explanation can get a line longer.
+- The match is on the left in the site's own look: court and match length, photos, names, picks, chances. Only the ticket on the right is vintage. MK turned down a page that was one big ticket ("too much AI slop") and one with the match in a boxed form.
+- The photos are lower than on other pages. MK: "Images are not our forte as of now".
+- The whole ticket is in the court's colour with one chalk white printed on it. MK turned down a coloured band over cream paper. Hard is Australian Open blue, clay Roland Garros terracotta and grass Wimbledon green. The type is Besley.
+- There is an empty box for every set the match could have, so nothing moves when the score is printed. The winner of a set has the filled box.
+- The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. Elsewhere it is still the Model's Take.
+- Every line on the ticket says something about the match. MK called "Admits one argument" AI slop. "Simulated match, not a real result." stays, as fine print.
+- `src/app/what-if/ticket/route.tsx` draws the share picture with next/og, so its colours are written out. Change them together with the `--ticket` colours in `globals.css`.
+
 ## Title chances
 
 - They are worked out exactly from the draw, with `winChance` for every match. There is no simulation and no second model.
@@ -114,17 +140,17 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 **The header**
 
 - Two rows on one blue gradient, on every page. `Header` draws the first: the name, five tabs, one small Day or Night button and the account. Keep it calm: MK took the pick count out, because it says nothing on other pages and made the header noisy. MK wants the gradient: it "gives it the look". It is the only one on the site.
-- `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the surface and sets on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page.
+- `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the tour on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page. What If keeps its court and match length in the page, because they are part of the game.
 - Put `data-extra` on words a phone can do without.
 
 **Colour**
 
 - **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their pick, their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
-- Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one. Share cards are the exception.
+- Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one. Share cards, the What If ticket and the courts in its explanation are the exceptions.
 - **The court** is the one loud thing on a page, so show one at a time. Each player's usual square photo, only bigger, is in the backcourt with the ranking and head-to-head wins under it, because MK wants fans to see those while they pick. The name is in one service box and the chance in the other. On a phone the two numbers are one line under the name. No cut-out players: MK said they looked badly added.
 - **A picked half of the court turns navy** (`--court-picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that. In a list or a menu the chosen one is a soft blue (`--picked`): people MK showed the site to found rows of navy too strong.
-- **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls, the points cup and the marks in the header use them. MK found the old neon lime "too much like AI".
+- **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls, the points cup and the marks in the header use them. Slam trophies have their own gold and silver. MK found the old neon lime "too much like AI".
 - No other gradients, and no shadows, glows or neon.
 - Day is the default theme. Check Night too.
 
@@ -167,7 +193,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 **Icons**
 
 - One set, drawn for this site in `Icon.tsx`: a 24 grid, one line weight, round ends. Draw a new one the same way, and never mix in another set.
-- **Colour only where it says something**, agreed with MK on 31 December 2026: a small court in its surface's colour, a green tick, an orange flame for a Hot Take and ball yellow in the points cup. Every other icon takes the colour of its words. "No need to overdo it."
+- **Colour only where it says something**, agreed with MK on 31 December 2026: a small court in its surface's colour, a green tick, an orange flame for a Hot Take, ball yellow in the points cup, and gold and silver for slam trophies. Every other icon takes the colour of its words. "No need to overdo it."
 - Keep them small: 18 to 22px beside a line of text, with no circle behind. MK found 40px "too big".
 - An icon needs a job: a tab, a surface, the kind of take, the points, or a reason. It always stands beside its words. No emoji.
 

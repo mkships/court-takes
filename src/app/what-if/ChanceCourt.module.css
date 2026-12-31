@@ -1,0 +1,198 @@
+/* A whole court in the ticket's colours, with the players behind their own baselines. */
+.frame {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 168px;
+  padding-block: 26px;
+  border-radius: var(--round);
+  background: var(--ticket-ink);
+  color: var(--ticket-chalk);
+}
+
+.court {
+  position: relative;
+  height: 210px;
+  background: var(--ticket);
+  outline: 3px solid var(--ticket-chalk);
+  outline-offset: -3px;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding-inline: 12px;
+  text-align: center;
+}
+
+.photo {
+  width: 88px;
+  height: 88px;
+  font-size: 28px;
+}
+
+.player > span:last-child {
+  display: grid;
+}
+
+.player b {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.player > span > span {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The part of the court the left player holds, as in a chance bar. */
+.ground {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  max-width: calc(100% - 6px);
+  background: var(--ticket-ink);
+  opacity: 0.42;
+}
+
+.lines i {
+  position: absolute;
+  background: var(--ticket-chalk);
+}
+
+.lines i:nth-child(-n + 2) {
+  inset-inline: 0;
+  height: 2px;
+}
+
+.lines i:nth-child(1) {
+  top: 12.5%;
+}
+
+.lines i:nth-child(2) {
+  bottom: 12.5%;
+}
+
+.lines i:nth-child(3),
+.lines i:nth-child(4) {
+  top: 12.5%;
+  bottom: 12.5%;
+  width: 2px;
+}
+
+.lines i:nth-child(3) {
+  left: 23%;
+}
+
+.lines i:nth-child(4) {
+  right: 23%;
+}
+
+.lines i:nth-child(5) {
+  top: calc(50% - 1px);
+  left: 23%;
+  right: 23%;
+  height: 2px;
+}
+
+.net {
+  position: absolute;
+  inset: -10px auto -10px calc(50% - 2px);
+  width: 4px;
+  border-radius: 2px;
+  background: var(--ticket-chalk);
+}
+
+.ball {
+  position: absolute;
+  top: 50%;
+  margin: -17px 0 0 -17px;
+}
+
+/* One shot over the net: up, down, and a small bounce where it lands. */
+.frame[data-played] .ball {
+  animation: shot 1.3s 0.3s both;
+}
+
+.frame[data-played] .ground {
+  animation: hold 0.9s 0.3s ease-out both;
+}
+
+@keyframes shot {
+  0% {
+    left: 50%;
+  }
+  35% {
+    transform: scale(1.6);
+  }
+  70% {
+    transform: none;
+  }
+  84% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes hold {
+  from {
+    width: 50%;
+  }
+}
+
+/* On a phone the players stand above their own half. */
+@media (max-width: 860px) {
+  .frame {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+    padding: 16px 14px 18px;
+  }
+
+  .court {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 160px;
+  }
+
+  .player {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 0;
+    text-align: left;
+  }
+
+  .player[data-side="b"] {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  .photo {
+    width: 56px;
+    height: 56px;
+    font-size: 19px;
+  }
+
+  .player b {
+    font-size: 30px;
+    line-height: 32px;
+  }
+
+  .player > span > span {
+    font-size: 15px;
+    line-height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame :is(.ball, .ground) {
+    animation: none !important;
+  }
+}

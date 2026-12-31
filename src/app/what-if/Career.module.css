@@ -1,0 +1,177 @@
+/* The name on the outside and its version facing the other player's, then the career across the whole width. */
+.career {
+  display: grid;
+  grid-template: "name version" auto "special special" auto "years years" auto / minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 12px;
+  min-width: 0;
+}
+
+.career > :first-child {
+  grid-area: name;
+  min-width: 0;
+}
+
+.career[data-end] {
+  grid-template: "version name" auto "special special" auto "years years" auto / auto minmax(0, 1fr);
+}
+
+.career[data-end] > :first-child {
+  text-align: right;
+}
+
+.version {
+  grid-area: version;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.career[data-end] .version {
+  text-align: left;
+}
+
+.version strong {
+  display: block;
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+}
+
+.version span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.special {
+  grid-area: special;
+  display: flex;
+  gap: 18px;
+}
+
+.career[data-end] .special {
+  justify-content: flex-end;
+}
+
+.special button {
+  min-width: 32px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.special button:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.special button:disabled {
+  color: var(--ring);
+  cursor: default;
+}
+
+.special [aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline 3px;
+  text-underline-offset: 7px;
+}
+
+.years {
+  grid-area: years;
+  width: 100%;
+  position: relative;
+  border-radius: 4px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.career[data-end] .years {
+  margin-left: auto;
+}
+
+.years:has(:focus-visible) {
+  outline: 2px solid var(--blue-text);
+  outline-offset: 3px;
+}
+
+.bars {
+  display: flex;
+  height: 46px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.bars i {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding-inline: min(1.5px, 8%);
+}
+
+.bars b {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--rest);
+  transition:
+    height 0.35s ease-out,
+    background-color 0.15s;
+}
+
+@media (hover: hover) {
+  .bars i:hover b {
+    background: var(--ring);
+  }
+}
+
+.bars [data-on] b {
+  background: var(--ink);
+}
+
+.years p {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (min-width: 721px) {
+  .special button {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 720px) {
+  .career,
+  .career[data-end] {
+    grid-template: "name" "version" "special" "years" / minmax(0, 1fr);
+  }
+
+  .version {
+    margin-top: 4px;
+    text-align: left;
+  }
+
+  .career[data-end] .version {
+    text-align: right;
+  }
+
+  .version strong {
+    font-size: 19px;
+    line-height: 24px;
+  }
+
+  .version span {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars b {
+    transition: none;
+  }
+}

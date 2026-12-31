@@ -1,148 +1,200 @@
+/* All in the court's colour and printed in one chalk white. The same in Day and Night. */
 .ticket {
-  --stub: 136px;
+  --stub: 158px;
   --bite: calc(100% - var(--stub));
   background: var(--ticket);
-  color: var(--ticket-ink);
+  color: var(--ticket-chalk);
   font-family: var(--font-besley), Georgia, serif;
   font-weight: 500;
-  font-variant-numeric: tabular-nums lining-nums;
+  /* Not tabular: Besley's tabular zero has no bold. */
+  font-variant-numeric: lining-nums;
   /* A round bite out of each edge, where the stub tears off. */
   mask:
-    radial-gradient(circle 10px at 0 var(--bite), transparent 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 10px at 100% var(--bite), transparent 98%, #000) right / 51% 100% no-repeat;
+    radial-gradient(circle 11px at 0 var(--bite), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% var(--bite), transparent 98%, #000) right / 51% 100% no-repeat;
 }
 
-.frame {
-  margin: 0 12px;
-  padding: 14px 18px 16px;
-  border: 3px double;
-  translate: 0 12px;
+.ticket :is(span, b, small) {
+  display: block;
+}
+
+.main {
+  margin-inline: 10px;
+  border: 4px double;
+  translate: 0 10px;
 }
 
 .head {
   display: flex;
+  align-items: flex-end;
   justify-content: space-between;
-  padding-bottom: 10px;
-  border-bottom: 1px solid;
+  gap: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 19px;
   font-weight: 700;
-  line-height: 20px;
 }
 
-.print {
-  animation: print 0.35s ease-out;
+.head b {
+  font-size: 42px;
+  line-height: 42px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
-@keyframes print {
-  from {
-    transform: translateY(-10px);
-    opacity: 0.15;
-  }
+.head p + p {
+  font-weight: 600;
+  text-align: right;
 }
 
 .player {
-  padding: 14px 0 12px;
-  border-bottom: 1px solid;
+  padding: 12px 14px 14px;
+  border-top: 1px solid;
 }
 
-.name {
-  font-size: 40px;
-  line-height: 40px;
-  font-weight: 900;
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
-}
-
-.name[data-size="medium"] {
-  font-size: 32px;
-}
-
-.name[data-size="small"] {
-  font-size: 20px;
-  line-height: 26px;
-}
-
-.line {
+.player p {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 10px;
   font-size: 14px;
-  line-height: 22px;
+  line-height: 20px;
 }
 
-.sets {
-  display: flex;
-  gap: 2px;
+.player p span {
+  flex: none;
 }
 
-.sets > span {
-  position: relative;
-  width: 34px;
-  text-align: center;
-  font-size: 32px;
+.player b {
+  min-width: 0;
+  font-size: 30px;
   line-height: 34px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
-.sets > [data-won] {
+.player [data-size="medium"] {
+  font-size: 24px;
+}
+
+.player [data-size="small"] {
+  font-size: 18px;
+}
+
+.player ol {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+  list-style: none;
+}
+
+.player li {
+  flex: 1;
+  max-width: 72px;
+  height: 46px;
+  border: 1.5px solid;
+}
+
+.player li span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.player [data-won] {
+  background: var(--ticket-chalk);
+  color: var(--ticket-ink);
   font-weight: 900;
 }
 
-.sets sup {
+.player sup {
   position: absolute;
-  top: -7px;
-  right: -3px;
-  font-size: 13px;
-  line-height: 14px;
-  font-weight: 600;
-}
-
-.result {
-  margin-top: 14px;
-  font-size: 21px;
-  line-height: 26px;
-  font-weight: 800;
+  top: 4px;
+  right: 5px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
 }
 
 .stub {
   height: var(--stub);
-  margin-top: 28px;
-  padding: 14px 30px 0;
-  border-top: 2px dashed;
-  font-size: 14px;
-  line-height: 20px;
+  margin-top: 24px;
+  padding: 14px 24px 0;
+  border-top: 3px dashed;
+}
+
+.result {
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+/* Kept to one line, so the stub stays as high as it is. */
+.result[data-long] {
+  font-size: 19px;
 }
 
 .stub dl {
-  display: grid;
-  grid-template-columns: auto auto;
+  display: flex;
   justify-content: space-between;
-  margin: 0;
+  gap: 12px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 18px;
 }
 
 .stub dd {
   margin: 0;
-  text-align: right;
+  font-size: 17px;
+  line-height: 23px;
   font-weight: 800;
 }
 
-.foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid;
+.stub dl > :last-child {
+  text-align: right;
 }
 
-.stub small {
-  display: block;
-  font-size: 12px;
-  line-height: 18px;
+.fine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.fine b {
+  font-weight: 800;
+}
+
+.fine small {
+  font-size: 11.5px;
+}
+
+/* The whole score is there in about a second. */
+[data-played] :is(.player li span, .result) {
+  animation: print 0.2s ease-out both;
+  animation-delay: calc(0.15s + var(--i) * 0.16s);
+}
+
+@keyframes print {
+  from {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+.result {
+  transform-origin: left;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .print {
+  [data-played] :is(.player li span, .result) {
     animation: none;
   }
 }

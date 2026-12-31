@@ -1,0 +1,428 @@
+.explained {
+  display: grid;
+  gap: 44px;
+}
+
+.explained h2 {
+  font-size: 24px;
+}
+
+.lead {
+  max-width: 74ch;
+  min-height: 52px;
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 26px;
+  text-wrap: pretty;
+}
+
+/* A column for each set the match could have, as on the ticket. */
+.sets {
+  display: grid;
+  grid-template-columns: repeat(var(--sets), minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 20px;
+}
+
+.sets li {
+  padding-top: 12px;
+  border-top: 2px solid var(--ink);
+}
+
+.sets [data-empty] {
+  border-top: 1px solid var(--line);
+}
+
+.sets h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  height: 30px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sets h3 span,
+.sets [data-empty] p {
+  color: var(--muted);
+}
+
+.sets b {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sets p {
+  min-height: 88px;
+  font-size: 15px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+
+/* The games in order, one player's above the line and the other's below. */
+.flow {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 88px;
+  margin: 10px 0 14px;
+}
+
+.flow::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--edge);
+}
+
+.flow i {
+  position: relative;
+  flex: 0 1 16px;
+  height: 15px;
+  margin-top: 46px;
+  border-radius: 0 0 2px 2px;
+  background: var(--ring);
+}
+
+.flow [data-side="a"] {
+  margin-top: 28px;
+  border-radius: 2px 2px 0 0;
+}
+
+.flow [data-swing] {
+  height: 41px;
+}
+
+.flow [data-swing][data-side="a"] {
+  margin-top: 2px;
+}
+
+.flow [data-lead] {
+  background: var(--ink);
+}
+
+.key,
+.under {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.key {
+  margin-top: 8px;
+}
+
+.under {
+  min-height: 40px;
+  margin-top: 6px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px 64px;
+}
+
+.bars {
+  display: flex;
+  margin-top: 8px;
+}
+
+.bars li {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A gap for the net, between the two players' wins. */
+.bars [data-first] {
+  position: relative;
+  margin-left: 26px;
+}
+
+.bars [data-first]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -15px;
+  width: 3px;
+  height: 130px;
+  background: var(--ink);
+}
+
+.bars [data-first]::after {
+  content: "";
+  position: absolute;
+  top: 129px;
+  left: -26px;
+  width: 26px;
+  height: 1px;
+  background: var(--ink);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 130px;
+  border-bottom: 1px solid var(--ink);
+}
+
+/* The favourite is navy and the other player grey, as in the chance bar. */
+.bar {
+  width: 76%;
+  border-radius: 4px 4px 0 0;
+  background: var(--rest);
+}
+
+.bars [data-lead] .bar {
+  background: var(--ink);
+}
+
+.score {
+  display: inline-block;
+  margin-top: 5px;
+  padding-inline: 9px;
+  border-radius: 6px;
+}
+
+/* The score this match had. */
+.bars [data-this] {
+  font-weight: 750;
+}
+
+.bars [data-this] .score {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rally {
+  margin-top: 20px;
+}
+
+/* The three shots of the rally in words. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+  margin-top: 22px;
+}
+
+.steps h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 18px;
+  line-height: 32px;
+  font-weight: 650;
+}
+
+.steps b {
+  margin-left: auto;
+  font-size: 28px;
+  font-weight: 720;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chance before a step and after it. */
+.steps .sum {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  color: var(--muted);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps .sum b {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.steps .sum + p {
+  margin-top: 4px;
+}
+
+.steps p {
+  min-height: 66px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+
+/* What each player has going for them. */
+.cases h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.cases li {
+  padding: 16px 0 14px;
+}
+
+.cases li + li {
+  border-top: 1px solid var(--line);
+}
+
+.cases h3 {
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 650;
+}
+
+.cases p {
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+
+/* The second half: this one simulation. */
+.half {
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+/* Everything opens at once with the pick. */
+.explained[data-played] :is(.lead, .sets p, .sets b, .cases li, .steps p, .steps b, td) {
+  animation: appear 0.5s ease-out both;
+}
+
+.bar {
+  transform-origin: bottom;
+  animation: open-bar 0.6s ease-out both;
+}
+
+.flow i {
+  transform-origin: bottom;
+  animation: open-bar 0.5s ease-out both;
+}
+
+.flow [data-side="b"] {
+  transform-origin: top;
+}
+
+/* Nothing moves before the fan can see it. */
+.explained [data-scene]:not([data-seen]) :is(*, *::before) {
+  animation-play-state: paused !important;
+}
+
+.explained [data-scene]:not([data-seen]) {
+  animation-play-state: paused !important;
+}
+
+@keyframes open-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .explained {
+    gap: 36px;
+  }
+
+  .lead {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One set under the other, with its games beside the score. */
+  .sets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 14px;
+  }
+
+  .sets li {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 0 16px;
+    align-items: center;
+    padding-block: 10px 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .sets h3 {
+    flex-direction: column;
+    justify-content: center;
+    height: auto;
+  }
+
+  .sets p {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .sets [data-empty] {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .sets [data-empty] .flow {
+    display: none;
+  }
+
+  .sets [data-empty] p {
+    grid-column: 2;
+  }
+
+  .flow {
+    margin: 0;
+  }
+
+  .sets p:not(:empty) {
+    margin-top: 6px;
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  :is(.cases, .steps) p {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explained :is(.lead, p, b, li, td, i, .bar) {
+    animation: none !important;
+  }
+}

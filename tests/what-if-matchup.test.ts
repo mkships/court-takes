@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { winChance } from "@/lib/elo";
 import { careerEras, yearsLabel } from "@/lib/what-if/eras";
-import { fromQuery, outlookFor, percentFor, playedFor, shortName, sideName, toQuery, type EraPlayer, type Matchup, type Pick } from "@/lib/what-if/matchup";
+import { drawTicket, fromQuery, isPlayed, outlookFor, percentFor, playedFor, shortName, sideName, stubName, TICKETS, toQuery, type EraPlayer, type Matchup, type Pick } from "@/lib/what-if/matchup";
 
 const level = (elo: number) => ({ overall: elo, hard: elo, clay: elo, grass: elo });
 
@@ -23,7 +23,9 @@ const everyone = [roger, carlos, serena, venus];
 
 const pick = (p: EraPlayer, i = 0): Pick => ({ player: p, era: p.eras[i] });
 const find = (id: string) => everyone.flatMap((p) => p.eras.map((era) => ({ player: p, era }))).find((x) => x.era.id === id);
-const base: Matchup = { a: pick(roger), b: pick(carlos), surface: "grass", bestOf: 5, ticket: 4219 };
+const base = { a: pick(roger), b: pick(carlos), surface: "grass", bestOf: 5, ticket: 4219 } satisfies Matchup;
+/** The same match before anyone has picked. */
+const open: Matchup = { ...base, ticket: undefined };
 
 describe("a matchup", () => {
   it("shows the ratings model's own chance", () => {
@@ -43,25 +45,52 @@ describe("a matchup", () => {
 
 describe("the address", () => {
   it("brings back the same matchup and the same score", () => {
-    const shared: Matchup = { ...base, a: pick(roger, 1), surface: "clay", bestOf: 3, ticket: 731, take: "b" };
-    const opened = fromQuery(Object.fromEntries(new URLSearchParams(toQuery(shared))), find, base);
+    const shared = { ...base, a: pick(roger, 1), surface: "clay", bestOf: 3, ticket: 731, take: "b" } satisfies Matchup;
+    const opened = fromQuery(Object.fromEntries(new URLSearchParams(toQuery(shared))), find, open);
     expect(opened).toEqual(shared);
-    expect(playedFor(opened)).toEqual(playedFor(shared));
+    expect(isPlayed(opened) && playedFor(opened)).toEqual(playedFor(shared));
+  });
+
+  it("says nothing of the result before the match is played", () => {
+    const waiting: Matchup = { ...open, surface: "clay", take: "a" };
+    expect(toQuery(waiting)).toBe("a=atp-1-peak&b=atp-2-peak&surface=clay&sets=5");
+    const opened = fromQuery(Object.fromEntries(new URLSearchParams(toQuery(waiting))), find, open);
+    expect(opened).toEqual({ ...open, surface: "clay" });
+    expect(isPlayed(opened)).toBe(false);
+  });
+
+  it("has no pick without a ticket", () => {
+    expect(fromQuery({ a: "atp-1-peak", b: "atp-2-peak", take: "a" }, find, open).take).toBeUndefined();
   });
 
   it("falls back when players are unknown, from two tours or the same", () => {
     for (const [a, b] of [["atp-1-peak", "nobody"], ["atp-1-peak", "wta-1-peak"], ["atp-1-peak", "atp-1-peak"]]) {
-      expect(fromQuery({ a, b, take: "a" }, find, base)).toEqual({ ...base, take: undefined });
+      expect(fromQuery({ a, b, no: "12", take: "a" }, find, open)).toEqual(open);
     }
   });
 
   it("ignores nonsense in the rest", () => {
-    expect(fromQuery({ surface: "ice", sets: "4", no: "-1", take: ["a", "b"] }, find, base)).toEqual({ ...base, take: undefined });
-    expect(fromQuery({ no: "12345678" }, find, base).ticket).toBe(4219);
+    expect(fromQuery({ surface: "ice", sets: "4", no: "-1", take: ["a", "b"] }, find, open)).toEqual(open);
+    expect(fromQuery({ a: "atp-1-peak", b: "atp-2-peak", no: "12345678" }, find, open).ticket).toBeUndefined();
+  });
+});
+
+describe("a new ticket", () => {
+  it("is never the one just played", () => {
+    expect(drawTicket(undefined, 0)).toBe(0);
+    expect(drawTicket(0, 0)).toBe(1);
+    expect(drawTicket(TICKETS - 1, 0.9999999)).toBe(0);
+    expect(drawTicket(7, 0.5)).toBe(TICKETS / 2);
   });
 });
 
 describe("names", () => {
+  it("keeps to the years on a ticket's stub when a player meets himself", () => {
+    const himself = { a: pick(roger), b: pick(roger, 1) };
+    expect([stubName(himself, "a"), stubName(himself, "b")]).toEqual(["2006–07", "2017"]);
+    expect(stubName(base, "b")).toBe("Alcaraz");
+  });
+
   it("adds an initial for two players with one surname", () => {
     const sisters = { a: pick(serena), b: pick(venus) };
     expect([shortName(sisters, "a"), shortName(sisters, "b")]).toEqual(["S. Williams", "V. Williams"]);
@@ -75,8 +104,8 @@ describe("names", () => {
 });
 
 describe("the years a player can be picked from", () => {
-  const season = (year: number) => ({ id: `atp-1-${year}`, kind: "season" as const, season: year, startsOn: `${year}-01-05`, endsOn: `${year}-11-10`, ...level(2000) });
-  const peak = { id: "atp-1-peak", kind: "peak" as const, season: null, startsOn: "2006-08-07", endsOn: "2007-08-05", ...level(2500) };
+  const season = (year: number) => ({ id: `atp-1-${year}`, kind: "season" as const, season: year, startsOn: `${year}-01-05`, wins: 60, losses: 9, endsOn: `${year}-11-10`, ...level(2000) });
+  const peak = { id: "atp-1-peak", kind: "peak" as const, season: null, startsOn: "2006-08-07", wins: 60, losses: 9, endsOn: "2007-08-05", ...level(2500) };
 
   it("puts the peak first, then now, then the latest season", () => {
     const eras = careerEras("atp-1", [season(2006), season(2007), peak], { asOf: "2026-05-25", lastPlayed: "2026-05-25", ...level(2100) });

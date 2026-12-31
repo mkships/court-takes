@@ -1,9 +1,9 @@
 .page {
   display: grid;
-  grid-template: "top top" auto "matchup side" auto "more side" 1fr / minmax(0, 1fr) 360px;
-  gap: 40px 56px;
+  grid-template: "top top" auto "matchup side" auto "more more" auto / minmax(0, 1fr) 360px;
+  gap: 24px 56px;
   align-items: start;
-  padding-block: 36px 56px;
+  padding-block: 26px 56px;
 }
 
 .top {
@@ -11,91 +11,151 @@
   min-width: 0;
 }
 
+/* Positioned, so the hidden words in the pills scroll with them and don't widen the page. */
+.try {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.try ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.try button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background: none;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.try button:hover {
+  border-color: var(--ring);
+}
+
+.try [aria-current] {
+  border-color: var(--softer);
+  background: var(--softer);
+}
+
+/* The search for each side, on the line where the pills are. */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 340px));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.sides button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--round-button);
+  background: none;
+  text-align: left;
+}
+
+.sides button:hover {
+  border-color: var(--ring);
+}
+
+.sides strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 620;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sides button > span:last-child {
+  position: relative;
+  color: var(--blue-text);
+  font-size: 15px;
+}
+
 .matchup {
   grid-area: matchup;
-  margin-top: -32px;
+  min-width: 0;
 }
 
 .side {
   grid-area: side;
-  margin-top: -32px;
 }
 
-.more {
-  grid-area: more;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 36px 48px;
-}
-
-.try {
+/* The court and the match length, as quiet tabs on one line. */
+.settings {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
-  margin-top: 6px;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings > div {
+  display: flex;
+  gap: 24px;
+}
+
+.settings button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--muted);
-  line-height: 44px;
+  white-space: nowrap;
 }
 
-.try button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--blue-text);
-}
-
-.try button:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.try [aria-current] {
+.settings button:hover {
   color: var(--ink);
-  font-weight: 600;
 }
 
-.table i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--court);
+.settings [aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: inset 0 -3px var(--ink);
 }
 
-.table i {
-  display: inline-block;
-  margin-right: 10px;
+/* Lower than the photos are, so the faces show and the match fits on a screen. */
+.photos > div > div {
+  aspect-ratio: auto;
+  height: 138px;
 }
 
-.versus {
+.photos img {
+  object-position: 50% 22%;
+}
+
+.names,
+.picks {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-  align-items: end;
-  gap: 0 28px;
-  padding: 18px 0 8px;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
-.name {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.name[data-side="b"] {
-  align-items: flex-end;
-}
-
-.name > button {
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: inherit;
-}
-
-.name[data-side="b"] > button {
-  text-align: right;
+.names {
+  gap: 32px;
+  padding: 12px 0 14px;
 }
 
 .first {
@@ -112,120 +172,178 @@
   letter-spacing: -0.03em;
 }
 
-.chevron {
-  flex: none;
-  width: 11px;
-  height: 7px;
+.last[data-long] {
+  font-size: 26px;
 }
 
-.last .chevron {
-  width: 15px;
-  height: 10px;
-  margin-left: 10px;
-  color: var(--muted);
-  vertical-align: 0.12em;
-}
-
-.era {
-  position: relative;
+.picks button {
   display: flex;
   align-items: center;
-  color: var(--muted);
-}
-
-.era select {
-  height: 44px;
-  padding: 0 20px 0 0;
-  border: 0;
-  appearance: none;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--ring);
+  border-radius: var(--round-button);
   background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  field-sizing: content;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 650;
 }
 
-.era option {
-  background: var(--surface);
-  color: var(--ink);
+.picks button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
-.era .chevron {
-  position: absolute;
-  right: 2px;
-  pointer-events: none;
+@media (hover: hover) {
+  .picks button:hover:not([aria-pressed="true"], [aria-disabled]) {
+    border-color: var(--ink);
+    background: var(--soft);
+  }
 }
 
-/* Sits on the line of the last names, above the row with the years. */
+.picks [aria-pressed="true"] {
+  border-color: var(--picked);
+  background: var(--picked);
+}
+
+/* A call stands. The other side fades until the next match. */
+.picks[data-locked] button {
+  cursor: default;
+}
+
+.picks[data-locked] [aria-pressed="false"] {
+  border-color: var(--line);
+  background: none;
+  color: var(--ring);
+  opacity: 0.55;
+  filter: blur(1px);
+}
+
+/* The two chances with what the pick came to between them. It is as high before a pick as after. */
+.outcome {
+  display: grid;
+  grid-template: "a verdict b" auto "line line line" auto / 110px minmax(0, 1fr) 110px;
+  align-items: center;
+  gap: 12px 8px;
+  margin-top: 22px;
+  scroll-margin-top: 14px;
+}
+
 .chance {
-  padding-bottom: 46px;
+  grid-area: a;
+  color: var(--muted);
   font-size: 44px;
-  line-height: 0.9;
+  line-height: 1;
   font-weight: 500;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
+}
+
+.chance[data-side="b"] {
+  grid-area: b;
+  text-align: right;
+}
+
+.outcome[data-played] .chance {
+  color: var(--ink);
 }
 
 .chance[data-favourite] {
   font-weight: 720;
 }
 
-.why {
-  margin-top: 20px;
-  font-size: 18px;
-  line-height: 1.45;
+.verdict {
+  grid-area: verdict;
+  text-align: center;
 }
 
-.buttons,
+.verdict h2,
+.verdict p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.verdict h2 {
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.verdict p {
+  gap: 6px;
+  min-height: 24px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.line {
+  grid-area: line;
+}
+
+.line > i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--softer);
+}
+
+/* Everything opens at once with the pick. */
+.outcome[data-played] .line > div {
+  animation: open-line 0.6s ease-out both;
+}
+
+.outcome[data-played] .chance,
+.outcome[data-played] .verdict > div {
+  animation: appear 0.4s ease-out both;
+}
+
+@keyframes open-line {
+  from {
+    clip-path: inset(0 50%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
-.buttons button,
 .actions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 0;
-  min-height: 52px;
-  padding: 6px 12px;
-  border: 1px solid var(--edge);
-  border-radius: var(--round-button);
+  padding-inline: 8px;
+}
+
+.actions :disabled {
+  border-color: var(--line);
   background: none;
-  font-weight: 600;
-  line-height: 1.2;
+  color: var(--ring);
+  cursor: default;
 }
 
-.buttons button:hover:not([aria-pressed="true"]),
-.again:hover {
-  border-color: var(--ring);
+.more {
+  grid-area: more;
+  min-width: 0;
+  margin-top: 16px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
 }
 
-.buttons [aria-pressed="true"] {
-  border-color: var(--picked);
-  background: var(--picked);
-  color: var(--ink);
-}
-
-.actions .share {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--on-blue);
-}
-
-.agree {
-  min-height: 24px;
-  margin-top: 12px;
-  font-weight: 600;
-}
-
-.agree:empty {
-  min-height: 0;
-  margin: 0;
+.side .note {
+  min-height: 20px;
 }
 
 .note {
@@ -235,135 +353,11 @@
   line-height: 20px;
 }
 
-.more .note {
-  margin-top: 4px;
-}
-
-.bars {
-  display: flex;
-  margin-top: 12px;
-}
-
-.bars li {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  font-size: 14px;
-  line-height: 26px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* A gap for the net, between the two players' wins. */
-.bars [data-first] {
-  position: relative;
-  margin-left: 26px;
-}
-
-.bars [data-first]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -15px;
-  width: 3px;
-  height: 150px;
-  background: var(--ink);
-}
-
-.bars [data-first]::after {
-  content: "";
-  position: absolute;
-  top: 149px;
-  left: -26px;
-  width: 26px;
-  height: 1px;
-  background: var(--ink);
-}
-
-.bars [data-likely] {
-  font-weight: 750;
-}
-
-.column {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 150px;
-  border-bottom: 1px solid var(--ink);
-}
-
-/* The favourite is navy and the other player grey, as in the chance bar. */
-.bar {
-  width: 76%;
-  border-radius: 4px 4px 0 0;
-  background: var(--rest);
-}
-
-[data-favourite] .bar {
-  background: var(--ink);
-}
-
-.legend {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 6px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table caption {
-  padding: 4px 0 6px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 20px;
-  text-align: left;
-}
-
-.table :is(th, td) {
-  padding-inline: 0;
-}
-
-.table th {
-  text-align: left;
-  font-weight: 600;
-}
-
-.table thead th {
-  padding-block: 4px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.table th:not(:first-child),
-.table td {
-  text-align: right;
-}
-
-.table tbody > tr > * {
-  padding-block: 9px;
-  border-top: 1px solid var(--line);
-}
-
-.table td {
-  font-size: 20px;
-  line-height: 28px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.table [data-current] {
-  font-weight: 750;
-}
-
 .how {
-  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 64px;
+  margin-top: 40px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -379,7 +373,6 @@
 }
 
 .how p {
-  max-width: 68ch;
   margin-bottom: 8px;
 }
 
@@ -390,7 +383,6 @@
 
   .side {
     width: 100%;
-    margin-top: 0;
     max-width: 420px;
     margin-inline: auto;
   }
@@ -398,76 +390,115 @@
 
 @media (max-width: 720px) {
   .page {
-    gap: 32px;
-    padding-block: 24px 36px;
-  }
-
-  .matchup {
-    margin-top: -24px;
+    gap: 20px;
+    padding-block: 18px 36px;
   }
 
   /* One line that scrolls sideways, to the edge of the screen. */
   .try {
-    flex-wrap: nowrap;
+    margin-top: 10px;
     margin-inline: -20px;
     padding-inline: 20px;
     overflow-x: auto;
     scrollbar-width: none;
-    white-space: nowrap;
   }
 
-  .try > * {
-    flex: none;
+  .try ul {
+    flex-wrap: nowrap;
+    padding-right: 20px;
   }
 
-  .try :focus-visible {
-    outline-offset: -3px;
+  .try button {
+    height: 44px;
+    border-radius: 22px;
   }
 
-  .versus {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    gap: 0 12px;
-    padding-top: 14px;
+  .settings {
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14.5px;
+  }
+
+  .settings > div {
+    gap: 14px;
+  }
+
+  .settings button {
+    gap: 5px;
+  }
+
+  .photos > div > div {
+    height: 116px;
+  }
+
+  .names,
+  .picks {
+    gap: 10px;
+  }
+
+  .names {
+    gap: 20px;
+    padding-top: 10px;
+  }
+
+  .sides {
+    gap: 8px;
+  }
+
+  .sides button {
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+
+  .sides button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 8px;
+    line-height: 20px;
+  }
+
+  .sides button > :first-child {
+    grid-row: 1 / 3;
+  }
+
+  .sides button > span:last-child {
+    font-size: 13px;
   }
 
   .last {
     font-size: 26px;
   }
 
-  .last .chevron {
-    width: 12px;
-    height: 8px;
-    margin-left: 7px;
+  .last[data-long] {
+    font-size: 20px;
   }
 
-  .chance {
-    order: 1;
-    padding-bottom: 6px;
-    font-size: 36px;
+  .how {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .chance[data-side="b"] {
-    text-align: right;
-  }
-
-  .why {
+  .picks button {
+    gap: 8px;
+    padding-inline: 8px;
     font-size: 16px;
   }
 
-  .buttons,
-  .actions {
+  .outcome {
+    grid-template: "verdict verdict" auto "a b" auto "line line" auto / 1fr 1fr;
     gap: 8px;
+    margin-top: 18px;
   }
 
-  .buttons button {
-    gap: 6px;
-    padding-inline: 4px;
-    font-size: 14.5px;
+  .chance {
+    font-size: 36px;
   }
 
-  .more {
-    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outcome[data-played] :is(.chance, .verdict > div, .line > div) {
+    animation: none;
   }
 }
 

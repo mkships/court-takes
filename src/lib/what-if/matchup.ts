@@ -13,6 +13,10 @@ export interface Era {
   /** What the page shows, such as "Peak, 2006–07", "Now" or "2017". */
   label: string;
   ratings: Levels;
+  /** The calendar years it covers. "Now" has none. */
+  years?: { from: number; to: number };
+  /** Matches won and lost in it. */
+  record?: { wins: number; losses: number };
 }
 
 export interface EraPlayer {
@@ -34,10 +38,16 @@ export interface Matchup {
   b: Pick;
   surface: Surface;
   bestOf: BestOf;
-  /** The ticket number. The same number and matchup always give the same score. */
-  ticket: number;
+  /** The ticket number, once the match is played. The same number and matchup always give the same score. */
+  ticket?: number;
+  /** The fan's pick. Picking is what plays the match, so there is none before a ticket. */
   take?: Side;
 }
+
+/** A matchup with its ticket. */
+export type PlayedMatchup = Matchup & { ticket: number };
+
+export const isPlayed = (matchup: Matchup): matchup is PlayedMatchup => matchup.ticket !== undefined;
 
 export const SURFACES: Surface[] = ["hard", "clay", "grass"];
 export const TICKETS = 1_000_000;
@@ -71,7 +81,7 @@ const serveFor = (setting: Setting) => {
 };
 
 export const outlookFor = (setting: Setting) => matchOutlook(serveFor(setting), formatFor(setting.bestOf));
-export const playedFor = (matchup: Matchup) => playMatch(serveFor(matchup), formatFor(matchup.bestOf), matchup.ticket);
+export const playedFor = (matchup: PlayedMatchup) => playMatch(serveFor(matchup), formatFor(matchup.bestOf), matchup.ticket);
 
 type Sides = { a: Pick; b: Pick };
 
@@ -89,6 +99,12 @@ export function sideName(sides: Sides, side: Side) {
   return sides.a.player.id === sides.b.player.id ? `${name} ${era.label.replace("Peak, ", "").replace("Now", "now")}` : name;
 }
 
+/** The name on a ticket's stub, where there is little room: only the years when a player meets a younger or older self. */
+export function stubName(sides: Sides, side: Side) {
+  const { era } = side === "a" ? sides.a : sides.b;
+  return sides.a.player.id === sides.b.player.id ? era.label.replace("Peak, ", "") : shortName(sides, side);
+}
+
 /** How much a long name has to shrink to fit the ticket. */
 export const nameSize = (name: string) => (name.length > 14 ? "small" : name.length > 9 ? "medium" : undefined);
 
@@ -100,28 +116,35 @@ export const otherEra = ({ player, era }: Pick): Era | undefined => player.eras.
 
 export const ticketNumber = (ticket: number) => String(ticket).padStart(6, "0");
 
-/** The address of a matchup, without the page's path. */
+/** Any ticket number but `not`, so playing again never prints the same match twice in a row. */
+export const drawTicket = (not?: number, random = Math.random()) => {
+  const drawn = Math.floor(random * TICKETS) % TICKETS;
+  return drawn === not ? (drawn + 1) % TICKETS : drawn;
+};
+
+/** The address of a matchup, without the page's path. Before the match is played it says nothing of the result. */
 export function toQuery({ a, b, surface, bestOf, ticket, take }: Matchup) {
-  const query = new URLSearchParams({ a: a.era.id, b: b.era.id, surface, sets: String(bestOf), no: String(ticket) });
-  if (take) query.set("take", take);
+  const query = new URLSearchParams({ a: a.era.id, b: b.era.id, surface, sets: String(bestOf) });
+  if (ticket !== undefined) query.set("no", String(ticket));
+  if (ticket !== undefined && take) query.set("take", take);
   return query.toString();
 }
 
 type Query = Record<string, string | string[] | undefined>;
 
-/** Reads a matchup from an address. Anything missing or wrong comes from `fallback`. */
+/** Reads a matchup from an address. Anything missing or wrong comes from `fallback`. Without a ticket number the match is still to play. */
 export function fromQuery(query: Query, find: (eraId: string) => Pick | undefined, fallback: Matchup): Matchup {
   const text = (key: string) => (typeof query[key] === "string" ? query[key] : "");
   const a = find(text("a"));
   const b = find(text("b"));
   const playable = a && b && a.player.tour === b.player.tour && a.era.id !== b.era.id;
-  const ticket = /^\d{1,6}$/.test(text("no")) ? Number(text("no")) : fallback.ticket;
+  const ticket = playable && /^\d{1,6}$/.test(text("no")) ? Number(text("no")) : undefined;
   const take = text("take");
   return {
     ...(playable ? { a, b } : { a: fallback.a, b: fallback.b }),
     surface: SURFACES.find((s) => s === text("surface")) ?? fallback.surface,
     bestOf: text("sets") === "3" ? 3 : text("sets") === "5" ? 5 : fallback.bestOf,
     ticket,
-    take: playable && (take === "a" || take === "b") ? take : undefined,
+    take: ticket !== undefined && (take === "a" || take === "b") ? take : undefined,
   };
 }
