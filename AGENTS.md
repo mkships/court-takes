@@ -113,8 +113,9 @@ Buttons and instructions can use plain words such as "pick".
 ## Matches
 
 - **It is a plain list, and it stays one.** MK: "this is simple stuff like a tennistack feature. Just list matches in a clean, nice way". The title is the date and nothing more. MK called a line such as "4 matches, the first at 07:30" and a panel of highlights beside the date AI slop.
-- One block for each tournament (`Event`), one line for each match (`MatchLine`): time, players with their chances or score, then CourtTake's reason. The columns are set once, on the block. The whole line opens the preview.
+- One block for each tournament (`Event`), one line for each match (`MatchLine`): time, players with their numbers and chances or their score, then CourtTake's reason. The columns are set once, on the block. The whole line opens the preview.
 - The reason has its own column in dark text because MK found it "not even given the importance". It is headed "CourtTake AI" as soon as AI wrote one of the reasons, since MK wants to say so, and the others then say "From our ratings". After a match the column has who CourtTake had, with a tick or a cross.
+- Beside each player stand the ranking, head-to-head wins and the last ten matches, because MK asked for more insight in the free space. `numbersOf` reads them from the stats stored with the preview, so they cost no request and no AI, and a match without a preview has none yet. On a phone they are one small line under the name.
 - Say a thing once: a tour or round that every match shares stands in the heading, not on each line.
 - A tournament has the flag of the country it is played in, level with the top of its name, and the court icon stands beside "Hard", both as MK asked. `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
 - Players have a flag and no photo here, because half of them would be initials.

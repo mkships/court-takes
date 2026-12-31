@@ -5,7 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { matches, matchFetches, matchPreviews, players, predictions, tournaments } from "@/db/schema";
 import { reasonOf } from "@/lib/preview/line";
-import type { Board, BoardRow } from "./board";
+import { numbersOf, type Board, type BoardRow } from "./board";
 
 export const MATCHES_TAG = "matches";
 
@@ -19,7 +19,7 @@ export async function loadBoard(): Promise<Board> {
   const b = alias(players, "b");
   const [rows, [scores]] = await Promise.all([
     db()
-      .select({ m: matches, t: tournaments, a, b, p: predictions, line: sql<string | null>`${matchPreviews.take}->'line'->>'text'`, source: matchPreviews.source })
+      .select({ m: matches, t: tournaments, a, b, p: predictions, line: sql<string | null>`${matchPreviews.take}->'line'->>'text'`, source: matchPreviews.source, stats: matchPreviews.stats })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
@@ -43,7 +43,7 @@ export async function loadBoard(): Promise<Board> {
   return {
     updatedAt: scores?.at?.toISOString() ?? null,
     rows: rows.map(
-      ({ m, t, a, b, p, line, source }): BoardRow => ({
+      ({ m, t, a, b, p, line, source, stats }): BoardRow => ({
         id: m.id,
         tour: t.tour,
         event: { id: t.id, name: t.name, country: t.country ?? undefined, level: t.level, surface: t.surface },
@@ -58,6 +58,7 @@ export async function loadBoard(): Promise<Board> {
         why: reasonOf(line, p?.why),
         ai: source === "ai",
         preview: line !== null,
+        numbers: stats ? numbersOf(stats) : undefined,
       }),
     ),
   };

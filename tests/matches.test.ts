@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardFor, untimed, type BoardRow } from "@/lib/matches/board";
+import { boardFor, numbersOf, untimed, type BoardRow } from "@/lib/matches/board";
 import { findPlayer, nameKey, type Known } from "@/lib/matches/names";
 import { merge, parseLive, parseMatch, parseResult, parseScheduled, parseSets } from "@/lib/matches/parse";
 import { planCalls } from "@/lib/matches/plan";
@@ -170,6 +170,15 @@ describe("board", () => {
     id: "1", tour: "ATP", event: { id: "e1", name: "Brisbane", level: "tour", surface: "hard" }, round: "Round 1",
     startsAt: "2026-12-31T20:00:00Z", status: "scheduled", winner: null, sets: [], chanceA: null, why: null, preview: false,
     a: { id: "atp-1", name: "A", short: "A" }, b: { id: "atp-2", name: "B", short: "B" }, ...over,
+  });
+  it("takes a player's ranking, wins against the other and last ten from the preview's stats", () => {
+    const met = (winner: "a" | "b") => ({ year: 2026, event: "Rome", surface: "clay" as const, winner, score: "6–3 6–2" });
+    const stats = {
+      a: { id: "atp-1", name: "A", short: "A", rank: 7, recent: [true, true, false] },
+      b: { id: "atp-2", name: "B", short: "B" },
+      meetings: [met("a"), met("b"), met("a")],
+    };
+    expect(numbersOf(stats)).toEqual({ a: { rank: 7, h2h: 2, form: "2–1" }, b: { rank: undefined, h2h: 1, form: undefined } });
   });
   it("puts a match on the fan's own day", () => {
     expect(boardFor([row()], { day: "2027-01-01", timeZone: "Asia/Kolkata" })).toHaveLength(1);

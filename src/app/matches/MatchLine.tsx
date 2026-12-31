@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Flag } from "@/components/Flag";
 import { Icon } from "@/components/Icon";
 import { Mark } from "@/components/Mark";
-import type { BoardRow } from "@/lib/matches/board";
+import type { BoardRow, Numbers } from "@/lib/matches/board";
 import { isDone } from "@/lib/matches/types";
 import { modelWasRight } from "@/lib/matches/verdict";
 import { chanceOf, modelPick } from "@/lib/scoring";
@@ -28,12 +28,17 @@ export const clock = (at: string, timeZone: string) =>
 /** Shows a reason that AI wrote. Once a match is over the result stands there instead. */
 export const byAi = (row: BoardRow) => !!row.ai && !!row.why && !isDone(row);
 
+/** After a match its score stands where the numbers were. */
+export const hasNumbers = (row: BoardRow) => !!row.numbers && !isDone(row);
+
 interface Props {
   row: BoardRow;
   timeZone: string;
   now: string;
   /** The column above is headed "CourtTake AI", so a reason that isn't from AI says where it comes from. */
   mixed?: boolean;
+  /** The block has columns for the players' numbers. */
+  numbers?: boolean;
   /** Leave out what the heading above the list already says. */
   showTour?: boolean;
   showRound?: boolean;
@@ -41,7 +46,7 @@ interface Props {
 }
 
 /** One match in a list: when, who with the chance or the score, and the model's reason. The whole line opens the preview. */
-export function MatchLine({ row, timeZone, now, mixed, showTour, showRound, showEvent }: Props) {
+export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRound, showEvent }: Props) {
   const done = isDone(row);
   const live = row.status === "in_progress" || (row.status === "scheduled" && row.startsAt !== null && row.startsAt <= now);
   return (
@@ -52,7 +57,7 @@ export function MatchLine({ row, timeZone, now, mixed, showTour, showRound, show
         {showEvent && <span>{row.event.name}</span>}
         {showRound && <span>{row.round}</span>}
       </div>
-      <div className={styles.players}>
+      <div className={styles.players} data-numbers={numbers || undefined}>
         <Player row={row} side="a" done={done} />
         <Player row={row} side="b" done={done} />
       </div>
@@ -107,8 +112,25 @@ function Player({ row, side, done }: { row: BoardRow; side: Side; done: boolean 
         {player.seed && <small>{player.seed}</small>}
       </span>
       {won && <span className="srOnly">won</span>}
+      {!done && row.numbers && <PlayerNumbers of={row.numbers[side]} />}
       {done ? <Sets row={row} side={side} /> : chance !== undefined && <span className={styles.chance}>{chance}%</span>}
     </p>
+  );
+}
+
+/** In columns where there is room, and one line of words under the name on a phone. */
+function PlayerNumbers({ of: { rank, h2h, form } }: { of: Numbers }) {
+  return (
+    <>
+      <span className={styles.number} aria-hidden="true">{rank ?? "–"}</span>
+      <span className={styles.number} aria-hidden="true">{h2h}</span>
+      <span className={styles.number} aria-hidden="true">{form ?? "–"}</span>
+      <span className={styles.words}>
+        {rank !== undefined && <span>Ranking {rank}</span>}
+        <span>H2H {h2h}</span>
+        {form && <span>Last 10 {form}</span>}
+      </span>
+    </>
   );
 }
 

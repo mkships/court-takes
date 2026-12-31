@@ -1,4 +1,5 @@
 import type { SetScore } from "@/db/schema";
+import type { MatchStats } from "@/lib/preview/facts";
 import type { MatchPlayer, Side, Surface, Tour } from "@/lib/types";
 import { isDone, type Level, type Status } from "./types";
 
@@ -20,6 +21,27 @@ export interface BoardRow {
   ai?: boolean;
   /** Whether it has a page at /match/<id>. */
   preview: boolean;
+  /** From the stats stored with the preview, so a match without one has none. */
+  numbers?: Record<Side, Numbers>;
+}
+
+/** What the list says about a player beside the win chance. */
+export interface Numbers {
+  rank?: number;
+  /** Wins against this opponent. */
+  h2h: number;
+  /** Won and lost in the latest ten matches, such as "7–3". */
+  form?: string;
+}
+
+/** The few numbers of a preview that help a fan compare two players at a glance. */
+export function numbersOf(stats: Pick<MatchStats, Side | "meetings">): Record<Side, Numbers> {
+  const of = (side: Side): Numbers => {
+    const { rank, recent } = stats[side];
+    const won = recent?.filter(Boolean).length ?? 0;
+    return { rank, h2h: stats.meetings.filter((m) => m.winner === side).length, form: recent?.length ? `${won}–${recent.length - won}` : undefined };
+  };
+  return { a: of("a"), b: of("b") };
 }
 
 export interface Board {

@@ -9,7 +9,7 @@ import { takeOut } from "@/lib/follows/board";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
 import { titleKey } from "@/lib/titles/view";
 import type { Surface, Tour } from "@/lib/types";
-import { byAi, clock, MatchLine } from "./MatchLine";
+import { byAi, clock, hasNumbers, MatchLine } from "./MatchLine";
 import styles from "./matches.module.css";
 
 const never = () => () => {};
@@ -67,11 +67,11 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
               <div className={styles.title}>
                 <h2>Your players</h2>
               </div>
-              <Label rows={mine} />
+              <Labels rows={mine} />
             </header>
             <ul>
               {mine.map((r) => (
-                <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={mine.some(byAi)} showTour showEvent showRound />
+                <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={mine.some(byAi)} numbers={mine.some(hasNumbers)} showTour showEvent showRound />
               ))}
             </ul>
           </section>
@@ -130,11 +130,11 @@ function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; w
             </p>
           </div>
         </div>
-        <Label rows={group.rows} />
+        <Labels rows={group.rows} />
       </header>
       <ul>
         {group.rows.map((r) => (
-          <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={group.rows.some(byAi)} showTour={tours.size > 1} showRound={rounds.size > 1} />
+          <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={group.rows.some(byAi)} numbers={group.rows.some(hasNumbers)} showTour={tours.size > 1} showRound={rounds.size > 1} />
         ))}
       </ul>
       {waiting.length > 0 && (
@@ -151,10 +151,22 @@ function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; w
   );
 }
 
-/** Heads the column with the reasons. Where AI wrote one it says so, and `MatchLine` marks the ones it didn't write. */
-function Label({ rows }: { rows: BoardRow[] }) {
+/** Heads the columns: a player's numbers and the reasons. Every line says its numbers in words for a screen reader. Where AI wrote one it says so, and `MatchLine` marks the ones it didn't write. */
+function Labels({ rows }: { rows: BoardRow[] }) {
   if (rows.every((r) => r.chanceA === null)) return null;
-  return <span className={styles.label}>{rows.some(byAi) ? "CourtTake AI" : "CourtTake"}</span>;
+  return (
+    <>
+      {rows.some(hasNumbers) && (
+        <p className={styles.numbers} aria-hidden="true">
+          <span>Ranking</span>
+          <span>H2H</span>
+          <span>Last 10</span>
+          <span>Chance</span>
+        </p>
+      )}
+      <span className={styles.label}>{rows.some(byAi) ? "CourtTake AI" : "CourtTake"}</span>
+    </>
+  );
 }
 
 function Pair({ row }: { row: BoardRow }) {
