@@ -123,6 +123,11 @@
   font-size: 13px;
 }
 
+.detail svg {
+  margin-right: 4px;
+  vertical-align: -4px;
+}
+
 .points {
   color: var(--muted);
   font-size: 19px;
