@@ -64,7 +64,9 @@ Buttons and instructions can use plain words such as "pick".
 - The chance is `winChance` and nothing else. The count of right calls lasts for the visit and is never saved.
 - The examples under the heading are pills, as MK asked. That is the only row of pills on the site.
 - Photos are small here. MK: "Images are not our forte as of now".
-- The ticket is a vintage one and leans into it: cream paper, Besley, "CourtTakes" above "What If" on a band in the tournament's colours. Hard is the blue and green of the Australian and US Open courts, clay the terracotta and green of Roland Garros, grass the green and purple of Wimbledon.
+- The ticket is the game, not a receipt beside a form: the court, the match length, the players and the pick are all on it, and the score is printed on it. MK turned down a version with a form on the left and the ticket on the right, which "somehow looks worse".
+- The whole ticket is in the court's colour with one chalk white printed on it. MK turned down a coloured band over cream paper. Hard is Australian Open blue, clay Roland Garros terracotta and grass Wimbledon green. The type is Besley.
+- There is an empty box for every set the match could have, so nothing moves when the score is printed. The winner of a set has the filled box.
 - The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. Elsewhere it is still the Model's Take.
 - Every line on the ticket says something about the match. MK called "Admits one argument" AI slop. "Simulated match, not a real result." stays, as fine print.
 - `src/app/what-if/ticket/route.tsx` draws the share picture with next/og, so its colours are written out. Change them together with the `--ticket` colours in `globals.css`.

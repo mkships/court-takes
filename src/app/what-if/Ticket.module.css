@@ -1,194 +1,528 @@
-/* Cream paper, a band in the surface's tournament colour and one dark ink. The same in Day and Night. */
+/* One big ticket, all in the court's colour and printed in one chalk white. The same in Day and Night. */
 .ticket {
-  --stub: 118px;
+  --stub: 272px;
   --bite: calc(100% - var(--stub));
-  background: var(--ticket-paper);
-  color: var(--ticket-ink);
+  --ring: var(--ticket-chalk);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  background: var(--ticket);
+  color: var(--ticket-chalk);
   font-family: var(--font-besley), Georgia, serif;
   font-weight: 500;
-  /* Not tabular: Besley's tabular zero has no bold. The scores sit in boxes of one width anyway. */
+  /* Not tabular: Besley's tabular zero has no bold. */
   font-variant-numeric: lining-nums;
   /* A round bite out of each edge, where the stub tears off. */
   mask:
-    radial-gradient(circle 10px at 0 var(--bite), transparent 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 10px at 100% var(--bite), transparent 98%, #000) right / 51% 100% no-repeat;
+    radial-gradient(circle 13px at var(--bite) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 13px at var(--bite) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
 }
 
-/* The second colour of the tournament runs under the band, as a court's surround does. */
-.band {
+.ticket :focus-visible {
+  outline-color: var(--ticket-chalk);
+}
+
+.main {
+  min-width: 0;
+  margin: 14px 18px 14px 14px;
+  border: 4px double;
+}
+
+.head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 22px 14px;
-  border-bottom: 6px solid var(--ticket-second);
-  background: var(--ticket-band);
-  color: var(--ticket-paper);
+  gap: 12px 24px;
+  padding: 14px 24px;
+  border-bottom: 1px solid;
 }
 
-.brand,
-.title,
-.band p span {
+.head p {
+  flex: none;
+}
+
+.head p span,
+.head p b {
   display: block;
 }
 
-.brand {
-  font-size: 15px;
+.head p span {
+  font-size: 16px;
   line-height: 20px;
   font-weight: 700;
 }
 
-.title {
-  font-size: 44px;
-  line-height: 44px;
+.head p b {
+  font-size: 46px;
+  line-height: 46px;
   font-weight: 900;
   letter-spacing: -0.02em;
 }
 
-.band p {
-  padding-bottom: 3px;
-  font-size: 14px;
-  line-height: 19px;
-  font-weight: 600;
-  text-align: right;
+/* The choices are printed on the ticket, and the one that is on is stamped in full. */
+.settings,
+.settings > div {
+  display: flex;
 }
 
-.print {
-  margin: 10px 10px 0;
-  padding: 0 12px 14px;
-  border: 3px double;
+.settings {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 20px;
+}
+
+.settings > div {
+  border: 1.5px solid;
+}
+
+.settings button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.settings button + button {
+  border-left: 1.5px solid;
+}
+
+.settings [aria-pressed="true"],
+.sets [data-won] span,
+.pick[aria-pressed="true"] {
+  background: var(--ticket-chalk);
+  color: var(--ticket-ink);
+}
+
+.players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
 .player {
-  padding: 14px 0 12px;
-  border-bottom: 1px solid;
+  min-width: 0;
+  padding: 24px;
 }
 
+/* The net. */
+.player + .player {
+  border-left: 1px solid;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.who > div {
+  min-width: 0;
+}
+
+.photo {
+  width: 60px;
+  height: 60px;
+  outline: 2px solid var(--ticket-chalk);
+  font-family: var(--font-archivo), sans-serif;
+  font-size: 20px;
+}
+
+/* Both reach past their words, so a thumb can hit them. */
 .name {
-  font-size: 38px;
-  line-height: 40px;
+  max-width: 100%;
+  margin-top: -8px;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 42px;
+  line-height: 46px;
   font-weight: 900;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
 .name[data-size="medium"] {
-  font-size: 31px;
+  font-size: 32px;
 }
 
 .name[data-size="small"] {
-  font-size: 20px;
-  line-height: 26px;
+  font-size: 23px;
+  line-height: 28px;
 }
 
-.line {
+.chevron {
+  flex: none;
+  width: 11px;
+  height: 7px;
+}
+
+.name .chevron {
+  width: 14px;
+  height: 9px;
+  margin-left: 9px;
+  vertical-align: 0.16em;
+}
+
+.era {
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 34px;
-  margin-top: 4px;
-  font-size: 14px;
-  line-height: 22px;
+  align-items: center;
+  width: fit-content;
 }
 
+.era select {
+  height: 44px;
+  margin-block: -4px -8px;
+  padding: 0 20px 0 0;
+  border: 0;
+  appearance: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  field-sizing: content;
+}
+
+.era option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.era .chevron {
+  position: absolute;
+  right: 2px;
+  pointer-events: none;
+}
+
+/* A box for each set the match could have. */
 .sets {
   display: flex;
-  gap: 2px;
+  gap: 6px;
+  margin-top: 18px;
+  list-style: none;
 }
 
-.sets > span {
+.sets li {
+  flex: 1;
+  max-width: 64px;
+  height: 64px;
+  border: 1.5px solid;
+}
+
+.sets span {
   position: relative;
-  width: 34px;
-  text-align: center;
-  font-size: 32px;
-  line-height: 34px;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 500;
+  animation: print 0.3s ease-out both;
+  animation-delay: calc(0.25s + var(--i) * 0.45s);
 }
 
-.sets > [data-won] {
+.sets [data-won] span {
   font-weight: 900;
 }
 
 .sets sup {
   position: absolute;
-  top: -7px;
-  right: -3px;
-  font-size: 13px;
-  line-height: 14px;
-  font-weight: 600;
+  top: 5px;
+  right: 5px;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 18px;
+  padding: 6px 16px;
+  border: 2px solid var(--ticket-chalk);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .pick:hover:not([aria-pressed="true"]),
+  .settings button:hover:not([aria-pressed="true"]) {
+    background: rgb(255 255 255 / 0.14);
+  }
+}
+
+.stub {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 32px 24px 24px 26px;
+  border-left: 3px dashed;
 }
 
 .result {
-  margin-top: 14px;
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.hint {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.stub dl {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 0;
+}
+
+.stub dt {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.stub dd {
+  margin: 0;
   font-size: 21px;
   line-height: 26px;
   font-weight: 800;
 }
 
-/* The match is printed a set at a time, then the result. */
-[data-played] :is(.sets > span, .result) {
+.fine {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.fine b,
+.fine small {
+  display: block;
+}
+
+.fine b {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 800;
+}
+
+.fine small {
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+/* The winner is printed after the last set. */
+.stub[data-played] .result {
   animation: print 0.3s ease-out both;
-  animation-delay: calc(0.25s + var(--i) * 0.4s);
+  animation-delay: calc(0.25s + var(--i) * 0.45s);
 }
 
 @keyframes print {
   from {
-    transform: translateY(-6px);
     opacity: 0;
   }
 }
 
-.stub {
-  height: var(--stub);
-  margin-top: 16px;
-  padding: 14px 22px 0;
-  border-top: 2px dashed;
-  font-size: 14px;
-  line-height: 20px;
+/* The stub moves below the players, and the bites to the sides. */
+@media (max-width: 1040px) {
+  .ticket {
+    --stub: 168px;
+    grid-template: auto var(--stub) / minmax(0, 1fr);
+    mask:
+      radial-gradient(circle 11px at 0 var(--bite), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 11px at 100% var(--bite), transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+
+  .main {
+    margin: 12px 12px 16px;
+  }
+
+  .stub {
+    padding: 14px 28px 14px;
+    border-top: 3px dashed;
+    border-left: 0;
+  }
+
+  .stub dl {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .fine {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+  }
 }
 
-.stub dl {
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
-}
+@media (max-width: 720px) {
+  .ticket {
+    --stub: 152px;
+  }
 
-.stub dd {
-  margin: 0;
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 800;
-}
+  .main {
+    margin: 8px 8px 14px;
+  }
 
-.stub dl > :last-child {
-  text-align: right;
-}
+  .head {
+    display: block;
+    padding: 10px 12px 12px;
+  }
 
-.foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid;
-}
+  .head p span {
+    font-size: 14px;
+    line-height: 18px;
+  }
 
-.foot b {
-  color: var(--ticket-number);
-  font-weight: 800;
-  white-space: nowrap;
-}
+  .head p b {
+    font-size: 36px;
+    line-height: 36px;
+  }
 
-.foot small {
-  font-size: 11.5px;
-  line-height: 18px;
+  .settings {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .settings > div {
+    flex: 3 1 0;
+  }
+
+  .settings > div + div {
+    flex-grow: 2.6;
+  }
+
+  .settings button {
+    flex: 1;
+    padding: 0 2px;
+    font-size: 13.5px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .players {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .player {
+    padding: 12px;
+  }
+
+  .player + .player {
+    border-top: 1px solid;
+    border-left: 0;
+  }
+
+  .who {
+    gap: 12px;
+  }
+
+  .photo {
+    width: 48px;
+    height: 48px;
+    font-size: 16px;
+  }
+
+  .name {
+    font-size: 30px;
+    line-height: 32px;
+  }
+
+  .name[data-size="medium"] {
+    font-size: 26px;
+  }
+
+  .name[data-size="small"] {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .era select {
+    font-size: 15px;
+  }
+
+  .sets {
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .sets li {
+    max-width: none;
+    height: 42px;
+  }
+
+  .sets span {
+    font-size: 28px;
+  }
+
+  .sets sup {
+    top: 3px;
+    right: 4px;
+    font-size: 12px;
+  }
+
+  .pick {
+    min-height: 48px;
+    margin-top: 8px;
+    padding-inline: 12px;
+    font-size: 17px;
+  }
+
+  .stub {
+    padding: 12px 20px;
+  }
+
+  .result {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .hint {
+    margin-top: 2px;
+    font-size: 16px;
+  }
+
+  .stub dt {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .stub dd {
+    font-size: 17px;
+    line-height: 22px;
+  }
+
+  .fine b {
+    font-size: 14px;
+  }
+
+  .fine small {
+    font-size: 11.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-played] :is(.sets > span, .result) {
+  .sets span,
+  .stub[data-played] .result {
     animation: none;
   }
 }

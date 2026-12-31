@@ -1,13 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useState, type CSSProperties } from "react";
-import { Ball, Ring } from "@/components/Ball";
+import { useMemo, useState, type CSSProperties } from "react";
 import button from "@/components/Button.module.css";
 import { Icon } from "@/components/Icon";
 import { Mark } from "@/components/Mark";
-import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { Choice, SubHeader } from "@/components/SubHeader";
-import { splitName } from "@/lib/format";
 import type { BestOf, Side, Surface, Tour } from "@/lib/types";
 import {
   drawTicket,
@@ -31,8 +28,6 @@ const TOURS: { value: Tour; label: string }[] = [
   { value: "ATP", label: "ATP" },
   { value: "WTA", label: "WTA" },
 ];
-const SIDES = ["a", "b"] as const;
-const LENGTHS = [3, 5] as const;
 const flip = (side: Side): Side => (side === "a" ? "b" : "a");
 
 const longDate = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -55,7 +50,6 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
   const [shared, setShared] = useState("");
   /** False for a ticket that came with the link: its pick was someone else's, so it stays on the ticket and off the buttons. */
   const [mine, setMine] = useState(false);
-  const side = useRef<HTMLElement>(null);
 
   const { a, b, surface, bestOf, ticket, take } = matchup;
   const tour = a.player.tour;
@@ -90,9 +84,6 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
     }
     setMine(true);
     show(drawn);
-    // On a phone the ticket is below the buttons.
-    const box = side.current?.getBoundingClientRect();
-    if (box && box.top > window.innerHeight * 0.45) side.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   /** The court and the length belong to the same argument: once it is played, a change plays it again there. */
@@ -140,40 +131,10 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
   const likely = outlook.setScores.reduce((best, s) => (s.chance > best.chance ? s : best));
   const whole = (n: number) => `${Math.round(n * 100)}%`;
 
-  const player = (of: Side) => {
-    const { player: person, era } = matchup[of];
-    const [first, last] = splitName(person);
-    return (
-      <div key={of} className={styles.player}>
-        <PlayerPhoto player={person} size={56} />
-        <div className={styles.name}>
-          <button type="button" onClick={() => setPicking(of)} aria-haspopup="dialog">
-            <span className="srOnly">Change player: </span>
-            <span className={styles.first}>{first}</span>{" "}
-            <span className={styles.last}>
-              {last}
-              <Chevron />
-            </span>
-          </button>
-          <span className={styles.era}>
-            <select aria-label={`${person.name}’s years`} value={era.id} onChange={(e) => chooseEra(of, e.target.value)}>
-              {person.eras.map((e) => (
-                <option key={e.id} value={e.id} disabled={e.id === matchup[flip(of)].era.id}>
-                  {e.label}
-                </option>
-              ))}
-            </select>
-            <Chevron />
-          </span>
-        </div>
-      </div>
-    );
-  };
-
   const ours = favourite ? `${name(favourite)} at ${percent[favourite]}%` : "";
   /** What the pick came to, once the last set is on the ticket. */
   const verdict = !played
-    ? { title: "Your ticket", line: "It prints when you call the winner." }
+    ? undefined
     : !take || !mine
       ? { title: `${name(played.winner)} ${inSets(played.sets.length)}`, line: favourite ? `CourtTake had ${ours}.` : "CourtTake had it as a coin flip." }
       : {
@@ -192,7 +153,6 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
       <div className={`wrap ${styles.page}`}>
         <div className={styles.top}>
           <h1>What if they played?</h1>
-          <p className={styles.lead}>Set up a match that never happened, call the winner, and it gets played.</p>
           <div className={styles.try}>
             <span>Try</span>
             <ul>
@@ -214,83 +174,33 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
           </div>
         </div>
 
-        <section className={styles.game} aria-label="The match">
-          <div className={styles.players}>{SIDES.map(player)}</div>
-          <div className={styles.settings}>
-            <div role="group" aria-label="Court" className={styles.segments}>
-              {SURFACES.map((s) => (
-                <button key={s} type="button" aria-pressed={s === surface} onClick={() => setting({ surface: s })}>
-                  <Icon name={s} size={18} />
-                  {SURFACE_NAMES[s]}
-                </button>
-              ))}
-            </div>
-            <div role="group" aria-label="Match length" className={styles.segments}>
-              {LENGTHS.map((n) => (
-                <button key={n} type="button" aria-pressed={n === bestOf} onClick={() => setting({ bestOf: n })}>
-                  Best of {n}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className={styles.call}>
-            <div className={styles.ask}>
-              <h2>Who wins?</h2>
-              <span>{played ? "CourtTake’s chance" : "Your pick plays the match"}</span>
-            </div>
-            <div className={styles.picks}>
-              {SIDES.map((of) => {
-                const picked = mine && take === of;
-                return (
-                  <button key={of} type="button" aria-pressed={picked} onClick={() => play(of)}>
-                    {picked ? <Ball size={22} drop /> : <Ring size={22} />}
-                    <span>
-                      <span className="srOnly">{picked ? "You picked " : "Pick "}</span>
-                      {name(of)}
-                    </span>
-                    {played && (
-                      <b>
-                        {percent[of]}%<span className="srOnly"> chance, says CourtTake</span>
-                      </b>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <Ticket matchup={matchup} played={played} chance={chance} picked={mine ? take : undefined} onPick={play} onSetting={setting} onPlayer={setPicking} onEra={chooseEra} />
 
-        <aside ref={side} className={styles.side} aria-label="Your ticket">
-          <div key={ticket ?? "blank"} className={styles.verdict} data-played={played ? "" : undefined} style={{ "--i": played?.sets.length ?? 0 } as CSSProperties} role="status">
-            <h2>
-              {verdict.mark && <Mark result={verdict.mark} size={22} />}
-              {verdict.title}
-            </h2>
-            <p>
-              {verdict.hot && <Icon name="hotTake" size={18} />}
-              {verdict.line}
-            </p>
-          </div>
-          <Ticket matchup={matchup} played={played} chance={chance} />
-          {played && (
-            <>
-              <div className={styles.actions}>
-                <button type="button" className={button.main} onClick={() => play(mine ? take : undefined)}>
-                  Play it again
-                </button>
-                <button type="button" className={button.quiet} onClick={share}>
-                  Share this ticket
-                </button>
-              </div>
-              <p className={styles.note} role="status">
-                {shared ||
-                  (score.played
-                    ? `You’ve called ${score.right} of ${score.played}. CourtTake has called ${score.ours}.`
-                    : "Each ticket is one simulated match. Play it again and it can go another way.")}
+        {verdict && (
+          <section className={styles.after} aria-label="How your pick did">
+            {/* It appears after the last set. On a phone it is below the screen, so the page brings it up then. */}
+            <div key={ticket} onAnimationStart={(e) => mine && e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest" })} className={styles.verdict} style={{ "--i": played?.sets.length ?? 0 } as CSSProperties} role="status">
+              <h2>
+                {verdict.mark && <Mark result={verdict.mark} size={24} />}
+                {verdict.title}
+              </h2>
+              <p>
+                {verdict.hot && <Icon name="hotTake" size={18} />}
+                {verdict.line}
+                {score.played > 1 && ` You’ve called ${score.right} of ${score.played}, CourtTake ${score.ours}.`}
               </p>
-            </>
-          )}
-        </aside>
+            </div>
+            <div className={styles.actions}>
+              <button type="button" className={button.main} onClick={() => play(mine ? take : undefined)}>
+                Play it again
+              </button>
+              <button type="button" className={button.quiet} onClick={share}>
+                Share this ticket
+              </button>
+              <p role="status">{shared}</p>
+            </div>
+          </section>
+        )}
 
         <div className={styles.more}>
           {played && (
@@ -377,13 +287,5 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
         />
       )}
     </div>
-  );
-}
-
-function Chevron() {
-  return (
-    <svg className={styles.chevron} aria-hidden="true" viewBox="0 0 16 10">
-      <path d="m2 2 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" />
-    </svg>
   );
 }
