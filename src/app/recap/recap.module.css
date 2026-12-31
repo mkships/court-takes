@@ -1,266 +1,212 @@
 .page {
-  padding-block: 26px 40px;
+  padding-block: 40px 56px;
 }
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 26px 56px;
+  grid-template-columns: minmax(0, 1fr) 368px;
+  gap: 40px 64px;
   align-items: start;
 }
 
 .side {
   display: grid;
-  gap: 26px;
+  gap: 40px;
 }
 
 .head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 4px 24px;
-  padding-bottom: 14px;
+  padding-bottom: 28px;
 }
 
 .sub {
+  margin-top: 6px;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 20px;
 }
 
+.sub + a {
+  margin-top: 20px;
+}
+
+/* Upset of the day */
 .upset {
-  display: flex;
-  align-items: center;
-  gap: 26px;
-  padding-block: 22px 26px;
-}
-
-.upset > div {
-  flex: 1;
-  min-width: 0;
+  margin-top: 48px;
 }
 
 .upset h2 {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  font-stretch: 100%;
+  margin-bottom: 14px;
 }
 
-.upsetFigure {
-  color: var(--figure);
-  font-size: 104px;
-  line-height: 0.88;
+.story {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin: 18px 0 14px;
 }
 
-.upsetNames {
-  font-size: 34px;
-  line-height: 38px;
+.story h3 {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-.secondary {
-  min-height: 44px;
-  padding-inline: 18px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  font-weight: 600;
+.story button {
+  flex: none;
 }
 
+/* Match by match: the players on the left, what was said about them on the right. */
 .list {
-  padding-top: 22px;
+  margin-top: 48px;
 }
 
-.upset + .list {
-  padding-top: 0;
+.list ol {
+  margin-top: 14px;
 }
 
-.matches {
-  margin-top: 6px;
-}
-
-.matches li {
+.list li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px 110px;
-  align-items: center;
-  gap: 16px;
-  padding-block: 10px;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 0 48px;
+  padding: 12px 0 14px;
   border-top: 1px solid var(--line);
 }
 
-.matches[data-picks] li {
-  grid-template-columns: minmax(0, 1fr) 158px 150px 104px 60px;
-}
-
-/* No fan numbers yet: the row is one column shorter. */
-.matches[data-picks] li:not(:has(.fans)) {
-  grid-template-columns: minmax(0, 1fr) 170px 170px 64px;
-}
-
-.matches li:not(:has(.fans)) {
-  grid-template-columns: minmax(0, 1fr) 190px;
-}
-
-.result {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.name {
-  color: var(--ink);
-  font-size: 25px;
-  line-height: 28px;
-}
-
-.score {
+.sets {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-  font-variant-numeric: tabular-nums;
+  padding-right: 9px;
+  font-weight: 450;
 }
 
-.score a {
-  text-underline-offset: 3px;
+.sets > span {
+  position: relative;
+  width: 26px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.sets > [data-won] {
+  color: var(--ink);
+  font-weight: 680;
+}
+
+.sets sup {
+  position: absolute;
+  top: -3px;
+  left: 100%;
+  font-size: 11px;
+  line-height: 1;
 }
 
 .take {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0 9px;
-  line-height: 20px;
+  gap: 12px;
+  min-height: 60px;
 }
 
-.who,
-.fans span {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.who {
-  grid-column: 1 / -1;
-}
-
-.hot {
-  color: var(--figure);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.chance {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.fans span {
+.name,
+.detail {
   display: block;
+  line-height: 1.3;
+}
+
+.name {
+  overflow-wrap: break-word;
+  font-weight: 560;
+}
+
+.detail {
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .points {
-  font-size: 28px;
-  line-height: 30px;
-  text-align: right;
+  color: var(--muted);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
 }
 
-.week {
-  padding: 16px 18px 14px;
-  border-radius: 8px;
-  background: var(--board);
-  color: var(--on-board);
+.take[data-mine] :is(.name, .points) {
+  color: var(--blue-text);
+  font-weight: 680;
 }
 
+.note {
+  grid-column: 1 / -1;
+  padding-left: 62px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.note a,
+.week a {
+  color: var(--blue-text);
+  text-underline-offset: 3px;
+}
+
+/* This week */
 .week table {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 10px;
   border-collapse: collapse;
-  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
 .week thead th {
   padding-bottom: 6px;
-  color: var(--board-muted);
-  font-size: 12px;
-  font-weight: 500;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .week th:first-child {
   text-align: left;
 }
 
-.week th:last-child,
-.week td:last-child {
+.week :is(th, td):last-child {
   text-align: right;
 }
 
 .week tbody :is(th, td) {
-  padding-block: 9px;
-  border-top: 1px solid var(--board-line);
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
 }
 
 .week tbody th {
-  font-size: 15px;
-  font-weight: 600;
+  font-weight: 560;
 }
 
 .week td {
-  color: var(--board-muted);
+  color: var(--muted);
   text-align: center;
 }
 
-.week td[data-ahead] {
-  color: var(--on-board);
-  font-weight: 700;
+.week td[data-ahead],
+.week td:last-child {
+  color: var(--ink);
+  font-weight: 680;
 }
 
-.week tbody td:last-child {
-  color: var(--on-board);
-  font-size: 36px;
-  line-height: 36px;
+.week td:last-child {
+  font-size: 19px;
+}
+
+.week tr[data-mine] :is(th, [data-ahead], td:last-child) {
+  color: var(--blue-text);
 }
 
 .week p {
   margin-top: 8px;
-  color: var(--board-muted);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.week a {
-  color: var(--on-board);
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
-.next {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14.5px;
 }
 
 .next p {
-  margin: 2px 0 12px;
+  margin: 4px 0 14px;
   color: var(--muted);
-  font-size: 14px;
-}
-
-.sub + .cta {
-  max-width: 320px;
-  margin-top: 16px;
-}
-
-.cta {
-  display: grid;
-  place-items: center;
-  min-height: 48px;
-  border-radius: 6px;
-  background: var(--pick);
-  color: var(--on-pick);
-  font-size: 16px;
-  font-weight: 700;
-  text-decoration: none;
 }
 
 /* One column, with the card straight after the score and the upset. */
@@ -280,81 +226,78 @@
   .share {
     order: 1;
     max-width: 640px;
-    margin-top: 20px;
+    margin-top: 40px;
   }
 
-  .upset ~ .list,
   .list {
     order: 2;
-    padding-top: 26px;
+    margin-top: 40px;
   }
 
   .week,
   .next {
     order: 3;
-    margin-top: 26px;
+    margin-top: 40px;
   }
 }
 
 @media (max-width: 720px) {
   .page {
-    padding-block: 18px 32px;
+    padding-block: 24px 36px;
+  }
+
+  .head {
+    padding-bottom: 20px;
   }
 
   .upset {
-    flex-wrap: wrap;
-    gap: 12px 16px;
-    padding-block: 20px;
+    margin-top: 40px;
   }
 
-  .upsetFigure {
-    font-size: 76px;
+  .story {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .upsetNames {
-    font-size: 24px;
-    line-height: 27px;
+  .story h3 {
+    font-size: 21px;
   }
 
-  .secondary {
-    flex: 1 0 100%;
+  .next a {
+    display: grid;
   }
 
-  /* Result and points on top, both takes side by side below. */
-  .matches li,
-  .matches[data-picks] li,
-  .matches li:not(:has(.fans)),
-  .matches[data-picks] li:not(:has(.fans)) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 8px 16px;
-    padding-block: 12px 13px;
+  .list li {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .result {
-    flex: 1 0 calc(100% - 100px);
-    min-width: 0;
+  .sets > span {
+    width: 21px;
   }
 
-  .points {
-    order: 1;
+  /* Both takes side by side, under the players. */
+  .takes {
+    display: grid;
+    gap: 0 14px;
+  }
+
+  .takes:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
   }
 
   .take {
-    order: 2;
-    flex: 1 1 calc(50% - 8px);
-    align-content: start;
+    gap: 6px;
   }
 
-  .fans {
-    order: 3;
-    flex: 1 0 100%;
-    font-size: 12px;
-    color: var(--muted);
+  .name {
+    font-size: 15px;
   }
 
-  .fans span {
-    display: inline;
+  .points {
+    font-size: 16px;
+  }
+
+  .note {
+    padding-left: 0;
   }
 }

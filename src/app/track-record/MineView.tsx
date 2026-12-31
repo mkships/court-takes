@@ -1,6 +1,7 @@
 import Link from "next/link";
+import button from "@/components/Button.module.css";
 import { Mark } from "@/components/Mark";
-import { ScoreCourt } from "@/components/ScoreCourt";
+import { ScorePanel } from "@/components/ScorePanel";
 import { longDay, word } from "@/lib/recap/day";
 import { betterTour, type MyDay, type MyRecord, type Slot } from "@/lib/record/mine";
 import { percent } from "@/lib/record/model";
@@ -16,7 +17,7 @@ export function MineView({ record }: { record: MyRecord | null }) {
       <div className={styles.empty}>
         <h2>No takes yet</h2>
         <p>Pick a match and your record starts, right beside the model’s. You don’t need an account.</p>
-        <Link href="/" className={styles.cta}>
+        <Link href="/" className={button.main}>
           Make my takes
         </Link>
       </div>
@@ -28,9 +29,9 @@ export function MineView({ record }: { record: MyRecord | null }) {
   return (
     <div className={styles.two}>
       <div>
-        <ScoreCourt
+        <ScorePanel
           label="My Takes against the Model’s Take"
-          left={{ label: "My Takes", figure: String(mine.right), detail: points(mine.points) }}
+          left={{ label: "My Takes", figure: String(mine.right), detail: points(mine.points), mine: true }}
           right={{ label: "Model’s Take", figure: String(model.right), detail: points(model.points) }}
           leftAhead={gap > 0}
           line={line}
@@ -66,7 +67,7 @@ function DayList({ days }: { days: MyDay[] }) {
               Recap
             </Link>
           </p>
-          <Line label="My Takes" slots={d.mine} total={d.mineTotal} ahead={d.mineTotal.right > d.modelTotal.right} />
+          <Line mine label="My Takes" slots={d.mine} total={d.mineTotal} ahead={d.mineTotal.right > d.modelTotal.right} />
           <Line label="Model" slots={d.model} total={d.modelTotal} ahead={d.modelTotal.right > d.mineTotal.right} />
         </li>
       ))}
@@ -74,9 +75,9 @@ function DayList({ days }: { days: MyDay[] }) {
   );
 }
 
-function Line({ label, slots, total, ahead }: { label: string; slots: Slot[]; total: Tally; ahead: boolean }) {
+function Line({ label, slots, total, ahead, mine }: { mine?: boolean; label: string; slots: Slot[]; total: Tally; ahead: boolean }) {
   return (
-    <div className={styles.line} data-ahead={ahead ? "" : undefined}>
+    <div className={styles.line} data-ahead={ahead || undefined} data-mine={mine || undefined}>
       <span>{label}</span>
       <span className={styles.marks}>
         {slots.map((s, i) => (
@@ -98,33 +99,28 @@ function Highlights({ record }: { record: MyRecord }) {
     <section aria-labelledby="standout" className={styles.highlights}>
       <h2 id="standout">Where you stand out</h2>
       {hotTakes.of > 0 && (
-        <div>
-          <h3>Hot Takes landed</h3>
-          <p className="figures">
-            {hotTakes.right} of {hotTakes.of}
-          </p>
-          <p>{hotTakes.right ? "Each one is a match you read better than the model." : "None yet. The model has had the better of these."}</p>
-        </div>
+        <article>
+          <h3>{hotTakes.right ? `You landed ${hotTakes.right} of ${hotTakes.of} Hot Takes.` : `${hotTakes.of === 1 ? "Your one Hot Take hasn’t" : `None of your ${hotTakes.of} Hot Takes has`} landed yet.`}</h3>
+          <p>{hotTakes.right ? "Each one is a match you read better than the model." : "The model has had the better of these."}</p>
+        </article>
       )}
       {best && (
-        <div>
-          <h3>Best call</h3>
-          <p className="figures">{best.points} points</p>
+        <article>
+          <h3>
+            Your best call was {best.winner} over {best.loser}, for {best.points} points.
+          </h3>
           <p>
-            {best.winner} over {best.loser} on {longDay(best.day)}, at {best.chance}%.
+            The model gave {best.winner} {best.chance}% on {longDay(best.day)}.
           </p>
-        </div>
+        </article>
       )}
       {better && (
-        <div>
-          <h3>Your better tour is {better}</h3>
-          <p className="figures">
-            {tours[better].right} of {tours[better].of}
-          </p>
+        <article>
+          <h3>You read the {better} better.</h3>
           <p>
-            On {other} matches you have {tours[other].right} of {tours[other].of}.
+            You have {tours[better].right} of {tours[better].of} right there, against {tours[other].right} of {tours[other].of} on the {other}.
           </p>
-        </div>
+        </article>
       )}
     </section>
   );
