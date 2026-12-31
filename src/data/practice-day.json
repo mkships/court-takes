@@ -1,0 +1,920 @@
+{
+ "id": "practice-2026-australian-open-r3",
+ "practice": true,
+ "event": {
+  "name": "Australian Open",
+  "city": "Melbourne",
+  "surface": "hard",
+  "round": "Round 3"
+ },
+ "season": 2026,
+ "eight": [
+  "atp-2026-580-R32-207518-207830",
+  "wta-2026-580-R32-202494-223670",
+  "atp-2026-580-R32-200473-210097",
+  "wta-2026-580-R32-214939-216347",
+  "atp-2026-580-R32-126205-200221",
+  "wta-2026-580-R32-211148-260300",
+  "atp-2026-580-R32-126094-202103",
+  "wta-2026-580-R32-220704-239475"
+ ],
+ "matches": [
+  {
+   "id": "atp-2026-580-R32-207518-207830",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-207518",
+    "name": "Lorenzo Musetti",
+    "short": "Musetti",
+    "country": "ITA",
+    "seed": 5
+   },
+   "b": {
+    "id": "atp-207830",
+    "name": "Tomáš Macháč",
+    "short": "Macháč",
+    "country": "CZE"
+   },
+   "chanceA": 56,
+   "why": "Macháč won their only meeting. The model still prefers Musetti.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "5–7, 6–4, 6–2, 5–7, 6–2"
+   },
+   "rankA": 5,
+   "rankB": 24
+  },
+  {
+   "id": "wta-2026-580-R32-202494-223670",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-202494",
+    "name": "Elina Svitolina",
+    "short": "Svitolina",
+    "country": "UKR",
+    "seed": 12
+   },
+   "b": {
+    "id": "wta-223670",
+    "name": "Diana Shnaider",
+    "short": "Shnaider",
+    "seed": 23
+   },
+   "chanceA": 62,
+   "why": "Svitolina won 12 of 16 matches here in the last five years.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "7–6(4), 6–3"
+   },
+   "rankA": 12,
+   "rankB": 22
+  },
+  {
+   "id": "atp-2026-580-R32-200473-210097",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-200473",
+    "name": "Valentin Vacherot",
+    "short": "Vacherot",
+    "country": "MON",
+    "seed": 30
+   },
+   "b": {
+    "id": "atp-210097",
+    "name": "Ben Shelton",
+    "short": "Shelton",
+    "country": "USA",
+    "seed": 8
+   },
+   "chanceA": 50,
+   "why": "Vacherot is ranked 31 to Shelton’s 7, yet their ratings are level.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–4, 6–4, 7–6(5)"
+   },
+   "rankA": 31,
+   "rankB": 7
+  },
+  {
+   "id": "wta-2026-580-R32-214939-216347",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-214939",
+    "name": "Anna Kalinskaya",
+    "short": "Kalinskaya",
+    "seed": 31
+   },
+   "b": {
+    "id": "wta-216347",
+    "name": "Iga Świątek",
+    "short": "Świątek",
+    "country": "POL",
+    "seed": 2
+   },
+   "chanceA": 23,
+   "why": "Świątek won 18 of 23 matches here in the last five years.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–1, 1–6, 6–1"
+   },
+   "rankA": 33,
+   "rankB": 2
+  },
+  {
+   "id": "atp-2026-580-R32-126205-200221",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-126205",
+    "name": "Tommy Paul",
+    "short": "Paul",
+    "country": "USA",
+    "seed": 19
+   },
+   "b": {
+    "id": "atp-200221",
+    "name": "Alejandro Davidovich Fokina",
+    "short": "Davidovich Fokina",
+    "country": "ESP",
+    "seed": 14
+   },
+   "chanceA": 52,
+   "why": "Paul has won all four of their meetings.",
+   "outcome": {
+    "kind": "retired",
+    "winner": "a",
+    "score": "6–1, 6–1",
+    "setsCompleted": 2
+   },
+   "rankA": 20,
+   "rankB": 14
+  },
+  {
+   "id": "wta-2026-580-R32-211148-260300",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-211148",
+    "name": "Jasmine Paolini",
+    "short": "Paolini",
+    "country": "ITA",
+    "seed": 7
+   },
+   "b": {
+    "id": "wta-260300",
+    "name": "Iva Jovic",
+    "short": "Jovic",
+    "country": "USA",
+    "seed": 29
+   },
+   "chanceA": 67,
+   "why": "Jovic is in better form, with eight wins in the last ten to Paolini’s five.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–2, 7–6(3)"
+   },
+   "rankA": 8,
+   "rankB": 27
+  },
+  {
+   "id": "atp-2026-580-R32-126094-202103",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-126094",
+    "name": "Andrey Rublev",
+    "short": "Rublev",
+    "seed": 13
+   },
+   "b": {
+    "id": "atp-202103",
+    "name": "Francisco Cerúndolo",
+    "short": "Cerúndolo",
+    "country": "ARG",
+    "seed": 18
+   },
+   "chanceA": 52,
+   "why": "Almost level on rating, so this could go either way.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–3, 7–6(4), 6–3"
+   },
+   "rankA": 15,
+   "rankB": 21
+  },
+  {
+   "id": "wta-2026-580-R32-220704-239475",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-220704",
+    "name": "Clara Tauson",
+    "short": "Tauson",
+    "country": "DEN",
+    "seed": 14
+   },
+   "b": {
+    "id": "wta-239475",
+    "name": "Victoria Mboko",
+    "short": "Mboko",
+    "country": "CAN",
+    "seed": 17
+   },
+   "chanceA": 28,
+   "why": "Mboko has won eight of the last ten, Tauson four.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "7–6(5), 5–7, 6–3"
+   },
+   "rankA": 14,
+   "rankB": 16
+  },
+  {
+   "id": "atp-2026-580-R32-144895-207989",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-144895",
+    "name": "Corentin Moutet",
+    "short": "Moutet",
+    "country": "FRA",
+    "seed": 32
+   },
+   "b": {
+    "id": "atp-207989",
+    "name": "Carlos Alcaraz",
+    "short": "Alcaraz",
+    "country": "ESP",
+    "seed": 1
+   },
+   "chanceA": 6,
+   "why": "Alcaraz rates far higher, on hard courts and overall.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–2, 6–4, 6–1"
+   },
+   "rankA": 37,
+   "rankB": 1
+  },
+  {
+   "id": "atp-2026-580-R32-122330-144869",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-122330",
+    "name": "Alexander Bublik",
+    "short": "Bublik",
+    "country": "KAZ",
+    "seed": 10
+   },
+   "b": {
+    "id": "atp-144869",
+    "name": "Tomás Martín Etcheverry",
+    "short": "Etcheverry",
+    "country": "ARG"
+   },
+   "chanceA": 74,
+   "why": "Etcheverry is closer on hard courts than overall.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "7–6(4), 7–6(5), 6–4"
+   },
+   "rankA": 10,
+   "rankB": 62
+  },
+  {
+   "id": "atp-2026-580-R32-126207-200282",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-126207",
+    "name": "Frances Tiafoe",
+    "short": "Tiafoe",
+    "country": "USA",
+    "seed": 29
+   },
+   "b": {
+    "id": "atp-200282",
+    "name": "Alex de Minaur",
+    "short": "de Minaur",
+    "country": "AUS",
+    "seed": 6
+   },
+   "chanceA": 24,
+   "why": "De Minaur won 15 of 20 matches here in the last five years.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–3, 6–4, 7–5"
+   },
+   "rankA": 34,
+   "rankB": 6
+  },
+  {
+   "id": "atp-2026-580-R32-100644-111815",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-100644",
+    "name": "Alexander Zverev",
+    "short": "Zverev",
+    "country": "GER",
+    "seed": 3
+   },
+   "b": {
+    "id": "atp-111815",
+    "name": "Cameron Norrie",
+    "short": "Norrie",
+    "country": "GBR",
+    "seed": 26
+   },
+   "chanceA": 77,
+   "why": "Zverev has won all six of their meetings.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "7–5, 4–6, 6–3, 6–1"
+   },
+   "rankA": 3,
+   "rankB": 27
+  },
+  {
+   "id": "atp-2026-580-R32-106421-206681",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-106421",
+    "name": "Daniil Medvedev",
+    "short": "Medvedev",
+    "seed": 11
+   },
+   "b": {
+    "id": "atp-206681",
+    "name": "Fábián Marozsán",
+    "short": "Marozsán",
+    "country": "HUN"
+   },
+   "chanceA": 73,
+   "why": "Medvedev has won both of their meetings.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–7(5), 4–6, 7–5, 6–0, 6–3"
+   },
+   "rankA": 12,
+   "rankB": 47
+  },
+  {
+   "id": "atp-2026-580-R32-132686-210530",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-132686",
+    "name": "Nuno Borges",
+    "short": "Borges",
+    "country": "POR"
+   },
+   "b": {
+    "id": "atp-210530",
+    "name": "Learner Tien",
+    "short": "Tien",
+    "country": "USA",
+    "seed": 25
+   },
+   "chanceA": 31,
+   "why": "Tien won their only meeting.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "7–6(9), 6–4, 6–2"
+   },
+   "rankA": 46,
+   "rankB": 29
+  },
+  {
+   "id": "atp-2026-580-R32-104527-126203",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-104527",
+    "name": "Stan Wawrinka",
+    "short": "Wawrinka",
+    "country": "SUI"
+   },
+   "b": {
+    "id": "atp-126203",
+    "name": "Taylor Fritz",
+    "short": "Fritz",
+    "country": "USA",
+    "seed": 9
+   },
+   "chanceA": 17,
+   "why": "Wawrinka is closer on hard courts than overall.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "7–6(5), 2–6, 6–4, 6–4"
+   },
+   "rankA": 139,
+   "rankB": 9
+  },
+  {
+   "id": "atp-2026-580-R32-210150-210319",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-210150",
+    "name": "Jakub Menšík",
+    "short": "Menšík",
+    "country": "CZE",
+    "seed": 16
+   },
+   "b": {
+    "id": "atp-210319",
+    "name": "Ethan Quinn",
+    "short": "Quinn",
+    "country": "USA"
+   },
+   "chanceA": 84,
+   "why": "Menšík rates far higher, on hard courts and overall.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–2, 7–6(5), 7–6(5)"
+   },
+   "rankA": 17,
+   "rankB": 80
+  },
+  {
+   "id": "atp-2026-580-R32-104925-122298",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-104925",
+    "name": "Novak Djokovic",
+    "short": "Djokovic",
+    "country": "SRB",
+    "seed": 4
+   },
+   "b": {
+    "id": "atp-122298",
+    "name": "Botic van de Zandschulp",
+    "short": "van de Zandschulp",
+    "country": "NED"
+   },
+   "chanceA": 94,
+   "why": "Djokovic won 24 of 26 matches here in the last five years.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–3, 6–4, 7–6(4)"
+   },
+   "rankA": 4,
+   "rankB": 75
+  },
+  {
+   "id": "atp-2026-580-R32-105227-134770",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-105227",
+    "name": "Marin Čilić",
+    "short": "Čilić",
+    "country": "CRO"
+   },
+   "b": {
+    "id": "atp-134770",
+    "name": "Casper Ruud",
+    "short": "Ruud",
+    "country": "NOR",
+    "seed": 12
+   },
+   "chanceA": 36,
+   "why": "Ruud has won all four of their meetings.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–4, 6–4, 3–6, 7–5"
+   },
+   "rankA": 70,
+   "rankB": 13
+  },
+  {
+   "id": "atp-2026-580-R32-111575-209260",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-111575",
+    "name": "Karen Khachanov",
+    "short": "Khachanov",
+    "seed": 15
+   },
+   "b": {
+    "id": "atp-209260",
+    "name": "Luciano Darderi",
+    "short": "Darderi",
+    "country": "ITA",
+    "seed": 22
+   },
+   "chanceA": 77,
+   "why": "Khachanov’s lead is bigger on hard courts than overall.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "7–6(5), 3–6, 6–3, 6–4"
+   },
+   "rankA": 18,
+   "rankB": 25
+  },
+  {
+   "id": "atp-2026-580-R32-206173-208118",
+   "tour": "ATP",
+   "round": "Round 3",
+   "bestOf": 5,
+   "a": {
+    "id": "atp-206173",
+    "name": "Jannik Sinner",
+    "short": "Sinner",
+    "country": "ITA",
+    "seed": 2
+   },
+   "b": {
+    "id": "atp-208118",
+    "name": "Eliot Spizzirri",
+    "short": "Spizzirri",
+    "country": "USA"
+   },
+   "chanceA": 97,
+   "why": "Sinner has won all of the last ten, Spizzirri seven.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "4–6, 6–3, 6–4, 6–4"
+   },
+   "rankA": 2,
+   "rankB": 85
+  },
+  {
+   "id": "wta-2026-580-R32-214544-215713",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-214544",
+    "name": "Aryna Sabalenka",
+    "short": "Sabalenka",
+    "seed": 1
+   },
+   "b": {
+    "id": "wta-215713",
+    "name": "Anastasia Potapova",
+    "short": "Potapova"
+   },
+   "chanceA": 89,
+   "why": "Sabalenka won 26 of 29 matches here in the last five years.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "7–6(4), 7–6(7)"
+   },
+   "rankA": 1,
+   "rankB": 55
+  },
+  {
+   "id": "wta-2026-580-R32-201709-220309",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-201709",
+    "name": "Yulia Putintseva",
+    "short": "Putintseva",
+    "country": "KAZ"
+   },
+   "b": {
+    "id": "wta-220309",
+    "name": "Zeynep Sönmez",
+    "short": "Sönmez",
+    "country": "TUR"
+   },
+   "chanceA": 49,
+   "why": "Sönmez is ranked 112 to Putintseva’s 94, yet their ratings are level.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–3, 6–7(3), 6–3"
+   },
+   "rankA": 94,
+   "rankB": 112
+  },
+  {
+   "id": "wta-2026-580-R32-221024-221103",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-221024",
+    "name": "Hailey Baptiste",
+    "short": "Baptiste",
+    "country": "USA"
+   },
+   "b": {
+    "id": "wta-221103",
+    "name": "Coco Gauff",
+    "short": "Gauff",
+    "country": "USA",
+    "seed": 3
+   },
+   "chanceA": 12,
+   "why": "Gauff rates far higher, on hard courts and overall.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "3–6, 6–0, 6–3"
+   },
+   "rankA": 70,
+   "rankB": 3
+  },
+  {
+   "id": "wta-2026-580-R32-202663-214096",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-202663",
+    "name": "Magda Linette",
+    "short": "Linette",
+    "country": "POL"
+   },
+   "b": {
+    "id": "wta-214096",
+    "name": "Karolína Muchová",
+    "short": "Muchová",
+    "country": "CZE",
+    "seed": 19
+   },
+   "chanceA": 22,
+   "why": "Muchová leads Linette 3–1 in their meetings.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–1, 6–1"
+   },
+   "rankA": 50,
+   "rankB": 19
+  },
+  {
+   "id": "wta-2026-580-R32-211817-259799",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-211817",
+    "name": "Elena Gabriela Ruse",
+    "short": "Ruse",
+    "country": "ROU"
+   },
+   "b": {
+    "id": "wta-259799",
+    "name": "Mirra Andreeva",
+    "short": "Andreeva",
+    "seed": 8
+   },
+   "chanceA": 15,
+   "why": "Andreeva has won eight of the last ten, Ruse three.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "b",
+    "score": "6–3, 6–4"
+   },
+   "rankA": 79,
+   "rankB": 7
+  },
+  {
+   "id": "wta-2026-580-R32-202468-221407",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-202468",
+    "name": "Jessica Pegula",
+    "short": "Pegula",
+    "country": "USA",
+    "seed": 6
+   },
+   "b": {
+    "id": "wta-221407",
+    "name": "Oksana Selekhmeteva",
+    "short": "Selekhmeteva"
+   },
+   "chanceA": 89,
+   "why": "Pegula won 15 of 20 matches here in the last five years.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–3, 6–2"
+   },
+   "rankA": 6,
+   "rankB": 101
+  },
+  {
+   "id": "wta-2026-580-R32-201619-201662",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-201619",
+    "name": "Madison Keys",
+    "short": "Keys",
+    "country": "USA",
+    "seed": 9
+   },
+   "b": {
+    "id": "wta-201662",
+    "name": "Karolína Plíšková",
+    "short": "Plíšková",
+    "country": "CZE"
+   },
+   "chanceA": 69,
+   "why": "Plíšková won their only meeting. The model still prefers Keys.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–3, 6–3"
+   },
+   "rankA": 9,
+   "rankB": 1057
+  },
+  {
+   "id": "wta-2026-580-R32-216133-222328",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-216133",
+    "name": "Xinyu Wang",
+    "short": "Xinyu Wang",
+    "country": "CHN"
+   },
+   "b": {
+    "id": "wta-222328",
+    "name": "Linda Nosková",
+    "short": "Nosková",
+    "country": "CZE",
+    "seed": 13
+   },
+   "chanceA": 29,
+   "why": "Nosková won their only meeting.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "7–5, 6–4"
+   },
+   "rankA": 46,
+   "rankB": 13
+  },
+  {
+   "id": "wta-2026-580-R32-216153-220548",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-216153",
+    "name": "Amanda Anisimova",
+    "short": "Anisimova",
+    "country": "USA",
+    "seed": 4
+   },
+   "b": {
+    "id": "wta-220548",
+    "name": "Peyton Stearns",
+    "short": "Stearns",
+    "country": "USA"
+   },
+   "chanceA": 87,
+   "why": "Stearns won their only meeting. The model still prefers Anisimova.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–1, 6–4"
+   },
+   "rankA": 4,
+   "rankB": 68
+  },
+  {
+   "id": "wta-2026-580-R32-214981-238184",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-214981",
+    "name": "Elena Rybakina",
+    "short": "Rybakina",
+    "country": "KAZ",
+    "seed": 5
+   },
+   "b": {
+    "id": "wta-238184",
+    "name": "Tereza Valentová",
+    "short": "Valentová",
+    "country": "CZE"
+   },
+   "chanceA": 80,
+   "why": "Rybakina rates far higher, on hard courts and overall.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–2, 6–3"
+   },
+   "rankA": 5,
+   "rankB": 54
+  },
+  {
+   "id": "wta-2026-580-R32-210722-223360",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-210722",
+    "name": "Elise Mertens",
+    "short": "Mertens",
+    "country": "BEL",
+    "seed": 21
+   },
+   "b": {
+    "id": "wta-223360",
+    "name": "Nikola Bartůňková",
+    "short": "Bartůňková",
+    "country": "CZE"
+   },
+   "chanceA": 73,
+   "why": "Bartůňková is closer on hard courts than overall.",
+   "outcome": {
+    "kind": "completed",
+    "winner": "a",
+    "score": "6–0, 6–4"
+   },
+   "rankA": 21,
+   "rankB": 126
+  },
+  {
+   "id": "wta-2026-580-R32-211768-213666",
+   "tour": "WTA",
+   "round": "Round 3",
+   "bestOf": 3,
+   "a": {
+    "id": "wta-211768",
+    "name": "Naomi Osaka",
+    "short": "Osaka",
+    "country": "JPN",
+    "seed": 16
+   },
+   "b": {
+    "id": "wta-213666",
+    "name": "Maddison Inglis",
+    "short": "Inglis",
+    "country": "AUS"
+   },
+   "chanceA": 91,
+   "why": "Osaka has won six of the last ten, Inglis two.",
+   "outcome": {
+    "kind": "walkover",
+    "winner": "b"
+   },
+   "rankA": 17,
+   "rankB": 168
+  }
+ ]
+}

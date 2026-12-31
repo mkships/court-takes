@@ -18,6 +18,7 @@ The sample match previews are at `/match/sample-gauff-osaka` and `/match/sample-
 | `npm test` | Runs the tests in `tests/` |
 | `npm run lint` and `npm run typecheck` | Check the code |
 | `npm run ratings -- <archive folder>` | Calculates the ratings again from a copy of the [match archive](https://github.com/Aneeshers/tennis-sackmann-archive) |
+| `npm run practice -- <archive folder>` | Writes the practice day that Today shows until the live schedule is connected |
 | `npm run db:load` | Puts the players and ratings in the database |
 | `npm run db:generate` | Writes a migration after a change to `src/db/schema.ts` |
 
@@ -31,6 +32,8 @@ The sample match previews are at `/match/sample-gauff-osaka` and `/match/sample-
 | `src/lib/elo.ts` | The ratings model. Every win chance comes from `winChance` |
 | `src/lib/scoring.ts` | Points, and which matches count |
 | `src/lib/preview` | Match previews: `facts.ts` lists what the stats say, `generate.ts` has the prompt, `check.ts` rejects text the stats do not back, `plain.ts` writes it without AI |
+| `src/lib/daily-eight.ts` | How the eight matches are chosen |
+| `src/lib/takes.ts` | The fan's picks |
 | `src/lib/nav.ts` | The pages in the menus |
 | `src/db/schema.ts` | Database tables |
 | `src/data` | Calculated ratings |
