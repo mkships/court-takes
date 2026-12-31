@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { Ball } from "@/components/Ball";
 import { ChanceBar } from "@/components/ChanceBar";
-import { PhotoCredit } from "@/components/PhotoCredit";
 import { PhotoPair } from "@/components/PlayerPhoto";
 import { splitName } from "@/lib/format";
 import type { Side, Surface, Tour } from "@/lib/types";
@@ -148,7 +147,6 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
   );
 
   const agreement = take && favourite ? (take === favourite ? "You and the model agree." : "You’re against the model.") : "";
-  const people = a.player.id === b.player.id ? [a.player] : [a.player, b.player];
 
   return (
     <div data-surface={surface}>
@@ -218,7 +216,6 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
           <p className={styles.agree} aria-live="polite">
             {agreement}
           </p>
-          <PhotoCredit players={people} />
         </section>
 
         <aside className={styles.side} aria-label="Your ticket">
