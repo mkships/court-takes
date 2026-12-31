@@ -7,22 +7,6 @@
 .main { flex: 999 1 600px; min-width: 0; display: grid; gap: 34px; align-content: start; }
 .side { flex: 1 1 300px; min-width: 0; }
 
-.courtBlock { padding: 24px 24px 16px; border-radius: 8px; background: var(--court-edge); color: #fff; }
-.court { display: flex; border: 2px solid #fff; }
-.half { position: relative; flex: 1 1 0; min-width: 0; height: 204px; padding: 14px 0; display: grid; grid-template-rows: 1fr 1fr; background: var(--court); }
-.half[data-side="a"] { padding-left: 46px; border-right: 2px solid #fff; }
-.half[data-side="b"] { padding-right: 46px; border-left: 2px solid #fff; }
-/* Court lines: the doubles alleys, the service line and the centre line. */
-.half::before { content: ""; position: absolute; inset: 12px 0; border-block: 2px solid rgb(255 255 255 / 0.5); }
-.half::after { content: ""; position: absolute; inset: 14px 0; background: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.5)) center / 100% 2px no-repeat; }
-.half[data-side="a"]::after { left: 44px; border-left: 2px solid rgb(255 255 255 / 0.5); }
-.half[data-side="b"]::after { right: 44px; border-right: 2px solid rgb(255 255 255 / 0.5); }
-.box { position: relative; z-index: 1; padding-inline: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
-.big { font-size: clamp(40px, 4.6vw, 60px); line-height: 1; font-stretch: 70%; white-space: nowrap; }
-.big[data-long] { font-size: clamp(30px, 3.2vw, 42px); font-stretch: 64%; }
-.small { font-size: 14px; white-space: nowrap; }
-.line { padding-top: 14px; font-size: 17px; line-height: 24px; font-weight: 600; text-wrap: pretty; }
-
 .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px 40px; margin-top: 10px; }
 .case { border-top: 3px solid var(--court); padding-top: 12px; }
 .case h3 { font-size: 24px; line-height: 28px; font-weight: 800; font-stretch: 72%; }
@@ -35,10 +19,15 @@
 .surfaceName { flex: 0 0 92px; font-size: 14px; color: var(--muted); }
 .surfaceName b { font-weight: 600; color: var(--ink); }
 .bar { flex: 1; display: flex; gap: 3px; height: 44px; min-width: 0; }
-.bar > span { flex-basis: 0; min-width: 48px; display: flex; align-items: center; gap: 8px; padding-inline: 14px; overflow: hidden; white-space: nowrap; font-size: 14px; }
-.bar b { font-size: 23px; }
+.bar > span { container-type: inline-size; flex-basis: 0; min-width: 58px; display: flex; align-items: center; gap: 8px; padding-inline: 14px; overflow: hidden; white-space: nowrap; font-size: 14px; }
+.bar b { flex: none; font-size: 23px; }
+.who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A thin bar keeps the number and drops the name. The other side still shows its own. */
+@container (max-width: 90px) { .who { display: none; } }
 .barA { background: var(--court); color: #fff; border-radius: 6px 0 0 6px; }
 .barB { background: var(--tint); color: var(--ink); border-radius: 0 6px 6px 0; justify-content: flex-end; }
+
+.whatIf { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
 
 .tally { display: flex; align-items: center; gap: 16px; margin-block: 6px 8px; font-size: 16px; font-weight: 600; }
 .tally b { font-size: 52px; line-height: 56px; color: var(--figure); }
@@ -72,22 +61,6 @@
 
 @media (max-width: 720px) {
   .page { padding-top: 18px; }
-  .courtBlock { padding: 16px 16px 14px; }
-  .court { flex-direction: column; }
-  .half { flex: none; height: 104px; padding: 0; grid-template: 1fr / 1.6fr 1fr; }
-  .half[data-side="a"] { padding: 18px 12px 0; border-right: 0; border-bottom: 2px solid #fff; }
-  .half[data-side="b"] { padding: 0 12px 18px; border-left: 0; border-top: 2px solid #fff; }
-  .half::before { inset: 0 10px; border-block: 0; border-inline: 2px solid rgb(255 255 255 / 0.5); }
-  .half::after, .half[data-side="a"]::after, .half[data-side="b"]::after { inset: 0 12px; border-inline: 0; background: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.5)) 61.5% 0 / 2px 100% no-repeat; }
-  .half[data-side="a"]::after { top: 16px; border-top: 2px solid rgb(255 255 255 / 0.5); }
-  .half[data-side="b"]::after { bottom: 16px; border-bottom: 2px solid rgb(255 255 255 / 0.5); }
-  .box { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-inline: 12px; }
-  .small { font-size: 13px; line-height: 18px; }
   .surfaceName { flex-basis: 78px; }
   .court3 { display: none; }
-}
-
-@media (max-width: 420px) {
-  .big[data-long] { font-size: 32px; }
-  .barB .who { display: none; }
 }

@@ -3,9 +3,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { checkTake, LIMITS, type Take } from "./check";
-import { buildFacts, favourite, type Fact, type MatchStats } from "./facts";
-import { plainTake } from "./plain";
+import { checkTake, LIMITS, type Take } from "./check.ts";
+import { buildFacts, favourite, type Fact, type MatchStats } from "./facts.ts";
+import { plainTake } from "./plain.ts";
 
 export const MODEL = "claude-opus-5-6";
 /** Half the price. Takes over late in an expensive month, and when MODEL is down or declines. */
@@ -15,11 +15,14 @@ export const MONTHLY_LIMIT_USD = 20;
 /** The part of the limit MODEL may use before FALLBACK takes over. */
 const MODEL_SHARE = 0.8;
 
-type Model = typeof MODEL | typeof FALLBACK;
+/** Only for `npm run previews:compare`. */
+export const CHEAPEST = "claude-haiku-5-5";
+export type Model = typeof MODEL | typeof FALLBACK | typeof CHEAPEST;
 // US dollars per million tokens. Checked on 2026-12-31 at platform.claude.com/docs/en/about-claude/pricing
 const PRICE: Record<Model, { input: number; cacheWrite: number; cacheRead: number; output: number }> = {
   [MODEL]: { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 },
   [FALLBACK]: { input: 2, cacheWrite: 2.5, cacheRead: 0.1, output: 10 },
+  [CHEAPEST]: { input: 0.1, cacheWrite: 0.125, cacheRead: 0.01, output: 0.5 },
 };
 
 const Sentence = z.object({ text: z.string(), facts: z.array(z.string()) });
@@ -82,13 +85,14 @@ export function costOf(u: Anthropic.Usage, model: Model): number {
 export interface Budget { spentUsd: number; limitUsd: number } // this calendar month
 type Client = Pick<Anthropic, "messages">;
 
-export async function writePreview(client: Client, m: MatchStats, budget: Budget): Promise<Preview> {
+/** `only` tries one model and never switches. */
+export async function writePreview(client: Client, m: MatchStats, budget: Budget, only?: Model): Promise<Preview> {
   const facts = buildFacts(m);
   const rejected: string[] = [];
   let costUsd = 0;
   const start = (): Anthropic.MessageParam[] => [{ role: "user", content: userPrompt(m, facts) }];
   let messages = start();
-  let model: Model = budget.spentUsd < budget.limitUsd * MODEL_SHARE ? MODEL : FALLBACK;
+  let model: Model = only ?? (budget.spentUsd < budget.limitUsd * MODEL_SHARE ? MODEL : FALLBACK);
   let attempt = 0;
   // Starts over, because one model cannot read the other's thinking.
   const switchToFallback = () => { model = FALLBACK; messages = start(); attempt = 0; };
@@ -108,7 +112,7 @@ export async function writePreview(client: Client, m: MatchStats, budget: Budget
       // The SDK has already retried. Bad keys and bad requests must surface; an outage must not.
       if (e instanceof Anthropic.APIConnectionError || e instanceof Anthropic.RateLimitError || e instanceof Anthropic.InternalServerError) {
         rejected.push(`${model} unavailable: ${e.message}`);
-        if (model === FALLBACK) break;
+        if (only || model === FALLBACK) break;
         switchToFallback();
         continue;
       }
@@ -118,7 +122,7 @@ export async function writePreview(client: Client, m: MatchStats, budget: Budget
     attempt++;
     if (res.stop_reason !== "end_turn") {
       rejected.push(`${model} stopped with ${res.stop_reason}`);
-      if (model === MODEL) switchToFallback();
+      if (!only && model === MODEL) switchToFallback();
       continue;
     }
 

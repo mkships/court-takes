@@ -36,7 +36,7 @@ export function DailyEight({ dayId, eight }: { dayId: string; eight: BoardMatch[
 
   return (
     <>
-      <Court match={first} title="Match of the day" detail={`${first.tour}, best of ${first.bestOf}`} settled={settled} />
+      <Court match={first} title="Match of the day" detail={`${first.tour}, best of ${first.bestOf}`} preview settled={settled} />
       <ul className={styles.rows}>
         {rest.map((m) => {
           const pick = picks[m.id];
@@ -44,6 +44,9 @@ export function DailyEight({ dayId, eight }: { dayId: string; eight: BoardMatch[
             <li key={m.id} className={styles.row}>
               <div className={styles.when}>
                 <b>{m.tour}</b> Best of {m.bestOf}
+                <Link className={styles.preview} href={`/match/${m.id}`} aria-label={`Match preview: ${m.a.short} v ${m.b.short}`}>
+                  Preview
+                </Link>
               </div>
               <div className={styles.sides} role="group" aria-label={`${m.a.name} against ${m.b.name}`}>
                 <PickButton match={m} side="a" pick={pick} settled={settled} />

@@ -123,6 +123,15 @@
   font-weight: 600;
 }
 
+.preview {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -12px -14px;
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
 .sides {
   display: flex;
   gap: 8px;
@@ -394,6 +403,14 @@
   text-align: left;
 }
 
+.others th a {
+  display: block;
+  margin: -8px 0;
+  padding: 12px 0;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
 .others td,
 .others thead th:last-child {
   padding-left: 12px;
@@ -448,6 +465,11 @@
   .row {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px 0 14px;
+  }
+
+  .preview {
+    float: right;
+    margin-block: -13px;
   }
 
   .when b {

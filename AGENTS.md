@@ -42,6 +42,7 @@ Buttons and instructions can use plain words such as "pick".
 - A preview is written once per match and stored with its stats. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Opus 5.6 writes until $16 is spent, then Claude Sonnet 5.6, then plain text. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
 - Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form.
 - The board's one-line reason is `take.line.text`.
+- `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
 
 ## Recap, share cards and Track Record
 

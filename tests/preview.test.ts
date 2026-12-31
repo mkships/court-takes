@@ -4,6 +4,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { checkSentence, checkTake, LIMITS, type Take } from "@/lib/preview/check";
 import { buildFacts, type MatchStats } from "@/lib/preview/facts";
 import { FALLBACK, MODEL, MONTHLY_LIMIT_USD, writePreview } from "@/lib/preview/generate";
+import practiceDay from "@/data/practice-day.json";
+import practicePreviews from "@/data/practice-previews.json";
+import { buildStats, type PastMatch } from "@/lib/preview/stats";
 import { plainTake } from "@/lib/preview/plain";
 import { firstMeeting, firstMeetingTake, gauffOsaka, gauffOsakaTake } from "@/lib/preview/samples";
 
@@ -132,3 +135,40 @@ for (const [why, failure] of [["declines", { stop: "refusal" }], ["is down", new
     assert.equal(p.source, "plain");
   });
 }
+
+const past = (date: string, winner: string, loser: string, score: string, served?: [number, number, number, number]): PastMatch => ({
+  date, event: "Us Open", surface: "hard", winner, loser, score, walkover: score === "W/O",
+  served: served && { winner: { played: served[0], won: served[1] }, loser: { played: served[2], won: served[3] } },
+});
+test("stats come from earlier results, newest first", () => {
+  const rating = (elo: number) => ({ elo, matches: 50 });
+  const level = { overall: rating(1800), hard: rating(1800), clay: rating(1800), grass: rating(1800) };
+  const s = buildStats(
+    { matchId: "x", tour: "WTA", event: "Doha", round: "Final", surface: "hard", bestOf: 3, a: { id: "a", name: "A A", short: "A" }, b: { id: "b", name: "B B", short: "B" } },
+    { a: { ...level, clay: rating(2000) }, b: level },
+    [
+      past("2024-08-26", "b", "a", "6-4 7-6(5)", [80, 60, 80, 40]), // over a year ago, so not in the serve numbers
+      past("2026-01-05", "a", "c", "6-1 6-1", [50, 40, 50, 20]),
+      past("2026-01-12", "a", "b", "W/O"),
+      past("2026-01-19", "b", "a", "6-3 2-0 RET", [40, 30, 50, 25]),
+    ],
+    "2026-01-25",
+  );
+  assert.deepEqual(s.meetings, [
+    { year: 2026, event: "US Open", surface: "hard", winner: "b", score: "6–3 2–0", retired: true },
+    { year: 2024, event: "US Open", surface: "hard", winner: "b", score: "6–4 7–6" },
+  ]);
+  assert.deepEqual(s.a.recent, [false, true, false]);
+  assert.deepEqual(s.a.serve, { pct: 65, matches: 2 }); // 40 and 25 of 100
+  assert.deepEqual(s.a.return, { pct: 44, matches: 2 }); // 30 and 10 of 90
+  assert.equal(s.chance.hard, 50);
+  assert.ok(s.chance.clay > 50);
+});
+test("every practice match has a preview that agrees with the board", () => {
+  assert.equal(practicePreviews.length, practiceDay.matches.length);
+  for (const p of practicePreviews as unknown as { stats: MatchStats }[]) {
+    const m = practiceDay.matches.find((x) => x.id === p.stats.matchId)!;
+    assert.equal(p.stats.chance[p.stats.surface], m.chanceA);
+    assert.equal(p.stats.a.short, m.a.short);
+  }
+});

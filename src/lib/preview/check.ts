@@ -2,8 +2,8 @@
 // It fails closed: a sentence it cannot follow is rejected, and the page
 // falls back to plain text built straight from the facts.
 
-import type { Side } from "../types";
-import { favourite, otherSide, type Fact, type MatchStats, type Topic } from "./facts";
+import type { Side } from "../types.ts";
+import { favourite, otherSide, type Fact, type MatchStats, type Topic } from "./facts.ts";
 
 export interface Sentence { text: string; facts: string[] }
 export interface Take {

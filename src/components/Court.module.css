@@ -24,6 +24,15 @@
   padding-top: 14px;
 }
 
+/* The padding makes the tap area 44px without moving the line. */
+.preview {
+  margin: -12px 0 -12px 14px;
+  padding: 12px 0;
+  color: #fff;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .foot strong {
   font-weight: 600;
 }
@@ -242,6 +251,10 @@
   .chance {
     font-size: 42px;
     line-height: 42px;
+  }
+
+  .name[data-medium] {
+    font-size: 36px;
   }
 
   .name[data-long] {

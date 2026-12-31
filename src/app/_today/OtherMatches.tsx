@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { modelPick } from "@/lib/scoring";
 import { useTakes } from "@/lib/takes";
 import type { BoardMatch, Side } from "@/lib/types";
@@ -27,7 +28,9 @@ export function OtherMatches({ dayId, matches }: { dayId: string; matches: Board
                 return (
                   <tr key={m.id}>
                     <th scope="row">
-                      {name("a")} v {name("b")}
+                      <Link href={`/match/${m.id}`}>
+                        {name("a")} v {name("b")}
+                      </Link>
                     </th>
                     <td>
                       {!settled || !m.outcome

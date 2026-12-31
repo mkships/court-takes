@@ -13,7 +13,8 @@
     "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
     "ratings": "node scripts/build-ratings.ts",
     "db:load": "node --env-file-if-exists=.env.local scripts/load-ratings.ts",
-    "practice": "node scripts/build-practice-day.ts"
+    "practice": "node scripts/build-practice-day.ts",
+    "previews:compare": "node --env-file-if-exists=.env.local scripts/compare-previews.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.32",

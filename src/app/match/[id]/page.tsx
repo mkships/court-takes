@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MatchCourt } from "@/components/MatchCourt";
 import { LocalTime } from "@/components/LocalTime";
 import type { Sentence } from "@/lib/preview/check";
 import { chanceHere, favourite, isFresh, onSurface, type MatchStats } from "@/lib/preview/facts";
 import { loadPreview } from "@/lib/preview/load";
-import { pointsFor } from "@/lib/scoring";
 import type { Side, Surface } from "@/lib/types";
 import styles from "./page.module.css";
 
@@ -12,14 +13,18 @@ import styles from "./page.module.css";
 export const instant = false;
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const SIDES: Side[] = ["a", "b"];
 const SURFACE: Record<Surface, string> = { hard: "Hard", clay: "Clay", grass: "Grass" };
+
+/** The same two players as they are now, ready to move to another court. */
+const whatIf = (m: MatchStats) => `/what-if?${new URLSearchParams({ a: `${m.a.id}-now`, b: `${m.b.id}-now`, surface: m.surface, sets: String(m.bestOf) })}`;
 
 export async function generateMetadata({ params }: PageProps<"/match/[id]">): Promise<Metadata> {
   const p = await loadPreview((await params).id);
   if (!p) return {};
   const { a, b } = p.stats;
-  return { title: `${a.short} v ${b.short}`, description: `${p.stats.event}. ${p.take.line.text}`, robots: p.sample ? { index: false } : undefined };
+  return { title: `${a.short} v ${b.short}`, description: `${p.stats.event}. ${p.match.why}`, robots: p.sample ? { index: false } : undefined };
 }
 
 export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
@@ -36,19 +41,19 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
           <strong>{m.event}</strong>
           <span>{m.tour}, {m.round.toLowerCase()}</span>
           <span>{SURFACE[m.surface]} court, best of {m.bestOf}</span>
-          {m.startsAt ? <LocalTime iso={m.startsAt} /> : <span>Time to be set</span>}
+          {m.startsAt ? <LocalTime iso={m.startsAt} /> : <span>{p.practiceDay ? "Practice day" : "Time to be set"}</span>}
         </p>
       </header>
 
       <div className={styles.columns}>
         <div className={styles.main}>
-          <Court m={m} line={take.line.text} />
+          <MatchCourt match={p.match} practiceDay={p.practiceDay} detail={`${m.tour}, best of ${m.bestOf}`} />
 
           <section aria-labelledby="take">
             <h2 id="take">Model’s Take</h2>
             <div className={styles.cases}>
               {SIDES.map((s) => (
-                <Case key={s} name={m[s].short} sentences={s === fav ? take.favourite : take.underdog} />
+                <Case key={s} name={m[s].short} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
               ))}
             </div>
             <p className={styles.note}>
@@ -59,6 +64,7 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
           <section aria-labelledby="surfaces">
             <h2 id="surfaces">Chance by surface</h2>
             <SurfaceTable m={m} />
+            {!p.sample && <Link className={styles.whatIf} href={whatIf(m)}>Play it on another court in What If</Link>}
           </section>
 
           <section aria-labelledby="h2h">
@@ -72,42 +78,17 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
           {p.fansA !== undefined && <FanTakes m={m} fansA={p.fansA} />}
         </aside>
       </div>
+      {p.practiceDay && <p className={styles.sample}>This match was played in {MONTH.format(new Date(m.day!))}. The preview uses only what was known before it.</p>}
       {p.sample && <p className={styles.sample}>Sample match. The win chances, form, serve and return numbers are made up.</p>}
     </div>
   );
 }
 
-/** Stands in for the shared court until picks work on this page. */
-function Court({ m, line }: { m: MatchStats; line: string }) {
-  return (
-    <section className={styles.courtBlock} aria-label="Win chance">
-      <div className={styles.court}>
-        {SIDES.map((s) => {
-          const p = m[s], chance = chanceHere(m, s);
-          return (
-            <div key={s} className={styles.half} data-side={s}>
-              <div className={styles.box}>
-                <span className={`figures ${styles.big}`} data-long={p.short.length > 9 || undefined}>{p.short}</span>
-                <span className={styles.small}>{[p.seed && `(${p.seed})`, p.country].filter(Boolean).join(" ")}</span>
-              </div>
-              <div className={styles.box}>
-                <span className={`figures ${styles.big}`}>{chance}%</span>
-                <span className={styles.small}>{pointsFor(chance)} points if right</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <p className={styles.line}>{line}</p>
-    </section>
-  );
-}
-
-function Case({ name, sentences }: { name: string; sentences: Sentence[] }) {
+function Case({ name, hotTake, sentences }: { name: string; hotTake: boolean; sentences: Sentence[] }) {
   return (
     <div className={styles.case}>
       <h3>The case for {name}</h3>
-      {sentences.length === 0 && <p>Nothing in the stats favours {name} here. That is what makes it a Hot Take.</p>}
+      {sentences.length === 0 && <p>Nothing in the stats favours {name} here.{hotTake && " That is what makes it a Hot Take."}</p>}
       {sentences.map((s) => (
         <p key={s.text}>{withNumbers(s.text)}</p>
       ))}
