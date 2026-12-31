@@ -10,7 +10,6 @@ import { Compare, type CompareRow } from "./Compare";
 import styles from "./FeaturedMatch.module.css";
 import { Mark } from "./Mark";
 import { MatchPlace } from "./MatchPlace";
-import { PhotoCredit } from "./PhotoCredit";
 import { PickProblem } from "./PickProblem";
 import { PickReason } from "./PickReason";
 import { PhotoPair } from "./PlayerPhoto";
@@ -84,7 +83,6 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
         <PickReason match={match} locked={state !== "open"} />
         <PickProblem matchId={match.id} />
       </div>
-      <PhotoCredit players={[a, b]} />
     </section>
   );
 }

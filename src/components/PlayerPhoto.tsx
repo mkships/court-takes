@@ -9,7 +9,7 @@ const initials = (name: string) => {
 
 /**
  * A player's face, or their initials while we have no photo. The name is always next to it, so it says nothing to
- * screen readers. A page that shows photos needs a link to /photo-credits, which the footer has.
+ * screen readers. A page that shows photos needs a link to /credits, which the footer has.
  */
 export function PlayerPhoto({ player, size = 48 }: { player: { id: string; name: string }; size?: number }) {
   return (
@@ -19,7 +19,7 @@ export function PlayerPhoto({ player, size = 48 }: { player: { id: string; name:
   );
 }
 
-/** Two big photos side by side, for one match that deserves it. Draws nothing when we have neither. Put a PhotoCredit below. */
+/** Two big photos side by side, for one match that deserves it. Draws nothing when we have neither. */
 export function PhotoPair({ players }: { players: [{ id: string; name: string }, { id: string; name: string }] }) {
   if (!players.some((p) => photoOf(p.id))) return null;
   return (
