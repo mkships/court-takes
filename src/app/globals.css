@@ -40,7 +40,22 @@
   --condensed: 100%;
 }
 
-/* Court colours. They only mark a surface, such as a small square beside a tournament. */
+:root {
+  /* The header: from the top of the first row to the end of the second. */
+  --bar-top: #1b3879;
+  --bar: #2f62c2;
+  /* A player the fan picked, in a list or on a court. */
+  --picked: #14213a;
+  --court-picked: #14213a;
+  --on-court: #ffffff;
+  /* A tennis ball. The header's marks use it too, and nothing else does. */
+  --ball: #ced25a;
+  --ball-light: #e3e694;
+  --ball-shade: #b3b748;
+  --ball-seam: #fbfbf0;
+}
+
+/* Court colours. They mark a surface: the court on the match of the day, or a small square beside a tournament. */
 :root,
 [data-surface="hard"] {
   --court: #3a6cc9;
@@ -78,6 +93,9 @@
   --blue: #3667c4;
   --blue-text: #92b5f7;
   --banner-ink: #24334d;
+  --bar-top: #14264f;
+  --bar: #23488f;
+  --picked: #35518a;
   color-scheme: dark;
 }
 
@@ -187,6 +205,6 @@ button {
 /* Room for the bottom bar. */
 @media (max-width: 960px) {
   body {
-    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
   }
 }

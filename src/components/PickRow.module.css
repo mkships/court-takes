@@ -1,11 +1,15 @@
 .pick {
   display: block;
   width: 100%;
-  padding: 0;
+  padding: 0 14px 0 12px;
   border: 0;
   border-radius: var(--round-small);
   background: none;
   text-align: left;
+}
+
+.pick + .pick {
+  margin-top: 4px;
 }
 
 .pick:disabled {
@@ -13,7 +17,44 @@
   cursor: default;
 }
 
-.pick:hover:enabled {
-  background: var(--soft);
-  box-shadow: -8px 0 var(--soft), 8px 0 var(--soft);
+/* The box turns navy at once, as the ball drops. Everything on it takes the colours that read on navy. */
+.pick[aria-pressed="true"] {
+  --ink: #fff;
+  --muted: #cdd6e6;
+  --blue-text: #fff;
+  --page: var(--picked);
+  background: var(--picked);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .pick:hover:enabled:not([aria-pressed="true"]) {
+    background: var(--soft);
+  }
+}
+
+.columns {
+  display: none;
+}
+
+@container (min-width: 540px) {
+  .columns {
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 14px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 24px;
+    text-align: right;
+  }
+
+  .columns span {
+    width: 92px;
+  }
+
+  /* The gap in PlayerRow, and the width of its chance. */
+  .columns span:last-child {
+    width: 72px;
+    margin-left: 14px;
+  }
 }

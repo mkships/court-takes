@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { dailyEight, matches, matchPreviews, players, predictions, ratings, tournaments } from "@/db/schema";
+import { dailyEight, matches, matchPreviews, pastResults, players, predictions, ratings, tournaments } from "@/db/schema";
 import { newRatings } from "@/lib/elo";
 import { additions, dayToShow } from "@/lib/predict/days";
 import { predictAndChoose } from "@/lib/predict/store";
@@ -149,6 +149,34 @@ describe("the day the Today page shows", () => {
     // Every other pair here shares one ranking, so one of the two is out of date and neither is shown.
     expect(today.matches[1].rankA).toBeUndefined();
     expect(today.matches.every((m) => m.real)).toBe(true);
+  });
+
+  it("counts the wins against each other from before the match, once every season is in", async () => {
+    const now = new Date();
+    const on = (days: number) => new Date(now.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+    await many("ATP", 4, new Date(now.getTime() + 2 * 3_600_000));
+    await many("WTA", 4, new Date(now.getTime() + 2 * 3_600_000));
+    await testDb.update(tournaments).set({ startsOn: on(-1) });
+    await predictAndChoose(now);
+    const result = (tour: Tour, winner: string, loser: string, startsOn: string, playedOn = startsOn, more: Partial<typeof pastResults.$inferInsert> = {}) => ({
+      source: "archive" as const, tour, season: 2026, startsOn, playedOn, position: 1, tournamentId: "old", event: "Old Open", level: "tour" as const,
+      round: "R32", bestOf: 3, winner, winnerName: winner, loser, loserName: loser, score: "6-4 6-4", walkover: false, ...more,
+    });
+    await testDb.insert(pastResults).values([
+      result("ATP", "x", "y", "1968-01-01", "1968-01-01", { season: 1968 }),
+      result("ATP", "ATP-0-a", "ATP-0-b", on(-40)),
+      result("ATP", "ATP-0-b", "ATP-0-a", on(-8), on(-6)),
+      result("ATP", "ATP-0-b", "ATP-0-a", on(-60)),
+      result("ATP", "ATP-0-a", "ATP-0-b", on(-90), on(-90), { walkover: true }),
+      // The match itself, from a source that dates the event and the day a little earlier.
+      result("ATP", "ATP-0-a", "ATP-0-b", on(-2), on(-1)),
+      result("WTA", "WTA-0-a", "WTA-0-b", on(-40)),
+    ]);
+    const found = async (id: string) => (await getToday()).matches.find((m) => m.id === id)!;
+    expect(await found("ATP-0")).toMatchObject({ winsA: 1, winsB: 2 });
+    expect(await found("ATP-1")).toMatchObject({ winsA: 0, winsB: 0 });
+    // The WTA seasons are still loading.
+    expect((await found("WTA-0")).winsA).toBeUndefined();
   });
 });
 

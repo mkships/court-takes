@@ -12,6 +12,8 @@ import type { Sentence } from "@/lib/preview/check";
 import { chanceHere, favourite, isFresh, onSurface, type MatchStats, type PreviewPlayer } from "@/lib/preview/facts";
 import { loadPreview } from "@/lib/preview/load";
 import type { Side, Surface } from "@/lib/types";
+import { SubHeader } from "@/components/SubHeader";
+import { Icon } from "@/components/Icon";
 import styles from "./page.module.css";
 import { YourTake } from "./YourTake";
 
@@ -42,60 +44,62 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
   const current = !p.sample && !p.practiceDay;
 
   return (
-    <div className={`wrap ${styles.page}`}>
-      <header className={styles.head}>
-        <h1>{m.a.short} v {m.b.short}</h1>
-        <p className={styles.meta}>
-          <strong>{m.event}</strong>
-          <span>{m.round}</span>
-          <span><Square surface={m.surface} /> {SURFACE[m.surface]} court</span>
-          {m.startsAt ? <LocalTime iso={m.startsAt} /> : <span>{p.practiceDay ? "Practice day" : "Time to be set"}</span>}
-        </p>
-      </header>
+    <>
+      <SubHeader>
+        <strong>{m.event}</strong>
+        <span>{m.round}</span>
+        <span><Icon name={m.surface} /> {SURFACE[m.surface]} <i data-extra>court</i></span>
+        {m.startsAt ? <span><LocalTime iso={m.startsAt} /></span> : <span data-extra>{p.practiceDay ? "Practice day" : "Time to be set"}</span>}
+      </SubHeader>
+      <div className={`wrap ${styles.page}`}>
+        <header className={styles.head}>
+          <h1>{m.a.short} v {m.b.short}</h1>
+        </header>
 
-      <div className={styles.columns}>
-        <div className={styles.main}>
-          <YourTake match={p.match} practiceDay={p.practiceDay} calledOff={p.calledOff} />
-          {p.match.real && <Suspense><SavedTakes matchIds={[p.match.id]} /></Suspense>}
+        <div className={styles.columns}>
+          <div className={styles.main}>
+            <YourTake match={p.match} surface={m.surface} practiceDay={p.practiceDay} calledOff={p.calledOff} />
+            {p.match.real && <Suspense><SavedTakes matchIds={[p.match.id]} /></Suspense>}
 
-          <section aria-labelledby="take">
-            <h2 id="take">Model’s Take</h2>
-            <div className={styles.cases}>
-              {SIDES.map((s) => (
-                <Case key={s} player={m[s]} linked={current} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
-              ))}
-            </div>
-            <p className={styles.note}>
-              {p.source === "ai" ? "Written by AI from the stats on this page, then checked against them." : "Built directly from the stats on this page."}
-            </p>
-          </section>
+            <section aria-labelledby="take">
+              <h2 id="take">Model’s Take</h2>
+              <div className={styles.cases}>
+                {SIDES.map((s) => (
+                  <Case key={s} player={m[s]} linked={current} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
+                ))}
+              </div>
+              <p className={styles.note}>
+                {p.source === "ai" ? "Written by AI from the stats on this page, then checked against them." : "Built directly from the stats on this page."}
+              </p>
+            </section>
 
-          <section aria-labelledby="surfaces">
-            <h2 id="surfaces">Chance by surface</h2>
-            <SurfaceTable m={m} />
-            {!p.sample && <Link className={styles.whatIf} href={whatIf(m)}>Play it on another court in What If</Link>}
-          </section>
+            <section aria-labelledby="surfaces">
+              <h2 id="surfaces">Chance by surface</h2>
+              <SurfaceTable m={m} />
+              {!p.sample && <Link className={styles.whatIf} href={whatIf(m)}>Play it on another court in What If</Link>}
+            </section>
 
-          <section aria-labelledby="h2h">
-            <h2 id="h2h">Head-to-head</h2>
-            <HeadToHead m={m} />
-            {current && <Link className={styles.whatIf} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</Link>}
-          </section>
+            <section aria-labelledby="h2h">
+              <h2 id="h2h">Head-to-head</h2>
+              <HeadToHead m={m} />
+              {current && <Link className={styles.whatIf} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</Link>}
+            </section>
+          </div>
+
+          <aside className={styles.side} aria-label="Side by side">
+            <SideBySide m={m} />
+            {p.fansA !== undefined && <FanTakes m={m} fansA={p.fansA} />}
+            {!p.sample && !p.practiceDay && process.env.DATABASE_URL && (
+              <Suspense>
+                <FanReasons match={{ id: m.matchId, a: m.a, b: m.b }} />
+              </Suspense>
+            )}
+          </aside>
         </div>
-
-        <aside className={styles.side} aria-label="Side by side">
-          <SideBySide m={m} />
-          {p.fansA !== undefined && <FanTakes m={m} fansA={p.fansA} />}
-          {!p.sample && !p.practiceDay && process.env.DATABASE_URL && (
-            <Suspense>
-              <FanReasons match={{ id: m.matchId, a: m.a, b: m.b }} />
-            </Suspense>
-          )}
-        </aside>
+        {p.practiceDay && <p className={styles.sample}>This match was played in {MONTH.format(new Date(m.day!))}. The preview uses only what was known before it.</p>}
+        {p.sample && <p className={styles.sample}>Sample match. The win chances, form, serve and return numbers are made up.</p>}
       </div>
-      {p.practiceDay && <p className={styles.sample}>This match was played in {MONTH.format(new Date(m.day!))}. The preview uses only what was known before it.</p>}
-      {p.sample && <p className={styles.sample}>Sample match. The win chances, form, serve and return numbers are made up.</p>}
-    </div>
+    </>
   );
 }
 

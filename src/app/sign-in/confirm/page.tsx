@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { SubHeader } from "@/components/SubHeader";
 import styles from "@/components/Form.module.css";
 import { confirmLink } from "@/lib/account/actions";
 
@@ -9,13 +10,16 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false }, 
 
 export default function Confirm({ searchParams }: PageProps<"/sign-in/confirm">) {
   return (
-    <div className={styles.page}>
-      <h1>Welcome to CourtTakes</h1>
-      <p className={styles.lead}>One tap and you&apos;re signed in.</p>
-      <Suspense>
-        <ConfirmForm searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <>
+      <SubHeader><strong>Your account</strong></SubHeader>
+      <div className={styles.page}>
+        <h1>Welcome to CourtTakes</h1>
+        <p className={styles.lead}>One tap and you&apos;re signed in.</p>
+        <Suspense>
+          <ConfirmForm searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

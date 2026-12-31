@@ -1,10 +1,11 @@
 .ask {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 100%;
-  color: inherit;
+  min-width: 0;
   font-size: 14px;
+  line-height: 44px;
 }
 
 .ask > span {
@@ -13,27 +14,65 @@
   white-space: nowrap;
 }
 
-.ask select {
+.open {
+  display: flex;
   flex: none;
+  align-items: center;
+  gap: 6px;
   height: 44px;
-  padding: 0 2px;
+  padding: 0;
   border: 0;
-  background: transparent;
+  background: none;
   color: var(--blue-text);
-  font: inherit;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: pointer;
 }
 
-/* The open list is drawn by the browser, on its own background. */
-.ask option {
+/* Six reasons, over whatever is below. */
+.list {
+  position: absolute;
+  top: 100%;
+  left: -8px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 316px;
+  max-width: calc(100% + 16px);
+  padding: 6px;
+  border: 1px solid var(--edge);
+  border-radius: var(--round-button);
   background: var(--surface);
   color: var(--ink);
 }
 
-.said {
-  display: block;
-  font-size: 14px;
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-weight: 550;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.list button svg {
+  color: var(--muted);
+}
+
+.list button[aria-pressed="true"],
+.list button[aria-pressed="true"] svg {
+  background: var(--picked);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .list button:hover:not([aria-pressed="true"]) {
+    background: var(--soft);
+  }
 }

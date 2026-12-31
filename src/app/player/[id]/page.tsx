@@ -19,6 +19,7 @@ import { findPeople, nextMatch } from "@/lib/players/read";
 import { matchesIn, SLAMS, type Rates, type SlamYear, type Tally } from "@/lib/players/results";
 import type { Surface } from "@/lib/types";
 import { FollowButton } from "./FollowButton";
+import { PlayersTabs } from "@/components/PlayersTabs";
 import styles from "./player.module.css";
 import { RatingChart } from "./RatingChart";
 
@@ -58,102 +59,105 @@ export default async function PlayerPage({ params }: Props) {
   const about = [player.tour, player.country, c.age !== null ? `${c.age} years old` : player.bornOn && `born ${player.bornOn.slice(0, 4)}`].filter(Boolean).join(", ");
 
   return (
-    <div className={`wrap ${styles.page}`}>
-      <header className={styles.head}>
-        {photoOf(player.id) ? (
-          <div className={styles.photo}>
-            <Image src={`/players/${player.id}-large.jpg`} alt={player.name} fill preload sizes="(max-width: 720px) 100vw, 400px" />
+    <>
+      <PlayersTabs />
+      <div className={`wrap ${styles.page}`}>
+        <header className={styles.head}>
+          {photoOf(player.id) ? (
+            <div className={styles.photo}>
+              <Image src={`/players/${player.id}-large.jpg`} alt={player.name} fill preload sizes="(max-width: 720px) 100vw, 400px" />
+            </div>
+          ) : (
+            <PlayerPhoto player={player} size={96} />
+          )}
+          <div className={styles.title}>
+            <h1>{player.name}</h1>
+            <p className={styles.about}>{about}</p>
+            <div className={styles.actions}>
+              <Suspense>
+                <Follow id={player.id} name={player.name} />
+              </Suspense>
+              <Link className={styles.other} href={`/h2h?first=${player.id}`}>Compare</Link>
+            </div>
+            <dl className={styles.facts}>
+              {now?.rank && <Fact label="World ranking" value={String(now.rank)} />}
+              {c.active && now?.standings.overall.place && <Fact label="On our ratings" value={place(now.standings.overall.place)} />}
+              <Fact label="Titles" value={String(c.titles)} />
+              <Fact label="Slam titles" value={String(c.slamTitles)} />
+              <Fact label="Won and lost" value={record(c.career)} />
+            </dl>
           </div>
-        ) : (
-          <PlayerPhoto player={player} size={96} />
-        )}
-        <div className={styles.title}>
-          <h1>{player.name}</h1>
-          <p className={styles.about}>{about}</p>
-          <div className={styles.actions}>
-            <Suspense>
-              <Follow id={player.id} name={player.name} />
-            </Suspense>
-            <Link className={styles.other} href={`/h2h?first=${player.id}`}>Compare</Link>
-          </div>
-          <dl className={styles.facts}>
-            {now?.rank && <Fact label="World ranking" value={String(now.rank)} />}
-            {c.active && now?.standings.overall.place && <Fact label="On our ratings" value={place(now.standings.overall.place)} />}
-            <Fact label="Titles" value={String(c.titles)} />
-            <Fact label="Slam titles" value={String(c.slamTitles)} />
-            <Fact label="Won and lost" value={record(c.career)} />
-          </dl>
-        </div>
-      </header>
+        </header>
 
-      <Suspense>
-        <Next id={player.id} />
-      </Suspense>
+        <Suspense>
+          <Next id={player.id} />
+        </Suspense>
 
-      <div className={styles.columns}>
-        <ArguingPoints lines={c.lines} className={styles.lines} />
-        <div className={styles.main}>
-          <Surfaces c={c} />
-          <ServeAndReturn c={c} />
-          <section aria-labelledby="latest">
-            <h2 id="latest">{now ? "Latest results" : "Last results"}</h2>
-            <Results results={c.latest.slice(0, LATEST)} player={player.id} />
-            {c.latest.length > LATEST && (
-              <details className={styles.more}>
-                <summary>Show {c.latest.length - LATEST} more</summary>
-                <Results results={c.latest.slice(LATEST)} player={player.id} />
-              </details>
-            )}
-          </section>
-          {c.slams.length > 0 && (
-            <section aria-labelledby="slams">
-              <h2 id="slams">At the slams</h2>
-              <Slams years={c.slams.slice(0, SLAM_YEARS)} />
-              {c.slams.length > SLAM_YEARS && (
+        <div className={styles.columns}>
+          <ArguingPoints lines={c.lines} className={styles.lines} />
+          <div className={styles.main}>
+            <Surfaces c={c} />
+            <ServeAndReturn c={c} />
+            <section aria-labelledby="latest">
+              <h2 id="latest">{now ? "Latest results" : "Last results"}</h2>
+              <Results results={c.latest.slice(0, LATEST)} player={player.id} />
+              {c.latest.length > LATEST && (
                 <details className={styles.more}>
-                  <summary>Show {c.slams.length - SLAM_YEARS} earlier {c.slams.length - SLAM_YEARS === 1 ? "season" : "seasons"}</summary>
-                  <Slams years={c.slams.slice(SLAM_YEARS)} />
+                  <summary>Show {c.latest.length - LATEST} more</summary>
+                  <Results results={c.latest.slice(LATEST)} player={player.id} />
                 </details>
               )}
             </section>
-          )}
-          {c.seasons.length > 2 && (
-            <section aria-labelledby="rating">
-              <h2 id="rating">Rating by season</h2>
-              <RatingChart seasons={c.seasons} name={player.name} />
-              <p className={styles.note}>Everyone starts at 1,500. A win over a stronger player adds more. Only ratings from the same tour compare.</p>
-            </section>
-          )}
-        </div>
-        <section aria-labelledby="rivals" className={styles.rivals}>
-          <h2 id="rivals">Most-played opponents</h2>
-          <ul>
-            {c.rivals.map((r) => (
-              <li key={r.id}>
-                {r.known ? (
-                  <Link href={`/h2h/${player.id}/${r.id}`} prefetch={false}>
-                    <PlayerPhoto player={r} size={36} />
-                    <span>{r.name}</span>
-                    <b>{record(r)}</b>
-                  </Link>
-                ) : (
-                  <p>
-                    <PlayerPhoto player={r} size={36} />
-                    <span>{r.name}</span>
-                    <b>{record(r)}</b>
-                  </p>
+            {c.slams.length > 0 && (
+              <section aria-labelledby="slams">
+                <h2 id="slams">At the slams</h2>
+                <Slams years={c.slams.slice(0, SLAM_YEARS)} />
+                {c.slams.length > SLAM_YEARS && (
+                  <details className={styles.more}>
+                    <summary>Show {c.slams.length - SLAM_YEARS} earlier {c.slams.length - SLAM_YEARS === 1 ? "season" : "seasons"}</summary>
+                    <Slams years={c.slams.slice(SLAM_YEARS)} />
+                  </details>
                 )}
-              </li>
-            ))}
-          </ul>
-          <PlayerSearch label={`${player.short} against anyone`} tour={player.tour} against={player.id} />
-        </section>
+              </section>
+            )}
+            {c.seasons.length > 2 && (
+              <section aria-labelledby="rating">
+                <h2 id="rating">Rating by season</h2>
+                <RatingChart seasons={c.seasons} name={player.name} />
+                <p className={styles.note}>Everyone starts at 1,500. A win over a stronger player adds more. Only ratings from the same tour compare.</p>
+              </section>
+            )}
+          </div>
+          <section aria-labelledby="rivals" className={styles.rivals}>
+            <h2 id="rivals">Most-played opponents</h2>
+            <ul>
+              {c.rivals.map((r) => (
+                <li key={r.id}>
+                  {r.known ? (
+                    <Link href={`/h2h/${player.id}/${r.id}`} prefetch={false}>
+                      <PlayerPhoto player={r} size={36} />
+                      <span>{r.name}</span>
+                      <b>{record(r)}</b>
+                    </Link>
+                  ) : (
+                    <p>
+                      <PlayerPhoto player={r} size={36} />
+                      <span>{r.name}</span>
+                      <b>{record(r)}</b>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <PlayerSearch label={`${player.short} against anyone`} tour={player.tour} against={player.id} />
+          </section>
+        </div>
+        <p className={styles.note}>
+          Tour-level singles, with results up to {dayName(c.newest, { day: "numeric", month: "long", year: "numeric" })}. Totals from earlier eras can differ slightly from the tours’ own.
+          {now?.rank && " The ranking is from the latest tournament played."}
+        </p>
       </div>
-      <p className={styles.note}>
-        Tour-level singles, with results up to {dayName(c.newest, { day: "numeric", month: "long", year: "numeric" })}. Totals from earlier eras can differ slightly from the tours’ own.
-        {now?.rank && " The ranking is from the latest tournament played."}
-      </p>
-    </div>
+    </>
   );
 }
 

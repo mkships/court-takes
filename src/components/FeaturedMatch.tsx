@@ -1,90 +1,30 @@
-"use client";
-
-import Link from "next/link";
-import { chanceOf, pointsFor, settle } from "@/lib/scoring";
-import { splitName } from "@/lib/format";
-import { resultText, settledNote, takeNote } from "@/lib/take-text";
-import { togglePick, useTakes, wasJustPicked } from "@/lib/takes";
-import type { BoardMatch, MatchState, Side } from "@/lib/types";
-import { Ball } from "./Ball";
-import { ChanceBar } from "./ChanceBar";
+import type { BoardMatch, MatchState, Surface } from "@/lib/types";
 import { Compare, type CompareRow } from "./Compare";
+import { Court } from "./Court";
 import styles from "./FeaturedMatch.module.css";
-import { Mark } from "./Mark";
-import { MatchPlace } from "./MatchPlace";
-import { PickProblem } from "./PickProblem";
-import { PickReason } from "./PickReason";
-import { PhotoPair } from "./PlayerPhoto";
+import { MatchCard } from "./MatchCard";
+import { TakePanel } from "./TakePanel";
 
-/** One match with big photos, its numbers and a pick button for each player. Use it once on a page. `preview` links to the match's own page. */
-export function FeaturedMatch({ match, title, detail, state, preview }: { match: BoardMatch; title: string; detail: string; state: MatchState; preview?: boolean }) {
-  const pick = useTakes().picks[match.id] as Side | undefined;
-  const { a, b, chanceA } = match;
+/** One match as a court to pick on, with what the take means and its numbers. Use it once on a page. `preview` links to the match's own page. */
+export function FeaturedMatch({ match, surface, title, state, preview }: { match: BoardMatch; surface: Surface; title: string; state: MatchState; preview?: boolean }) {
+  const { a, b } = match;
 
   const rows: CompareRow[] = [];
   if (match.rankA || match.rankB) rows.push({ label: "World ranking", a: match.rankA ?? "None", b: match.rankB ?? "None" });
-  if (match.winsA !== undefined && match.winsB !== undefined) rows.push({ label: "Wins against each other", a: match.winsA, b: match.winsB });
-  rows.push({ label: "Points if right", a: pointsFor(chanceA), b: pointsFor(100 - chanceA) });
-
-  const name = (side: Side) => {
-    const [first, last] = splitName(match[side]);
-    return (
-      <div className={styles.name} data-side={side}>
-        <span>{first || " "}</span>
-        <h3>{last}</h3>
-      </div>
-    );
-  };
-  const chance = (side: Side) => (
-    <span className={styles.chance} data-side={side} data-favourite={chanceOf(match, side) >= 50 || undefined}>
-      {chanceOf(match, side)}%
-    </span>
-  );
+  if (match.winsA !== undefined && match.winsB !== undefined) rows.push({ label: "Head-to-head wins", a: match.winsA, b: match.winsB });
 
   return (
     <section aria-label={title}>
-      <div className={styles.head}>
-        <h2>{title}</h2>
-        <span>{detail}</span>
-      </div>
-      <MatchPlace match={match} state={state} />
-      <PhotoPair players={[a, b]} />
-      <div className={styles.versus}>
-        {name("a")}
-        {chance("a")}
-        {chance("b")}
-        {name("b")}
-      </div>
-      <ChanceBar a={chanceA} />
-      <p className={styles.why}>
-        {state === "over" ? resultText(match) : match.why}
-        {preview && <Link href={`/match/${match.id}`}>Match preview</Link>}
-      </p>
-      <Compare a={a.short} b={b.short} rows={rows} />
-      {state === "open" ? (
-        <div className={styles.buttons}>
-          {(["a", "b"] as const).map((side) => (
-            <button key={side} type="button" aria-pressed={pick === side} onClick={() => togglePick(match, side)}>
-              {pick === side && <Ball size={20} drop={wasJustPicked(match.id)} />}
-              <span>
-                {pick === side ? "You picked" : "Pick"} {match[side].short}
-              </span>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <p className={styles.locked}>
-          {pick && state === "over" ? <Mark result={settle(match, pick).result} /> : pick && <Ball size={22} />}
-          <span>{pick ? `You picked ${match[pick].short}. ${state === "over" ? settledNote(match, pick) : "Picks are locked."}` : state === "over" ? "You didn’t pick this one." : "Picks are locked."}</span>
-        </p>
-      )}
-      <div className={styles.after}>
-        <p className={styles.note} aria-live="polite">
-          {state === "open" && pick && takeNote(match, pick)}
-        </p>
-        <PickReason match={match} locked={state !== "open"} />
-        <PickProblem matchId={match.id} />
-      </div>
+      <h2 className={styles.title}>{title}</h2>
+      <MatchCard match={match} state={state} preview={preview} stacked>
+        <Court match={match} surface={surface} state={state} />
+        <TakePanel match={match} state={state} wide hint="Tap a side of the court to pick" />
+        {rows.length > 0 && (
+          <div className={styles.numbers}>
+            <Compare a={a.short} b={b.short} rows={rows} />
+          </div>
+        )}
+      </MatchCard>
     </section>
   );
 }

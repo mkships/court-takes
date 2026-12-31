@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { MatchPlace } from "@/components/MatchPlace";
-import { PickProblem } from "@/components/PickProblem";
-import { PickReason } from "@/components/PickReason";
+import { MatchCard } from "@/components/MatchCard";
 import { PickRows } from "@/components/PickRow";
 import { ShareCardPreview } from "@/components/ShareCardPreview";
+import { TakePanel } from "@/components/TakePanel";
 import { word } from "@/lib/recap/day";
 import { isHotTake } from "@/lib/scoring";
-import { listOf, resultText, settledNote, stakes, takeNote } from "@/lib/take-text";
+import { listOf } from "@/lib/take-text";
 import { reveal, startAgain } from "@/lib/takes";
 import { useDay } from "@/lib/today-state";
 import type { BoardMatch, Day } from "@/lib/types";
@@ -26,36 +25,19 @@ export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] 
     <section className={styles.eight} aria-label="The rest of the Daily Eight">
       <div className={styles.head}>
         <h2>{rest.length ? `The other ${word(rest.length)}` : "Just one match today"}</h2>
-        <span aria-live="polite">
-          {picked.length} of {eight.length} picked
-        </span>
       </div>
       <div className={styles.matches}>
         {rest.map((m) => {
-          const pick = picks[m.id];
           const now = state(m);
           return (
-            <div key={m.id} className={styles.row}>
-              <MatchPlace match={m} state={now} />
-              <PickRows match={m} pick={pick} state={now} />
-              <div className={styles.say}>
-                <p>
-                  {now === "over" ? resultText(m) : m.why}
-                  <strong>{now === "over" ? settledNote(m, pick) : pick ? takeNote(m, pick) : now === "open" ? stakes(m) : "You didn’t pick this one."}</strong>
-                  {(!m.real || m.preview) && (
-                    <Link href={`/match/${m.id}`} aria-label={`Match preview: ${m.a.short} v ${m.b.short}`}>
-                      Match preview
-                    </Link>
-                  )}
-                </p>
-                <PickReason match={m} locked={now !== "open"} />
-                <PickProblem matchId={m.id} />
-              </div>
-            </div>
+            <MatchCard key={m.id} match={m} state={now} preview={!m.real || m.preview}>
+              <PickRows match={m} pick={picks[m.id]} state={now} />
+              <TakePanel match={m} state={now} />
+            </MatchCard>
           );
         })}
-        <Finish day={day} eight={eight} />
       </div>
+      <Finish day={day} eight={eight} />
       {share && (
         <div className={styles.share}>
           <ShareCardPreview {...share} title="My takes on the Daily Eight" label="Share my takes" alt={`Share card with my takes: ${picked.map((m) => m[picks[m.id]].short).join(", ")}`} />
@@ -84,8 +66,10 @@ function Finish({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
 
   return (
     <div className={styles.finish}>
-      <h3>{title}</h3>
-      <p>{text}</p>
+      <div>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </div>
       <div className={styles.actions}>
         {over > 0 && (
           <Link href={`/recap/${day.practice ? "practice" : day.id}`} className={done ? styles.main : styles.quiet}>

@@ -6,6 +6,7 @@ import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { tourStandings } from "@/lib/players/read";
 import type { Tour } from "@/lib/types";
+import { PlayersTabs } from "@/components/PlayersTabs";
 import styles from "./players.module.css";
 
 export const metadata: Metadata = {
@@ -18,16 +19,19 @@ const SHOWN = 20;
 
 export default function Players() {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <h1>Players</h1>
-      <div className={styles.find}>
-        <PlayerSearch label="Find anyone since 1968" />
-        <Link href="/h2h">Compare two players</Link>
+    <>
+      <PlayersTabs />
+      <div className={`wrap ${styles.page}`}>
+        <h1>Players</h1>
+        <div className={styles.find}>
+          <PlayerSearch label="Find anyone since 1968" />
+          <Link href="/h2h">Compare two players</Link>
+        </div>
+        <Suspense>
+          <Standings />
+        </Suspense>
       </div>
-      <Suspense>
-        <Standings />
-      </Suspense>
-    </div>
+    </>
   );
 }
 

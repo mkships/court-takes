@@ -1,0 +1,80 @@
+"use client";
+
+import { splitName } from "@/lib/format";
+import { chanceOf, pointsFor, settle } from "@/lib/scoring";
+import { togglePick, useTakes, wasJustPicked } from "@/lib/takes";
+import type { BoardMatch, MatchState, Side, Surface } from "@/lib/types";
+import { Ball, Ring } from "./Ball";
+import styles from "./Court.module.css";
+import { Flag } from "./Flag";
+import { Mark } from "./Mark";
+import { PlayerPhoto } from "./PlayerPhoto";
+
+/** Names break at spaces and hyphens only, so the longest part decides the size. */
+const sizeOf = (name: string) => {
+  const longest = Math.max(...name.split(/[ -]/).map((part) => part.length));
+  return longest > 12 ? "small" : longest > 8 ? "medium" : undefined;
+};
+
+/**
+ * A match on one court seen from above, in the colour of its surface. Each player stands in their backcourt, with their
+ * name in one service box and their chance in the other. Tap a side to pick it, and a ball drops there.
+ */
+export function Court({ match, surface, state }: { match: BoardMatch; surface: Surface; state: MatchState }) {
+  const pick = useTakes().picks[match.id] as Side | undefined;
+
+  const half = (side: Side) => {
+    const player = match[side];
+    const chance = chanceOf(match, side);
+    const points = pointsFor(chance);
+    const picked = pick === side;
+    const [first, last] = splitName(player);
+    return (
+      <button
+        type="button"
+        className={styles.half}
+        data-side={side}
+        data-lost={(state === "over" && match.outcome && match.outcome.winner !== side) || undefined}
+        aria-label={`${state === "open" ? "Pick " : ""}${player.name}, ${chance}%, ${points} points`}
+        aria-pressed={picked}
+        disabled={state !== "open"}
+        onClick={() => togglePick(match, side)}
+      >
+        <span className={styles.lines}>
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <PlayerPhoto player={player} size={128} className={styles.photo} />
+        <span className={styles.name} data-size={sizeOf(last)}>
+          <small>
+            <Flag country={player.country} width={24} />
+            <span>
+              {first} {player.seed && `(${player.seed})`}
+            </span>
+          </small>
+          <b>{last}</b>
+        </span>
+        <span className={styles.chance}>
+          <b>{chance}%</b>
+          <small>{points} points</small>
+        </span>
+        <span className={styles.mark}>
+          {picked ? state === "over" ? <Mark result={settle(match, side).result} size={38} /> : <Ball size={38} drop={wasJustPicked(match.id)} /> : <Ring size={38} hidden={state !== "open"} />}
+        </span>
+      </button>
+    );
+  };
+
+  return (
+    <div className={styles.frame} data-surface={surface}>
+      <div className={styles.court}>
+        {half("a")}
+        <span className={styles.net} />
+        {half("b")}
+      </div>
+    </div>
+  );
+}

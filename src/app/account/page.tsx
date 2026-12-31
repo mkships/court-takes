@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { SubHeader } from "@/components/SubHeader";
 import styles from "@/components/Form.module.css";
 import { ProfileForm } from "@/components/ProfileForm";
 import { signOut } from "@/lib/account/actions";
@@ -11,12 +12,15 @@ export const metadata: Metadata = { title: "Your account", robots: { index: fals
 
 export default function Account() {
   return (
-    <div className={styles.page}>
-      <h1>Your account</h1>
-      <Suspense>
-        <Content />
-      </Suspense>
-    </div>
+    <>
+      <SubHeader><strong>Your account</strong></SubHeader>
+      <div className={styles.page}>
+        <h1>Your account</h1>
+        <Suspense>
+          <Content />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

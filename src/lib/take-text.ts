@@ -1,19 +1,30 @@
+import type { IconName } from "@/components/Icon";
 import { chanceOf, isHotTake, otherSide, pointsFor, settle } from "./scoring";
-import type { BoardMatch, Side } from "./types";
+import type { BoardMatch, MatchState, Side } from "./types";
 
 const points = (n: number) => `${n} ${n === 1 ? "point" : "points"}`;
 
 const worth = (match: BoardMatch, side: Side) => pointsFor(chanceOf(match, side));
 
-/** What a pick says about the match: with the model, or a Hot Take. */
-export function takeNote(match: BoardMatch, pick: Side) {
-  const stake = `${points(worth(match, pick))} if right.`;
-  if (match.chanceA === 50) return `A coin flip. ${stake}`;
-  return isHotTake(match, pick) ? `Hot Take. ${stake}` : `With the model. ${stake}`;
+/** The two lines that say what a pick means, with the icon that stands before them. A settled pick has its result instead of an icon. */
+export interface TakeCall {
+  icon?: IconName;
+  result?: ReturnType<typeof settle>["result"];
+  title: string;
+  detail: string;
 }
 
-/** What the match is worth before a pick, in the order the players are shown. */
-export const stakes = (match: BoardMatch) => (match.chanceA === 50 ? "100 points either way." : `${worth(match, "a")} points or ${worth(match, "b")}.`);
+/** Where a match stands for the fan: what it is worth, what kind of take their pick is, or what it earned. */
+export function takeCall(match: BoardMatch, pick: Side | undefined, state: MatchState): TakeCall {
+  if (!pick) {
+    if (state !== "open") return { icon: "closed", title: state === "over" ? "No pick" : "Picks are closed", detail: "You didn’t pick this one" };
+    return { icon: "points", title: match.chanceA === 50 ? "100 points either way" : `${worth(match, "a")} or ${points(worth(match, "b"))}`, detail: "If your pick is right" };
+  }
+  const kind = match.chanceA === 50 ? ({ icon: "coinFlip", title: "Coin flip" } as const) : isHotTake(match, pick) ? ({ icon: "hotTake", title: "Hot Take" } as const) : ({ icon: "withModel", title: "With the model" } as const);
+  if (state !== "over") return { ...kind, detail: `${points(worth(match, pick))} if right` };
+  const { result, points: earned } = settle(match, pick);
+  return { result, title: result === "right" ? `${points(earned)} for you` : result === "void" ? "This one doesn’t count" : "No points", detail: kind.title };
+}
 
 /** Starts a sentence with a name, so "van de Zandschulp" becomes "Van de Zandschulp". */
 export const startWith = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
@@ -26,14 +37,6 @@ export function resultText(match: BoardMatch) {
   if (outcome.kind === "walkover") return `${winner} got a walkover.`;
   if (outcome.kind === "retired") return `${winner} won ${outcome.score}. ${startWith(match[otherSide(outcome.winner)].short)} retired.`;
   return `${winner} won ${outcome.score}.`;
-}
-
-export function settledNote(match: BoardMatch, pick: Side | undefined) {
-  if (!pick) return "";
-  const { result, points: earned } = settle(match, pick);
-  if (result === "right") return `${points(earned)} for you.`;
-  if (result === "void") return "This one doesn’t count.";
-  return result === "wrong" ? "No points." : "";
 }
 
 /** "Osaka", "Osaka and Muchová", "Osaka, Muchová and Michelsen". */

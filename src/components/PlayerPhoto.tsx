@@ -9,11 +9,12 @@ const initials = (name: string) => {
 
 /**
  * A player's face, or their initials while we have no photo. The name is always next to it, so it says nothing to
- * screen readers. A page that shows photos needs a link to /credits, which the footer has.
+ * screen readers. A page that shows photos needs a link to /credits, which the footer has. A `className` sets the size
+ * in CSS instead, and then `size` is the largest it gets.
  */
-export function PlayerPhoto({ player, size = 48 }: { player: { id: string; name: string }; size?: number }) {
+export function PlayerPhoto({ player, size = 48, className }: { player: { id: string; name: string }; size?: number; className?: string }) {
   return (
-    <span className={styles.small} style={{ width: size, height: size, fontSize: size * 0.33 }} aria-hidden="true">
+    <span className={`${styles.small} ${className ?? ""}`} style={className ? undefined : { width: size, height: size, fontSize: size * 0.33 }} aria-hidden="true">
       {photoOf(player.id) ? <Image src={`/players/${player.id}-small.jpg`} alt="" width={size} height={size} /> : initials(player.name)}
     </span>
   );

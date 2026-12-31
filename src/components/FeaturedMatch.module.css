@@ -1,168 +1,18 @@
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+.title {
   margin-bottom: 14px;
 }
 
-.head span {
-  color: var(--muted);
+.numbers {
+  border-top: 1px solid var(--line);
+  padding: 4px 20px;
 }
 
-.versus {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-  align-items: end;
-  gap: 0 28px;
-  padding: 20px 0 16px;
-}
-
-.name span {
-  display: block;
-  color: var(--muted);
-}
-
-.name h3 {
-  overflow-wrap: break-word;
-  font-size: 34px;
-  line-height: 1.05;
-  font-weight: 720;
-  letter-spacing: -0.03em;
-}
-
-.name[data-side="b"] {
-  text-align: right;
-}
-
-.chance {
-  font-size: 44px;
-  line-height: 0.9;
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
-}
-
-.chance[data-favourite] {
-  font-weight: 720;
-}
-
-.why {
-  margin: 20px 0 18px;
-  font-size: 18px;
-  line-height: 1.45;
-}
-
-.why a {
-  display: block;
-  width: fit-content;
-  margin-bottom: -10px;
-  padding: 10px 0;
-  color: var(--blue-text);
-  font-size: 16px;
-  text-underline-offset: 3px;
-}
-
-.buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.buttons button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 0;
-  min-height: 52px;
-  padding: 6px 12px;
-  border: 1px solid var(--edge);
-  border-radius: var(--round-button);
-  background: none;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.buttons button:hover {
-  border-color: var(--ring);
-}
-
-.buttons button[aria-pressed="true"] {
-  --ball: var(--on-blue);
-  --seam: var(--blue);
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--on-blue);
-}
-
-.locked {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
-  font-weight: 600;
-}
-
-.after {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 12px 0 6px;
-}
-
-.note {
-  font-weight: 600;
-}
-
-.note:not(:empty) {
-  margin-right: 16px;
+.numbers tr:first-child > * {
+  border-top: 0;
 }
 
 @media (max-width: 720px) {
-  .versus {
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 12px;
-    padding-top: 14px;
-  }
-
-  .name h3 {
-    font-size: 26px;
-  }
-
-  .chance {
-    font-size: 36px;
-  }
-
-  .name[data-side="a"] {
-    order: 1;
-  }
-
-  .name[data-side="b"] {
-    order: 2;
-  }
-
-  .chance[data-side="a"] {
-    order: 3;
-  }
-
-  .chance[data-side="b"] {
-    order: 4;
-    text-align: right;
-  }
-
-  .why {
-    font-size: 16px;
-  }
-
-  .buttons {
-    gap: 8px;
-  }
-
-  .buttons button {
-    gap: 6px;
-    padding-inline: 4px;
-    font-size: 14.5px;
+  .numbers {
+    padding-inline: 16px;
   }
 }

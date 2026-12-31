@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { findPerson } from "@/lib/players/read";
+import { PlayersTabs } from "@/components/PlayersTabs";
 import styles from "./h2h.module.css";
 
 export const metadata: Metadata = {
@@ -21,27 +22,30 @@ const CLASSICS = [
 
 export default function HeadToHeadStart({ searchParams }: PageProps<"/h2h">) {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <h1>Head-to-head</h1>
-      <p className={styles.lead}>Any two players since 1968, from the same tour.</p>
-      {process.env.DATABASE_URL ? (
-        <div className={styles.start}>
-          <Suspense fallback={<PlayerSearch label="First player" first />}>
-            <Choose searchParams={searchParams} />
-          </Suspense>
-          <section aria-labelledby="classics">
-            <h2 id="classics">Start with one of these</h2>
-            <ul className={styles.classics}>
-              {CLASSICS.map((c) => (
-                <li key={c.label}><Link href={`/h2h/${c.a}/${c.b}`}>{c.label}</Link></li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      ) : (
-        <p className={styles.sum}>The results are on their way.</p>
-      )}
-    </div>
+    <>
+      <PlayersTabs />
+      <div className={`wrap ${styles.page}`}>
+        <h1>Head-to-head</h1>
+        <p className={styles.lead}>Any two players since 1968, from the same tour.</p>
+        {process.env.DATABASE_URL ? (
+          <div className={styles.start}>
+            <Suspense fallback={<PlayerSearch label="First player" first />}>
+              <Choose searchParams={searchParams} />
+            </Suspense>
+            <section aria-labelledby="classics">
+              <h2 id="classics">Start with one of these</h2>
+              <ul className={styles.classics}>
+                {CLASSICS.map((c) => (
+                  <li key={c.label}><Link href={`/h2h/${c.a}/${c.b}`}>{c.label}</Link></li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        ) : (
+          <p className={styles.sum}>The results are on their way.</p>
+        )}
+      </div>
+    </>
   );
 }
 

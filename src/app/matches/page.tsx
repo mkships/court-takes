@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SubHeader } from "@/components/SubHeader";
 import { loadBoard } from "@/lib/matches/read";
 import { loadTitles } from "@/lib/titles/load";
 import { BoardView } from "./BoardView";
@@ -13,18 +14,29 @@ export const metadata: Metadata = {
 
 export default function MatchesPage() {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <h1>All matches</h1>
-      <Suspense fallback={<p className={styles.empty}>Loading matches…</p>}>
-        <Matches />
-      </Suspense>
-    </div>
+    <Suspense fallback={<Waiting>Loading matches…</Waiting>}>
+      <Matches />
+    </Suspense>
   );
 }
 
 async function Matches() {
   await connection();
-  if (!process.env.DATABASE_URL) return <p className={styles.empty}>The first matches are on their way.</p>;
+  if (!process.env.DATABASE_URL) return <Waiting>The first matches are on their way.</Waiting>;
   const [board, titles] = await Promise.all([loadBoard(), loadTitles()]);
   return <BoardView board={board} now={new Date().toISOString()} titles={titles.map((e) => e.key)} />;
+}
+
+function Waiting({ children }: { children: string }) {
+  return (
+    <>
+      <SubHeader>
+        <span>ATP and WTA, in your own time</span>
+      </SubHeader>
+      <div className={`wrap ${styles.page}`}>
+        <h1>All matches</h1>
+        <p className={styles.empty}>{children}</p>
+      </div>
+    </>
+  );
 }

@@ -1,0 +1,100 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 20px 6px;
+}
+
+.call {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.call b,
+.call small {
+  display: block;
+}
+
+.call b {
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 23px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+
+.call small {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.call i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--softer);
+}
+
+/* The same navy as the picked player, so the two read as one. */
+.call[data-picked] i {
+  background: var(--picked);
+  color: #fff;
+}
+
+.fact {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.42;
+}
+
+.reason {
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 44px;
+}
+
+.reason:not(:has(:not(:empty))) {
+  min-height: 10px;
+}
+
+/* Under a court there is room for the fact beside the take. */
+.panel[data-wide] {
+  display: grid;
+  grid-template: "call fact" auto "reason fact" auto / minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 24px;
+  padding: 14px 20px 6px;
+}
+
+.panel[data-wide] .call {
+  grid-area: call;
+}
+
+.panel[data-wide] .fact {
+  grid-area: fact;
+  align-self: center;
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.panel[data-wide] .reason {
+  grid-area: reason;
+}
+
+@media (max-width: 720px) {
+  .panel,
+  .panel[data-wide] {
+    display: block;
+    padding: 12px 16px 4px;
+  }
+
+  .panel[data-wide] .fact {
+    margin: 8px 0 0;
+    font-size: 16px;
+  }
+}

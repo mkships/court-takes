@@ -13,7 +13,7 @@
 .note { margin-top: 20px; font-size: 13px; line-height: 19px; color: var(--muted); text-wrap: pretty; }
 @media (hover: hover) { .table a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 @media (max-width: 860px) {
-  .page { padding-top: 20px; }
+  .page { padding-top: 24px; }
   .find { grid-template-columns: minmax(0, 1fr); }
   .find > a { margin-top: 0; min-height: 44px; }
   .tours { grid-template-columns: minmax(0, 1fr); }

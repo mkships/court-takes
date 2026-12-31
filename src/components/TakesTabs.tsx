@@ -1,5 +1,5 @@
 import { NavLink } from "./NavLink";
-import styles from "./TakesTabs.module.css";
+import { SubHeader, SubNav } from "./SubHeader";
 
 const TABS = [
   { href: "/my-takes", label: "My Takes" },
@@ -9,12 +9,14 @@ const TABS = [
 
 export function TakesTabs() {
   return (
-    <nav aria-label="My Takes" className={styles.tabs}>
-      {TABS.map((tab) => (
-        <NavLink key={tab.href} href={tab.href} className={styles.tab}>
-          {tab.label}
-        </NavLink>
-      ))}
-    </nav>
+    <SubHeader>
+      <SubNav label="My Takes">
+        {TABS.map((tab) => (
+          <NavLink key={tab.href} href={tab.href}>
+            {tab.label}
+          </NavLink>
+        ))}
+      </SubNav>
+    </SubHeader>
   );
 }

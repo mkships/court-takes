@@ -46,7 +46,7 @@
   .lines { margin-bottom: 0; }
 }
 @media (max-width: 720px) {
-  .page { padding-top: 20px; }
+  .page { padding-top: 24px; }
   .start { grid-template-columns: minmax(0, 1fr); }
   .versus { gap: 12px; }
   .score { gap: 16px; }

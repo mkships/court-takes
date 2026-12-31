@@ -100,14 +100,23 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Design
 
-MK approved this look on 31 December 2026. It is a white page with real photos, a lot of space and one blue. CourtCockpit inspired the space and the photos, TenisScore the calm lists, and TennisMomentum the blue. It must not look like a copy of any of them. The first look, with the blue banner, is kept on the branch `old-look`.
+MK approved the calm white page with real photos on 31 December 2026, then asked for the old look's header, its pick animation and clearer match cards on top of it. CourtCockpit inspired the space and the photos, TenisScore the calm lists, and TennisMomentum the blue header. It must not look like a copy of any of them. The first look is kept on the branch `old-look`.
+
+**The header**
+
+- Two rows on one blue gradient, on every page. `Header` draws the first: the name, the tabs, "Picked 3/8" and Day or Night. MK wants the gradient: it "gives it the look". It is the only one on the site.
+- `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the surface and sets on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page.
+- Put `data-extra` on words a phone can do without.
 
 **Colour**
 
-- **One blue.** It means a link, the open tab, the main button, or something that belongs to the fan: their pick, their score, their row. Nothing else is blue. The model and the players are navy and grey.
+- **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
-- Court colours only mark a surface, as a small square beside a tournament. Never fill a panel with one.
-- No gradients, shadows, glows or lime.
+- Court colours mark a surface: the court on the match of the day, or a small square in a table. Never fill a panel with one.
+- **The court** is the one loud thing on a page, so draw it once. Each player's usual square photo, only bigger, is in the backcourt. The name is in one service box and the chance in the other. No cut-out players: MK said they looked badly added.
+- **A picked player turns navy everywhere** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that.
+- **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls and the marks in the header use them. MK found the old neon lime "too much like AI".
+- No other gradients, and no shadows, glows or neon.
 - Day is the default theme. Check Night too.
 
 **Type and space**
@@ -115,6 +124,7 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 - Archivo is the only typeface, at its normal width. The What If ticket is the one exception. Weight and size show what matters, not capitals or colour.
 - Names come first, and details are small and grey underneath.
 - Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
+- **A match to pick is one card** (`MatchCard`): what it is on top, the two players stacked, and beside them what the fan's take means (`TakePanel`). The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card: the ranking and head-to-head wins of each player are in it too, in columns where there is room and in the small line under the name on a phone.
 - Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.
 
@@ -124,10 +134,14 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 | --- | --- |
 | `PlayerRow` | One player in a match: photo, name, detail and number |
 | `PickRows` | The same two rows as pick buttons |
-| `FeaturedMatch` | One match with big photos. Once on a page |
+| `MatchCard`, `TakePanel` | A match to pick, and what the take means: its kind, its points, one fact and why |
+| `FeaturedMatch` | The same card with a court in it. Once on a page |
+| `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 520px |
+| `SubHeader`, `SubNav`, `Choice` | The second row of the header |
+| `Icon` | The site's own icons |
+| `Flag` | A player's flag. Plain for players who compete as neutrals. Say the country in words nearby |
 | `PlayerPhoto`, `PhotoPair` | A small face, or two big photos. Initials stand in where we have no photo |
-| `MatchPlace` | Event, round and start time or state above a real match. Draws nothing on a practice day |
-| `PickReason`, `PickProblem` | Under the pick buttons: why the fan picked, and why a pick was undone |
+| `PickReason`, `PickProblem` | In `TakePanel`: why the fan picked, and why a pick was undone |
 | `ChanceBar` | Two win chances as one line |
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
@@ -138,6 +152,11 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 
 - They come only from Wikimedia Commons, with the licence checked. Crop them and change nothing else: no retouching, no new background, no AI faces.
 - To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. `/credits` reads that file. The page a photo is on carries no credit.
+
+**Icons**
+
+- One set, drawn for this site in `Icon.tsx`: a 24 grid, one line weight, round ends. Draw a new one the same way, and never mix in another set.
+- An icon needs a job: a tab, a surface, the kind of take, the points, or a reason. It always stands beside its words. No emoji.
 
 **Words and marks**
 
@@ -153,7 +172,7 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `PickReason` asks for it, and `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
-- `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches. It gives a real day when there is one, however short, and the practice day otherwise.
+- `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches. It gives a real day when there is one, however short, and the practice day otherwise. `withWins` adds the head-to-head wins from before each match, and leaves them out until every season of `past_results` is in.
 - `useDay` in `src/lib/today-state.ts` says whether a match is open, locked, under way or over. A match with `real` set saves its picks on the server. Without it they stay in the browser.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.
 - Vercel puts `main` online after each push. Before each live build, `scripts/release.ts` runs the migrations and loads the players and ratings. Previews have no database. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.

@@ -1,5 +1,5 @@
 .page {
-  padding-block: 12px 40px;
+  padding-block: 32px 56px;
 }
 
 .lead {
@@ -87,5 +87,11 @@
 
   .who b {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-block: 24px 36px;
   }
 }

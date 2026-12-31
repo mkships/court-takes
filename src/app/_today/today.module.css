@@ -5,13 +5,35 @@
 }
 
 .title {
-  padding: 40px 0 28px;
+  padding: 32px 0 26px;
   scroll-margin-top: 16px;
 }
 
 .title p {
   margin-top: 6px;
   color: var(--muted);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+
+.title .progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.balls {
+  display: flex;
+  gap: 6px;
 }
 
 .lead {
@@ -128,40 +150,20 @@
 
 .matches {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 64px;
+  gap: 16px;
 }
 
-.row {
-  padding: 14px 0 20px;
-  border-top: 1px solid var(--line);
-}
-
-.say {
-  padding: 6px 0 0 36px;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.45;
-}
-
-.say strong {
-  display: block;
-  margin-top: 4px;
-  color: var(--ink);
-  font-weight: 620;
-}
-
-.say a {
-  display: inline-block;
-  margin-bottom: -10px;
-  padding: 10px 0;
-  color: var(--blue-text);
-  text-underline-offset: 3px;
-}
-
+/* What to do next, once the picks are in. */
 .finish {
-  align-self: center;
-  padding: 20px 0 20px 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 16px;
+  padding: 20px 22px;
+  border-radius: var(--round);
+  background: var(--soft);
 }
 
 .finish h3 {
@@ -183,7 +185,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 16px;
 }
 
 .main,
@@ -289,21 +290,7 @@
     padding-bottom: 36px;
   }
 
-  .matches,
   .tables {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .row {
-    padding: 12px 0 18px;
-  }
-
-  .say,
-  .finish {
-    padding-left: 34px;
-  }
-
-  .finish {
-    border-top: 1px solid var(--line);
   }
 }

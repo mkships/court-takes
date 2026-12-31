@@ -1,4 +1,4 @@
-/* A blue ball with white seams. On a blue button it turns round: set --ball and --seam there. */
+/* The colours of a real match ball in daylight, taken from one in our own player photos. Only balls use them. */
 .ball,
 .ring {
   display: block;
@@ -6,13 +6,27 @@
 }
 
 .ball {
-  fill: var(--ball, var(--blue));
+  fill: var(--ball);
 }
 
 .ball path {
   fill: none;
-  stroke: var(--seam, var(--on-blue));
-  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.ball .shade {
+  fill: var(--ball-shade);
+}
+
+.ball .felt {
+  stroke: var(--ball-light);
+  stroke-width: 0.35;
+  opacity: 0.75;
+}
+
+.ball .seam {
+  stroke: var(--ball-seam);
+  stroke-width: 1.2;
 }
 
 .ring {

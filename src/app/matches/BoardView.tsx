@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { PlayerRow } from "@/components/PlayerRow";
+import { Icon } from "@/components/Icon";
+import { Choice, SubHeader } from "@/components/SubHeader";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
 import { isDone } from "@/lib/matches/types";
 import { chanceOf, modelPick } from "@/lib/scoring";
@@ -30,18 +32,23 @@ const longDay = (day: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(`${day}T12:00:00Z`));
 
 const DAYS = [
-  { by: -1, label: "Yesterday" },
-  { by: 0, label: "Today" },
-  { by: 1, label: "Tomorrow" },
+  { value: -1, label: "Yesterday" },
+  { value: 0, label: "Today" },
+  { value: 1, label: "Tomorrow" },
 ];
-const TOURS = [undefined, "ATP", "WTA"] as const;
+const TOURS = [
+  { value: "both", label: "Both" },
+  { value: "ATP", label: "ATP" },
+  { value: "WTA", label: "WTA" },
+] as const;
 
 /** `titles` lists the events whose title chances are ready. */
 export function BoardView({ board, now, titles }: { board: Board; now: string; titles: string[] }) {
   const timeZone = useTimeZone();
   const locale = useLocale();
   const [by, setBy] = useState(0);
-  const [tour, setTour] = useState<Tour>();
+  const [which, setWhich] = useState<Tour | "both">("both");
+  const tour = which === "both" ? undefined : which;
   const day = shiftDay(dayIn(timeZone, now), by);
   const groups = boardFor(board.rows, { day, timeZone, tour });
   const waiting = by === 1 ? untimed(board.rows, tour) : [];
@@ -49,42 +56,33 @@ export function BoardView({ board, now, titles }: { board: Board; now: string; t
 
   return (
     <>
-      <div className={styles.controls}>
-        <div role="group" aria-label="Day" className={styles.tabs}>
-          {DAYS.map((d) => (
-            <button key={d.by} type="button" aria-pressed={by === d.by} onClick={() => setBy(d.by)}>
-              {d.label}
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="Tour" className={styles.tabs}>
-          {TOURS.map((t) => (
-            <button key={t ?? "both"} type="button" aria-pressed={tour === t} onClick={() => setTour(t)}>
-              {t ?? "Both tours"}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p className={styles.status} role="status">
-        <strong>{longDay(day)}</strong>
-        <span>{count === 1 ? "1 match" : `${count} matches`}</span>
-        <span>Times in {zoneName(now, timeZone, locale)}</span>
-        {board.updatedAt && <span>Updated {dayIn(timeZone, board.updatedAt) === dayIn(timeZone, now) ? "" : `${longDay(dayIn(timeZone, board.updatedAt))}, `}{clock(board.updatedAt, timeZone)}</span>}
-        {groups.some((g) => g.rows.some((r) => r.chanceA !== null)) && <span>Percentages are the Model’s Take</span>}
-      </p>
+      <SubHeader>
+        <Choice label="Day" options={DAYS} value={by} onChange={setBy} />
+        <Choice label="Tour" options={TOURS} value={which} onChange={setWhich} />
+      </SubHeader>
+      <div className={`wrap ${styles.page}`}>
+        <h1>All matches</h1>
+        <p className={styles.status} role="status">
+          <strong>{longDay(day)}</strong>
+          <span>{count === 1 ? "1 match" : `${count} matches`}</span>
+          <span>Times in {zoneName(now, timeZone, locale)}</span>
+          {board.updatedAt && <span>Updated {dayIn(timeZone, board.updatedAt) === dayIn(timeZone, now) ? "" : `${longDay(dayIn(timeZone, board.updatedAt))}, `}{clock(board.updatedAt, timeZone)}</span>}
+          {groups.some((g) => g.rows.some((r) => r.chanceA !== null)) && <span>Percentages are the Model’s Take</span>}
+        </p>
 
-      {groups.map((g) => (
-        <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
-      ))}
-      {count === 0 && <p className={styles.empty}>{empty(tour, by, waiting.length > 0)}</p>}
-      {waiting.length > 0 && (
-        <>
-          <h2 className={styles.waiting}>Start time not set yet</h2>
-          {waiting.map((g) => (
-            <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
-          ))}
-        </>
-      )}
+        {groups.map((g) => (
+          <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
+        ))}
+        {count === 0 && <p className={styles.empty}>{empty(tour, by, waiting.length > 0)}</p>}
+        {waiting.length > 0 && (
+          <>
+            <h2 className={styles.waiting}>Start time not set yet</h2>
+            {waiting.map((g) => (
+              <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
+            ))}
+          </>
+        )}
+      </div>
     </>
   );
 }
@@ -101,7 +99,10 @@ function Event({ group, timeZone, now, titles }: { group: BoardGroup; timeZone: 
   return (
     <section data-surface={group.surface} className={styles.event}>
       <header className={styles.eventHead}>
-        <h2>{group.name}</h2>
+        <h2>
+          <Icon name={group.surface} size={24} />
+          {group.name}
+        </h2>
         <p>
           {group.tours.toSorted().join(" and ")}, {group.surface}
         </p>

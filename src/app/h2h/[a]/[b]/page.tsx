@@ -13,6 +13,7 @@ import { loadHeadToHead, type Corner, type HeadToHead } from "@/lib/h2h/load";
 import { findPeople } from "@/lib/players/read";
 import { matchesIn, SURFACES } from "@/lib/players/results";
 import type { Surface } from "@/lib/types";
+import { PlayersTabs } from "@/components/PlayersTabs";
 import styles from "../../h2h.module.css";
 
 // Any two players can be asked for, so there is nothing to show ahead of time.
@@ -61,56 +62,59 @@ export default async function HeadToHeadPage({ params }: Props) {
   const met = matchesIn(total);
 
   return (
-    <div className={`wrap ${styles.page}`}>
-      <h1 className="srOnly">{a.player.name} v {b.player.name}</h1>
-      <div className={styles.columns}>
-        <div className={styles.top}>
-          <PhotoPair players={[a.player, b.player]} />
-          <div className={styles.versus}>
-            <Name corner={a} />
-            <p className={styles.score}>
-              <span className="srOnly">{standing(h)}</span>
-              <b aria-hidden="true" data-ahead={total.won >= total.lost}>{total.won}</b>
-              <b aria-hidden="true" data-ahead={total.lost >= total.won}>{total.lost}</b>
-            </p>
-            <Name corner={b} />
+    <>
+      <PlayersTabs />
+      <div className={`wrap ${styles.page}`}>
+        <h1 className="srOnly">{a.player.name} v {b.player.name}</h1>
+        <div className={styles.columns}>
+          <div className={styles.top}>
+            <PhotoPair players={[a.player, b.player]} />
+            <div className={styles.versus}>
+              <Name corner={a} />
+              <p className={styles.score}>
+                <span className="srOnly">{standing(h)}</span>
+                <b aria-hidden="true" data-ahead={total.won >= total.lost}>{total.won}</b>
+                <b aria-hidden="true" data-ahead={total.lost >= total.won}>{total.lost}</b>
+              </p>
+              <Name corner={b} />
+            </div>
+            {met > 0 && <ChanceBar a={(100 * total.won) / met} />}
+            <p className={styles.sum}>{met ? `${standing(h)} ${met} ${plural(met, "meeting")} since ${h.meetings.at(-1)!.season}.` : `${standing(h)} The first one is still to come.`}</p>
           </div>
-          {met > 0 && <ChanceBar a={(100 * total.won) / met} />}
-          <p className={styles.sum}>{met ? `${standing(h)} ${met} ${plural(met, "meeting")} since ${h.meetings.at(-1)!.season}.` : `${standing(h)} The first one is still to come.`}</p>
+
+          <ArguingPoints lines={h.lines} className={styles.lines} />
+
+          <div className={styles.main}>
+            <Chances h={h} />
+            {h.splits.length > 0 && (
+              <section aria-labelledby="splits">
+                <h2 id="splits">Where the wins came from</h2>
+                <Compare names a={a.player.short} b={b.player.short} rows={h.splits.map((s) => ({ ...s, better: s.a === s.b ? undefined : s.a > s.b ? "a" : "b" }))} />
+              </section>
+            )}
+            {h.meetings.length > 0 && (
+              <section aria-labelledby="meetings">
+                <h2 id="meetings">Every meeting</h2>
+                <Results results={h.meetings.slice(0, SHOWN)} />
+                {h.meetings.length > SHOWN && (
+                  <details className={styles.more}>
+                    <summary>Show {h.meetings.length - SHOWN} more</summary>
+                    <Results results={h.meetings.slice(SHOWN)} />
+                  </details>
+                )}
+              </section>
+            )}
+          </div>
+
+          <aside className={styles.side} aria-label="The two players">
+            <Now a={a} b={b} />
+            <PlayerSearch label={`${a.player.short} against anyone`} tour={a.player.tour} against={a.player.id} />
+            <PlayerSearch label={`${b.player.short} against anyone`} tour={b.player.tour} against={b.player.id} />
+          </aside>
         </div>
-
-        <ArguingPoints lines={h.lines} className={styles.lines} />
-
-        <div className={styles.main}>
-          <Chances h={h} />
-          {h.splits.length > 0 && (
-            <section aria-labelledby="splits">
-              <h2 id="splits">Where the wins came from</h2>
-              <Compare names a={a.player.short} b={b.player.short} rows={h.splits.map((s) => ({ ...s, better: s.a === s.b ? undefined : s.a > s.b ? "a" : "b" }))} />
-            </section>
-          )}
-          {h.meetings.length > 0 && (
-            <section aria-labelledby="meetings">
-              <h2 id="meetings">Every meeting</h2>
-              <Results results={h.meetings.slice(0, SHOWN)} />
-              {h.meetings.length > SHOWN && (
-                <details className={styles.more}>
-                  <summary>Show {h.meetings.length - SHOWN} more</summary>
-                  <Results results={h.meetings.slice(SHOWN)} />
-                </details>
-              )}
-            </section>
-          )}
-        </div>
-
-        <aside className={styles.side} aria-label="The two players">
-          <Now a={a} b={b} />
-          <PlayerSearch label={`${a.player.short} against anyone`} tour={a.player.tour} against={a.player.id} />
-          <PlayerSearch label={`${b.player.short} against anyone`} tour={b.player.tour} against={b.player.id} />
-        </aside>
+        <p className={styles.note}>Tour-level singles. Walkovers are listed but not counted.</p>
       </div>
-      <p className={styles.note}>Tour-level singles. Walkovers are listed but not counted.</p>
-    </div>
+    </>
   );
 }
 

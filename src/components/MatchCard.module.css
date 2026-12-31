@@ -1,0 +1,121 @@
+/* Nothing is clipped, because the list of reasons opens over the edge. */
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--surface);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 0 20px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--round) var(--round) 0 0;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.strip b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.kind {
+  flex: none;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.place span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place b {
+  flex: none;
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.strip a {
+  flex: none;
+  margin-left: auto;
+  color: var(--blue-text);
+  font-weight: 550;
+  line-height: 44px;
+  text-underline-offset: 3px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+/* The players keep their place when the words beside them are longer. */
+/* A container, so the rows can show their numbers in columns when there is room. */
+.body > :first-child {
+  container-type: inline-size;
+  align-self: center;
+  padding: 10px;
+}
+
+.body > :nth-child(2) {
+  border-left: 1px solid var(--line);
+}
+
+.card[data-stacked] .body {
+  display: block;
+}
+
+.card[data-stacked] .body > :first-child {
+  padding: 0;
+}
+
+.card[data-stacked] .body > :nth-child(2) {
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .strip {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+
+  .kind {
+    line-height: 44px;
+  }
+
+  .place {
+    order: 1;
+    width: 100%;
+    margin-top: -8px;
+    padding-bottom: 11px;
+  }
+
+  .place b {
+    margin-left: auto;
+  }
+
+  .body {
+    display: block;
+  }
+
+  .body > :first-child {
+    padding: 8px 6px;
+  }
+
+  .body > :nth-child(2) {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
