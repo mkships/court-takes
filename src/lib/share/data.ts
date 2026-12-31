@@ -1,5 +1,6 @@
 import { dayLabel, fanShare, isOver, loserOf, setsOf, summarise, upsetOf, winnerOf, type EightDay, type FanTakes } from "@/lib/recap/day";
 import { chanceOf, otherSide, pointsFor, settle } from "@/lib/scoring";
+import type { Surface } from "@/lib/types";
 import { decodePicks, UPSET } from "./code";
 
 /** Enough to show a face, or initials without a photo. */
@@ -22,6 +23,7 @@ interface Base {
   /** "Friday 22 January", or "Practice day" */
   day: string;
   event: string;
+  surface: Surface;
 }
 
 export type CardData = Base &
@@ -33,7 +35,7 @@ export type CardData = Base &
 
 /** What a share link shows: picks until every match is over, then the result. Null for a link that means nothing. */
 export function cardFor(day: EightDay, code: string, fans: FanTakes = {}): CardData | null {
-  const base: Base = { day: dayLabel(day), event: day.event.name };
+  const base: Base = { day: dayLabel(day), event: day.event.name, surface: day.event.surface };
   if (code === UPSET) {
     const upset = upsetOf(day.matches);
     if (!upset) return null;
