@@ -2,7 +2,7 @@ import Image from "next/image";
 import { photoOf } from "@/lib/photos";
 import styles from "./PlayerPhoto.module.css";
 
-const initials = (name: string) => {
+export const initials = (name: string) => {
   const words = name.split(" ");
   return (words[0][0] + (words.length > 1 ? words.at(-1)![0] : "")).toUpperCase();
 };

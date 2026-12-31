@@ -40,7 +40,13 @@
   --condensed: 100%;
 }
 
-/* Court colours. They only mark a surface, such as a small square beside a tournament. */
+/* The half of a court that the fan picked, and what is written on any court. The same in Day and Night. */
+:root {
+  --court-picked: #14213a;
+  --on-court: #ffffff;
+}
+
+/* Court colours. They mark a surface: the court on the match of the day, or a small square beside a tournament. */
 :root,
 [data-surface="hard"] {
   --court: #3a6cc9;

@@ -69,9 +69,10 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 
 **Colour**
 
-- **One blue.** It means a link, the open tab, the main button, or something that belongs to the fan: their pick, their score, their row. Nothing else is blue. The model and the players are navy and grey.
+- **One blue.** It means a link, the open tab, the main button, or something that belongs to the fan: their pick, their score, their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
-- Court colours only mark a surface, as a small square beside a tournament. Never fill a panel with one.
+- Court colours mark a surface: the court on the match of the day, or a small square beside a tournament. Never fill a panel with one.
+- **The court** is the one loud thing on a page, so draw it once. MK chose it on 31 December 2026. It takes the colour of the match's surface, a player stands behind each baseline, and the side the fan picks turns navy with a ball on it.
 - No gradients, shadows, glows or lime.
 - Day is the default theme. Check Night too.
 
@@ -89,7 +90,8 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 | --- | --- |
 | `PlayerRow` | One player in a match: photo, name, detail and number |
 | `PickRows` | The same two rows as pick buttons |
-| `FeaturedMatch` | One match with big photos. Once on a page |
+| `FeaturedMatch` | One match on a court, with its reason and numbers. Once on a page |
+| `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 680px |
 | `PlayerPhoto`, `PhotoPair` | A small face, or two big photos. Initials stand in where we have no photo |
 | `ChanceBar` | Two win chances as one line |
 | `Compare` | Two players' numbers facing each other |

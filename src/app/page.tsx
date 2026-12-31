@@ -24,7 +24,7 @@ export default async function Today() {
       </div>
       <div className={styles.lead}>
         <div className={styles.match}>
-          <MatchOfTheDay dayId={day.id} match={eight[0]} />
+          <MatchOfTheDay dayId={day.id} match={eight[0]} surface={event.surface} />
         </div>
         <aside className={styles.side} aria-label="Scoreboard and talking points">
           <Scoreboard dayId={day.id} eight={eight} />
