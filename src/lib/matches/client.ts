@@ -24,11 +24,14 @@ export class ApiError extends Error {
   }
 }
 
+/** Main tour, Masters, slams, team events and finals. Without it, ITF and Challenger rows fill the pages: 500 in two days. */
+const RANKS = "2,3,4,5,7";
+
 function pathFor(call: Call, page: number): string {
   if (call.kind === "live") return "/tennis/v2/extend/api/events/live";
   if (call.kind === "schedule")
-    return `/tennis/v2/upcoming/matches?date=${call.from}&group=singles&limit=200&page=${page}`;
-  return `/tennis/v2/${call.tour.toLowerCase()}/results/${call.from}/${call.to}?filter=PlayerGroup%3Asingles&pageSize=500&pageNo=${page}`;
+    return `/tennis/v2/upcoming/matches?date=${call.from}&group=singles&rank=${encodeURIComponent(RANKS)}&limit=200&page=${page}`;
+  return `/tennis/v2/${call.tour.toLowerCase()}/results/${call.from}/${call.to}?filter=${encodeURIComponent(`PlayerGroup:singles;TourRank:${RANKS}`)}&pageSize=500&pageNo=${page}`;
 }
 
 export async function run(call: Call, key: string, budget: number, fetcher: typeof fetch = fetch): Promise<Fetched> {
