@@ -9,7 +9,7 @@
 | `eras.json` | Seasons and best 52 weeks, for What If |
 | `practice-day.json` | One past round with our chances, for Today. `npm run practice` writes it |
 | `practice-previews.json` | The preview of each match in that round: form, serve numbers and earlier meetings. `npm run practice` writes it |
-| `practice-titles.json` | Title chances before that round. `npm run practice:titles` writes it |
+| `practice-titles.json`, `practice-round.json` | The practice draw: title chances before rounds 1 and 3, and the results of round 2. `npm run practice:titles` writes both |
 | `serve.json` | Share of service points won by tour and surface |
 
 Do not import `players.json` or `eras.json` into a page: they are large. `npm run db:load` puts them in the database.
