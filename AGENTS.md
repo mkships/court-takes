@@ -71,6 +71,7 @@ Buttons and instructions can use plain words such as "pick".
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
 - `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card looks the same in Day and Night.
 - A card is a poster, not a piece of a page: MK found the white version "bland and like a screenshot". It lies on the corner of a court in the surface's colour, with a ball on the line, and the players are on a white sheet. No line passes behind words. This is the one place where a court colour fills the background.
+- The card never lies in a page: MK found that "weird". `ShareDialog` is a button that opens it in a pop-up, with Share link and Save image. It stands where the picks or the score are summed up: the bar under the Daily Eight, and the score panel of the recap.
 - Give the words above and below the sheet room: one title, then a number with its label under it. MK found them "too tightly maintained".
 - Cards use the site's icons through `CardIcon` in the same file, which draws `Icon.tsx` and fills in the colours: the flame before a Hot Take and the cup before a total. Not on every row's points, and MK's "no need to overdo it" counts here too.
 - A card travels without the footer, so one line of fine print points to the credits page. That is enough for photos under CC0, public domain or version 4.0 of the CC licences. Older versions ask for the photographer's name with every copy, so those players get initials on a card (`creditByLink`).
@@ -154,6 +155,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
 | `ScorePanel` | Two scores facing each other, the fan's in blue |
+| `ShareDialog` | The button that opens the share card |
 | `Button.module.css` | The main button, and the quiet one beside it |
 
 **Photos**

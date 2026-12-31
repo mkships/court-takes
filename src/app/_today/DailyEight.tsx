@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { MatchCard } from "@/components/MatchCard";
 import { PickRows } from "@/components/PickRow";
-import { ShareCardPreview } from "@/components/ShareCardPreview";
+import { ShareDialog } from "@/components/ShareDialog";
 import { TakePanel } from "@/components/TakePanel";
 import { word } from "@/lib/recap/day";
 import { isHotTake } from "@/lib/scoring";
@@ -17,9 +17,8 @@ export type WhichDay = Pick<Day, "id" | "practice">;
 
 /** Every match of the eight after the match of the day, then what to do next. */
 export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
-  const { picks, state, share } = useDay(day, eight);
+  const { picks, state } = useDay(day, eight);
   const rest = eight.slice(1);
-  const picked = eight.filter((m) => picks[m.id]);
 
   return (
     <section className={styles.eight} aria-label="The rest of the Daily Eight">
@@ -38,17 +37,12 @@ export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] 
         })}
       </div>
       <Finish day={day} eight={eight} />
-      {share && (
-        <div className={styles.share}>
-          <ShareCardPreview {...share} title="My takes on the Daily Eight" label="Share my takes" alt={`Share card with my takes: ${picked.map((m) => m[picks[m.id]].short).join(", ")}`} />
-        </div>
-      )}
     </section>
   );
 }
 
 function Finish({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
-  const { picks, state, left } = useDay(day, eight);
+  const { picks, state, left, share } = useDay(day, eight);
   const over = eight.filter((m) => state(m) === "over").length;
   const done = over === eight.length;
   const picked = eight.filter((m) => picks[m.id]);
@@ -80,6 +74,15 @@ function Finish({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
           <button type="button" className={styles.main} onClick={() => reveal(day.id)}>
             See what happened
           </button>
+        )}
+        {share && (
+          <ShareDialog
+            {...share}
+            className={over || day.practice ? styles.quiet : styles.main}
+            title="My takes on the Daily Eight"
+            label={done ? "Share my result" : "Share my takes"}
+            alt={`Share card with my takes: ${picked.map((m) => m[picks[m.id]].short).join(", ")}`}
+          />
         )}
         {day.practice && done && (
           <button type="button" className={styles.quiet} onClick={() => startAgain(day.id, eight.map((m) => m.id))}>
