@@ -4,7 +4,7 @@ import { RESULTS_TAG, updateResults } from "@/lib/results/update";
 
 export const maxDuration = 300;
 
-/** Vercel calls this twice a day. The first run loads every season since 1968, and may need a second to finish. */
+/** Vercel calls this every eight hours. The first run loads every season since 1968, and may need a second to finish. */
 export async function GET(request: Request) {
   if (!isCron(request)) return new Response("Not allowed", { status: 401 });
   const report = await updateResults(new Date(), Date.now() + 230_000);

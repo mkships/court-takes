@@ -4,7 +4,7 @@
   "crons": [
     { "path": "/api/cron/matches", "schedule": "7 * * * *" },
     { "path": "/api/cron/previews", "schedule": "20 * * * *" },
-    { "path": "/api/cron/results", "schedule": "40 5,17 * * *" },
+    { "path": "/api/cron/results", "schedule": "50 */8 * * *" },
     { "path": "/api/cron/titles", "schedule": "37 * * * *" },
     { "path": "/api/cron/guests", "schedule": "23 3 * * *" }
   ]
