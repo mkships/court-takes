@@ -26,6 +26,19 @@
   text-decoration: none;
 }
 
+.name small {
+  align-self: center;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--ball);
+  color: var(--on-ball);
+  font-size: 12.5px;
+  line-height: 20px;
+  font-weight: 680;
+  letter-spacing: 0;
+}
+
 .nav {
   display: flex;
   gap: 36px;

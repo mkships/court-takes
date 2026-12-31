@@ -16,6 +16,7 @@ export function Header() {
         <Link href="/" className={styles.name}>
           CourtTakes
           <Ball size={11} />
+          <small>Beta</small>
         </Link>
         <nav aria-label="Main" className={styles.nav}>
           {NAV.map(({ href, label, icon, also }) => (
