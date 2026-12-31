@@ -28,4 +28,4 @@ export function decodePicks(day: { matches: { id: string; position: number }[] }
 export const UPSET = "upset";
 
 export const sharePath = (day: string, code: string) => `/share/${day}/${code}`;
-export const imagePath = (day: string, code: string, size: "wide" | "tall") => `${sharePath(day, code)}/${size}.png`;
+export const imagePath = (day: string, code: string, size: "wide" | "tall") => `${sharePath(day, code)}/${size}.jpg`;

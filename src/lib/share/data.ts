@@ -1,9 +1,15 @@
 import { dayLabel, fanShare, isOver, loserOf, setsOf, summarise, upsetOf, winnerOf, type EightDay, type FanTakes } from "@/lib/recap/day";
 import { chanceOf, otherSide, pointsFor, settle } from "@/lib/scoring";
-import type { Surface } from "@/lib/types";
 import { decodePicks, UPSET } from "./code";
 
+/** Enough to show a face, or initials without a photo. */
+export interface CardFace {
+  id: string;
+  name: string;
+}
+
 export interface CardPick {
+  player: CardFace;
   pick: string;
   over: string;
   chance: number;
@@ -16,25 +22,24 @@ interface Base {
   /** "Friday 22 January", or "Practice day" */
   day: string;
   event: string;
-  surface: Surface;
 }
 
 export type CardData = Base &
   (
     | { kind: "picks"; picks: CardPick[] }
     | { kind: "result"; picks: CardPick[]; right: number; of: number; points: number; modelRight: number }
-    | { kind: "upset"; winner: string; loser: string; chance: number; score: string[]; fansCalled: number | null }
+    | { kind: "upset"; faces: [CardFace, CardFace]; winner: string; loser: string; chance: number; score: string[]; fansCalled: number | null }
   );
 
 /** What a share link shows: picks until every match is over, then the result. Null for a link that means nothing. */
 export function cardFor(day: EightDay, code: string, fans: FanTakes = {}): CardData | null {
-  const base: Base = { day: dayLabel(day), event: day.event.name, surface: day.event.surface };
+  const base: Base = { day: dayLabel(day), event: day.event.name };
   if (code === UPSET) {
     const upset = upsetOf(day.matches);
     if (!upset) return null;
     const { match, winner, chance } = upset;
     const score = match.outcome && match.outcome.kind !== "walkover" ? setsOf(match.outcome.score) : [];
-    return { ...base, kind: "upset", winner: winnerOf(match)!.short, loser: loserOf(match)!.short, chance, score, fansCalled: fanShare(fans, match.id, winner) };
+    return { ...base, kind: "upset", faces: [winnerOf(match)!, loserOf(match)!], winner: winnerOf(match)!.short, loser: loserOf(match)!.short, chance, score, fansCalled: fanShare(fans, match.id, winner) };
   }
   const picks = decodePicks(day, code);
   if (!picks) return null;
@@ -44,7 +49,7 @@ export function cardFor(day: EightDay, code: string, fans: FanTakes = {}): CardD
       const side = picks[m.id];
       const chance = chanceOf(m, side);
       const { result } = settle(m, side);
-      return { pick: m[side].short, over: m[otherSide(side)].short, chance, points: pointsFor(chance), right: result === "right" ? true : result === "wrong" ? false : null };
+      return { player: m[side], pick: m[side].short, over: m[otherSide(side)].short, chance, points: pointsFor(chance), right: result === "right" ? true : result === "wrong" ? false : null };
     });
   if (!isOver(day)) return { ...base, kind: "picks", picks: list };
   const { mine, model } = summarise(day, picks);

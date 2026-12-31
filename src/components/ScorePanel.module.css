@@ -1,10 +1,10 @@
-.apron {
+.panel {
   padding: 22px 24px 20px;
   border-radius: var(--round);
   background: var(--soft);
 }
 
-.court {
+.halves {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
@@ -33,9 +33,13 @@
 }
 
 .half[data-ahead] .figure,
-.court:not(:has([data-ahead])) .figure {
+.halves:not(:has([data-ahead])) .figure {
   color: var(--ink);
   font-weight: 720;
+}
+
+.half[data-mine] .figure {
+  color: var(--blue-text);
 }
 
 .detail {
@@ -63,7 +67,7 @@
 }
 
 @media (max-width: 720px) {
-  .apron {
+  .panel {
     padding: 18px 18px 16px;
   }
 

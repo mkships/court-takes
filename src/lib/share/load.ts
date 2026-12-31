@@ -9,7 +9,9 @@ import { cardFor, type CardData } from "./data";
 export async function loadCard(day: string, code: string): Promise<{ card: CardData; final: boolean } | null> {
   const found = await loadShared(day);
   if (!found) return null;
-  const card = cardFor(found, code, code === UPSET ? await loadFanTakes(found.matches.map((m) => m.id)) : {});
+  // Practice picks are never saved, so a practice day has no Fan Takes to ask the database for.
+  const fans = code === UPSET && !found.practice ? await loadFanTakes(found.matches.map((m) => m.id)) : {};
+  const card = cardFor(found, code, fans);
   return card && { card, final: isOver(found) };
 }
 
