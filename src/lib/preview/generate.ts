@@ -8,8 +8,19 @@ import { buildFacts, favourite, type Fact, type MatchStats } from "./facts";
 import { plainTake } from "./plain";
 
 export const MODEL = "claude-opus-5-6";
-// US dollars per million tokens for MODEL. Checked on 2026-12-31 at platform.claude.com/docs/en/about-claude/pricing
-const PRICE = { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 };
+/** Half the price. Takes over late in an expensive month, and when MODEL is down or declines. */
+export const FALLBACK = "claude-sonnet-5-6";
+/** MK's limit for a calendar month, in US dollars. */
+export const MONTHLY_LIMIT_USD = 20;
+/** The part of the limit MODEL may use before FALLBACK takes over. */
+const MODEL_SHARE = 0.8;
+
+type Model = typeof MODEL | typeof FALLBACK;
+// US dollars per million tokens. Checked on 2026-12-31 at platform.claude.com/docs/en/about-claude/pricing
+const PRICE: Record<Model, { input: number; cacheWrite: number; cacheRead: number; output: number }> = {
+  [MODEL]: { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 },
+  [FALLBACK]: { input: 2, cacheWrite: 2.5, cacheRead: 0.1, output: 10 },
+};
 
 const Sentence = z.object({ text: z.string(), facts: z.array(z.string()) });
 const Schema = z.object({ line: Sentence, favourite: z.array(Sentence), underdog: z.array(Sentence) });
@@ -62,9 +73,10 @@ export interface Preview {
   rejected: string[]; // why earlier attempts failed, for the log
 }
 
-export function costOf(u: Anthropic.Usage): number {
-  return ((u.input_tokens * PRICE.input) + ((u.cache_creation_input_tokens ?? 0) * PRICE.cacheWrite)
-    + ((u.cache_read_input_tokens ?? 0) * PRICE.cacheRead) + (u.output_tokens * PRICE.output)) / 1e6;
+export function costOf(u: Anthropic.Usage, model: Model): number {
+  const price = PRICE[model];
+  return ((u.input_tokens * price.input) + ((u.cache_creation_input_tokens ?? 0) * price.cacheWrite)
+    + ((u.cache_read_input_tokens ?? 0) * price.cacheRead) + (u.output_tokens * price.output)) / 1e6;
 }
 
 export interface Budget { spentUsd: number; limitUsd: number } // this calendar month
@@ -74,14 +86,19 @@ export async function writePreview(client: Client, m: MatchStats, budget: Budget
   const facts = buildFacts(m);
   const rejected: string[] = [];
   let costUsd = 0;
-  const messages: Anthropic.MessageParam[] = [{ role: "user", content: userPrompt(m, facts) }];
+  const start = (): Anthropic.MessageParam[] => [{ role: "user", content: userPrompt(m, facts) }];
+  let messages = start();
+  let model: Model = budget.spentUsd < budget.limitUsd * MODEL_SHARE ? MODEL : FALLBACK;
+  let attempt = 0;
+  // Starts over, because one model cannot read the other's thinking.
+  const switchToFallback = () => { model = FALLBACK; messages = start(); attempt = 0; };
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  while (attempt < 2) {
     if (budget.spentUsd + costUsd >= budget.limitUsd) { rejected.push("monthly budget reached"); break; }
     let res: Anthropic.Message;
     try {
       res = await client.messages.create({
-        model: MODEL,
+        model,
         max_tokens: 4000,
         output_config: { effort: "low", format: zodOutputFormat(Schema) },
         system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
@@ -90,20 +107,27 @@ export async function writePreview(client: Client, m: MatchStats, budget: Budget
     } catch (e) {
       // The SDK has already retried. Bad keys and bad requests must surface; an outage must not.
       if (e instanceof Anthropic.APIConnectionError || e instanceof Anthropic.RateLimitError || e instanceof Anthropic.InternalServerError) {
-        rejected.push(`API unavailable: ${e.message}`);
-        break;
+        rejected.push(`${model} unavailable: ${e.message}`);
+        if (model === FALLBACK) break;
+        switchToFallback();
+        continue;
       }
       throw e;
     }
-    costUsd += costOf(res.usage);
-    if (res.stop_reason !== "end_turn") { rejected.push(`stopped with ${res.stop_reason}`); continue; }
+    costUsd += costOf(res.usage, model);
+    attempt++;
+    if (res.stop_reason !== "end_turn") {
+      rejected.push(`${model} stopped with ${res.stop_reason}`);
+      if (model === MODEL) switchToFallback();
+      continue;
+    }
 
     const text = res.content.findLast((b) => b.type === "text")?.text ?? "";
     let take: Take | null = null;
     try { take = Schema.parse(JSON.parse(text)); } catch { rejected.push("did not match the schema"); }
     if (!take) continue;
     const bad = checkTake(take, m, facts);
-    if (bad.length === 0) return { stats: m, take, source: "ai", model: MODEL, costUsd, rejected };
+    if (bad.length === 0) return { stats: m, take, source: "ai", model, costUsd, rejected };
     rejected.push(...bad);
     messages.push(
       { role: "assistant", content: res.content },

@@ -3,7 +3,7 @@ import { test } from "vitest";
 import Anthropic from "@anthropic-ai/sdk";
 import { checkSentence, checkTake, LIMITS, type Take } from "@/lib/preview/check";
 import { buildFacts, type MatchStats } from "@/lib/preview/facts";
-import { MODEL, writePreview } from "@/lib/preview/generate";
+import { FALLBACK, MODEL, MONTHLY_LIMIT_USD, writePreview } from "@/lib/preview/generate";
 import { plainTake } from "@/lib/preview/plain";
 import { firstMeeting, firstMeetingTake, gauffOsaka, gauffOsakaTake } from "@/lib/preview/samples";
 
@@ -77,18 +77,20 @@ test("plain text always passes its own check", () => {
 });
 
 // A stand-in for the API that replies with the given takes in order.
-function fake(...takes: (Take | string)[]) {
+function fake(...takes: (Take | string | Error | { stop: string })[]) {
   const sent: Anthropic.MessageCreateParams[] = [];
   const client = { messages: { create: async (p: Anthropic.MessageCreateParams) => {
     sent.push({ ...p, messages: [...p.messages] });
     const t = takes.shift();
     if (t === undefined) throw new Error("called too often");
+    if (t instanceof Error) throw t;
+    if (typeof t === "object" && "stop" in t) return { content: [], stop_reason: t.stop, usage: { input_tokens: 1000, output_tokens: 500 } };
     return { content: [{ type: "text", text: typeof t === "string" ? t : JSON.stringify(t) }], stop_reason: "end_turn", usage: { input_tokens: 1000, output_tokens: 500 } };
   } } } as unknown as Anthropic;
   return { client, sent };
 }
 const lie: Take = { ...gauffOsakaTake, line: { text: "Osaka returns better.", facts: ["return"] } };
-const money = { spentUsd: 0, limitUsd: 20 };
+const money = { spentUsd: 0, limitUsd: MONTHLY_LIMIT_USD };
 
 test("a good answer is used as it is", async () => {
   const { client, sent } = fake(gauffOsakaTake);
@@ -108,6 +110,25 @@ test("two rejected answers fall back to plain text", async () => {
 });
 test("a spent budget makes no call", async () => {
   const { client, sent } = fake();
-  const p = await writePreview(client, gauffOsaka, { spentUsd: 20, limitUsd: 20 });
+  const p = await writePreview(client, gauffOsaka, { ...money, spentUsd: 20 });
   assert.equal(p.source, "plain"); assert.equal(sent.length, 0);
 });
+test("Sonnet takes over at $16, at its own price", async () => {
+  const before = fake(gauffOsakaTake), after = fake(gauffOsakaTake);
+  await writePreview(before.client, gauffOsaka, { ...money, spentUsd: 15.99 });
+  const p = await writePreview(after.client, gauffOsaka, { ...money, spentUsd: 16 });
+  assert.equal(before.sent[0]!.model, MODEL); assert.equal(after.sent[0]!.model, FALLBACK);
+  assert.equal(p.model, FALLBACK); assert.equal(p.costUsd.toFixed(4), "0.0070");
+});
+for (const [why, failure] of [["declines", { stop: "refusal" }], ["is down", new Anthropic.APIConnectionError({ message: "down" })]] as const) {
+  test(`when Opus ${why}, Sonnet starts fresh and still gets its retry`, async () => {
+    const { client, sent } = fake(lie, failure, lie, gauffOsakaTake);
+    const p = await writePreview(client, gauffOsaka, money);
+    assert.deepEqual(sent.map((x) => x.model), [MODEL, MODEL, FALLBACK, FALLBACK]);
+    assert.equal(sent[2]!.messages.length, 1); assert.equal(p.source, "ai"); assert.equal(p.model, FALLBACK);
+  });
+  test(`when Opus and Sonnet both fail because it ${why}, the text is plain`, async () => {
+    const p = await writePreview(fake(failure, failure, failure).client, gauffOsaka, money);
+    assert.equal(p.source, "plain");
+  });
+}
