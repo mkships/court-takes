@@ -1,6 +1,6 @@
 import styles from "./Scoreline.module.css";
 
-/** Two figures on either side of a net. For the fan's place, points and streak. */
+/** Two figures side by side. For the fan's place, points and streak. */
 export function Scoreline({ left, right }: { left: { figure: string; label: string }; right: { figure: string; label: string } }) {
   return (
     <dl className={styles.court}>

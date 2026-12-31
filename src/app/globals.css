@@ -1,57 +1,58 @@
 /*
- * The design rules live in AGENTS.md. In short: the banner is always blue, lime marks
- * what is active, picked or ready to share, and every other accent takes the colour of
- * the day's court through [data-surface].
+ * The design rules live in AGENTS.md. In short: a white page, navy text and one blue.
+ * Blue means a link, the open tab, or something that belongs to the fan.
  */
 :root {
-  --banner-top: #274893;
-  --banner: #3568c7;
-  --banner-ink: #152c57;
-  --lime: #dcef67;
-  --on-lime: #122443;
-
-  --page: #f4f6fa;
+  --page: #ffffff;
   --surface: #ffffff;
-  --line: #dbe2ee;
-  --ink: #122443;
-  --muted: #53617a;
-  --pick: #152c57;
-  --pick-fill: #28519c;
-  --on-pick: #ffffff;
-  --board: #122443;
-  --on-board: #ffffff;
-  --board-muted: #b7c4dc;
-  --board-line: #31456b;
+  /* A panel, then anything that waits for a photo. */
+  --soft: #f3f6fb;
+  --softer: #e8eef7;
+  --line: #e4e9f1;
+  /* Outlines of buttons and fields. */
+  --edge: #c5cfde;
+  --ring: #8391a8;
+  --ink: #14213a;
+  --muted: #58647a;
+  /* The other player's part of a chance bar. */
+  --rest: #cfd8e6;
+  --blue: #2c5cb5;
+  --on-blue: #ffffff;
+  /* Blue as text or a thin line. Night needs a lighter one. */
+  --blue-text: #2c5cb5;
 
-  --condensed: 72%;
-  --wrap: 1240px;
+  --round: 14px;
+  --round-button: 12px;
+  --round-small: 10px;
+  --wrap: 1136px;
   color-scheme: light;
+
+  /* Older names, for pages that haven't moved to the ones above yet. Don't use them in new work. */
+  --banner-ink: #14213a;
+  --pick: var(--blue);
+  --on-pick: var(--on-blue);
+  --tint: var(--softer);
+  --figure: var(--ink);
+  --board: var(--soft);
+  --on-board: var(--ink);
+  --board-muted: var(--muted);
+  --board-line: var(--line);
+  --condensed: 100%;
 }
 
+/* Court colours. They only mark a surface, such as a small square beside a tournament. */
 :root,
 [data-surface="hard"] {
   --court: #3a6cc9;
   --court-edge: #274b99;
-  --tint: #d2dff6;
-  --figure: #2f5fba;
   /* What If tickets: tinted paper and one ink, the same in Day and Night. */
   --ticket: #c3d5ee;
   --ticket-ink: #1a2f5e;
 }
 
-/* So a hard-court block inside a clay or grass page is blue again. */
-[data-surface="hard"] {
-  --court: #3a6cc9;
-  --court-edge: #274b99;
-  --tint: #d2dff6;
-  --figure: #2f5fba;
-}
-
 [data-surface="clay"] {
   --court: #a8583b;
   --court-edge: #8a442b;
-  --tint: #f3dcd2;
-  --figure: #a04e31;
   --ticket: #f0c6ac;
   --ticket-ink: #5b2412;
 }
@@ -59,58 +60,25 @@
 [data-surface="grass"] {
   --court: #47794d;
   --court-edge: #36613c;
-  --tint: #d5e7d6;
-  --figure: #3b6f42;
   --ticket: #caddbd;
   --ticket-ink: #1e3d25;
 }
 
 [data-theme="night"] {
-  --banner-top: #182b5b;
-  --banner: #25498f;
-
-  --page: #172131;
-  --surface: #202d42;
-  --line: #34445e;
-  --ink: #e8edf5;
-  --muted: #a9b6ca;
-  --pick: #eadfc8;
-  --pick-fill: #d8c79f;
-  --on-pick: #172131;
-  --board: #202d42;
-  --on-board: #e8edf5;
-  --board-muted: #a9b6ca;
-  --board-line: #3c4e6c;
+  --page: #111a2b;
+  --surface: #111a2b;
+  --soft: #1a263b;
+  --softer: #24334d;
+  --line: #27354d;
+  --edge: #44567a;
+  --ring: #7586a6;
+  --ink: #e9eef7;
+  --muted: #a5b3ca;
+  --rest: #3c4d6c;
+  --blue: #3667c4;
+  --blue-text: #92b5f7;
+  --banner-ink: #24334d;
   color-scheme: dark;
-}
-
-[data-theme="night"],
-[data-theme="night"] [data-surface="hard"] {
-  --court: #2f5daf;
-  --court-edge: #213f7c;
-  --tint: #2b4778;
-  --figure: #97b8f3;
-}
-
-[data-theme="night"] [data-surface="hard"] {
-  --court: #2f5daf;
-  --court-edge: #213f7c;
-  --tint: #2b4778;
-  --figure: #97b8f3;
-}
-
-[data-theme="night"] [data-surface="clay"] {
-  --court: #9a4e33;
-  --court-edge: #6e3522;
-  --tint: #5a3527;
-  --figure: #f0a587;
-}
-
-[data-theme="night"] [data-surface="grass"] {
-  --court: #3e6e45;
-  --court-edge: #2a4d30;
-  --tint: #2b4c31;
-  --figure: #9fd1a5;
 }
 
 * {
@@ -121,7 +89,7 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font: 400 15px/1.4 var(--font-archivo), system-ui, sans-serif;
+  font: 400 16px/1.5 var(--font-archivo), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -141,19 +109,18 @@ ol {
 }
 
 h1 {
-  font-size: clamp(44px, 5vw, 52px);
-  line-height: 1;
-  font-weight: 800;
-  font-stretch: 68%;
-  letter-spacing: -0.01em;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 720;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 h2 {
   font-size: 20px;
-  line-height: 26px;
-  font-weight: 700;
-  font-stretch: 86%;
+  line-height: 1.25;
+  font-weight: 680;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -167,7 +134,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--figure);
+  outline: 2px solid var(--blue-text);
   outline-offset: 2px;
 }
 
@@ -187,8 +154,8 @@ button {
   top: 12px;
   z-index: 10;
   padding: 8px 12px;
-  background: var(--lime);
-  color: var(--on-lime);
+  background: var(--blue);
+  color: var(--on-blue);
 }
 
 .srOnly {
@@ -202,14 +169,18 @@ button {
 
 /* Names, percentages and scores. */
 .figures {
-  font-weight: 800;
-  font-stretch: var(--condensed);
+  font-weight: 700;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 720px) {
   .wrap {
-    padding-inline: 16px;
+    padding-inline: 20px;
+  }
+
+  h1 {
+    font-size: 32px;
   }
 }
 

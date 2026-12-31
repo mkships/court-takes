@@ -65,22 +65,53 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Design
 
-The look is calm and dense, with a few moments that pop.
+MK approved this look on 31 December 2026. It is a white page with real photos, a lot of space and one blue. CourtCockpit inspired the space and the photos, TenisScore the calm lists, and TennisMomentum the blue. It must not look like a copy of any of them. The first look, with the blue banner, is kept on the branch `old-look`.
 
-- Use the colours in `src/app/globals.css`, never a raw hex. Day is the default theme. Check Night too.
-- The top banner is always blue. Every other accent takes the colour of the day's court: wrap a page or a block in `data-surface="hard"`, `"clay"` or `"grass"`.
-- Lime marks what is active, picked or ready to share. Never use it as decoration, on large areas or for text on a light page.
-- A gradient or a bright colour needs a job. Without one it looks like AI slop, so leave it out.
-- Archivo is the only typeface. Names, percentages and scores use its condensed width, through the `figures` class. The one exception is the What If ticket, which uses Besley to look like an old match ticket.
-- Mark right and wrong picks with ticks and crosses, not green and red: green means grass and clay is close to red.
-- Never: hero banners, cards inside cards, rows of pills or badges, sparkle icons, headshots made by AI.
+**Colour**
+
+- **One blue.** It means a link, the open tab, the main button, or something that belongs to the fan: their pick, their score, their row. Nothing else is blue. The model and the players are navy and grey.
+- Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
+- Court colours only mark a surface, as a small square beside a tournament. Never fill a panel with one.
+- No gradients, shadows, glows or lime.
+- Day is the default theme. Check Night too.
+
+**Type and space**
+
+- Archivo is the only typeface, at its normal width. The What If ticket is the one exception. Weight and size show what matters, not capitals or colour.
+- Names come first, and details are small and grey underneath.
+- Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
+- Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.
+
+**Shared parts, all in `src/components`**
+
+| Part | Use it for |
+| --- | --- |
+| `PlayerRow` | One player in a match: photo, name, detail and number |
+| `PickRows` | The same two rows as pick buttons |
+| `FeaturedMatch` | One match with big photos. Once on a page |
+| `PlayerPhoto`, `PhotoPair` | A small face, or two big photos. Initials stand in where we have no photo |
+| `PhotoCredit` | Photographer and licence. Always under big photos |
+| `ChanceBar` | Two win chances as one line |
+| `Compare` | Two players' numbers facing each other |
+| `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
+
+**Photos**
+
+- They come only from Wikimedia Commons, with the licence checked. Crop them and change nothing else: no retouching, no new background, no AI faces.
+- To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. The credits page reads that file.
+
+**Words and marks**
+
+- Talking points are takes, in a full sentence, not a big number with a label.
+- Mark right and wrong picks with ticks and crosses, not green and red.
+- Never: hero banners, rows of pills or badges, sparkle icons, decoration without a job.
 
 ## Working in the repo
 
 - Each feature gets its own folder in `src/app` and `src/lib`. Put a part in `src/components` once two pages use it.
 - Add a page to `src/lib/nav.ts` when it exists, not before.
-- Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `Court` in `src/components` draws one match with its pick buttons.
+- Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `FeaturedMatch` and `PickRows` draw them.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches.

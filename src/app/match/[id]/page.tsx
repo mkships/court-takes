@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MatchCourt } from "@/components/MatchCourt";
+import { ChanceBar } from "@/components/ChanceBar";
+import { Compare, type CompareRow } from "@/components/Compare";
 import { LocalTime } from "@/components/LocalTime";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import type { Sentence } from "@/lib/preview/check";
-import { chanceHere, favourite, isFresh, onSurface, type MatchStats } from "@/lib/preview/facts";
+import { chanceHere, favourite, isFresh, onSurface, type MatchStats, type PreviewPlayer } from "@/lib/preview/facts";
 import { loadPreview } from "@/lib/preview/load";
 import type { Side, Surface } from "@/lib/types";
 import styles from "./page.module.css";
+import { YourTake } from "./YourTake";
 
 // Every match is looked up when it is asked for, so there is nothing to show ahead of time.
 export const instant = false;
@@ -34,26 +37,26 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
   const fav = favourite(m);
 
   return (
-    <div className={`wrap ${styles.page}`} data-surface={m.surface}>
+    <div className={`wrap ${styles.page}`}>
       <header className={styles.head}>
         <h1>{m.a.short} v {m.b.short}</h1>
         <p className={styles.meta}>
           <strong>{m.event}</strong>
-          <span>{m.tour}, {m.round.toLowerCase()}</span>
-          <span>{SURFACE[m.surface]} court, best of {m.bestOf}</span>
+          <span>{m.round}</span>
+          <span><Square surface={m.surface} /> {SURFACE[m.surface]} court</span>
           {m.startsAt ? <LocalTime iso={m.startsAt} /> : <span>{p.practiceDay ? "Practice day" : "Time to be set"}</span>}
         </p>
       </header>
 
       <div className={styles.columns}>
         <div className={styles.main}>
-          <MatchCourt match={p.match} practiceDay={p.practiceDay} detail={`${m.tour}, best of ${m.bestOf}`} />
+          <YourTake match={p.match} practiceDay={p.practiceDay} />
 
           <section aria-labelledby="take">
             <h2 id="take">Model’s Take</h2>
             <div className={styles.cases}>
               {SIDES.map((s) => (
-                <Case key={s} name={m[s].short} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
+                <Case key={s} player={m[s]} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
               ))}
             </div>
             <p className={styles.note}>
@@ -84,11 +87,13 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
   );
 }
 
-function Case({ name, hotTake, sentences }: { name: string; hotTake: boolean; sentences: Sentence[] }) {
+const Square = ({ surface }: { surface: Surface }) => <i className={styles.square} data-surface={surface} aria-hidden="true" />;
+
+function Case({ player, hotTake, sentences }: { player: PreviewPlayer; hotTake: boolean; sentences: Sentence[] }) {
   return (
     <div className={styles.case}>
-      <h3>The case for {name}</h3>
-      {sentences.length === 0 && <p>Nothing in the stats favours {name} here.{hotTake && " That is what makes it a Hot Take."}</p>}
+      <h3><PlayerPhoto player={player} size={40} /> The case for {player.short}</h3>
+      {sentences.length === 0 && <p>Nothing in the stats favours {player.short} here.{hotTake && " That is what makes it a Hot Take."}</p>}
       {sentences.map((s) => (
         <p key={s.text}>{withNumbers(s.text)}</p>
       ))}
@@ -104,20 +109,24 @@ function withNumbers(text: string) {
 function SurfaceTable({ m }: { m: MatchStats }) {
   const order: Surface[] = [m.surface, ...(["hard", "clay", "grass"] as const).filter((s) => s !== m.surface)];
   return (
-    <ul className={styles.surfaces}>
-      {order.map((s) => {
-        const a = m.chance[s];
-        return (
-          <li key={s} data-surface={s}>
-            <span className={styles.surfaceName}><b>{SURFACE[s]}</b>{s === m.surface && " today"}</span>
-            <span className={styles.bar}>
-              <span className={styles.barA} style={{ flexGrow: a }}><span className={styles.who}>{m.a.short} </span><b className="figures">{a}%</b></span>
-              <span className={styles.barB} style={{ flexGrow: 100 - a }}><span className={styles.who}>{m.b.short} </span><b className="figures">{100 - a}%</b></span>
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+    <table className={styles.surfaces}>
+      <thead>
+        <tr><th scope="col"><span className="srOnly">Court</span></th><th scope="col">{m.a.short}</th><td /><th scope="col">{m.b.short}</th></tr>
+      </thead>
+      <tbody>
+        {order.map((s) => {
+          const a = m.chance[s];
+          return (
+            <tr key={s}>
+              <th scope="row"><Square surface={s} /> {SURFACE[s]}{s === m.surface && <span className={styles.today}> this match</span>}</th>
+              <td data-favourite={a >= 50 || undefined}>{a}%</td>
+              <td><ChanceBar a={a} /></td>
+              <td data-favourite={a <= 50 || undefined}>{100 - a}%</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 
@@ -140,7 +149,7 @@ function HeadToHead({ m }: { m: MatchStats }) {
             <tr key={`${x.year} ${x.event} ${x.score}`}>
               <td>{x.year}</td>
               <td>{x.event}</td>
-              <td className={styles.court3}><span data-surface={x.surface}><i className={styles.dot} aria-hidden="true" /></span>{SURFACE[x.surface]}</td>
+              <td className={styles.court3}><Square surface={x.surface} /> {SURFACE[x.surface]}</td>
               <th scope="row">{m[x.winner].short}</th>
               <td>{x.score}{x.retired && <abbr title="Opponent retired"> ret.</abbr>}</td>
             </tr>
@@ -152,29 +161,20 @@ function HeadToHead({ m }: { m: MatchStats }) {
 }
 
 function SideBySide({ m }: { m: MatchStats }) {
-  const wins = (r?: boolean[]) => (r ? r.filter(Boolean).length : undefined);
-  const rows: { label: string; a?: number; b?: number; unit?: string; low?: boolean; matches?: [number?, number?] }[] = [
-    { label: "World ranking", a: m.a.rank, b: m.b.rank, low: true },
+  const wins = (r?: boolean[]) => r?.filter(Boolean).length;
+  const all: { label: string; a?: number; b?: number; unit?: string }[] = [
     { label: `Wins in last ${Math.max(m.a.recent?.length ?? 0, m.b.recent?.length ?? 0)}`, a: wins(m.a.recent), b: wins(m.b.recent) },
-    { label: "Serve points won", a: m.a.serve?.pct, b: m.b.serve?.pct, unit: "%", matches: [m.a.serve?.matches, m.b.serve?.matches] },
-    { label: "Return points won", a: m.a.return?.pct, b: m.b.return?.pct, unit: "%", matches: [m.a.return?.matches, m.b.return?.matches] },
+    { label: "Serve points won", a: m.a.serve?.pct, b: m.b.serve?.pct, unit: "%" },
+    { label: "Return points won", a: m.a.return?.pct, b: m.b.return?.pct, unit: "%" },
   ];
+  const show = (n?: number, unit = "") => (n === undefined ? "–" : `${n}${unit}`);
+  const rows = all.filter((r) => r.a !== undefined || r.b !== undefined).map((r): CompareRow => ({ label: r.label, a: show(r.a, r.unit), b: show(r.b, r.unit) }));
   const few = SIDES.filter((s) => { const n = m[s].serve?.matches; return n !== undefined && n < 10; });
   return (
     <section>
       <h2>Side by side</h2>
-      <table className={styles.compare}>
-        <thead><tr><th scope="col">{m.a.short}</th><td /><th scope="col">{m.b.short}</th></tr></thead>
-        <tbody>
-          {rows.filter((r) => r.a !== undefined || r.b !== undefined).map((r) => {
-            const better: Side | null = r.a === undefined || r.b === undefined || r.a === r.b ? null : (r.a > r.b) !== !!r.low ? "a" : "b";
-            const cell = (v: number | undefined, s: Side) => (
-              <td className={`figures ${styles.value}`} data-better={better === s || undefined}>{v === undefined ? "–" : `${v}${r.unit ?? ""}`}</td>
-            );
-            return <tr key={r.label}>{cell(r.a, "a")}<th scope="row">{r.label}</th>{cell(r.b, "b")}</tr>;
-          })}
-        </tbody>
-      </table>
+      <p className={styles.names} aria-hidden="true"><span>{m.a.short}</span><span>{m.b.short}</span></p>
+      <Compare a={m.a.short} b={m.b.short} rows={rows} />
       <p className={styles.note}>Serve and return are on {onSurface(m.surface)} over the last 52 weeks.{few.map((s) => ` ${m[s].short} has only ${m[s].serve!.matches} matches there, so the model’s reasons leave those numbers out.`)}</p>
 
       <h2 className={styles.formTitle}>{isFresh(m) ? "Recent form" : "Last results we have"}</h2>
@@ -205,7 +205,7 @@ function FanTakes({ m, fansA }: { m: MatchStats; fansA: number }) {
     <section className={styles.fans}>
       <h2>Fan Takes</h2>
       <p>
-        <b className={`figures ${styles.share}`}>{share}%</b>
+        <b className={styles.share}>{share}%</b>
         of fans say {m[s].short}. {s === fav ? `The model agrees, at ${chanceHere(m, s)}%.` : `The model gives ${m[fav].short} ${chanceHere(m, fav)}%.`}
       </p>
     </section>

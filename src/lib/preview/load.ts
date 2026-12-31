@@ -23,8 +23,9 @@ export interface LoadedPreview {
   practiceDay?: string;
 }
 
-const boardMatch = ({ matchId, tour, round, bestOf, startsAt, a, b, chance, surface }: MatchStats, take: Take): BoardMatch => ({
-  id: matchId, tour, round, bestOf, startsAt, a, b, chanceA: chance[surface], why: take.line.text,
+const boardMatch = ({ matchId, tour, round, bestOf, startsAt, a, b, chance, surface, meetings }: MatchStats, take: Take): BoardMatch => ({
+  id: matchId, tour, round, bestOf, startsAt, a, b, chanceA: chance[surface], why: take.line.text, rankA: a.rank, rankB: b.rank,
+  winsA: meetings.filter((x) => x.winner === "a").length, winsB: meetings.filter((x) => x.winner === "b").length,
 });
 
 /** Sample matches open everywhere except on the public site. */

@@ -1,0 +1,13 @@
+.count {
+  font-weight: 500;
+  line-height: 44px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.count b {
+  margin-left: 2px;
+  color: var(--blue-text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

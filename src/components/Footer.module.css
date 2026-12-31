@@ -1,7 +1,12 @@
 .footer p {
-  padding: 14px 0 24px;
+  padding: 20px 0 28px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
+}
+
+.footer a {
+  color: var(--blue-text);
+  text-underline-offset: 3px;
 }

@@ -2,7 +2,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--round);
 }
 
 .buttons {
@@ -14,23 +14,22 @@
 .main,
 .save {
   min-height: 48px;
-  border-radius: 6px;
-  font-weight: 700;
+  border-radius: var(--round-button);
+  font-weight: 600;
 }
 
 .main {
   flex: 1;
   border: 0;
-  background: var(--lime);
-  color: var(--on-lime);
-  font-size: 17px;
+  background: var(--blue);
+  color: var(--on-blue);
 }
 
 .save {
   flex: 0 0 116px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   background: var(--surface);
   font-weight: 600;
   text-decoration: none;

@@ -3,18 +3,18 @@ import styles from "./Ball.module.css";
 /** Marks a pick, a followed player or a day with picks. Say it in words too. It drops when the pick has just been made. */
 export function Ball({ size, drop = false }: { size: number; drop?: boolean }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" className={drop ? `${styles.ball} ${styles.drop}` : styles.ball}>
-      <circle cx="12" cy="12" r="10.6" />
-      <path d="M5 4.4c4.2 4 4.2 11.2 0 15.2M19 4.4c-4.2 4-4.2 11.2 0 15.2" />
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 22 22" className={drop ? `${styles.ball} ${styles.drop}` : styles.ball}>
+      <circle cx="11" cy="11" r="11" />
+      <path d="M4.6 2.6C8.2 7 8.2 15 4.6 19.4M17.4 2.6C13.8 7 13.8 15 17.4 19.4" />
     </svg>
   );
 }
 
-/** A tick or a cross for a settled pick, so that colour never carries the meaning. */
-export function Mark({ right, size }: { right: boolean; size: number }) {
+/** Where a ball would go. `hidden` keeps its space once picks are locked. */
+export function Ring({ size, hidden = false }: { size: number; hidden?: boolean }) {
   return (
-    <svg role="img" aria-label={right ? "Right" : "Wrong"} width={size} height={size} viewBox="0 0 24 24" className={styles.mark}>
-      <path d={right ? "M4 13l5.5 5.5L20 6" : "M6 6l12 12M18 6L6 18"} />
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 22 22" className={styles.ring}>
+      {!hidden && <circle cx="11" cy="11" r="10" />}
     </svg>
   );
 }

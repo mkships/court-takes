@@ -138,7 +138,11 @@ const day = {
   event: { name: TOURNAMENT, city: "Melbourne", surface: source.surface, round: "Round 3" },
   season: SEASON,
   eight: eight.map((m) => m.id),
-  matches: inOrder.map((c) => ({ ...c.match, rankA: c.ranks[0], rankB: c.ranks[1] })),
+  matches: inOrder.map((c) => {
+    const { a, b } = c.match;
+    const wins = (p: MatchPlayer, over: MatchPlayer) => c.past.filter((x) => !x.walkover && x.winner.id === p.id && x.loser.id === over.id).length;
+    return { ...c.match, rankA: c.ranks[0], rankB: c.ranks[1], winsA: wins(a, b), winsB: wins(b, a) };
+  }),
 };
 const previews = inOrder.map(({ match: m, source, ranks, before, past }) => {
   const stats = buildStats(

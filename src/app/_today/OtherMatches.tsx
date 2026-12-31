@@ -10,7 +10,7 @@ import styles from "./today.module.css";
 export function OtherMatches({ dayId, matches }: { dayId: string; matches: BoardMatch[] }) {
   const settled = useTakes().revealed.includes(dayId);
   return (
-    <div className={styles.others}>
+    <div className={styles.tables}>
       {(["ATP", "WTA"] as const).map((tour) => (
         <table key={tour}>
           <thead>
