@@ -104,8 +104,8 @@ describe("names", () => {
 });
 
 describe("the years a player can be picked from", () => {
-  const season = (year: number) => ({ id: `atp-1-${year}`, kind: "season" as const, season: year, startsOn: `${year}-01-05`, endsOn: `${year}-11-10`, ...level(2000) });
-  const peak = { id: "atp-1-peak", kind: "peak" as const, season: null, startsOn: "2006-08-07", endsOn: "2007-08-05", ...level(2500) };
+  const season = (year: number) => ({ id: `atp-1-${year}`, kind: "season" as const, season: year, startsOn: `${year}-01-05`, wins: 60, losses: 9, endsOn: `${year}-11-10`, ...level(2000) });
+  const peak = { id: "atp-1-peak", kind: "peak" as const, season: null, startsOn: "2006-08-07", wins: 60, losses: 9, endsOn: "2007-08-05", ...level(2500) };
 
   it("puts the peak first, then now, then the latest season", () => {
     const eras = careerEras("atp-1", [season(2006), season(2007), peak], { asOf: "2026-05-25", lastPlayed: "2026-05-25", ...level(2100) });

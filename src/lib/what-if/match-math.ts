@@ -35,9 +35,31 @@ export interface MatchOutlook {
   expectedGames: number;
 }
 
+/** One game, or the tiebreak that ends a set. */
+export interface PlayedGame {
+  /** Counted from 0. */
+  set: number;
+  /** In a tiebreak, who served first. */
+  server: Side;
+  winner: Side;
+  tiebreak?: { a: number; b: number };
+}
+
+export interface PlayedStats {
+  points: number;
+  servePoints: number;
+  serveWon: number;
+  breakPoints: number;
+  breaks: number;
+  /** Points that would have won the match. The winner's count includes the last one. */
+  matchPoints: number;
+}
+
 export interface PlayedMatch {
   winner: Side;
   sets: SetScore[];
+  games: PlayedGame[];
+  stats: Record<Side, PlayedStats>;
 }
 
 const other = (side: Side): Side => (side === "a" ? "b" : "a");
@@ -220,43 +242,59 @@ export function seededRandom(seed: number): () => number {
 /** Plays one match point by point. */
 export function playMatch(serve: ServeChances, format: MatchFormat, seed: number): PlayedMatch {
   const random = seededRandom(seed);
-  const aWinsPoint = (server: Side) => random() < (server === "a" ? serve.a : 1 - serve.b);
-
-  /** First to `to` points, two clear. */
-  const race = (to: number, serverAt: (points: number) => Side) => {
-    let a = 0;
-    let b = 0;
-    while (Math.max(a, b) < to || Math.abs(a - b) < 2) {
-      if (aWinsPoint(serverAt(a + b))) a++;
-      else b++;
-    }
-    return { a, b };
-  };
-
   const need = (format.bestOf + 1) / 2;
   const sets: SetScore[] = [];
+  const games: PlayedGame[] = [];
+  const nothing = (): PlayedStats => ({ points: 0, servePoints: 0, serveWon: 0, breakPoints: 0, breaks: 0, matchPoints: 0 });
+  const stats = { a: nothing(), b: nothing() };
   const won = { a: 0, b: 0 };
+
+  /** First to `to` points, two clear. `winsMatch` says for whom this game would be the last. */
+  const race = (to: number, serverAt: (points: number) => Side, winsMatch: (side: Side) => boolean, isGame: boolean) => {
+    const score = { a: 0, b: 0 };
+    while (Math.max(score.a, score.b) < to || Math.abs(score.a - score.b) < 2) {
+      const server = serverAt(score.a + score.b);
+      for (const side of ["a", "b"] as const) {
+        if (score[side] < to - 1 || score[side] <= score[other(side)]) continue;
+        if (isGame && side !== server) stats[side].breakPoints++;
+        if (winsMatch(side)) stats[side].matchPoints++;
+      }
+      const winner: Side = random() < (server === "a" ? serve.a : 1 - serve.b) ? "a" : "b";
+      score[winner]++;
+      stats[winner].points++;
+      stats[server].servePoints++;
+      if (winner === server) stats[server].serveWon++;
+    }
+    return score;
+  };
+
   let server: Side = random() < 0.5 ? "a" : "b";
 
   while (won.a < need && won.b < need) {
     const deciding = won.a === need - 1 && won.b === need - 1;
     const set: SetScore = { a: 0, b: 0 };
+    const at = sets.length;
     while (Math.max(set.a, set.b) < 6 || Math.abs(set.a - set.b) < 2) {
       if (set.a === 6 && set.b === 6) {
         const first = server;
-        const points = race(deciding ? format.finalTiebreakTo : 7, (n) => (firstServerServes(n) ? first : other(first)));
+        const points = race(deciding ? format.finalTiebreakTo : 7, (n) => (firstServerServes(n) ? first : other(first)), (side) => won[side] === need - 1, false);
+        const winner: Side = points.a > points.b ? "a" : "b";
         set.tiebreak = Math.min(points.a, points.b);
-        set[points.a > points.b ? "a" : "b"]++;
+        set[winner]++;
+        games.push({ set: at, server: first, winner, tiebreak: points });
         server = other(server);
         break;
       }
       const current = server;
-      const game = race(4, () => current);
-      set[game.a > game.b ? "a" : "b"]++;
+      const game = race(4, () => current, (side) => won[side] === need - 1 && set[side] >= 5 && set[side] > set[other(side)], true);
+      const winner: Side = game.a > game.b ? "a" : "b";
+      set[winner]++;
+      if (winner !== current) stats[winner].breaks++;
+      games.push({ set: at, server: current, winner });
       server = other(server);
     }
     sets.push(set);
     won[set.a > set.b ? "a" : "b"]++;
   }
-  return { winner: won.a > won.b ? "a" : "b", sets };
+  return { winner: won.a > won.b ? "a" : "b", sets, games, stats };
 }

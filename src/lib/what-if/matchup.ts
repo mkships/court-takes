@@ -13,6 +13,10 @@ export interface Era {
   /** What the page shows, such as "Peak, 2006–07", "Now" or "2017". */
   label: string;
   ratings: Levels;
+  /** The calendar years it covers. "Now" has none. */
+  years?: { from: number; to: number };
+  /** Matches won and lost in it. */
+  record?: { wins: number; losses: number };
 }
 
 export interface EraPlayer {
