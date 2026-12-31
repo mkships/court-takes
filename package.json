@@ -16,6 +16,7 @@
     "practice": "node scripts/build-practice-day.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "pg": "^8.23.1",

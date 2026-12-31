@@ -39,6 +39,14 @@
   --ticket-ink: #1a2f5e;
 }
 
+/* So a hard-court block inside a clay or grass page is blue again. */
+[data-surface="hard"] {
+  --court: #3a6cc9;
+  --court-edge: #274b99;
+  --tint: #d2dff6;
+  --figure: #2f5fba;
+}
+
 [data-surface="clay"] {
   --court: #a8583b;
   --court-edge: #8a442b;
@@ -77,6 +85,13 @@
 }
 
 [data-theme="night"],
+[data-theme="night"] [data-surface="hard"] {
+  --court: #2f5daf;
+  --court-edge: #213f7c;
+  --tint: #2b4778;
+  --figure: #97b8f3;
+}
+
 [data-theme="night"] [data-surface="hard"] {
   --court: #2f5daf;
   --court-edge: #213f7c;
