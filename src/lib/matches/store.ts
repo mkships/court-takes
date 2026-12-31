@@ -72,12 +72,11 @@ export const matchStore: MatchStore = {
   async recent(now) {
     const since = new Date(now.getTime() - 3 * DAY);
     const rows = await db()
-      .select({ m: matches, t: tournaments, a, b, eight: dailyEight.matchId })
+      .select({ m: matches, t: tournaments, a, b, eight: sql<boolean>`exists (select 1 from ${dailyEight} where ${dailyEight.matchId} = ${matches.id})` })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
       .innerJoin(b, eq(b.id, matches.playerB))
-      .leftJoin(dailyEight, eq(dailyEight.matchId, matches.id))
       .where(
         or(
           gte(matches.startsAt, since),
@@ -99,7 +98,7 @@ export const matchStore: MatchStore = {
       winner: m.winner,
       sets: m.sets,
       updatedAt: m.updatedAt.toISOString(),
-      eight: eight !== null,
+      eight,
     }));
   },
 

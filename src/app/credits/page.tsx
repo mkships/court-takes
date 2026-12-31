@@ -31,6 +31,20 @@ export default function Credits() {
           <span>Results since then.</span>
         </li>
         <li>
+          <strong>
+            <a href="https://tennis-api.com">Tennis API</a>
+          </strong>
+          <span>The schedule and the latest scores.</span>
+        </li>
+        <li>
+          <strong>
+            <a href="https://tenisscore.com">TenisScore</a>
+          </strong>
+          <span>
+            A backup for scores the Tennis API is late with. TenisScore gets them from <a href="https://api-tennis.com">api-tennis.com</a>.
+          </span>
+        </li>
+        <li>
           <strong>CourtTakes</strong>
           <span>The ratings and win chances are our own. We worked them out from both sources and share them under CC BY-NC-SA 4.0 too.</span>
         </li>

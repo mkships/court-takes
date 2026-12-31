@@ -94,6 +94,7 @@ Buttons and instructions can use plain words such as "pick".
 - Results and ratings come from Jeff Sackmann (CC BY-NC-SA 4.0) and TennisMyLife. Both allow non-commercial use only.
 - ATP and WTA ratings are separate scales. Never compare one with the other.
 - Player ids are ours: tour and Sackmann number, such as `wta-216347`. Someone who is not in Sackmann's list gets the number of the source that brought them: `atp-tml-D0Q0` from TennisMyLife or `wta-api-216` from the Tennis API. Other sources' ids go in `player_ids`.
+- TenisScore is only a backup for Daily Eight scores the Tennis API is late with (`src/lib/matches/backup.ts`). MK chose it on 31 December 2026 and handles the permission. Never use it for the schedule or for anything else.
 - Times are UTC. Convert them to the fan's timezone in the browser.
 - Scores refresh every 45 to 60 minutes, so say when they were updated and never call them live.
 

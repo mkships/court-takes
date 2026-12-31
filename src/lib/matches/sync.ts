@@ -1,3 +1,4 @@
+import { fetchBackup, needBackup, readBackup } from "./backup";
 import { ApiError, run, type Fetched } from "./client";
 import { merge } from "./parse";
 import { planCalls, type Call } from "./plan";
@@ -22,6 +23,8 @@ export interface SyncReport {
   saved: number;
   /** Main-tour matches we could not read. More than a few means the API changed. */
   skipped: number;
+  /** Scores that came from TenisScore instead. */
+  backup: number;
   problems: string[];
 }
 
@@ -31,7 +34,8 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
   const [held, state] = await Promise.all([store.recent(now), store.state(now)]);
   const all = new Map(held.map((m) => [m.id, m]));
   const changed = new Set<string>();
-  const report: SyncReport = { requests: 0, saved: 0, skipped: 0, problems: [] };
+  const report: SyncReport = { requests: 0, saved: 0, skipped: 0, backup: 0, problems: [] };
+  const answered = new Set<string>();
   let remaining = Math.max(0, DAILY_LIMIT - state.usedLastDay);
   const put = (m: FetchedMatch) => {
     all.set(m.id, m);
@@ -52,6 +56,7 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
       await store.record({ kind: call.kind, requests: spent, ok: false, at: now });
       continue;
     }
+    if (call.kind === "match") answered.add(call.id);
     report.requests += got.requests;
     report.skipped += got.skipped;
     // Trust whichever count is lower: ours or the provider's.
@@ -75,6 +80,22 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
     for (const id of got.live) {
       const m = all.get(id);
       if (m && !isDone(m) && m.status !== "in_progress") put({ ...m, status: "in_progress", updatedAt: now.toISOString() });
+    }
+  }
+
+  const late = needBackup(held.flatMap((m) => (m.eight ? [all.get(m.id)!] : [])), answered, now);
+  if (late.length > 0) {
+    try {
+      const rows = await fetchBackup(fetcher);
+      for (const m of late) {
+        const score = readBackup(rows, m);
+        if (!score) continue;
+        // The results list still replaces this if it says something else.
+        put({ ...m, ...score, status: "finished", updatedAt: now.toISOString() });
+        report.backup++;
+      }
+    } catch (e) {
+      report.problems.push(message(e));
     }
   }
 

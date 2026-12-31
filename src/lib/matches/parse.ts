@@ -187,7 +187,7 @@ export function parseMatch(row: unknown, bestOf: 3 | 5, now: string): FetchedSco
   return { a, b, status: "finished", winner, sets, updatedAt: now };
 }
 
-const isWonBy = (s: SetScore, side: Side) => {
+export const isWonBy = (s: SetScore, side: Side) => {
   const [mine, theirs] = side === "a" ? [s.a, s.b] : [s.b, s.a];
   return mine >= 6 && mine > theirs && (mine - theirs >= 2 || mine === 7);
 };
