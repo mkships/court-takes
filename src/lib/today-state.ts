@@ -6,6 +6,10 @@ import { encodePicks } from "./share/code";
 import { useTakes } from "./takes";
 import type { BoardMatch, Day, MatchState } from "./types";
 
+/**
+ * Where a match is, for everything that draws one. `locked` means it could have started, so picks
+ * are closed. `playing` means it was under way when the scores were last updated.
+ */
 export function stateOf(match: BoardMatch, { now, revealed }: { now: number; revealed: boolean }): MatchState {
   if (!match.real) return revealed ? "over" : "open";
   if (match.outcome) return "over";
