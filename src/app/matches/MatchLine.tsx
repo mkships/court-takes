@@ -66,6 +66,7 @@ export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRo
           <>
             <span className={styles.source}>{byAi(row) ? "CourtTake AI" : "CourtTake"}</span>
             <p>{row.why}</p>
+            {row.more?.map((text) => <p key={text} className={styles.more}>{text}</p>)}
             {mixed && !byAi(row) && <span className={styles.plain}>From our ratings</span>}
           </>
         )}

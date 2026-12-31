@@ -4,7 +4,7 @@ import { findPlayer, nameKey, type Known } from "@/lib/matches/names";
 import { merge, parseLive, parseMatch, parseResult, parseScheduled, parseSets } from "@/lib/matches/parse";
 import { planCalls } from "@/lib/matches/plan";
 import { syncMatches, type MatchStore } from "@/lib/matches/sync";
-import { reasonOf } from "@/lib/preview/line";
+import { moreOf, reasonOf } from "@/lib/preview/line";
 import { modelWasRight } from "@/lib/matches/verdict";
 import type { FetchedMatch as Match } from "@/lib/matches/types";
 
@@ -162,6 +162,18 @@ describe("asking for one match", () => {
     expect(parseMatch(looked("6-2 6-3", 20), 3, NOW)).toBeNull();
     expect(parseMatch(looked("6-2 6-3", 99), 3, NOW)).toBeNull();
     expect(parseMatch({ ...looked("", 10), liveResult: null }, 3, NOW)).toBeNull();
+  });
+});
+
+describe("more from CourtTake AI", () => {
+  const says = (text: string, ...facts: string[]) => ({ text, facts });
+  it("gives each player a point, new facts first, and skips what the columns say", () => {
+    expect(moreOf({
+      line: says("Putintseva returns better.", "return"),
+      favourite: [says("Return.", "return"), says("The model likes the serve.", "serve"), says("Form.", "form")],
+      underdog: [says("Rank.", "rank_a", "rank_b"), says("Last meeting.", "last_meeting")],
+    })).toEqual(["CourtTake likes the serve.", "Last meeting."]);
+    expect(moreOf({ line: says("Level.", "h2h"), favourite: [says("Level at 4–4.", "h2h")], underdog: [] })).toEqual([]);
   });
 });
 

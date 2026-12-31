@@ -36,7 +36,7 @@
 .player {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 32px;
   font-size: 17px;
   line-height: 1.25;
@@ -45,6 +45,7 @@
 
 .name {
   flex: 1;
+  padding-left: 4px;
   min-width: 0;
 }
 
@@ -126,6 +127,14 @@
   text-wrap: pretty;
 }
 
+.take .more {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
 .take .verdict {
   display: flex;
   align-items: center;
@@ -205,6 +214,10 @@
 
   .take p {
     font-size: 16px;
+  }
+
+  .take .more {
+    font-size: 15px;
   }
 
   .source {

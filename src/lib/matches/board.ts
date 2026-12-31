@@ -19,6 +19,8 @@ export interface BoardRow {
   why: string | null;
   /** AI wrote `why`. Otherwise it is a sentence built from our own numbers. */
   ai?: boolean;
+  /** Up to two more sentences by AI. */
+  more?: string[];
   /** Whether it has a page at /match/<id>. */
   preview: boolean;
   /** From the stats stored with the preview, so a match without one has none. */
