@@ -99,6 +99,14 @@
   line-height: 1.45;
 }
 
+.titles {
+  display: block;
+  border-top: 1px solid var(--line);
+  color: var(--blue-text);
+  line-height: 52px;
+  text-underline-offset: 3px;
+}
+
 /* The other seven */
 .eight,
 .others {
@@ -157,6 +165,10 @@
 
 .finish p {
   color: var(--muted);
+}
+
+.actions:empty {
+  display: none;
 }
 
 .actions {
