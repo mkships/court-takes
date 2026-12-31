@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArguingPoints } from "@/components/ArguingPoints";
 import { ChanceBar } from "@/components/ChanceBar";
 import { Compare, type CompareRow } from "@/components/Compare";
-import { PhotoCredit } from "@/components/PhotoCredit";
 import { PhotoPair } from "@/components/PlayerPhoto";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { Results } from "@/components/Results";
@@ -71,7 +70,6 @@ export default async function HeadToHeadPage({ params }: Props) {
           </div>
           {met > 0 && <ChanceBar a={(100 * total.won) / met} />}
           <p className={styles.sum}>{met ? `${standing(h)} ${met} ${plural(met, "meeting")} since ${h.meetings.at(-1)!.season}.` : `${standing(h)} The first one is still to come.`}</p>
-          <PhotoCredit players={[a.player, b.player]} />
         </div>
 
         <ArguingPoints lines={h.lines} className={styles.lines} />

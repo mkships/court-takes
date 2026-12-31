@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArguingPoints } from "@/components/ArguingPoints";
 import { LocalTime } from "@/components/LocalTime";
-import { PhotoCredit } from "@/components/PhotoCredit";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { Results } from "@/components/Results";
@@ -80,7 +79,6 @@ export default async function PlayerPage({ params }: Props) {
           </dl>
         </div>
       </header>
-      <PhotoCredit players={[player]} />
 
       <Suspense>
         <Next id={player.id} />

@@ -20,7 +20,7 @@
 .score { display: flex; gap: 28px; }
 .score b { font-size: clamp(40px, 5vw, 56px); line-height: 1; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .score b[data-ahead="true"] { font-weight: 700; color: var(--ink); }
-.sum { margin-block: 18px 12px; font-size: 17px; line-height: 24px; text-wrap: pretty; }
+.sum { margin-block: 18px 0; font-size: 17px; line-height: 24px; text-wrap: pretty; }
 
 .text { margin-top: 8px; font-size: 16px; line-height: 24px; text-wrap: pretty; }
 .link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--blue-text); text-underline-offset: 3px; }
