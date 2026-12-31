@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { Banner } from "@/components/Banner";
+import { Footer } from "@/components/Footer";
 import { TabBar } from "@/components/TabBar";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Banner />
         <main id="main">{children}</main>
+        <Footer />
         <TabBar />
       </body>
     </html>

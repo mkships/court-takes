@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { NAV } from "@/lib/nav";
+import { getToday } from "@/lib/today";
 import styles from "./Banner.module.css";
+import { MyTakes } from "./MyTakes";
 import { NavLink } from "./NavLink";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-export function Banner() {
+export async function Banner() {
+  const { eight } = await getToday();
   return (
     <header className={styles.banner}>
       <div className={`wrap ${styles.row}`}>
@@ -20,6 +23,7 @@ export function Banner() {
           ))}
         </nav>
         <div className={styles.tools}>
+          <MyTakes matchIds={eight} />
           <ThemeSwitch />
         </div>
       </div>

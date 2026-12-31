@@ -1,0 +1,48 @@
+.ball,
+.mark {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.ball {
+  fill: var(--lime);
+  stroke: var(--on-lime);
+  stroke-width: 1.6;
+}
+
+.ball path {
+  fill: none;
+}
+
+.mark {
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.drop {
+  animation: drop 0.5s ease-in both;
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(-26px);
+  }
+  55% {
+    transform: none;
+  }
+  75% {
+    transform: translateY(-7px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop {
+    animation: none;
+  }
+}
