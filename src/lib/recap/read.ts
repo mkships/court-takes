@@ -20,6 +20,8 @@ const player = (p: PlayerRow, seed: number | null): MatchPlayer => ({
 /** The preview's one-line reason once there is one, and the prediction's own until then. */
 const why = sql<string>`coalesce(${matchPreviews.take}->'line'->>'text', ${predictions.why})`;
 
+const preview = sql<boolean>`${matchPreviews.matchId} is not null`;
+
 interface MatchRow {
   m: typeof matches.$inferSelect;
   t: typeof tournaments.$inferSelect;
@@ -27,11 +29,12 @@ interface MatchRow {
   b: PlayerRow;
   chanceA: number;
   why: string;
+  preview: boolean;
   rankA: number | null;
   rankB: number | null;
 }
 
-const toMatch = ({ m, t, a, b, chanceA, why, rankA, rankB }: MatchRow) => ({
+const toMatch = ({ m, t, a, b, chanceA, why, preview, rankA, rankB }: MatchRow) => ({
   id: m.id,
   event: t.name,
   surface: t.surface,
@@ -42,11 +45,12 @@ const toMatch = ({ m, t, a, b, chanceA, why, rankA, rankB }: MatchRow) => ({
   b: player(b, m.seedB),
   chanceA,
   why,
+  preview,
   startsAt: m.startsAt?.toISOString(),
   outcome: outcomeOf(m),
   inPlay: m.status === "in_progress",
-  rankA: rankA ?? undefined,
-  rankB: rankB ?? undefined,
+  // A ranking is from the player's last tournament. Two players on the same one means that one is out of date.
+  ...(rankA !== rankB && { rankA: rankA ?? undefined, rankB: rankB ?? undefined }),
   real: true,
 });
 
@@ -62,7 +66,7 @@ export async function loadDays(from: string, to: string): Promise<EightDay[]> {
   const ra = alias(ratings, "ra");
   const rb = alias(ratings, "rb");
   const rows = await db()
-    .select({ day: dailyEight.day, position: dailyEight.position, m: matches, t: tournaments, a, b, chanceA: predictions.chanceA, why, rankA: ra.rank, rankB: rb.rank })
+    .select({ day: dailyEight.day, position: dailyEight.position, m: matches, t: tournaments, a, b, chanceA: predictions.chanceA, why, preview, rankA: ra.rank, rankB: rb.rank })
     .from(dailyEight)
     .innerJoin(matches, eq(matches.id, dailyEight.matchId))
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
@@ -101,7 +105,7 @@ export async function loadOthers(day: string): Promise<BoardMatch[]> {
   const rb = alias(ratings, "rb");
   const start = (on: string) => new Date(`${on}T00:00:00Z`);
   const rows = await db()
-    .select({ m: matches, t: tournaments, a, b, chanceA: predictions.chanceA, why, rankA: ra.rank, rankB: rb.rank })
+    .select({ m: matches, t: tournaments, a, b, chanceA: predictions.chanceA, why, preview, rankA: ra.rank, rankB: rb.rank })
     .from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
     .innerJoin(a, eq(a.id, matches.playerA))

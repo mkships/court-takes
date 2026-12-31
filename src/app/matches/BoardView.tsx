@@ -143,6 +143,11 @@ function Match({ row, timeZone, now, showTour }: { row: BoardRow; timeZone: stri
       <Player row={row} side="a" done={done} />
       <Player row={row} side="b" done={done} />
       {done ? <Verdict row={row} /> : row.why && <p className={styles.why}>{row.why}</p>}
+      {row.preview && (
+        <Link className={styles.official} href={`/match/${row.id}`} aria-label={`Match preview: ${row.a.short} v ${row.b.short}`}>
+          Match preview
+        </Link>
+      )}
       {(row.status === "in_progress" || late) && (
         <a className={styles.official} href={OFFICIAL[row.tour]} target="_blank" rel="noreferrer">
           Official live scores

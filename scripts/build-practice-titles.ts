@@ -10,7 +10,7 @@ import { roundsIn } from "../src/lib/titles/chances.ts";
 import { rateDraw } from "../src/lib/titles/model.ts";
 import { drawView, type TitleEvent } from "../src/lib/titles/view.ts";
 import type { MatchPlayer, Tour } from "../src/lib/types.ts";
-import { readArchive } from "./archive.ts";
+import { readArchive } from "./files.ts";
 import { rebuildDraw } from "./draws.ts";
 import { replay } from "./history.ts";
 

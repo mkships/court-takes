@@ -83,8 +83,8 @@ export function costOf(u: Anthropic.Usage, model: Model): number {
 export interface Budget { spentUsd: number; limitUsd: number } // this calendar month
 type Client = Pick<Anthropic, "messages">;
 
-/** `only` tries one model and never switches. */
-export async function writePreview(client: Client, m: MatchStats, budget: Budget, only?: Model): Promise<Preview> {
+/** Without a client the text is plain. `only` tries one model and never switches. */
+export async function writePreview(client: Client | null, m: MatchStats, budget: Budget, only?: Model): Promise<Preview> {
   const facts = buildFacts(m);
   const rejected: string[] = [];
   let costUsd = 0;
@@ -95,7 +95,7 @@ export async function writePreview(client: Client, m: MatchStats, budget: Budget
   // Starts over, because one model cannot read the other's thinking.
   const switchToFallback = () => { model = FALLBACK; messages = start(); attempt = 0; };
 
-  while (attempt < 2) {
+  while (client && attempt < 2) {
     if (budget.spentUsd + costUsd >= budget.limitUsd) { rejected.push("monthly budget reached"); break; }
     let res: Anthropic.Message;
     try {

@@ -1,0 +1,43 @@
+CREATE TABLE "past_results" (
+	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "past_results_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
+	"source" text NOT NULL,
+	"tour" "tour" NOT NULL,
+	"season" smallint NOT NULL,
+	"starts_on" date NOT NULL,
+	"played_on" date NOT NULL,
+	"position" integer NOT NULL,
+	"tournament_id" text NOT NULL,
+	"event" text NOT NULL,
+	"level" text NOT NULL,
+	"round" text NOT NULL,
+	"surface" "surface",
+	"best_of" smallint NOT NULL,
+	"winner" text NOT NULL,
+	"winner_name" text NOT NULL,
+	"winner_rank" smallint,
+	"loser" text NOT NULL,
+	"loser_name" text NOT NULL,
+	"loser_rank" smallint,
+	"score" text NOT NULL,
+	"walkover" boolean NOT NULL,
+	"w_aces" smallint,
+	"w_double_faults" smallint,
+	"w_serve_points" smallint,
+	"w_first_in" smallint,
+	"w_first_won" smallint,
+	"w_second_won" smallint,
+	"w_breaks_faced" smallint,
+	"w_breaks_saved" smallint,
+	"l_aces" smallint,
+	"l_double_faults" smallint,
+	"l_serve_points" smallint,
+	"l_first_in" smallint,
+	"l_first_won" smallint,
+	"l_second_won" smallint,
+	"l_breaks_faced" smallint,
+	"l_breaks_saved" smallint
+);
+--> statement-breakpoint
+CREATE INDEX "past_results_winner_index" ON "past_results" USING btree ("winner");--> statement-breakpoint
+CREATE INDEX "past_results_loser_index" ON "past_results" USING btree ("loser");--> statement-breakpoint
+CREATE INDEX "past_results_tour_season_index" ON "past_results" USING btree ("tour","season");

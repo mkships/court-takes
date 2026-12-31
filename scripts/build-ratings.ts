@@ -10,11 +10,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { winChance } from "../src/lib/elo.ts";
 import type { EraRow, PlayerRow, RatingRow, ServeShare } from "../src/lib/ratings.ts";
+import { spelled } from "../src/lib/results/names.ts";
 import type { Surface, Tour } from "../src/lib/types.ts";
-import { readArchive, readPlayers } from "./archive.ts";
+import { readArchive, readPlayers, readRecent } from "./files.ts";
 import { replay } from "./history.ts";
-import { spelled } from "./names.ts";
-import { readRecent } from "./tennismylife.ts";
 
 const [folder, recentFolder] = process.argv.slice(2);
 if (!folder || !recentFolder) throw new Error("Usage: npm run ratings -- <archive folder> <TennisMyLife folder>");

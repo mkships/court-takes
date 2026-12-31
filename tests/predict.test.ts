@@ -139,11 +139,15 @@ describe("the day the Today page shows", () => {
     await many("WTA", 5, new Date(now.getTime() + 2 * 3_600_000));
     await predictAndChoose(now);
     await testDb.insert(matchPreviews).values({ matchId: "ATP-0", stats: {} as never, take: { line: { text: "From the preview.", facts: [] }, favourite: [], underdog: [] }, source: "plain" });
+    const [{ b }] = await testDb.select({ b: matches.playerB }).from(matches).where(eq(matches.id, "ATP-0"));
+    await testDb.update(ratings).set({ rank: 14 }).where(eq(ratings.playerId, b));
     const today = await getToday();
     expect(today.practice).toBeUndefined();
     expect(today.eight).toHaveLength(8);
     expect(today.matches.map((m) => m.id).slice(8).sort()).toEqual(["ATP-4", "WTA-4"]);
-    expect(today.matches[0]).toMatchObject({ id: "ATP-0", position: 1, real: true, why: "From the preview.", event: "Example Open", rankA: 10, rankB: 10 });
+    expect(today.matches[0]).toMatchObject({ id: "ATP-0", position: 1, real: true, why: "From the preview.", event: "Example Open", rankA: 10, rankB: 14 });
+    // Every other pair here shares one ranking, so one of the two is out of date and neither is shown.
+    expect(today.matches[1].rankA).toBeUndefined();
     expect(today.matches.every((m) => m.real)).toBe(true);
   });
 });
