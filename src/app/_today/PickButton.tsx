@@ -18,7 +18,7 @@ export function PickButton({ match, side, pick, settled }: { match: BoardMatch; 
       aria-pressed={picked}
       disabled={settled}
       data-lost={(settled && match.outcome && match.outcome.winner !== side) || undefined}
-      onClick={() => togglePick(match.id, side)}
+      onClick={() => togglePick(match, side)}
     >
       <span className={styles.fill} style={{ width: `${chance}%` }} aria-hidden="true" />
       <span className={styles.pickWho}>

@@ -20,6 +20,8 @@ Vercel calls `/api/cron/matches` once an hour (`vercel.json`). It needs `DATABAS
 | Results, for each tour | When a match on that tour started at least 50 minutes ago and has no result | 1 a page |
 | Matches in play, both tours | When a match has started. The first to be dropped when requests run low | 1 |
 
+Each run then makes predictions and chooses the Daily Eight (`src/lib/predict`), which costs no requests.
+
 Load the archive's players first. The API's players are matched to them by name, and nothing is saved for a tour that has no players. A player with no match in the archive is added without a rating.
 
 Both lists ask only for tour-level events. Without that filter, ITF and Challenger rows fill a page of 500 in two days.

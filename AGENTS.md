@@ -35,6 +35,15 @@ Buttons and instructions can use plain words such as "pick".
 - A 50-50 match has no favourite, so neither side is a Hot Take.
 - A practice day replays a past round. Its picks stay in the browser and never count for points, streaks or the leaderboard.
 
+## Choosing the day's eight
+
+- `predictAndChoose` in `src/lib/predict` runs after every match fetch. It is the only code that writes `predictions` and `daily_eight`.
+- A match gets its prediction once it has a start time within 48 hours. No start time, or a player without a rating, means no prediction, so it can't be picked.
+- A Daily Eight day is a UTC day. Its eight opens 12 hours before the first match.
+- A chosen match is never swapped out, because fans have picked it. If it is called off, another match takes the next number. If it moves to the next day, it stays in the first one.
+- A tour whose start times are still to come keeps its four places until the last moment. Then the other tour fills them.
+- `predictions.why` is a plain sentence from the ratings, stored with the prediction. Pages show the preview's line instead once there is one.
+
 ## Match previews
 
 - The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
@@ -82,7 +91,8 @@ The look is calm and dense, with a few moments that pop.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `Court` in `src/components` draws one match with its pick buttons.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
-- `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches.
+- `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches. It gives a real day when there is one, however short, and the practice day otherwise.
+- `useDay` in `src/lib/today-state.ts` says whether a match is open, locked, under way or over. A match with `real` set saves its picks on the server. Without it they stay in the browser.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.
 - Vercel puts `main` online after each push. Before each live build, `scripts/release.ts` runs the migrations and loads the players and ratings. Previews have no database. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.
 - Before you push: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.

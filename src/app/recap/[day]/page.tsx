@@ -6,7 +6,7 @@ import { loadFanTakes, loadMyPicks } from "@/lib/recap/picks";
 import { loadDay, loadDays } from "@/lib/recap/read";
 import { imagePath, UPSET } from "@/lib/share/code";
 import { cardFor, cardTitle } from "@/lib/share/data";
-import { getToday } from "@/lib/today";
+import { PRACTICE_DAY } from "@/lib/today";
 import { PracticeRecap } from "../PracticeRecap";
 import { RecapView } from "../RecapView";
 import styles from "../recap.module.css";
@@ -40,10 +40,7 @@ export default function RecapPage({ params }: PageProps<"/recap/[day]">) {
 async function Recap({ params }: Pick<PageProps<"/recap/[day]">, "params">) {
   await connection();
   const { day } = await params;
-  if (day === PRACTICE) {
-    const today = await getToday();
-    if (today.practice) return <PracticeRecap dayId={today.id} day={practiceDay(today, true)} />;
-  }
+  if (day === PRACTICE) return <PracticeRecap dayId={PRACTICE_DAY.id} day={practiceDay(PRACTICE_DAY, true)} />;
   const week = isDay(day) ? weekOf(day) : [];
   const days = week.length ? await loadDays(week[0], week[6]) : [];
   const found = days.find((d) => d.day === day);

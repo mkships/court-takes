@@ -21,7 +21,7 @@ export function Court({ match, title, detail, settled = false }: { match: BoardM
     const chance = chanceOf(match, side);
     const lost = settled && match.outcome && match.outcome.winner !== side;
     return (
-      <button type="button" className={`${styles.half} ${styles[side]}`} aria-pressed={picked} disabled={settled} data-lost={lost || undefined} onClick={() => togglePick(match.id, side)}>
+      <button type="button" className={`${styles.half} ${styles[side]}`} aria-pressed={picked} disabled={settled} data-lost={lost || undefined} onClick={() => togglePick(match, side)}>
         <span className={styles.lines} aria-hidden="true">
           <i />
           <i />
