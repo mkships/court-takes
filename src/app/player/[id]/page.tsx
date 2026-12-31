@@ -8,13 +8,14 @@ import { LocalTime } from "@/components/LocalTime";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { Results } from "@/components/Results";
+import { ResultsComing } from "@/components/ResultsComing";
 import { accountsReady } from "@/lib/account/auth";
 import { myFollows } from "@/lib/follows/server";
 import { dayName, place } from "@/lib/format";
 import { photoOf } from "@/lib/photos";
 import { loadCareer, type Career } from "@/lib/players/career";
 import { owned } from "@/lib/players/lines";
-import { nextMatch } from "@/lib/players/read";
+import { findPeople, nextMatch } from "@/lib/players/read";
 import { matchesIn, SLAMS, type Rates, type SlamYear, type Tally } from "@/lib/players/results";
 import type { Surface } from "@/lib/types";
 import { FollowButton } from "./FollowButton";
@@ -46,8 +47,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PlayerPage({ params }: Props) {
-  const c = await loadCareer((await params).id);
-  if (!c) notFound();
+  const { id } = await params;
+  const c = await loadCareer(id);
+  if (!c) {
+    const people = await findPeople([id]);
+    if (!people) notFound();
+    return <ResultsComing people={people} />;
+  }
   const { player, now } = c;
   const about = [player.tour, player.country, c.age !== null ? `${c.age} years old` : player.bornOn && `born ${player.bornOn.slice(0, 4)}`].filter(Boolean).join(", ");
 

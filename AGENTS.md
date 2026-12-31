@@ -83,6 +83,8 @@ Buttons and instructions can use plain words such as "pick".
 - A place on the ratings needs ten matches in the last 52 weeks. Without them a rating is out of date, as after a comeback, so the page shows the career instead.
 - "Last 52 weeks" counts back from the tour's newest result, not from today.
 - There is no win chance once either player has stopped. The page links to What If instead.
+- They say the results are still loading (`ResultsComing`) until every season of `past_results` is loaded (`resultsTo`), because totals and head-to-heads would be wrong before that.
+- Never link to them from a practice day: they include its results.
 - Walkovers are listed and never counted. Team events have no titles.
 
 ## Data

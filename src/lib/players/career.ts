@@ -1,8 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { RESULTS_TAG, resultsTo } from "@/lib/results/update";
 import type { Surface } from "@/lib/types";
 import { playerLines, type Line } from "./lines";
-import { careerRatings, findPerson, newestResult, resultsOf, RESULTS_TAG, standingsOf, tourAverages, type Averages, type NamedResult, type Now, type Opponent, type Person, type SeasonRating } from "./read";
+import { careerRatings, findPerson, resultsOf, standingsOf, tourAverages, type Averages, type NamedResult, type Now, type Opponent, type Person, type SeasonRating } from "./read";
 import { ageOn, lastYear, rates, rivals, slamYears, SURFACES, tally, titles, type Rates, type Rival, type Result, type SlamYear, type Tally } from "./results";
 
 export interface Career {
@@ -37,7 +38,7 @@ export async function loadCareer(id: string): Promise<Career | null> {
   if (!process.env.DATABASE_URL) return null;
   const player = await findPerson(id);
   if (!player) return null;
-  const [results, now, newest, { seasons }] = await Promise.all([resultsOf(id), standingsOf(id, player.tour), newestResult(player.tour), careerRatings(id)]);
+  const [results, now, newest, { seasons }] = await Promise.all([resultsOf(id), standingsOf(id, player.tour), resultsTo(player.tour), careerRatings(id)]);
   if (!newest) return null;
 
   const year = lastYear(results, newest);

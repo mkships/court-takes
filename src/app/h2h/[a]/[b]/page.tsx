@@ -7,8 +7,10 @@ import { Compare, type CompareRow } from "@/components/Compare";
 import { PhotoPair } from "@/components/PlayerPhoto";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { Results } from "@/components/Results";
+import { ResultsComing } from "@/components/ResultsComing";
 import { dayName, place, plural } from "@/lib/format";
 import { loadHeadToHead, type Corner, type HeadToHead } from "@/lib/h2h/load";
+import { findPeople } from "@/lib/players/read";
 import { matchesIn, SURFACES } from "@/lib/players/results";
 import type { Surface } from "@/lib/types";
 import styles from "../../h2h.module.css";
@@ -49,7 +51,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function HeadToHeadPage({ params }: Props) {
   const h = await read(params);
-  if (!h) notFound();
+  if (!h) {
+    const { a: one, b: two } = await params;
+    const people = await findPeople([one, two]);
+    if (!people) notFound();
+    return <ResultsComing people={people} />;
+  }
   const { a, b, total } = h;
   const met = matchesIn(total);
 

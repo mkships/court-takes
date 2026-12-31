@@ -1,17 +1,15 @@
 import "server-only";
-import { and, asc, desc, eq, gt, gte, max, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { matches, matchPreviews, pastResults, playerEras, players, ratings, tournaments } from "@/db/schema";
 import { MATCHES_TAG } from "@/lib/matches/read";
 import { eventName } from "@/lib/preview/stats";
+import { RESULTS_TAG, resultsTo } from "@/lib/results/update";
 import type { Surface, Tour } from "@/lib/types";
 import type { Standings } from "./lines";
 import { ratesFrom, type Rates, type Result, type Serving } from "./results";
-
-/** Drop this when new results or ratings are stored. */
-export const RESULTS_TAG = "past-results";
 
 export interface Person {
   id: string;
@@ -90,6 +88,13 @@ export async function findPerson(id: string): Promise<Person | null> {
   return found ?? null;
 }
 
+/** The players with these ids. Null when one is unknown, or two can't be compared. */
+export async function findPeople(ids: string[]): Promise<Person[] | null> {
+  if (!process.env.DATABASE_URL || new Set(ids).size < ids.length) return null;
+  const people = (await Promise.all(ids.map(findPerson))).filter((p) => p !== null);
+  return people.length === ids.length && people.every((p) => p.tour === people[0]!.tour) ? people : null;
+}
+
 export interface Now {
   asOf: string;
   lastPlayed: string;
@@ -108,7 +113,7 @@ export async function tourStandings(tour: Tour): Promise<RatedPlayer[]> {
   "use cache";
   cacheTag(RESULTS_TAG);
   cacheLife("hours");
-  const newest = await newestResult(tour);
+  const newest = await resultsTo(tour);
   if (!newest) return [];
   const year = and(eq(pastResults.tour, tour), gte(pastResults.season, Number(newest.slice(0, 4)) - 1), eq(pastResults.walkover, false), sql`${pastResults.playedOn} >= ${newest}::date - 364`);
   const [rows, appearances] = await Promise.all([
@@ -133,12 +138,6 @@ export async function tourStandings(tour: Tour): Promise<RatedPlayer[]> {
 /** Null for a player who has stopped. */
 export const standingsOf = async (id: string, tour: Tour): Promise<Now | null> => (await tourStandings(tour)).find((p) => p.id === id) ?? null;
 
-/** The newest result we hold for a tour. Every "last 52 weeks" counts back from it. */
-export async function newestResult(tour: Tour): Promise<string | null> {
-  const [row] = await db().select({ day: max(pastResults.playedOn) }).from(pastResults).where(eq(pastResults.tour, tour));
-  return row?.day ?? null;
-}
-
 export type Averages = Record<"overall" | Surface, Rates | null>;
 
 /** What the whole tour did over the 52 weeks to its newest result, overall and by surface. */
@@ -149,7 +148,7 @@ export async function tourAverages(tour: Tour): Promise<Averages> {
   const t = pastResults;
   const both = (k: "Aces" | "DoubleFaults" | "ServePoints" | "FirstIn" | "FirstWon" | "SecondWon" | "BreaksFaced" | "BreaksSaved") =>
     sql<number>`coalesce(sum(${t[`winner${k}`]} + ${t[`loser${k}`]}), 0)::int`;
-  const newest = await newestResult(tour);
+  const newest = await resultsTo(tour);
   const none: Averages = { overall: null, hard: null, clay: null, grass: null };
   if (!newest) return none;
   const rows = await db()

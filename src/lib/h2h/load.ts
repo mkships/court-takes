@@ -2,8 +2,9 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { asPercent, winChance, type PlayerRatings } from "@/lib/elo";
 import type { Line, Standings } from "@/lib/players/lines";
-import { careerRatings, findPerson, meetingsOf, newestResult, resultsOf, RESULTS_TAG, standingsOf, type NamedResult, type Now, type Person } from "@/lib/players/read";
+import { careerRatings, findPerson, meetingsOf, resultsOf, standingsOf, type NamedResult, type Now, type Person } from "@/lib/players/read";
 import { lastYear, played, rates, SURFACES, tally, titles, type Rates, type Tally } from "@/lib/players/results";
+import { RESULTS_TAG, resultsTo } from "@/lib/results/update";
 import type { BestOf, Side, Surface } from "@/lib/types";
 import { meetingLines, splits, type Split } from "./compare";
 
@@ -48,7 +49,7 @@ export async function loadHeadToHead(idA: string, idB: string): Promise<HeadToHe
   const [playerA, playerB] = await Promise.all([findPerson(idA), findPerson(idB)]);
   if (!playerA || !playerB || playerA.tour !== playerB.tour) return null;
   const { tour } = playerA;
-  const newest = await newestResult(tour);
+  const newest = await resultsTo(tour);
   if (!newest) return null;
 
   const corner = async (player: Person): Promise<Corner> => {
