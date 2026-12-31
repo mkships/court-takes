@@ -89,6 +89,10 @@
   font-size: 19px;
 }
 
+.table .points {
+  font-weight: 680;
+}
+
 .table .rank {
   color: var(--muted);
   font-weight: 450;
