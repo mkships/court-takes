@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { TakesTabs } from "@/components/TakesTabs";
+import { accountsReady } from "@/lib/account/auth";
+import { myFollows, topPlayers } from "@/lib/follows/server";
+import { PlayerPicker } from "./PlayerPicker";
+import styles from "./my-players.module.css";
+
+export const metadata: Metadata = { title: "My players", description: "Follow your favourite ATP and WTA players and see their matches first." };
+
+export default function MyPlayers() {
+  return (
+    <div className={`wrap ${styles.page}`}>
+      <TakesTabs />
+      <h1>Who do you follow?</h1>
+      <Suspense>
+        <Content />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Content() {
+  await connection();
+  if (!accountsReady()) return <p className={styles.lead}>Following opens soon.</p>;
+  const [followed, wta, atp] = await Promise.all([myFollows(), topPlayers("WTA"), topPlayers("ATP")]);
+  return (
+    <>
+      <p className={styles.lead}>Tap a name to follow or unfollow. No account needed.</p>
+      <PlayerPicker followed={followed} top={[...wta, ...atp]} />
+    </>
+  );
+}

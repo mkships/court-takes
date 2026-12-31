@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { NAV } from "@/lib/nav";
+import { AccountLink } from "./AccountLink";
 import styles from "./Banner.module.css";
 import { NavLink } from "./NavLink";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -21,6 +23,9 @@ export function Banner() {
         </nav>
         <div className={styles.tools}>
           <ThemeSwitch />
+          <Suspense>
+            <AccountLink />
+          </Suspense>
         </div>
       </div>
     </header>

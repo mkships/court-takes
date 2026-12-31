@@ -15,6 +15,13 @@
       "when": 1798697402729,
       "tag": "0001_ratings_and_eras",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798697594178,
+      "tag": "0002_accounts_picks_follows",
+      "breakpoints": true
     }
   ]
 }
