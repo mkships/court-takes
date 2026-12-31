@@ -118,7 +118,7 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 ## Working in the repo
 
 - Each feature gets its own folder in `src/app` and `src/lib`. Put a part in `src/components` once two pages use it.
-- Add a page to `src/lib/nav.ts` when it exists, not before.
+- Add a page to `src/lib/nav.ts` when it exists, not before. The phone's bottom bar has room for five, so mark any other page `wide`: it then shows in the header and the footer only.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `FeaturedMatch` and `PickRows` draw them.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
