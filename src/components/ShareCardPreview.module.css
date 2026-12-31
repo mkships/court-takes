@@ -1,0 +1,37 @@
+.card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.main,
+.save {
+  min-height: 48px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.main {
+  flex: 1;
+  border: 0;
+  background: var(--lime);
+  color: var(--on-lime);
+  font-size: 17px;
+}
+
+.save {
+  flex: 0 0 116px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+}

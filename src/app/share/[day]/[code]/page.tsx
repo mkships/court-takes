@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { isDay } from "@/lib/recap/day";
+import { CARD_SIZES } from "@/lib/share/card";
+import { imagePath } from "@/lib/share/code";
+import { cardText, cardTitle } from "@/lib/share/data";
+import { loadCard } from "@/lib/share/load";
+import styles from "./share.module.css";
+
+type Props = PageProps<"/share/[day]/[code]">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { day, code } = await params;
+  const found = await loadCard(day, code);
+  // The link belongs to one fan, so it stays out of search results.
+  const robots = { index: false };
+  if (!found) return { title: "Shared takes", robots };
+  const title = cardTitle(found.card);
+  const description = cardText(found.card);
+  const image = { url: imagePath(day, code, "wide"), ...CARD_SIZES.wide, alt: `${title}. ${description}` };
+  return { title, description, robots, openGraph: { title, description, images: [image] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
+}
+
+export default function SharePage({ params }: Props) {
+  return (
+    <div className={`wrap ${styles.page}`}>
+      <Suspense fallback={<p className={styles.text}>Loading…</p>}>
+        <Shared params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+const HEADINGS = { picks: "Think you know better?", result: "Think you’d beat that?", upset: "Did you see it coming?" };
+
+async function Shared({ params }: Pick<Props, "params">) {
+  await connection();
+  const { day, code } = await params;
+  const found = await loadCard(day, code);
+  if (!found)
+    return (
+      <>
+        <h1>This link has no takes in it</h1>
+        <p className={styles.text}>It may have been cut short when it was copied.</p>
+        <Link href="/" className={styles.cta}>
+          See today’s matches
+        </Link>
+      </>
+    );
+  const { card, final } = found;
+  return (
+    <>
+      <h1>{HEADINGS[card.kind]}</h1>
+      <Image className={styles.card} src={imagePath(day, code, "wide")} alt={`${cardTitle(card)}. ${cardText(card)}`} {...CARD_SIZES.wide} unoptimized priority />
+      <p className={styles.text}>Eight matches a day, ATP and WTA. Pick your winners and see if you beat the model. It’s free, and you don’t need an account.</p>
+      <div className={styles.links}>
+        <Link href="/" className={styles.cta}>
+          Make my takes
+        </Link>
+        {final && isDay(day) && (
+          <Link href={`/recap/${day}`} className={styles.more}>
+            See how the day went
+          </Link>
+        )}
+      </div>
+    </>
+  );
+}

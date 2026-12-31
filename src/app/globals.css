@@ -211,8 +211,10 @@ button {
   .wrap {
     padding-inline: 16px;
   }
+}
 
-  /* Room for the bottom bar. */
+/* Room for the bottom bar. */
+@media (max-width: 960px) {
   body {
     padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }

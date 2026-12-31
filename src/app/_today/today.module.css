@@ -280,6 +280,18 @@
   font-weight: 600;
 }
 
+.recap {
+  color: var(--ink);
+  line-height: 44px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.share {
+  max-width: 560px;
+  margin-top: 16px;
+}
+
 /* Scoreboard */
 .board {
   padding: 16px 18px 14px;

@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import styles from "./ScoreCourt.module.css";
+
+export interface Half {
+  label: string;
+  figure: string;
+  detail: string;
+}
+
+/** Two figures facing each other across a net, on the day's court. */
+export function ScoreCourt({ label, left, right, leftAhead, line, detail }: { label: string; left: Half; right: Half; leftAhead: boolean; line: ReactNode; detail?: ReactNode }) {
+  return (
+    <section aria-label={label} className={styles.apron}>
+      <div className={styles.court}>
+        <Side half={left} ahead={leftAhead} />
+        <span aria-hidden="true" className={styles.net} />
+        <Side half={right} />
+      </div>
+      <p className={styles.line}>
+        <strong>{line}</strong>
+        {detail && <span>{detail}</span>}
+      </p>
+    </section>
+  );
+}
+
+function Side({ half, ahead }: { half: Half; ahead?: boolean }) {
+  return (
+    <div className={styles.half} data-ahead={ahead ? "" : undefined}>
+      <div className={styles.box}>
+        <span className={styles.label}>{half.label}</span>
+        <span className={`figures ${styles.figure}`} data-long={half.figure.length > 2 ? "" : undefined}>
+          {half.figure}
+        </span>
+        <span className={styles.detail}>{half.detail}</span>
+      </div>
+    </div>
+  );
+}

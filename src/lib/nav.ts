@@ -4,4 +4,5 @@ export const NAV: { href: string; label: string }[] = [
   { href: "/matches", label: "Matches" },
   { href: "/what-if", label: "What If" },
   { href: "/my-takes", label: "My Takes" },
+  { href: "/track-record", label: "Track Record" },
 ];
