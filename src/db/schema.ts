@@ -49,6 +49,8 @@ export const tournaments = pgTable("tournaments", {
   city: text("city"),
   surface: surface("surface").notNull(),
   grandSlam: boolean("grand_slam").notNull().default(false),
+  /** "tour" covers 250s and 500s, which the schedule source does not tell apart. */
+  level: text("level", { enum: ["slam", "finals", "masters", "team", "tour"] }).notNull().default("tour"),
   startsOn: date("starts_on").notNull(),
   endsOn: date("ends_on"),
 });
@@ -73,6 +75,19 @@ export const matches = pgTable(
     updatedAt: utc("updated_at").notNull().defaultNow(),
   },
   (t) => [index().on(t.startsAt), index().on(t.tournamentId), check("best_of_3_or_5", sql`${t.bestOf} in (3, 5)`)],
+);
+
+/** Every run against the Tennis API, so a day stays inside its request limit. */
+export const matchFetches = pgTable(
+  "match_fetches",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    at: utc("at").notNull().defaultNow(),
+    requests: integer("requests").notNull(),
+    kind: text("kind", { enum: ["schedule", "results", "live"] }).notNull(),
+    ok: boolean("ok").notNull(),
+  },
+  (t) => [index().on(t.at)],
 );
 
 /** Written once, before the match, and never changed: this is the public model record. */
