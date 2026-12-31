@@ -10,11 +10,11 @@
  "season": 2026,
  "eight": [
   "atp-2026-580-R32-207518-207830",
-  "wta-2026-580-R32-202494-223670",
-  "atp-2026-580-R32-200473-210097",
   "wta-2026-580-R32-214939-216347",
-  "atp-2026-580-R32-126205-200221",
+  "atp-2026-580-R32-200473-210097",
   "wta-2026-580-R32-211148-260300",
+  "atp-2026-580-R32-126205-200221",
+  "wta-2026-580-R32-202494-223670",
   "atp-2026-580-R32-126094-202103",
   "wta-2026-580-R32-220704-239475"
  ],
@@ -48,32 +48,32 @@
    "rankB": 24
   },
   {
-   "id": "wta-2026-580-R32-202494-223670",
+   "id": "wta-2026-580-R32-214939-216347",
    "tour": "WTA",
    "round": "Round 3",
    "bestOf": 3,
    "a": {
-    "id": "wta-202494",
-    "name": "Elina Svitolina",
-    "short": "Svitolina",
-    "country": "UKR",
-    "seed": 12
+    "id": "wta-214939",
+    "name": "Anna Kalinskaya",
+    "short": "Kalinskaya",
+    "seed": 31
    },
    "b": {
-    "id": "wta-223670",
-    "name": "Diana Shnaider",
-    "short": "Shnaider",
-    "seed": 23
+    "id": "wta-216347",
+    "name": "Iga Świątek",
+    "short": "Świątek",
+    "country": "POL",
+    "seed": 2
    },
-   "chanceA": 62,
-   "why": "Svitolina won 12 of 16 matches here in the last five years.",
+   "chanceA": 26,
+   "why": "Świątek won 18 of 23 matches here in the last five years.",
    "outcome": {
     "kind": "completed",
-    "winner": "a",
-    "score": "7–6(4), 6–3"
+    "winner": "b",
+    "score": "6–1, 1–6, 6–1"
    },
-   "rankA": 12,
-   "rankB": 22
+   "rankA": 33,
+   "rankB": 2
   },
   {
    "id": "atp-2026-580-R32-200473-210097",
@@ -105,32 +105,33 @@
    "rankB": 7
   },
   {
-   "id": "wta-2026-580-R32-214939-216347",
+   "id": "wta-2026-580-R32-211148-260300",
    "tour": "WTA",
    "round": "Round 3",
    "bestOf": 3,
    "a": {
-    "id": "wta-214939",
-    "name": "Anna Kalinskaya",
-    "short": "Kalinskaya",
-    "seed": 31
+    "id": "wta-211148",
+    "name": "Jasmine Paolini",
+    "short": "Paolini",
+    "country": "ITA",
+    "seed": 7
    },
    "b": {
-    "id": "wta-216347",
-    "name": "Iga Świątek",
-    "short": "Świątek",
-    "country": "POL",
-    "seed": 2
+    "id": "wta-260300",
+    "name": "Iva Jovic",
+    "short": "Jovic",
+    "country": "USA",
+    "seed": 29
    },
-   "chanceA": 23,
-   "why": "Świątek won 18 of 23 matches here in the last five years.",
+   "chanceA": 64,
+   "why": "Paolini has won both of their meetings.",
    "outcome": {
     "kind": "completed",
     "winner": "b",
-    "score": "6–1, 1–6, 6–1"
+    "score": "6–2, 7–6(3)"
    },
-   "rankA": 33,
-   "rankB": 2
+   "rankA": 8,
+   "rankB": 27
   },
   {
    "id": "atp-2026-580-R32-126205-200221",
@@ -163,33 +164,32 @@
    "rankB": 14
   },
   {
-   "id": "wta-2026-580-R32-211148-260300",
+   "id": "wta-2026-580-R32-202494-223670",
    "tour": "WTA",
    "round": "Round 3",
    "bestOf": 3,
    "a": {
-    "id": "wta-211148",
-    "name": "Jasmine Paolini",
-    "short": "Paolini",
-    "country": "ITA",
-    "seed": 7
+    "id": "wta-202494",
+    "name": "Elina Svitolina",
+    "short": "Svitolina",
+    "country": "UKR",
+    "seed": 12
    },
    "b": {
-    "id": "wta-260300",
-    "name": "Iva Jovic",
-    "short": "Jovic",
-    "country": "USA",
-    "seed": 29
+    "id": "wta-223670",
+    "name": "Diana Shnaider",
+    "short": "Shnaider",
+    "seed": 23
    },
-   "chanceA": 67,
-   "why": "Jovic is in better form, with eight wins in the last ten to Paolini’s five.",
+   "chanceA": 61,
+   "why": "Svitolina won 12 of 16 matches here in the last five years.",
    "outcome": {
     "kind": "completed",
-    "winner": "b",
-    "score": "6–2, 7–6(3)"
+    "winner": "a",
+    "score": "7–6(4), 6–3"
    },
-   "rankA": 8,
-   "rankB": 27
+   "rankA": 12,
+   "rankB": 22
   },
   {
    "id": "atp-2026-580-R32-126094-202103",
@@ -238,7 +238,7 @@
     "country": "CAN",
     "seed": 17
    },
-   "chanceA": 28,
+   "chanceA": 31,
    "why": "Mboko has won eight of the last ten, Tauson four.",
    "outcome": {
     "kind": "completed",
@@ -381,7 +381,7 @@
     "country": "HUN"
    },
    "chanceA": 73,
-   "why": "Medvedev has won both of their meetings.",
+   "why": "Medvedev has won nine of the last ten, Marozsán six.",
    "outcome": {
     "kind": "completed",
     "winner": "a",
@@ -602,7 +602,7 @@
     "name": "Anastasia Potapova",
     "short": "Potapova"
    },
-   "chanceA": 89,
+   "chanceA": 85,
    "why": "Sabalenka won 26 of 29 matches here in the last five years.",
    "outcome": {
     "kind": "completed",
@@ -657,7 +657,7 @@
     "country": "USA",
     "seed": 3
    },
-   "chanceA": 12,
+   "chanceA": 16,
    "why": "Gauff rates far higher, on hard courts and overall.",
    "outcome": {
     "kind": "completed",
@@ -685,7 +685,7 @@
     "country": "CZE",
     "seed": 19
    },
-   "chanceA": 22,
+   "chanceA": 26,
    "why": "Muchová leads Linette 3–1 in their meetings.",
    "outcome": {
     "kind": "completed",
@@ -712,7 +712,7 @@
     "short": "Andreeva",
     "seed": 8
    },
-   "chanceA": 15,
+   "chanceA": 19,
    "why": "Andreeva has won eight of the last ten, Ruse three.",
    "outcome": {
     "kind": "completed",
@@ -739,7 +739,7 @@
     "name": "Oksana Selekhmeteva",
     "short": "Selekhmeteva"
    },
-   "chanceA": 89,
+   "chanceA": 86,
    "why": "Pegula won 15 of 20 matches here in the last five years.",
    "outcome": {
     "kind": "completed",
@@ -767,7 +767,7 @@
     "short": "Plíšková",
     "country": "CZE"
    },
-   "chanceA": 69,
+   "chanceA": 67,
    "why": "Plíšková won their only meeting. The model still prefers Keys.",
    "outcome": {
     "kind": "completed",
@@ -795,7 +795,7 @@
     "country": "CZE",
     "seed": 13
    },
-   "chanceA": 29,
+   "chanceA": 32,
    "why": "Nosková won their only meeting.",
    "outcome": {
     "kind": "completed",
@@ -823,7 +823,7 @@
     "short": "Stearns",
     "country": "USA"
    },
-   "chanceA": 87,
+   "chanceA": 83,
    "why": "Stearns won their only meeting. The model still prefers Anisimova.",
    "outcome": {
     "kind": "completed",
@@ -851,8 +851,8 @@
     "short": "Valentová",
     "country": "CZE"
    },
-   "chanceA": 80,
-   "why": "Rybakina rates far higher, on hard courts and overall.",
+   "chanceA": 77,
+   "why": "Rybakina won their only meeting.",
    "outcome": {
     "kind": "completed",
     "winner": "a",
@@ -879,7 +879,7 @@
     "short": "Bartůňková",
     "country": "CZE"
    },
-   "chanceA": 73,
+   "chanceA": 70,
    "why": "Bartůňková is closer on hard courts than overall.",
    "outcome": {
     "kind": "completed",
@@ -907,8 +907,8 @@
     "short": "Inglis",
     "country": "AUS"
    },
-   "chanceA": 91,
-   "why": "Osaka has won six of the last ten, Inglis two.",
+   "chanceA": 88,
+   "why": "Osaka rates far higher, on hard courts and overall.",
    "outcome": {
     "kind": "walkover",
     "winner": "b"

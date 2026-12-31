@@ -1,0 +1,148 @@
+.ticket {
+  --stub: 136px;
+  --bite: calc(100% - var(--stub));
+  background: var(--ticket);
+  color: var(--ticket-ink);
+  font-family: var(--font-besley), Georgia, serif;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  /* A round bite out of each edge, where the stub tears off. */
+  mask:
+    radial-gradient(circle 10px at 0 var(--bite), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at 100% var(--bite), transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+.frame {
+  margin: 0 12px;
+  padding: 14px 18px 16px;
+  border: 3px double;
+  translate: 0 12px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.print {
+  animation: print 0.35s ease-out;
+}
+
+@keyframes print {
+  from {
+    transform: translateY(-10px);
+    opacity: 0.15;
+  }
+}
+
+.player {
+  padding: 14px 0 12px;
+  border-bottom: 1px solid;
+}
+
+.name {
+  font-size: 40px;
+  line-height: 40px;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.name[data-size="medium"] {
+  font-size: 32px;
+}
+
+.name[data-size="small"] {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.line {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.sets {
+  display: flex;
+  gap: 2px;
+}
+
+.sets > span {
+  position: relative;
+  width: 34px;
+  text-align: center;
+  font-size: 32px;
+  line-height: 34px;
+}
+
+.sets > [data-won] {
+  font-weight: 900;
+}
+
+.sets sup {
+  position: absolute;
+  top: -7px;
+  right: -3px;
+  font-size: 13px;
+  line-height: 14px;
+  font-weight: 600;
+}
+
+.result {
+  margin-top: 14px;
+  font-size: 21px;
+  line-height: 26px;
+  font-weight: 800;
+}
+
+.stub {
+  height: var(--stub);
+  margin-top: 28px;
+  padding: 14px 30px 0;
+  border-top: 2px dashed;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.stub dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.stub dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 800;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid;
+}
+
+.stub small {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    animation: none;
+  }
+}

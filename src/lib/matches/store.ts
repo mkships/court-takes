@@ -19,13 +19,21 @@ const sourceId = (m: FetchedMatch, p: FetchedPlayer) => `${m.tour.toLowerCase()}
 
 export const matchStore: MatchStore = {
   async recent(now) {
+    const since = new Date(now.getTime() - 3 * DAY);
     const rows = await db()
       .select({ m: matches, t: tournaments, a, b })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
       .innerJoin(b, eq(b.id, matches.playerB))
-      .where(or(gte(matches.startsAt, new Date(now.getTime() - 3 * DAY)), and(isNull(matches.startsAt), eq(matches.status, "scheduled"))));
+      .where(
+        or(
+          gte(matches.startsAt, since),
+          // A match can leave the schedule and be called cancelled hours before its result arrives. Without
+          // it here, the result could not be turned to the sides we stored.
+          and(isNull(matches.startsAt), or(eq(matches.status, "scheduled"), gte(matches.updatedAt, since))),
+        ),
+      );
     return rows.map(({ m, t, a, b }) => ({
       id: m.id,
       tour: t.tour,

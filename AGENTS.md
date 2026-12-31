@@ -35,12 +35,20 @@ Buttons and instructions can use plain words such as "pick".
 - A 50-50 match has no favourite, so neither side is a Hot Take.
 - A practice day replays a past round. Its picks stay in the browser and never count for points, streaks or the leaderboard.
 
+## Match previews
+
+- The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
+- Loosen the check only with a test for the sentence it wrongly refused.
+- A preview is written once per match and stored with its stats. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Opus 5.6 writes until $16 is spent, then Claude Sonnet 5.6, then plain text. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
+- Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form.
+- The board's one-line reason is `take.line.text`.
+
 ## Data
 
 - Never commit source data files or offer them for download. `/data` is ignored by git.
-- Credit every source on the site.
+- Credit every source on the site: Jeff Sackmann (CC BY-NC-SA 4.0) and TennisMyLife for results and ratings. Both allow non-commercial use only.
 - ATP and WTA ratings are separate scales. Never compare one with the other.
-- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Other sources' ids go in `player_ids`. A player the archive doesn't have gets the Tennis API's number, such as `wta-api-216`.
+- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Someone who is not in Sackmann's list gets the number of the source that brought them: `atp-tml-D0Q0` from TennisMyLife or `wta-api-216` from the Tennis API. Other sources' ids go in `player_ids`.
 - Times are UTC. Convert them to the fan's timezone in the browser.
 - Scores refresh every 45 to 60 minutes, so say when they were updated and never call them live.
 
@@ -52,7 +60,7 @@ The look is calm and dense, with a few moments that pop.
 - The top banner is always blue. Every other accent takes the colour of the day's court: wrap a page or a block in `data-surface="hard"`, `"clay"` or `"grass"`.
 - Lime marks what is active, picked or ready to share. Never use it as decoration, on large areas or for text on a light page.
 - A gradient or a bright colour needs a job. Without one it looks like AI slop, so leave it out.
-- Archivo is the only typeface. Names, percentages and scores use its condensed width, through the `figures` class.
+- Archivo is the only typeface. Names, percentages and scores use its condensed width, through the `figures` class. The one exception is the What If ticket, which uses Besley to look like an old match ticket.
 - Mark right and wrong picks with ticks and crosses, not green and red: green means grass and clay is close to red.
 - Never: hero banners, cards inside cards, rows of pills or badges, sparkle icons, headshots made by AI.
 - Design for a 390px phone first. Tap targets are at least 44px.
