@@ -4,11 +4,9 @@ import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { dailyEight, matches, players, predictions, tournaments } from "@/db/schema";
+import { MATCHES_TAG } from "@/lib/matches/read";
 import type { BestOf, MatchPlayer } from "@/lib/types";
 import { outcomeOf, type DayMatch, type EightDay } from "./day";
-
-/** The hourly score fetch clears this tag. */
-export const MATCHES_TAG = "matches";
 
 type PlayerRow = typeof players.$inferSelect;
 const player = (p: PlayerRow, seed: number | null): MatchPlayer => ({

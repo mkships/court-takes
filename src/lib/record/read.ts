@@ -4,8 +4,8 @@ import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { matches, players, predictions, tournaments } from "@/db/schema";
+import { MATCHES_TAG } from "@/lib/matches/read";
 import { outcomeOf } from "@/lib/recap/day";
-import { MATCHES_TAG } from "@/lib/recap/read";
 import { byDay, statsOf, type Stats, type Take, type TakeDay, type TourChoice } from "./model";
 
 const DAYS_A_PAGE = 7;
