@@ -41,7 +41,7 @@ export function Versus({ figure, tour, mine, theirs }: { figure: Figure; tour: T
         ].map(({ name, slams }, i) => (
           <div key={i} data-slams>
             <span>{name}</span>
-            {slams.length ? <Trophies slams={slams} tour={tour} size={48} named /> : "None"}
+            {slams.length ? <Trophies slams={slams} tour={tour} size={28} named /> : "None"}
           </div>
         ))}
       </div>
@@ -82,7 +82,7 @@ export function Facing({ a, b, rows, tour }: { a: string; b: string; rows: Facin
   const bar = (row: FacingRow, side: Side) =>
     row.slams ? (
       <span className={styles.shelf} data-side={side} aria-hidden="true">
-        <Trophies slams={row.slams[side]} tour={tour} size={34} />
+        <Trophies slams={row.slams[side]} tour={tour} size={24} />
       </span>
     ) : (
       <i className={styles.arm} data-side={side} style={width(row.bars?.[side] ?? 0)} aria-hidden="true" />

@@ -93,12 +93,8 @@
   flex: none;
 }
 
-.versus:has([data-slams]) {
-  gap: 14px;
-}
-
 .versus > [data-slams] {
-  min-height: 54px;
+  min-height: 34px;
 }
 
 .shelf {
@@ -332,14 +328,9 @@
     width: 37%;
   }
 
-  .trophies img {
-    width: auto;
-    height: 40px;
-  }
-
   .shelf img {
     width: auto;
-    height: 24px;
+    height: 21px;
   }
 
   .versus > div {
