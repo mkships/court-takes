@@ -9,18 +9,21 @@ export interface Half {
   mine?: boolean;
 }
 
-/** Two figures facing each other in one panel, the leader in bold. */
-export function ScorePanel({ label, left, right, leftAhead, line, detail }: { label: string; left: Half; right: Half; leftAhead: boolean; line: ReactNode; detail?: ReactNode }) {
+/** Two figures facing each other in one panel, the leader in bold. `action` is a button beside the last line. */
+export function ScorePanel({ label, left, right, leftAhead, line, detail, action }: { label: string; left: Half; right: Half; leftAhead: boolean; line: ReactNode; detail?: ReactNode; action?: ReactNode }) {
   return (
     <section aria-label={label} className={styles.panel}>
       <div className={styles.halves}>
         <Side half={left} ahead={leftAhead} />
         <Side half={right} />
       </div>
-      <p className={styles.line}>
-        <strong>{line}</strong>
-        {detail && <span>{detail}</span>}
-      </p>
+      <div className={styles.foot}>
+        <p className={styles.line}>
+          <strong>{line}</strong>
+          {detail && <span>{detail}</span>}
+        </p>
+        {action}
+      </div>
     </section>
   );
 }

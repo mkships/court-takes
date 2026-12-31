@@ -49,14 +49,22 @@
   font-variant-numeric: tabular-nums;
 }
 
-.line {
+.foot {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 24px;
+  align-items: center;
+  gap: 12px 24px;
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
+}
+
+.line {
+  display: flex;
+  flex: 1 1 240px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 24px;
   color: var(--muted);
   font-size: 15px;
 }

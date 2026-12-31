@@ -220,11 +220,6 @@
   color: var(--ink);
 }
 
-.share {
-  max-width: 560px;
-  margin-top: 24px;
-}
-
 /* The rest of the round: one line for each match. */
 .tables {
   display: grid;
@@ -305,5 +300,16 @@
 
   .tables {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Two or three buttons share the width evenly. */
+  .actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .actions > * {
+    flex: 1 1 auto;
+    padding: 0 12px;
   }
 }
