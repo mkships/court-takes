@@ -15,13 +15,16 @@ export function takeNote(match: BoardMatch, pick: Side) {
 /** What the match is worth before a pick, in the order the players are shown. */
 export const stakes = (match: BoardMatch) => (match.chanceA === 50 ? "100 points either way." : `${worth(match, "a")} points or ${worth(match, "b")}.`);
 
+/** Starts a sentence with a name, so "van de Zandschulp" becomes "Van de Zandschulp". */
+export const startWith = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
 /** How the match ended, such as "Shelton won 6–4, 6–4, 7–6(5)." */
 export function resultText(match: BoardMatch) {
   const { outcome } = match;
   if (!outcome) return "";
-  const winner = match[outcome.winner].short;
+  const winner = startWith(match[outcome.winner].short);
   if (outcome.kind === "walkover") return `${winner} got a walkover.`;
-  if (outcome.kind === "retired") return `${winner} won ${outcome.score}. ${match[otherSide(outcome.winner)].short} retired.`;
+  if (outcome.kind === "retired") return `${winner} won ${outcome.score}. ${startWith(match[otherSide(outcome.winner)].short)} retired.`;
   return `${winner} won ${outcome.score}.`;
 }
 

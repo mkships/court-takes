@@ -85,6 +85,14 @@
   font-size: 15px;
 }
 
+.titles {
+  display: inline-block;
+  margin-left: 22px;
+  color: var(--blue-text);
+  line-height: 44px;
+  text-underline-offset: 3px;
+}
+
 .matches {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

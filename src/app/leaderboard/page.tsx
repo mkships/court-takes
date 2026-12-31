@@ -100,9 +100,9 @@ function YourPlace({ board, member, listed, named }: { board: Leaderboard; membe
     );
   return (
     <section className={panel.panel}>
-      <h2 style={{ marginBottom: 16 }}>{listed ? "Your place" : "Your place if you join"}</h2>
-      <Scoreline left={{ figure: you.rank.toLocaleString("en"), label: `of ${(board.fans + (listed ? 0 : 1)).toLocaleString("en")} fans` }} right={{ figure: you.points.toLocaleString("en"), label: plural(you.points, "point") }} />
-      <p style={{ marginTop: 14 }}>
+      <h2 className={styles.place}>{listed ? "Your place" : "Your place if you join"}</h2>
+      <Scoreline mine left={{ figure: you.rank.toLocaleString("en"), label: `of ${(board.fans + (listed ? 0 : 1)).toLocaleString("en")} fans` }} right={{ figure: you.points.toLocaleString("en"), label: plural(you.points, "point") }} />
+      <p className={styles.go}>
         {!member ? (
           <Link href="/sign-in">Add a free account to join</Link>
         ) : !named ? (
@@ -140,7 +140,7 @@ function Table({ label, rows, model }: { label: string; rows: Row[]; model?: Lea
       <tbody>
         {rows.map((row) => (
           <tr key={row.fanName} className={row.you ? styles.you : undefined}>
-            <td className={`figures ${styles.big}`}>{row.rank}</td>
+            <td className={`figures ${styles.rank}`}>{row.rank}</td>
             <th scope="row">
               <span className={styles.fan}>
                 <span className={styles.name}>{row.you ? "You" : row.fanName}</span>
@@ -158,7 +158,7 @@ function Table({ label, rows, model }: { label: string; rows: Row[]; model?: Lea
                 </>
               )}
             </td>
-            <td className={`figures ${styles.big} ${styles.right}`}>{row.points.toLocaleString("en")}</td>
+            <td className={`figures ${styles.points} ${styles.right}`}>{row.points.toLocaleString("en")}</td>
           </tr>
         ))}
         {model && model.of > 0 && (
@@ -169,7 +169,7 @@ function Table({ label, rows, model }: { label: string; rows: Row[]; model?: Lea
               {model.right}/{model.of}
             </td>
             <td className={styles.best}>Always backs its favourite</td>
-            <td className={`figures ${styles.big} ${styles.right}`}>{model.points.toLocaleString("en")}</td>
+            <td className={`figures ${styles.points} ${styles.right}`}>{model.points.toLocaleString("en")}</td>
           </tr>
         )}
       </tbody>
