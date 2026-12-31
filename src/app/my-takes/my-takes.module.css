@@ -1,0 +1,171 @@
+.page {
+  padding-block: 6px 40px;
+}
+
+.lead {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px 56px;
+}
+
+.streakHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.streakHead h1 {
+  font-size: 44px;
+}
+
+.streakHead p {
+  max-width: 84px;
+  font-size: 13px;
+  line-height: 17px;
+  text-align: right;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  row-gap: 14px;
+  padding: 12px 6px 14px;
+  border: 2px solid #fff;
+  background: var(--court);
+}
+
+.calendar li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.mark[data-state="missed"] {
+  border: 2px solid #fff;
+}
+
+.mark[data-state="open"] {
+  border: 2px dashed #fff;
+}
+
+.mark[data-state="none"]::after {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 2px;
+  margin: 12px auto;
+  background: #fff;
+}
+
+.rule {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.days {
+  display: grid;
+  gap: 28px;
+}
+
+.dayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dayHead p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+.table td,
+.table th {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td:first-child {
+  width: 44px;
+}
+
+.table td:first-child svg {
+  display: block;
+}
+
+.table td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table [data-result="right"] td {
+  color: var(--ink);
+}
+
+.table th span {
+  color: var(--ink);
+}
+
+.table th span,
+.table td span:global(.figures) {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.table small {
+  font-size: 13px;
+}
+
+.table th small {
+  margin-left: 10px;
+}
+
+.table tfoot td,
+.table tfoot th {
+  border: 0;
+  border-top: 1px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.table tfoot td:last-child {
+  font-size: 32px;
+  line-height: 34px;
+  font-weight: 800;
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

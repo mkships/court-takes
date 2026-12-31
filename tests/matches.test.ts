@@ -6,17 +6,20 @@ import { planCalls } from "@/lib/matches/plan";
 import { syncMatches, type MatchStore } from "@/lib/matches/sync";
 import type { FetchedMatch as Match } from "@/lib/matches/types";
 
-// Rows are built from the API's published field tables, not captured responses.
+// Rows have the fields of real responses (read 2026-12-31) with made-up values.
 const NOW = "2026-12-31T06:00:00.000Z";
-const tournament = { id: 900, name: "Brisbane", rankId: 2, courtId: 1, countryAcr: "AUS" };
+// The schedule names the court and the first match day. Results give a court number instead.
+const event = { id: 900, name: "Example Open - Springfield", rankId: 2, date: "2027-01-04T00:00:00.000Z" };
+const tournament = { ...event, country: "AUS", court: { name: "Hard" }, firstMatchDate: "2026-12-31" };
+const played = { ...event, courtId: 1, countryAcr: "AUS", court: null, rank: null, country: null };
 const scheduled = (over = {}) => ({
-  type: "atp", roundId: 4, date: "2026-12-31T04:00:00.000Z", startTimeStatus: "scheduled", tournament,
+  type: "atp", roundId: 4, rank: 2, court: "Hard", date: "2026-12-31T04:00:00.000Z", startTimeStatus: "scheduled", playersToBeDecided: false, tournament,
   player1: { id: 20, name: "Player Twenty", countryAcr: "USA", seed: "3" },
   player2: { id: 10, name: "Player Ten", countryAcr: "ESP", seed: null },
   ...over,
 });
 const result = (over = {}) => ({
-  roundId: 4, date: "2026-12-31T00:00:00.000Z", tournament, result: "7-6(4) 3-6 6-2", result_type: "completed",
+  roundId: 4, date: "2026-12-31T04:12:00.000Z", tournament: played, result: "7-6(4) 3-6 6-2", result_type: "completed", best_of: "3", match_winner: 10,
   player1: { id: 10, name: "Player Ten", countryAcr: "ESP" },
   player2: { id: 20, name: "Player Twenty", countryAcr: "USA" },
   ...over,
@@ -33,6 +36,7 @@ describe("reading rows", () => {
   });
   it("never shows a placeholder time", () => {
     expect(sched({ startTimeStatus: "not_scheduled" }).startsAt).toBeNull();
+    expect(sched({ startTimeStatus: "not_scheduled", date: null }).startsAt).toBeNull();
   });
   it("reads a time without a zone as UTC", () => {
     expect(sched({ date: "2026-12-31T09:30:00" }).startsAt).toBe("2026-12-31T09:30:00.000Z");
@@ -40,6 +44,31 @@ describe("reading rows", () => {
   it("reads sets and tiebreaks", () => {
     expect(parseSets("7-6(4) 6-4")).toEqual([{ a: 7, b: 6, tiebreak: 4 }, { a: 6, b: 4 }]);
     expect(parseSets("w/o")).toEqual([]);
+    expect(parseSets("6-7(10) 2-1 ret.")).toEqual([{ a: 6, b: 7, tiebreak: 10 }, { a: 2, b: 1 }]);
+  });
+  it("starts an event on its first match day, even when its own date is later", () => {
+    expect(sched().tournament.startsOn).toBe("2026-12-31");
+  });
+  it("keeps team ties at tour level and leaves out the zone groups", () => {
+    const tie = (name: string, rankId = 5) => parseResult(result({ tournament: { ...played, name, rankId } }), "ATP", NOW)?.tournament;
+    expect(tie("Davis Cup, World Group, Q, AAA-BBB 3-1")).toMatchObject({ name: "Davis Cup, World Group, Q, AAA-BBB", level: "team" });
+    expect(tie("Davis Cup, Group I, PO, AAA-BBB 0-4")).toBeUndefined();
+    expect(tie("Billie Jean King Cup, Group II, Americas")).toBeUndefined();
+    expect(tie("United Cup - Australia", 2)).toMatchObject({ name: "United Cup", level: "team" });
+  });
+  it("drops the city from an event name only when it adds nothing", () => {
+    const name = (n: string, rankId = 2) => sched({ tournament: { ...tournament, name: n, rankId } }).tournament.name;
+    expect(name("Wimbledon - London", 4)).toBe("Wimbledon");
+    expect(name("Springfield International - Springfield")).toBe("Springfield International");
+    expect(name("Example Open - Springfield")).toBe("Example Open - Springfield");
+  });
+  it("uses the best_of a result gives, and the level when it is empty", () => {
+    const slam = { ...played, rankId: 4 };
+    expect(parseResult(result({ tournament: slam, best_of: "3" }), "ATP", NOW)!.bestOf).toBe(3);
+    expect(parseResult(result({ tournament: slam, best_of: null }), "ATP", NOW)!.bestOf).toBe(5);
+  });
+  it("leaves out a player the API has not identified", () => {
+    expect(parseScheduled(scheduled({ player1: { id: 5, name: "Unknown Player", countryAcr: "N/A" } }), NOW)).toBeNull();
   });
 });
 
@@ -59,7 +88,7 @@ describe("merging a result", () => {
   });
   it("keeps walkovers and retirements apart from finished matches", () => {
     expect(parseResult(result({ result: "w/o", result_type: "walkover" }), "ATP", NOW)).toMatchObject({ status: "walkover", sets: [] });
-    expect(parseResult(result({ result: "6-3 2-1", result_type: "retired" }), "ATP", NOW)!.status).toBe("retired");
+    expect(parseResult(result({ result: "6-3 2-1 ret.", result_type: "retired", best_of: null }), "ATP", NOW)!.status).toBe("retired");
   });
   it("takes a postponed match out of in progress", () => {
     const live: Match = { ...sched(), status: "in_progress" };
@@ -122,6 +151,14 @@ describe("finding players", () => {
   it("ignores accents and name order", () => {
     expect(findPlayer(known({ id: "wta-1", name: "Iga Świątek", country: "POL" }), "Swiatek Iga", "POL")).toMatchObject({ id: "wta-1" });
     expect(nameKey("Hubert Łukasz")).toBe(nameKey("Hubert Lukasz"));
+  });
+  it("allows for a middle or second family name, within one country", () => {
+    const one = known({ id: "wta-3", name: "Ana Example", country: "ESP" });
+    expect(findPlayer(one, "Ana Maria Example Second", "ESP")).toMatchObject({ id: "wta-3" });
+    expect(findPlayer(one, "Ana Maria Example Second", "ARG")).toBeNull();
+    expect(findPlayer(one, "Eva Example", "ESP")).toBeNull();
+    expect(findPlayer(known({ id: "wta-4", name: "Coco Gauff", country: "USA" }), "Cori Gauff", "USA")).toMatchObject({ id: "wta-4" });
+    expect(nameKey("Sean O'Example")).toBe(nameKey("Sean Oexample"));
   });
   it("never guesses between two players with one name", () => {
     const two = known({ id: "wta-1", name: "Xin Wang", country: "CHN" }, { id: "wta-2", name: "Xin Wang", country: "CHN" });

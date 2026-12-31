@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp } from "drizzle-orm/pg-core";
+import type { Take } from "../lib/preview/check";
+import type { MatchStats } from "../lib/preview/facts";
+import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, uniqueIndex, bigint } from "drizzle-orm/pg-core";
 
 /**
  * The tables every feature shares. Times are UTC. Each feature adds its own tables
@@ -149,4 +151,125 @@ export const dailyEight = pgTable(
     matchId: text("match_id").notNull().references(() => matches.id),
   },
   (t) => [primaryKey({ columns: [t.day, t.position] })],
+);
+
+/** One preview per match, written once. The stats are stored with the text that was checked against them. */
+export const matchPreviews = pgTable("match_previews", {
+  matchId: text("match_id").primaryKey().references(() => matches.id),
+  stats: jsonb("stats").$type<MatchStats>().notNull(),
+  take: jsonb("take").$type<Take>().notNull(),
+  /** `ai`, or `plain` when the text was built from the stats without AI. */
+  source: text("source").$type<"ai" | "plain">().notNull(),
+  model: text("model"),
+  /** What the AI calls cost in US dollars, rejected attempts included. Adds up to the month's spending. */
+  costUsd: real("cost_usd").notNull().default(0),
+  createdAt: utc("created_at").notNull().defaultNow(),
+});
+
+/**
+ * Accounts. The first five tables belong to Better Auth, so their property names must stay
+ * as they are. A guest is a user with `isAnonymous` set, made at their first pick or follow.
+ */
+export const users = pgTable("users", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  /** Guests get a made-up address. Never show this to other fans. */
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  isAnonymous: boolean("is_anonymous").notNull().default(false),
+  createdAt: utc("created_at").notNull().defaultNow(),
+  updatedAt: utc("updated_at").notNull().defaultNow(),
+});
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    expiresAt: utc("expires_at").notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    createdAt: utc("created_at").notNull().defaultNow(),
+    updatedAt: utc("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId)],
+);
+
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: utc("access_token_expires_at"),
+    refreshTokenExpiresAt: utc("refresh_token_expires_at"),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: utc("created_at").notNull().defaultNow(),
+    updatedAt: utc("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId)],
+);
+
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: utc("expires_at").notNull(),
+    createdAt: utc("created_at").notNull().defaultNow(),
+    updatedAt: utc("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index().on(t.identifier)],
+);
+
+export const rateLimits = pgTable("rate_limits", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
+/** What other fans see. Guests have none, and a fan without one is not on the leaderboard. */
+export const fanProfiles = pgTable(
+  "fan_profiles",
+  {
+    userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+    fanName: text("fan_name").notNull(),
+    onLeaderboard: boolean("on_leaderboard").notNull().default(true),
+    createdAt: utc("created_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("fan_profiles_name_any_case").on(sql`lower(${t.fanName})`)],
+);
+
+/** My Takes. Results and points are never stored: `settle` in src/lib/scoring.ts works them out. */
+export const picks = pgTable(
+  "picks",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    matchId: text("match_id").notNull().references(() => matches.id),
+    side: side("side").notNull(),
+    /** The Daily Eight day the match belongs to, which the streak counts. */
+    day: date("day").notNull(),
+    createdAt: utc("created_at").notNull().defaultNow(),
+    updatedAt: utc("updated_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.matchId] }), index().on(t.matchId), index().on(t.userId, t.day)],
+);
+
+export const follows = pgTable(
+  "follows",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    playerId: text("player_id").notNull().references(() => players.id),
+    createdAt: utc("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.playerId] }), index().on(t.playerId)],
 );

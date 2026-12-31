@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+import Anthropic from "@anthropic-ai/sdk";
+import { checkSentence, checkTake, LIMITS, type Take } from "@/lib/preview/check";
+import { buildFacts, type MatchStats } from "@/lib/preview/facts";
+import { FALLBACK, MODEL, MONTHLY_LIMIT_USD, writePreview } from "@/lib/preview/generate";
+import { plainTake } from "@/lib/preview/plain";
+import { firstMeeting, firstMeetingTake, gauffOsaka, gauffOsakaTake } from "@/lib/preview/samples";
+
+const facts = buildFacts(gauffOsaka);
+const check = (text: string, ids: string[], m: MatchStats = gauffOsaka) => checkSentence({ text, facts: ids }, m, m === gauffOsaka ? facts : buildFacts(m), LIMITS.sentence);
+
+const good: [string, string[]][] = [
+  ["Osaka serves better, while Gauff returns better.", ["serve", "return"]],
+  ["Gauff has won eight of the last ten matches.", ["form"]],
+  ["Osaka trails on return points, 42% to 47%.".replace("42% to 47%", "with 42%"), ["return"]],
+  ["They are level at 3-3, and all 6 meetings were on hard courts.", ["h2h", "h2h_surface"]],
+  ["Osaka beat Gauff 6–3 6–2 at the 2025 US Open.", ["last_meeting"]],
+  ["Osaka’s serve wins 63 percent of points.", ["serve"]],
+  ["Gauff is ranked No. 3 and Osaka No. 16.", ["rank_a", "rank_b"]],
+];
+for (const [t, ids] of good) test(`accepts: ${t}`, () => assert.deepEqual(check(t, ids), []));
+
+const bad: [string, string, string[], RegExp][] = [
+  ["invented number", "Gauff wins 49% of return points.", ["return"], /not in the cited/],
+  ["invented number in words", "Gauff has won nine of the last 10 matches.", ["form"], /not in the cited/],
+  ["right number, wrong player", "Osaka wins 47% of return points.", ["return"], /other player's/],
+  ["right number, wrong unit", "Gauff has won 47 of the last 10 matches.", ["form", "return"], /other player's|not in the cited/],
+  ["right number, wrong fact", "Gauff wins 63% of return points.", ["return"], /serve|not in the cited/],
+  ["its own sum", "Gauff wins 5 more return points in every 100.", ["return"], /not in the cited/],
+  ["swapped comparison, no number", "Osaka returns better.", ["return"], /do not show/],
+  ["swapped halves", "Gauff serves better, Osaka returns better.", ["serve", "return"], /do not show/],
+  ["swapped head-to-head", "Gauff won their latest meeting.", ["last_meeting"], /do not show/],
+  ["swapped result with beat", "Gauff beat Osaka at the 2025 US Open.", ["last_meeting"], /do not show/],
+  ["lead in a level series", "Gauff leads their meetings 3–3.", ["h2h"], /do not show/],
+  ["edge from a level fact", "Gauff has the better recent form.", ["form"], /do not show/],
+  ["overstated gap", "Gauff is clearly better on return.", ["return"], /small gap/],
+  ["outside knowledge", "Osaka is back from a back injury.", ["h2h"], /injury/],
+  ["tactics we do not store", "Gauff wins the long rallies.", ["return"], /rallies/],
+  ["another player", "Osaka beat Sabalenka at the 2025 US Open.", ["last_meeting"], /Sabalenka/],
+  ["another player first", "Sabalenka lost at the 2025 US Open.", ["last_meeting"], /Sabalenka/],
+  ["another event", "Osaka won their latest meeting at Wimbledon.", ["last_meeting"], /Wimbledon/],
+  ["betting language", "Gauff is the value bet.", ["chance"], /value/],
+  ["no fact cited", "Gauff looks good here.", [], /cites no/],
+  ["fact that does not exist", "Gauff has the edge.", ["elo"], /does not exist/],
+  ["topic without its fact", "Gauff returns better.", ["form"], /without citing/],
+  ["hedged comparison", "Osaka is not better on return.", ["return"], /hedges/],
+  ["too long", "Gauff returns better. ".repeat(9), ["return"], /over the limit/],
+];
+for (const [why, t, ids, because] of bad) test(`rejects ${why}: ${t.slice(0, 60)}`, () => assert.match(check(t, ids).join("; "), because));
+
+test("the text on the design passes", () => {
+  assert.deepEqual(checkTake(gauffOsakaTake, gauffOsaka, facts), []);
+  assert.deepEqual(checkTake(firstMeetingTake, firstMeeting, buildFacts(firstMeeting)), []);
+});
+test("calling a one-sided match close is rejected", () => assert.notDeepEqual(check("Nearly even.", ["chance"], firstMeeting), []));
+test("a rate from four matches never becomes a fact", () => assert.equal(buildFacts(firstMeeting).some((f) => f.topic === "serve"), false));
+
+test("results months old are never called form", () => {
+  const old = buildFacts({ ...gauffOsaka, statsTo: "2026-05-25" });
+  assert.equal(old.some((f) => f.topic === "form"), false);
+  assert.match(checkSentence({ text: "Gauff has the better recent form.", facts: ["chance"] }, gauffOsaka, old, 150).join(), /without citing a form fact/);
+});
+
+test("plain text always passes its own check", () => {
+  const player = (short: string) => ({ id: short, name: short, short });
+  const flip = (m: MatchStats): MatchStats => ({ ...m, a: m.b, b: m.a, chance: { hard: 100 - m.chance.hard, clay: 100 - m.chance.clay, grass: 100 - m.chance.grass }, meetings: m.meetings.map((x) => ({ ...x, winner: x.winner === "a" ? "b" : "a" })) });
+  const level: MatchStats = { ...gauffOsaka, chance: { hard: 50, clay: 50, grass: 50 } };
+  const bare: MatchStats = { ...firstMeeting, a: player("Marchetti"), b: player("Lindqvist") };
+  const mixed: MatchStats = { ...gauffOsaka, meetings: gauffOsaka.meetings.map((x, i) => ({ ...x, surface: i % 3 ? "clay" : "hard" })) };
+  const long: MatchStats = { ...gauffOsaka, a: { ...gauffOsaka.a, short: "Auger-Aliassime" }, b: { ...gauffOsaka.b, short: "Davidovich Fokina" } };
+  const accents: MatchStats = { ...gauffOsaka, a: { ...gauffOsaka.a, short: "Świątek" }, b: { ...gauffOsaka.b, short: "Muchová" } };
+  for (const m of [gauffOsaka, firstMeeting, level, bare, mixed, long, accents]) for (const x of [m, flip(m)]) {
+    const f = buildFacts(x);
+    assert.deepEqual(checkTake(plainTake(x, f), x, f), [], JSON.stringify(plainTake(x, f)));
+  }
+});
+
+// A stand-in for the API that replies with the given takes in order.
+function fake(...takes: (Take | string | Error | { stop: string })[]) {
+  const sent: Anthropic.MessageCreateParams[] = [];
+  const client = { messages: { create: async (p: Anthropic.MessageCreateParams) => {
+    sent.push({ ...p, messages: [...p.messages] });
+    const t = takes.shift();
+    if (t === undefined) throw new Error("called too often");
+    if (t instanceof Error) throw t;
+    if (typeof t === "object" && "stop" in t) return { content: [], stop_reason: t.stop, usage: { input_tokens: 1000, output_tokens: 500 } };
+    return { content: [{ type: "text", text: typeof t === "string" ? t : JSON.stringify(t) }], stop_reason: "end_turn", usage: { input_tokens: 1000, output_tokens: 500 } };
+  } } } as unknown as Anthropic;
+  return { client, sent };
+}
+const lie: Take = { ...gauffOsakaTake, line: { text: "Osaka returns better.", facts: ["return"] } };
+const money = { spentUsd: 0, limitUsd: MONTHLY_LIMIT_USD };
+
+test("a good answer is used as it is", async () => {
+  const { client, sent } = fake(gauffOsakaTake);
+  const p = await writePreview(client, gauffOsaka, money);
+  assert.equal(p.source, "ai"); assert.equal(sent.length, 1); assert.equal(sent[0]!.model, MODEL);
+  assert.equal(p.costUsd.toFixed(4), "0.0140");
+});
+test("a rejected answer gets one retry that says what was wrong", async () => {
+  const { client, sent } = fake(lie, gauffOsakaTake);
+  const p = await writePreview(client, gauffOsaka, money);
+  assert.equal(p.source, "ai"); assert.equal(sent[1]!.messages.length, 3);
+  assert.match(String(sent[1]!.messages[2]!.content), /facts do not show/);
+});
+test("two rejected answers fall back to plain text", async () => {
+  const p = await writePreview(fake(lie, "not json").client, gauffOsaka, money);
+  assert.equal(p.source, "plain"); assert.ok(p.costUsd > 0);
+});
+test("a spent budget makes no call", async () => {
+  const { client, sent } = fake();
+  const p = await writePreview(client, gauffOsaka, { ...money, spentUsd: 20 });
+  assert.equal(p.source, "plain"); assert.equal(sent.length, 0);
+});
+test("Sonnet takes over at $16, at its own price", async () => {
+  const before = fake(gauffOsakaTake), after = fake(gauffOsakaTake);
+  await writePreview(before.client, gauffOsaka, { ...money, spentUsd: 15.99 });
+  const p = await writePreview(after.client, gauffOsaka, { ...money, spentUsd: 16 });
+  assert.equal(before.sent[0]!.model, MODEL); assert.equal(after.sent[0]!.model, FALLBACK);
+  assert.equal(p.model, FALLBACK); assert.equal(p.costUsd.toFixed(4), "0.0070");
+});
+for (const [why, failure] of [["declines", { stop: "refusal" }], ["is down", new Anthropic.APIConnectionError({ message: "down" })]] as const) {
+  test(`when Opus ${why}, Sonnet starts fresh and still gets its retry`, async () => {
+    const { client, sent } = fake(lie, failure, lie, gauffOsakaTake);
+    const p = await writePreview(client, gauffOsaka, money);
+    assert.deepEqual(sent.map((x) => x.model), [MODEL, MODEL, FALLBACK, FALLBACK]);
+    assert.equal(sent[2]!.messages.length, 1); assert.equal(p.source, "ai"); assert.equal(p.model, FALLBACK);
+  });
+  test(`when Opus and Sonnet both fail because it ${why}, the text is plain`, async () => {
+    const p = await writePreview(fake(failure, failure, failure).client, gauffOsaka, money);
+    assert.equal(p.source, "plain");
+  });
+}

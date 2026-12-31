@@ -1,0 +1,11 @@
+/* A panel in the colour of the day's court. */
+.panel {
+  padding: 14px 16px 16px;
+  border-radius: 8px;
+  background: var(--court-edge);
+  color: #fff;
+}
+
+.panel :focus-visible {
+  outline-color: var(--lime);
+}

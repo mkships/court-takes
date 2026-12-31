@@ -23,14 +23,28 @@
   --board-muted: #b7c4dc;
   --board-line: #31456b;
 
+  --condensed: 72%;
+  --wrap: 1240px;
+  color-scheme: light;
+}
+
+:root,
+[data-surface="hard"] {
   --court: #3a6cc9;
   --court-edge: #274b99;
   --tint: #d2dff6;
   --figure: #2f5fba;
+  /* What If tickets: tinted paper and one ink, the same in Day and Night. */
+  --ticket: #c3d5ee;
+  --ticket-ink: #1a2f5e;
+}
 
-  --condensed: 72%;
-  --wrap: 1240px;
-  color-scheme: light;
+/* So a hard-court block inside a clay or grass page is blue again. */
+[data-surface="hard"] {
+  --court: #3a6cc9;
+  --court-edge: #274b99;
+  --tint: #d2dff6;
+  --figure: #2f5fba;
 }
 
 [data-surface="clay"] {
@@ -38,6 +52,8 @@
   --court-edge: #8a442b;
   --tint: #f3dcd2;
   --figure: #a04e31;
+  --ticket: #f0c6ac;
+  --ticket-ink: #5b2412;
 }
 
 [data-surface="grass"] {
@@ -45,6 +61,8 @@
   --court-edge: #36613c;
   --tint: #d5e7d6;
   --figure: #3b6f42;
+  --ticket: #caddbd;
+  --ticket-ink: #1e3d25;
 }
 
 [data-theme="night"] {
@@ -63,12 +81,22 @@
   --on-board: #e8edf5;
   --board-muted: #a9b6ca;
   --board-line: #3c4e6c;
+  color-scheme: dark;
+}
 
+[data-theme="night"],
+[data-theme="night"] [data-surface="hard"] {
   --court: #2f5daf;
   --court-edge: #213f7c;
   --tint: #2b4778;
   --figure: #97b8f3;
-  color-scheme: dark;
+}
+
+[data-theme="night"] [data-surface="hard"] {
+  --court: #2f5daf;
+  --court-edge: #213f7c;
+  --tint: #2b4778;
+  --figure: #97b8f3;
 }
 
 [data-theme="night"] [data-surface="clay"] {

@@ -1,6 +1,6 @@
 import styles from "./Ball.module.css";
 
-/** Marks a pick. It drops when the pick has just been made. */
+/** Marks a pick, a followed player or a day with picks. Say it in words too. It drops when the pick has just been made. */
 export function Ball({ size, drop = false }: { size: number; drop?: boolean }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" className={drop ? `${styles.ball} ${styles.drop}` : styles.ball}>

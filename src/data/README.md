@@ -1,6 +1,6 @@
 # Calculated data
 
-`npm run ratings -- <archive folder>` writes these files. They hold ratings worked out from match results, not the results themselves.
+`npm run ratings -- <archive folder> <TennisMyLife folder>` writes these files. They hold ratings worked out from match results, not the results themselves.
 
 | File | What it holds |
 | --- | --- |
@@ -12,4 +12,6 @@
 
 Do not import `players.json` or `eras.json` into a page: they are large. `npm run db:load` puts them in the database.
 
-The results come from the tennis datasets compiled by Jeff Sackmann, licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). These files are shared under the same licence.
+Results up to the 2026 French Open come from the tennis datasets compiled by Jeff Sackmann, licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). These files are shared under the same licence. Results since then come from [TennisMyLife](https://stats.tennismylife.org/tennis-match-database), for non-commercial use only.
+
+A player id such as `atp-tml-D0Q0` marks someone who is not in the archive's player list. The last part is their TennisMyLife id.

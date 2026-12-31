@@ -52,53 +52,66 @@ function parseLine(line: string) {
   return [...cells, cell];
 }
 
+/** The rows of a results file. Each one looks up a column by name. */
+export function readRows(path: string): ((key: string) => string)[] {
+  const [header, ...lines] = readFileSync(path, "utf8").replace(/^\uFEFF/, "").trimEnd().split(/\r?\n/);
+  const column = new Map(parseLine(header).map((key, i) => [key, i]));
+  return lines.map((line) => {
+    const cells = parseLine(line);
+    return (key) => (cells[column.get(key) ?? -1] ?? "").trim();
+  });
+}
+
+export const isoDay = (day: string) => `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
+
+/** `order` places a match within its tournament. */
+export type OrderedMatch = ArchiveMatch & { order: number };
+
+/** Turns a row into a match, or nothing if it is not a tour-level one. `level` is in the archive's letters. */
+export function toMatch(get: (key: string) => string, tour: Tour, season: number, level: string): OrderedMatch | undefined {
+  if (!TOUR_LEVEL[tour].test(level) || SKIPPED.test(get("tourney_name")) || !get("winner_id") || !get("loser_id")) return;
+  const surface = get("surface").toLowerCase();
+  const score = get("score");
+  const number = (key: string) => Number(get(key)) || 0;
+  const played = number("w_svpt") + number("l_svpt");
+  const player = (side: string): ArchivePlayer => ({
+    id: `${tour.toLowerCase()}-${get(`${side}_id`)}`,
+    name: get(`${side}_name`),
+    country: get(`${side}_ioc`),
+    seed: Number(get(`${side}_seed`)) || undefined,
+    rank: Number(get(`${side}_rank`)) || undefined,
+  });
+  return {
+    tour,
+    tournamentId: get("tourney_id"),
+    tournament: get("tourney_name"),
+    date: isoDay(get("tourney_date")),
+    surface: SURFACES.has(surface) ? (surface as Surface) : null,
+    level,
+    round: get("round"),
+    bestOf: Number(get("best_of")) || 3,
+    winner: player("winner"),
+    loser: player("loser"),
+    score,
+    season,
+    serve: played ? { played, won: number("w_1stWon") + number("w_2ndWon") + number("l_1stWon") + number("l_2ndWon") } : undefined,
+    walkover: /W\/?O|walkover/i.test(score),
+    order: ROUNDS.indexOf(get("round")) * 10000 + Number(get("match_num")),
+  };
+}
+
+export const inOrder = (x: OrderedMatch, y: OrderedMatch) =>
+  x.date.localeCompare(y.date) || x.tournamentId.localeCompare(y.tournamentId) || x.order - y.order;
+
 /** Reads every tour-level match of the Open era for one tour. `folder` is a copy of the archive. */
 export function readArchive(folder: string, tour: Tour): ArchiveMatch[] {
   const name = tour.toLowerCase();
   const files = readdirSync(join(folder, name)).filter((f) => new RegExp(`^${name}_matches_\\d{4}\\.csv$`).test(f) && f.slice(12, 16) >= "1968");
   if (!files.length) throw new Error(`No ${name}_matches_YYYY.csv files in ${join(folder, name)}`);
-
-  const rows: (ArchiveMatch & { order: number })[] = [];
-  for (const file of files) {
-    const [header, ...lines] = readFileSync(join(folder, name, file), "utf8").trimEnd().split(/\r?\n/);
-    const column = new Map(parseLine(header).map((key, i) => [key, i]));
-    for (const line of lines) {
-      const cells = parseLine(line);
-      const get = (key: string) => (cells[column.get(key) ?? -1] ?? "").trim();
-      const level = get("tourney_level");
-      if (!TOUR_LEVEL[tour].test(level) || SKIPPED.test(get("tourney_name")) || !get("winner_id") || !get("loser_id")) continue;
-      const day = get("tourney_date");
-      const surface = get("surface").toLowerCase();
-      const score = get("score");
-      const number = (key: string) => Number(get(key)) || 0;
-      const played = number("w_svpt") + number("l_svpt");
-      const player = (side: string): ArchivePlayer => ({
-        id: `${name}-${get(`${side}_id`)}`,
-        name: get(`${side}_name`),
-        country: get(`${side}_ioc`),
-        seed: Number(get(`${side}_seed`)) || undefined,
-        rank: Number(get(`${side}_rank`)) || undefined,
-      });
-      rows.push({
-        tour,
-        tournamentId: get("tourney_id"),
-        tournament: get("tourney_name"),
-        date: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`,
-        surface: SURFACES.has(surface) ? (surface as Surface) : null,
-        level,
-        round: get("round"),
-        bestOf: Number(get("best_of")) || 3,
-        winner: player("winner"),
-        loser: player("loser"),
-        score,
-        season: Number(file.slice(12, 16)),
-        serve: played ? { played, won: number("w_1stWon") + number("w_2ndWon") + number("l_1stWon") + number("l_2ndWon") } : undefined,
-        walkover: /W\/?O|walkover/i.test(score),
-        order: ROUNDS.indexOf(get("round")) * 10000 + Number(get("match_num")),
-      });
-    }
-  }
-  return rows.sort((x, y) => x.date.localeCompare(y.date) || x.tournamentId.localeCompare(y.tournamentId) || x.order - y.order);
+  return files
+    .flatMap((file) => readRows(join(folder, name, file)).map((get) => toMatch(get, tour, Number(file.slice(12, 16)), get("tourney_level"))))
+    .filter((m) => m !== undefined)
+    .sort(inOrder);
 }
 
 export interface Biography {
