@@ -38,6 +38,7 @@
 }
 
 .link {
+  white-space: nowrap;
   font-weight: 500;
   line-height: 44px;
   text-decoration: none;
@@ -65,7 +66,10 @@
   .row {
     min-height: 56px;
   }
+}
 
+/* The bottom bar takes over here: see TabBar. */
+@media (max-width: 960px) {
   .nav {
     display: none;
   }
