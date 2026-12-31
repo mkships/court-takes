@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { chanceOf, pointsFor, settle } from "@/lib/scoring";
 import { splitName } from "@/lib/format";
 import { resultText, settledNote, takeNote } from "@/lib/take-text";
@@ -15,8 +16,8 @@ import { PickProblem } from "./PickProblem";
 import { PickReason } from "./PickReason";
 import { PhotoPair } from "./PlayerPhoto";
 
-/** One match with big photos, its numbers and a pick button for each player. Use it once on a page. */
-export function FeaturedMatch({ match, title, detail, state }: { match: BoardMatch; title: string; detail: string; state: MatchState }) {
+/** One match with big photos, its numbers and a pick button for each player. Use it once on a page. `preview` links to the match's own page. */
+export function FeaturedMatch({ match, title, detail, state, preview }: { match: BoardMatch; title: string; detail: string; state: MatchState; preview?: boolean }) {
   const pick = useTakes().picks[match.id] as Side | undefined;
   const { a, b, chanceA } = match;
 
@@ -55,7 +56,10 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
         {name("b")}
       </div>
       <ChanceBar a={chanceA} />
-      <p className={styles.why}>{state === "over" ? resultText(match) : match.why}</p>
+      <p className={styles.why}>
+        {state === "over" ? resultText(match) : match.why}
+        {preview && <Link href={`/match/${match.id}`}>Match preview</Link>}
+      </p>
       <Compare a={a.short} b={b.short} rows={rows} />
       {state === "open" ? (
         <div className={styles.buttons}>

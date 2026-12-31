@@ -4,6 +4,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { checkSentence, checkTake, LIMITS, type Take } from "@/lib/preview/check";
 import { buildFacts, type MatchStats } from "@/lib/preview/facts";
 import { FALLBACK, MODEL, MONTHLY_LIMIT_USD, writePreview } from "@/lib/preview/generate";
+import practiceDay from "@/data/practice-day.json";
+import practicePreviews from "@/data/practice-previews.json";
+import { buildStats, type PastMatch } from "@/lib/preview/stats";
 import { plainTake } from "@/lib/preview/plain";
 import { firstMeeting, firstMeetingTake, gauffOsaka, gauffOsakaTake } from "@/lib/preview/samples";
 
@@ -18,6 +21,8 @@ const good: [string, string[]][] = [
   ["Osaka beat Gauff 6–3 6–2 at the 2025 US Open.", ["last_meeting"]],
   ["Osaka’s serve wins 63 percent of points.", ["serve"]],
   ["Gauff is ranked No. 3 and Osaka No. 16.", ["rank_a", "rank_b"]],
+  ["Hard-court serving favours Osaka.", ["serve"]],
+  ["Osaka serves better than Gauff, who returns better.", ["serve", "return"]],
 ];
 for (const [t, ids] of good) test(`accepts: ${t}`, () => assert.deepEqual(check(t, ids), []));
 
@@ -30,6 +35,9 @@ const bad: [string, string, string[], RegExp][] = [
   ["its own sum", "Gauff wins 5 more return points in every 100.", ["return"], /not in the cited/],
   ["swapped comparison, no number", "Osaka returns better.", ["return"], /do not show/],
   ["swapped halves", "Gauff serves better, Osaka returns better.", ["serve", "return"], /do not show/],
+  ["swapped comparison after who", "Gauff meets Osaka, who returns better.", ["return"], /do not show/],
+  ["a surface word that is not about a court", "Hard-hitting Osaka serves better.", ["serve"], /could be a name/],
+  ["a surface no fact covers", "Clay-court serving favours Osaka.", ["serve"], /mentions clay/],
   ["swapped head-to-head", "Gauff won their latest meeting.", ["last_meeting"], /do not show/],
   ["swapped result with beat", "Gauff beat Osaka at the 2025 US Open.", ["last_meeting"], /do not show/],
   ["lead in a level series", "Gauff leads their meetings 3–3.", ["h2h"], /do not show/],
@@ -96,7 +104,7 @@ test("a good answer is used as it is", async () => {
   const { client, sent } = fake(gauffOsakaTake);
   const p = await writePreview(client, gauffOsaka, money);
   assert.equal(p.source, "ai"); assert.equal(sent.length, 1); assert.equal(sent[0]!.model, MODEL);
-  assert.equal(p.costUsd.toFixed(4), "0.0140");
+  assert.equal(p.costUsd.toFixed(4), "0.0070");
 });
 test("a rejected answer gets one retry that says what was wrong", async () => {
   const { client, sent } = fake(lie, gauffOsakaTake);
@@ -113,22 +121,58 @@ test("a spent budget makes no call", async () => {
   const p = await writePreview(client, gauffOsaka, { ...money, spentUsd: 20 });
   assert.equal(p.source, "plain"); assert.equal(sent.length, 0);
 });
-test("Sonnet takes over at $16, at its own price", async () => {
-  const before = fake(gauffOsakaTake), after = fake(gauffOsakaTake);
-  await writePreview(before.client, gauffOsaka, { ...money, spentUsd: 15.99 });
-  const p = await writePreview(after.client, gauffOsaka, { ...money, spentUsd: 16 });
-  assert.equal(before.sent[0]!.model, MODEL); assert.equal(after.sent[0]!.model, FALLBACK);
-  assert.equal(p.model, FALLBACK); assert.equal(p.costUsd.toFixed(4), "0.0070");
+test("the main model writes right up to the limit", async () => {
+  const { client, sent } = fake(gauffOsakaTake);
+  await writePreview(client, gauffOsaka, { ...money, spentUsd: 19.99 });
+  assert.equal(sent[0]!.model, MODEL);
 });
 for (const [why, failure] of [["declines", { stop: "refusal" }], ["is down", new Anthropic.APIConnectionError({ message: "down" })]] as const) {
-  test(`when Opus ${why}, Sonnet starts fresh and still gets its retry`, async () => {
+  test(`when Sonnet ${why}, Opus starts fresh and still gets its retry`, async () => {
     const { client, sent } = fake(lie, failure, lie, gauffOsakaTake);
     const p = await writePreview(client, gauffOsaka, money);
     assert.deepEqual(sent.map((x) => x.model), [MODEL, MODEL, FALLBACK, FALLBACK]);
     assert.equal(sent[2]!.messages.length, 1); assert.equal(p.source, "ai"); assert.equal(p.model, FALLBACK);
+    assert.ok(p.costUsd > 0.034); // the backup's calls are counted at its own price
   });
-  test(`when Opus and Sonnet both fail because it ${why}, the text is plain`, async () => {
+  test(`when Sonnet and Opus both fail because it ${why}, the text is plain`, async () => {
     const p = await writePreview(fake(failure, failure, failure).client, gauffOsaka, money);
     assert.equal(p.source, "plain");
   });
 }
+
+const past = (date: string, winner: string, loser: string, score: string, served?: [number, number, number, number]): PastMatch => ({
+  date, event: "Us Open", surface: "hard", winner, loser, score, walkover: score === "W/O",
+  served: served && { winner: { played: served[0], won: served[1] }, loser: { played: served[2], won: served[3] } },
+});
+test("stats come from earlier results, newest first", () => {
+  const rating = (elo: number) => ({ elo, matches: 50 });
+  const level = { overall: rating(1800), hard: rating(1800), clay: rating(1800), grass: rating(1800) };
+  const s = buildStats(
+    { matchId: "x", tour: "WTA", event: "Doha", round: "Final", surface: "hard", bestOf: 3, a: { id: "a", name: "A A", short: "A" }, b: { id: "b", name: "B B", short: "B" } },
+    { a: { ...level, clay: rating(2000) }, b: level },
+    [
+      past("2024-08-26", "b", "a", "6-4 7-6(5)", [80, 60, 80, 40]), // over a year ago, so not in the serve numbers
+      past("2026-01-05", "a", "c", "6-1 6-1", [50, 40, 50, 20]),
+      past("2026-01-12", "a", "b", "W/O"),
+      past("2026-01-19", "b", "a", "6-3 2-0 RET", [40, 30, 50, 25]),
+    ],
+    "2026-01-25",
+  );
+  assert.deepEqual(s.meetings, [
+    { year: 2026, event: "US Open", surface: "hard", winner: "b", score: "6–3 2–0", retired: true },
+    { year: 2024, event: "US Open", surface: "hard", winner: "b", score: "6–4 7–6" },
+  ]);
+  assert.deepEqual(s.a.recent, [false, true, false]);
+  assert.deepEqual(s.a.serve, { pct: 65, matches: 2 }); // 40 and 25 of 100
+  assert.deepEqual(s.a.return, { pct: 44, matches: 2 }); // 30 and 10 of 90
+  assert.equal(s.chance.hard, 50);
+  assert.ok(s.chance.clay > 50);
+});
+test("every practice match has a preview that agrees with the board", () => {
+  assert.equal(practicePreviews.length, practiceDay.matches.length);
+  for (const p of practicePreviews as unknown as { stats: MatchStats }[]) {
+    const m = practiceDay.matches.find((x) => x.id === p.stats.matchId)!;
+    assert.equal(p.stats.chance[p.stats.surface], m.chanceA);
+    assert.equal(p.stats.a.short, m.a.short);
+  }
+});

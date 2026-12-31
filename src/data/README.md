@@ -8,6 +8,7 @@
 | `ratings.json` | Today's ratings, for players active since January last year |
 | `eras.json` | Seasons and best 52 weeks, for What If |
 | `practice-day.json` | One past round with our chances, for Today. `npm run practice` writes it |
+| `practice-previews.json` | The preview of each match in that round: form, serve numbers and earlier meetings. `npm run practice` writes it |
 | `practice-titles.json` | Title chances before that round. `npm run practice:titles` writes it |
 | `serve.json` | Share of service points won by tour and surface |
 

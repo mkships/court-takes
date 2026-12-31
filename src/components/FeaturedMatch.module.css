@@ -53,6 +53,16 @@
   line-height: 1.45;
 }
 
+.why a {
+  display: block;
+  width: fit-content;
+  margin-bottom: -10px;
+  padding: 10px 0;
+  color: var(--blue-text);
+  font-size: 16px;
+  text-underline-offset: 3px;
+}
+
 .buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;

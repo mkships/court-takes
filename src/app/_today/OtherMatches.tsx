@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { modelPick } from "@/lib/scoring";
 import { useDay } from "@/lib/today-state";
 import type { BoardMatch, Side } from "@/lib/types";
@@ -38,7 +39,9 @@ export function OtherMatches({ day, matches }: { day: WhichDay; matches: BoardMa
                 return (
                   <tr key={m.id}>
                     <th scope="row">
-                      {name("a")} v {name("b")}
+                      <Link href={`/match/${m.id}`}>
+                        {name("a")} v {name("b")}
+                      </Link>
                     </th>
                     <td>{scoreOf(shown)}</td>
                   </tr>

@@ -42,6 +42,12 @@ export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] 
                 <p>
                   {now === "over" ? resultText(m) : m.why}
                   <strong>{now === "over" ? settledNote(m, pick) : pick ? takeNote(m, pick) : now === "open" ? stakes(m) : "You didn’t pick this one."}</strong>
+                  {/* Real matches have no preview page until their previews are written. */}
+                  {!m.real && (
+                    <Link href={`/match/${m.id}`} aria-label={`Match preview: ${m.a.short} v ${m.b.short}`}>
+                      Match preview
+                    </Link>
+                  )}
                 </p>
                 <PickReason match={m} locked={now !== "open"} />
                 <PickProblem matchId={m.id} />

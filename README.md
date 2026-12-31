@@ -19,6 +19,7 @@ The sample match previews are at `/match/sample-gauff-osaka` and `/match/sample-
 | `npm run lint` and `npm run typecheck` | Check the code |
 | `npm run ratings -- <archive folder> <TennisMyLife folder>` | Calculates the ratings again. See below |
 | `npm run practice -- <archive folder>` | Writes the practice day that Today shows until the live schedule is connected |
+| `npm run previews:compare` | Has three Claude models write the same eight previews. Needs `ANTHROPIC_API_KEY` in `.env.local` |
 | `npm run practice:titles -- <archive folder>` | Writes the practice draw that Title chances shows while no real draw is stored |
 | `npm run titles:check -- <archive folder>` | Compares title chances with who won each tournament since 2015 |
 | `npm run db:load` | Puts the players and ratings in the database |
