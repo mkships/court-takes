@@ -34,17 +34,22 @@ const TOPIC: Partial<Record<Topic, RegExp>> = {
   chance: /\b(model|win chances?)\b/i,
   serve: /\bserv(e|es|ed|er|ing|ice)\b/i,
   return: /\breturn(s|ed|er|ing)?\b/i,
-  form: /\b(form|recent|recently|last (?!52\b)\d+|last (five|six|seven|eight|nine|ten))\b/i,
+  form: /\b(form|recent|recently)\b/i,
+  results: /\blast ((?!52\b)\d+|five|six|seven|eight|nine|ten)\b/i,
   h2h: /\b(meetings?|met|head-to-head|each other|series|won their (latest|last))\b/i,
   rank: /\brank(s|ed|ing|ings)?\b/i,
   seed: /\bseed(s|ed|ing)?\b/i,
 };
 // A sentence may open with one of these or with a word from its facts. Anything else could be a name.
-const OPENERS = new Set("A All An And Both But Even Form Head History In It Its Level Little Nearly Neither Nothing On Only Over Rankings Recent Return Returning Serve Serving She He Still That The Their There These They This Though Two While With Yet".split(" "));
+const OPENERS = new Set("A Across After Against All Also An And As At Because Before Between Both By But Even For Form From Head Here History In It Its Level Little Nearly Neither Nothing On Only Over Overall Rankings Recent Return Returning Serve Serving She He Since So Still That The Their There These They This Though Two While With Yet".split(" "));
 const SURFACE_OPENER = /^(Hard|Clay|Grass)[- ]courts?\b/;
 const SURFACES = ["hard", "clay", "grass"] as const;
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const norm = (s: string) => s.normalize("NFC").replace(/[’‘]/g, "'").replace(/(\d)\s*[-‐‑−–—]\s*(\d)/g, "$1–$2").replace(/\s*per ?cent\b(?! points?)/gi, "%").replace(/(\d)\s+%/g, "$1%");
+
+/** Form is made of results, but old results are not form. The other courts' chances come from the model too, so "the model gives X 69% on clay" may cite one. The court must be named. */
+const covers = (f: Fact, topic: Topic, text: string) =>
+  f.topic === topic || (topic === "results" && f.topic === "form") || (topic === "chance" && f.topic === "surface" && new RegExp(`\\b${f.id.replace("chance_", "")}\\b`, "i").test(text));
 
 interface Num { v: string; at: number }
 
@@ -95,7 +100,7 @@ export function checkSentence(s: Sentence, m: MatchStats, facts: Fact[], max: nu
 
   // Topics. A word like "return" needs a fact about returning.
   for (const [topic, re] of Object.entries(TOPIC) as [Topic, RegExp][]) {
-    if (re.test(text) && !known.some((f) => f.topic === topic)) bad.push(`mentions ${topic} without citing a ${topic} fact`);
+    if (re.test(text) && !known.some((f) => covers(f, topic, text))) bad.push(`mentions ${topic} without citing a ${topic} fact`);
   }
   for (const surf of SURFACES) {
     if (new RegExp(`\\b${surf}\\b`, "i").test(text) && surf !== m.surface && !known.some((f) => new RegExp(`\\b${surf}\\b`).test(f.text))) bad.push(`mentions ${surf} without a fact about it`);
@@ -128,7 +133,7 @@ export function checkSentence(s: Sentence, m: MatchStats, facts: Fact[], max: nu
     // "The model favours X" and "the edge goes to X" still point at the name in the clause.
     const claimed: Side = up ? subject : otherSide(subject);
     const topics = (Object.entries(TOPIC) as [Topic, RegExp][]).filter(([, re]) => re.test(clause)).map(([t]) => t);
-    const pool = topics.length ? known.filter((f) => topics.includes(f.topic)) : known;
+    const pool = topics.length ? known.filter((f) => topics.some((t) => covers(f, t, clause))) : known;
     const surf = SURFACES.find((x) => new RegExp(`\\b${x}\\b`, "i").test(clause));
     const fit = pool.filter((f) => f.edge === claimed && (!surf || new RegExp(`\\b${surf}\\b`).test(f.text)));
     const against = pool.filter((f) => f.edge !== null && f.edge !== claimed && (!surf || new RegExp(`\\b${surf}\\b`).test(f.text)));
