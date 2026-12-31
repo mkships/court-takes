@@ -40,7 +40,7 @@ Buttons and instructions can use plain words such as "pick".
 - Never commit source data files or offer them for download. `/data` is ignored by git.
 - Credit every source on the site.
 - ATP and WTA ratings are separate scales. Never compare one with the other.
-- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Other sources' ids go in `player_ids`.
+- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Other sources' ids go in `player_ids`. A player the archive doesn't have gets the Tennis API's number, such as `wta-api-216`.
 - Times are UTC. Convert them to the fan's timezone in the browser.
 - Scores refresh every 45 to 60 minutes, so say when they were updated and never call them live.
 
@@ -66,6 +66,7 @@ The look is calm and dense, with a few moments that pop.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.
+- Vercel puts `main` online after each push. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.
 - Before you push: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 
 <!-- BEGIN:nextjs-agent-rules -->

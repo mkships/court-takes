@@ -46,7 +46,7 @@ async function latestDay() {
   return row.day ?? undefined;
 }
 
-/** The slam being played on a day. Its two draws are separate tournaments with one name. */
+/** The slam being played on a day. Its two draws are separate tournaments. */
 async function slamOn(day: string) {
   const [row] = await db()
     .select({ name: tournaments.name })
@@ -85,9 +85,10 @@ export async function leaderboard(wanted: PeriodKey, userId?: string): Promise<L
   if (!day) return undefined;
   const slam = await slamOn(day);
   const period = slam ? wanted : "week";
-  // A slam's main draw lasts two weeks, and the same slam is a year away.
-  const { from, to } = period === "week" ? weekOf(day) : { from: addDays(day, -30), to: day };
-  const eights = await eightsIn(and(between(dailyEight.day, from, to), period === "slam" ? and(eq(tournaments.name, slam!), eq(tournaments.grandSlam, true)) : undefined));
+  // A slam's main draw lasts about two weeks, and slams are at least three weeks apart. The dates pick
+  // out this one, because a source can name the two draws differently.
+  const { from, to } = period === "week" ? weekOf(day) : { from: addDays(day, -20), to: day };
+  const eights = await eightsIn(and(between(dailyEight.day, from, to), period === "slam" ? eq(tournaments.grandSlam, true) : undefined));
 
   // scoring.ts settles each side of each match here, so the database never needs its own copy of the rules.
   const settled = eights.flatMap((match) =>
