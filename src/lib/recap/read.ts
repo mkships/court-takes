@@ -3,7 +3,7 @@ import { and, asc, between, eq, gte, isNull, lt, max, ne, sql } from "drizzle-or
 import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { dailyEight, matches, matchPreviews, players, predictions, tournaments } from "@/db/schema";
+import { dailyEight, matches, matchPreviews, players, predictions, ratings, tournaments } from "@/db/schema";
 import { MATCHES_TAG } from "@/lib/matches/read";
 import type { BestOf, BoardMatch, MatchPlayer } from "@/lib/types";
 import { addDays, outcomeOf, type DayMatch, type EightDay } from "./day";
@@ -27,9 +27,11 @@ interface MatchRow {
   b: PlayerRow;
   chanceA: number;
   why: string;
+  rankA: number | null;
+  rankB: number | null;
 }
 
-const toMatch = ({ m, t, a, b, chanceA, why }: MatchRow) => ({
+const toMatch = ({ m, t, a, b, chanceA, why, rankA, rankB }: MatchRow) => ({
   id: m.id,
   event: t.name,
   surface: t.surface,
@@ -43,6 +45,8 @@ const toMatch = ({ m, t, a, b, chanceA, why }: MatchRow) => ({
   startsAt: m.startsAt?.toISOString(),
   outcome: outcomeOf(m),
   inPlay: m.status === "in_progress",
+  rankA: rankA ?? undefined,
+  rankB: rankB ?? undefined,
   real: true,
 });
 
@@ -55,14 +59,18 @@ export async function loadDays(from: string, to: string): Promise<EightDay[]> {
 
   const a = alias(players, "a");
   const b = alias(players, "b");
+  const ra = alias(ratings, "ra");
+  const rb = alias(ratings, "rb");
   const rows = await db()
-    .select({ day: dailyEight.day, position: dailyEight.position, m: matches, t: tournaments, a, b, chanceA: predictions.chanceA, why })
+    .select({ day: dailyEight.day, position: dailyEight.position, m: matches, t: tournaments, a, b, chanceA: predictions.chanceA, why, rankA: ra.rank, rankB: rb.rank })
     .from(dailyEight)
     .innerJoin(matches, eq(matches.id, dailyEight.matchId))
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
     .innerJoin(a, eq(a.id, matches.playerA))
     .innerJoin(b, eq(b.id, matches.playerB))
     .innerJoin(predictions, eq(predictions.matchId, matches.id))
+    .leftJoin(ra, eq(ra.playerId, matches.playerA))
+    .leftJoin(rb, eq(rb.playerId, matches.playerB))
     .leftJoin(matchPreviews, eq(matchPreviews.matchId, matches.id))
     .where(and(between(dailyEight.day, from, to), ne(matches.status, "cancelled")))
     .orderBy(asc(dailyEight.day), asc(dailyEight.position));
@@ -89,14 +97,18 @@ export async function loadOthers(day: string): Promise<BoardMatch[]> {
   cacheLife("minutes");
   const a = alias(players, "a");
   const b = alias(players, "b");
+  const ra = alias(ratings, "ra");
+  const rb = alias(ratings, "rb");
   const start = (on: string) => new Date(`${on}T00:00:00Z`);
   const rows = await db()
-    .select({ m: matches, t: tournaments, a, b, chanceA: predictions.chanceA, why })
+    .select({ m: matches, t: tournaments, a, b, chanceA: predictions.chanceA, why, rankA: ra.rank, rankB: rb.rank })
     .from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
     .innerJoin(a, eq(a.id, matches.playerA))
     .innerJoin(b, eq(b.id, matches.playerB))
     .innerJoin(predictions, eq(predictions.matchId, matches.id))
+    .leftJoin(ra, eq(ra.playerId, matches.playerA))
+    .leftJoin(rb, eq(rb.playerId, matches.playerB))
     .leftJoin(matchPreviews, eq(matchPreviews.matchId, matches.id))
     .leftJoin(dailyEight, eq(dailyEight.matchId, matches.id))
     .where(and(gte(matches.startsAt, start(day)), lt(matches.startsAt, start(addDays(day, 1))), ne(matches.status, "cancelled"), isNull(dailyEight.matchId)))
