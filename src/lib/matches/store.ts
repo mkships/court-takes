@@ -1,0 +1,160 @@
+import "server-only";
+import { and, eq, gt, gte, inArray, isNull, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { db } from "@/db";
+import { matches, matchFetches, playerIds, players, tournaments } from "@/db/schema";
+import { findPlayer, nameKey, shortName, type Known } from "./names";
+import type { MatchStore } from "./sync";
+import type { FetchedMatch, FetchedPlayer } from "./types";
+
+const SOURCE = "tennis-api";
+const DAY = 86_400_000;
+const NEUTRAL = new Set(["RUS", "BLR"]);
+
+const a = alias(players, "a");
+const b = alias(players, "b");
+
+/** ATP and WTA may reuse a number, so the tour is part of the source id. */
+const sourceId = (m: FetchedMatch, p: FetchedPlayer) => `${m.tour.toLowerCase()}-${p.id}`;
+
+export const matchStore: MatchStore = {
+  async recent(now) {
+    const rows = await db()
+      .select({ m: matches, t: tournaments, a, b })
+      .from(matches)
+      .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
+      .innerJoin(a, eq(a.id, matches.playerA))
+      .innerJoin(b, eq(b.id, matches.playerB))
+      .where(or(gte(matches.startsAt, new Date(now.getTime() - 3 * DAY)), and(isNull(matches.startsAt), eq(matches.status, "scheduled"))));
+    return rows.map(({ m, t, a, b }) => ({
+      id: m.id,
+      tour: t.tour,
+      tournament: { id: t.id, name: t.name, level: t.level, surface: t.surface, startsOn: t.startsOn },
+      round: m.round,
+      bestOf: m.bestOf === 5 ? 5 : 3,
+      startsAt: m.startsAt?.toISOString() ?? null,
+      a: { id: a.id, name: a.name, country: a.country, seed: m.seedA },
+      b: { id: b.id, name: b.name, country: b.country, seed: m.seedB },
+      status: m.status,
+      winner: m.winner,
+      sets: m.sets,
+      updatedAt: m.updatedAt.toISOString(),
+    }));
+  },
+
+  async resolve(list) {
+    const problems: string[] = [];
+    if (list.length === 0) return { matches: [], problems };
+    const wanted = new Map(list.flatMap((m) => [m.a, m.b].map((p) => [sourceId(m, p), { tour: m.tour, player: p }] as const)));
+    const found = await db()
+      .select()
+      .from(playerIds)
+      .where(and(eq(playerIds.source, SOURCE), inArray(playerIds.sourceId, [...wanted.keys()])));
+    const ours = new Map(found.map((r) => [r.sourceId, r.playerId]));
+
+    for (const tour of ["ATP", "WTA"] as const) {
+      const missing = [...wanted].filter(([id, w]) => w.tour === tour && !ours.has(id));
+      if (missing.length === 0) continue;
+      const known = new Map<string, Known[]>();
+      const everyone = await db().select({ id: players.id, name: players.name, country: players.country }).from(players).where(eq(players.tour, tour));
+      if (everyone.length === 0) {
+        // Without the archive everyone would look new, and their ratings would never be found.
+        problems.push(`No ${tour} players are loaded yet, so ${tour} matches were not saved.`);
+        continue;
+      }
+      for (const p of everyone) known.set(nameKey(p.name), [...(known.get(nameKey(p.name)) ?? []), p]);
+
+      const added: (typeof players.$inferInsert)[] = [];
+      const links: (typeof playerIds.$inferInsert)[] = [];
+      for (const [id, { player }] of missing) {
+        const match = findPlayer(known, player.name, player.country);
+        if (match === "unclear") {
+          problems.push(`More than one ${tour} player is called ${player.name}. Add ${id} to player_ids by hand.`);
+          continue;
+        }
+        const playerId = match?.id ?? `${tour.toLowerCase()}-api-${player.id}`;
+        if (!match) {
+          added.push({
+            id: playerId,
+            tour,
+            name: player.name,
+            short: shortName(player.name),
+            country: player.country && !NEUTRAL.has(player.country) ? player.country : null,
+          });
+          problems.push(`${player.name} (${tour}) is not in the archive, so they were added without a rating.`);
+        }
+        links.push({ source: SOURCE, sourceId: id, playerId });
+        ours.set(id, playerId);
+      }
+      if (added.length > 0) await db().insert(players).values(added).onConflictDoNothing();
+      if (links.length > 0) await db().insert(playerIds).values(links).onConflictDoNothing();
+    }
+
+    const placed = list.flatMap((m) => {
+      const [pa, pb] = [ours.get(sourceId(m, m.a)), ours.get(sourceId(m, m.b))];
+      return pa && pb && pa !== pb ? [{ ...m, a: { ...m.a, id: pa }, b: { ...m.b, id: pb } }] : [];
+    });
+    return { matches: placed, problems };
+  },
+
+  async save(list) {
+    const events = new Map(list.map((m) => [m.tournament.id, { ...m.tournament, tour: m.tour, grandSlam: m.tournament.level === "slam" }]));
+    await db().transaction(async (tx) => {
+      await tx
+        .insert(tournaments)
+        .values([...events.values()])
+        .onConflictDoUpdate({
+          target: tournaments.id,
+          set: { name: sql`excluded.name`, surface: sql`excluded.surface`, level: sql`excluded.level`, grandSlam: sql`excluded.grand_slam` },
+        });
+      await tx
+        .insert(matches)
+        .values(
+          list.map((m) => ({
+            id: m.id,
+            tournamentId: m.tournament.id,
+            round: m.round,
+            bestOf: m.bestOf,
+            playerA: m.a.id,
+            playerB: m.b.id,
+            seedA: m.a.seed,
+            seedB: m.b.seed,
+            startsAt: m.startsAt ? new Date(m.startsAt) : null,
+            status: m.status,
+            winner: m.winner,
+            sets: m.sets,
+            updatedAt: new Date(m.updatedAt),
+          })),
+        )
+        .onConflictDoUpdate({
+          target: matches.id,
+          // Sides stay as first stored: picks and predictions depend on them.
+          set: {
+            round: sql`excluded.round`,
+            seedA: sql`excluded.seed_a`,
+            seedB: sql`excluded.seed_b`,
+            startsAt: sql`excluded.starts_at`,
+            status: sql`excluded.status`,
+            winner: sql`excluded.winner`,
+            sets: sql`excluded.sets`,
+            updatedAt: sql`excluded.updated_at`,
+          },
+        });
+    });
+  },
+
+  async state(now) {
+    const [row] = await db()
+      .select({
+        used: sql<number>`coalesce(sum(${matchFetches.requests}) filter (where ${matchFetches.at} > ${new Date(now.getTime() - DAY).toISOString()}::timestamptz), 0)::int`,
+        last: sql<string | null>`max(${matchFetches.at}) filter (where ${matchFetches.kind} = 'schedule' and ${matchFetches.ok})`,
+      })
+      .from(matchFetches)
+      .where(gt(matchFetches.at, new Date(now.getTime() - 7 * DAY)));
+    return { usedLastDay: row?.used ?? 0, lastScheduleAt: row?.last ? new Date(row.last) : null };
+  },
+
+  async record(entry) {
+    await db().insert(matchFetches).values(entry);
+  },
+};

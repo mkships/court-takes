@@ -1,0 +1,60 @@
+import "server-only";
+import { and, eq, inArray, isNull, max, ne, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/db";
+import { matches, matchFetches, players, predictions, tournaments } from "@/db/schema";
+import type { Board, BoardRow } from "./board";
+
+export const MATCHES_TAG = "matches";
+
+/** Yesterday, today and tomorrow in every timezone. The browser picks out the fan's day. */
+export async function loadBoard(): Promise<Board> {
+  "use cache";
+  cacheTag(MATCHES_TAG);
+  cacheLife("minutes");
+
+  const a = alias(players, "a");
+  const b = alias(players, "b");
+  const [rows, [scores]] = await Promise.all([
+    db()
+      .select({ m: matches, t: tournaments, a, b, p: predictions })
+      .from(matches)
+      .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
+      .innerJoin(a, eq(a.id, matches.playerA))
+      .innerJoin(b, eq(b.id, matches.playerB))
+      .leftJoin(predictions, eq(predictions.matchId, matches.id))
+      .where(
+        and(
+          ne(matches.status, "cancelled"),
+          or(
+            sql`${matches.startsAt} between now() - interval '49 hours' and now() + interval '49 hours'`,
+            and(isNull(matches.startsAt), eq(matches.status, "scheduled")),
+          ),
+        ),
+      ),
+    db()
+      .select({ at: max(matchFetches.at) })
+      .from(matchFetches)
+      .where(and(eq(matchFetches.ok, true), inArray(matchFetches.kind, ["results", "schedule"]))),
+  ]);
+  return {
+    updatedAt: scores?.at?.toISOString() ?? null,
+    rows: rows.map(
+      ({ m, t, a, b, p }): BoardRow => ({
+        id: m.id,
+        tour: t.tour,
+        event: { id: t.id, name: t.name, level: t.level, surface: t.surface },
+        round: m.round,
+        startsAt: m.startsAt?.toISOString() ?? null,
+        status: m.status,
+        winner: m.winner,
+        sets: m.sets,
+        a: { name: a.name, short: a.short, country: a.country, seed: m.seedA },
+        b: { name: b.name, short: b.short, country: b.country, seed: m.seedB },
+        chanceA: p?.chanceA ?? null,
+        why: p?.why ?? null,
+      }),
+    ),
+  };
+}
