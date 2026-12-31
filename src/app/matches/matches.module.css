@@ -2,6 +2,24 @@
   padding-block: 32px 56px;
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.head a {
+  color: var(--blue-text);
+  line-height: 44px;
+  text-underline-offset: 3px;
+}
+
+.practice {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
 .status {
   display: flex;
   flex-wrap: wrap;

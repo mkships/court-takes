@@ -61,6 +61,7 @@ Buttons and instructions can use plain words such as "pick".
 - The chances as each round begins are written once and never changed. The page shows today's number and the one before the first match.
 - A place with no player yet counts as a typical qualifier, and the page says the numbers don't add up to 100% yet.
 - Never show a draw with a gap: `parseDraw` turns it down instead of guessing.
+- A test version has no database, so Matches shows the practice draw with made-up start times and says so. The live site never does.
 - After a change to `winChance`, run `npm run practice:titles` and `npm run titles:check`.
 
 ## Recap, share cards and Track Record

@@ -48,7 +48,7 @@ export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: Board
       )}
       {titles && (
         <Link href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles}>
-          Who wins {titles.name}?
+          {titles.name}: who wins the title?
         </Link>
       )}
     </section>

@@ -42,8 +42,8 @@ const TOURS = [
   { value: "WTA", label: "WTA" },
 ] as const;
 
-/** `titles` lists the events whose title chances are ready. */
-export function BoardView({ board, now, titles }: { board: Board; now: string; titles: string[] }) {
+/** `titles` lists the events whose title chances are ready. `practice` is for a test version, which has no database. */
+export function BoardView({ board, now, titles, practice }: { board: Board; now: string; titles: string[]; practice?: boolean }) {
   const timeZone = useTimeZone();
   const locale = useLocale();
   const [by, setBy] = useState(0);
@@ -61,7 +61,12 @@ export function BoardView({ board, now, titles }: { board: Board; now: string; t
         <Choice label="Tour" options={TOURS} value={which} onChange={setWhich} />
       </SubHeader>
       <div className={`wrap ${styles.page}`}>
-        <h1>All matches</h1>
+        <div className={styles.head}>
+          <h1>All matches</h1>
+          {/* Each tournament with a draw has its own link. Without one, the page still needs a way there. */}
+          {!groups.some((g) => titles.includes(titleKey(g.name, g.surface))) && <Link href="/title-chances">Title chances</Link>}
+        </div>
+        {practice && <p className={styles.practice}>Test version: the real Australian Open 2026, with made-up start times.</p>}
         <p className={styles.status} role="status">
           <strong>{longDay(day)}</strong>
           <span>{count === 1 ? "1 match" : `${count} matches`}</span>

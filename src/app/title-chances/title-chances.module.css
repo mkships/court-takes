@@ -6,6 +6,12 @@
   margin-bottom: 28px;
 }
 
+.practice {
+  max-width: 68ch;
+  margin: -20px 0 28px;
+  color: var(--muted);
+}
+
 .draws {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -32,11 +32,12 @@ export async function loadTitles(): Promise<TitleEvent[]> {
     .map(({ key, name, surface, draws }) => ({ key, name, surface, draws: draws.sort((x, y) => x.tour.localeCompare(y.tour)) }));
 }
 
-/** A past draw as it stood before round 3. It never shows what happened next. */
-export const practiceTitles = practice as unknown as TitleEvent;
+/** A past draw before round 3, then before its first match. It never shows what happened next. */
+export const practiceTitles = practice as unknown as TitleEvent[];
 
-/** The biggest tournament that still has a title to win, for a link to its chances. */
-export async function titlesInPlay(): Promise<{ key: string; name: string } | undefined> {
+/** The biggest tournament that still has a title to win, for a link to its chances. On a practice day, the practice draw. */
+export async function titlesInPlay(practiceDay = false): Promise<{ key: string; name: string } | undefined> {
+  if (practiceDay) return practiceTitles[0];
   if (!process.env.DATABASE_URL) return undefined;
   const event = (await loadTitles()).find((e) => e.draws.some((d) => d.round !== null));
   return event && { key: event.key, name: event.name };
