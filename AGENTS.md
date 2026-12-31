@@ -141,6 +141,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 **The header**
 
 - Two rows on one blue gradient, on every page. `Header` draws the first: the name, five tabs, one small Day or Night button and the account. Keep it calm: MK took the pick count out, because it says nothing on other pages and made the header noisy. MK wants the gradient: it "gives it the look". It is the only one on the site.
+- The small "Beta" tag after the name is there because MK wants every visitor to see it, as on TennisMomentum. Take it off when MK says the beta is over.
 - `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the tour on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page. What If keeps its court and match length in the page, because they are part of the game.
 - Put `data-extra` on words a phone can do without.
 
