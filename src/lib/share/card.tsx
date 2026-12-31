@@ -76,7 +76,7 @@ function Header({ data, tall }: { data: CardData; tall: boolean }) {
 
 /** Fine print. A card travels without the footer, so it says where the photographers are credited. */
 function Credit({ tall }: { tall: boolean }) {
-  return <div style={text(tall ? 17 : 15, { color: MUTED })}>{`*Photo credits: ${new URL(SITE_URL).host}/photo-credits`}</div>;
+  return <div style={text(tall ? 17 : 15, { color: MUTED })}>{`*Photo credits: ${new URL(SITE_URL).host}/credits`}</div>;
 }
 
 /** Player and opponent share the space beside the number, so a long pair shrinks instead of wrapping. */
