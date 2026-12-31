@@ -6,6 +6,7 @@
 :root {
   --banner-top: #274893;
   --banner: #3568c7;
+  --banner-ink: #152c57;
   --lime: #dcef67;
   --on-lime: #122443;
 
@@ -21,9 +22,6 @@
   --on-board: #ffffff;
   --board-muted: #b7c4dc;
   --board-line: #31456b;
-
-  /* The half of a court you back: navy in Day and Night, so the white lines stay clear. */
-  --backed: #152c57;
 
   --condensed: 72%;
   --wrap: 1240px;

@@ -282,12 +282,7 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
               “Peak” is a player’s best 52 weeks. The model measures how far each player stood above the rivals of their own time, so it can’t tell you what a
               champion of the 1970s would do with a modern racket. That part is for you to argue about.
             </p>
-            <p>
-              {asOf && <>“Now” counts results up to the week of {longDate(asOf)}. </>}
-              Ratings are calculated from the match results compiled by{" "}
-              <a href="https://github.com/JeffSackmann">Jeff Sackmann of Tennis Abstract</a>, shared under{" "}
-              <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
-            </p>
+            {asOf && <p>“Now” counts results up to the week of {longDate(asOf)}.</p>}
           </section>
         </div>
       </div>

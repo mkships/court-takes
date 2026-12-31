@@ -12,7 +12,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "ratings": "node scripts/build-ratings.ts",
-    "db:load": "node --env-file-if-exists=.env.local scripts/load-ratings.ts"
+    "db:load": "node --env-file-if-exists=.env.local scripts/load-ratings.ts",
+    "practice": "node scripts/build-practice-day.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

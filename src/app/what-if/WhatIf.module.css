@@ -128,7 +128,7 @@
 
 /* The player you back turns the same navy in Day and Night, so the white court lines stay clear. */
 .half[data-mine] {
-  background: var(--backed);
+  background: var(--banner-ink);
 }
 
 .a {
