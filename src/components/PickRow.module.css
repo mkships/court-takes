@@ -1,12 +1,15 @@
 .pick {
   display: block;
   width: 100%;
-  padding: 0;
+  padding: 0 14px 0 12px;
   border: 0;
   border-radius: var(--round-small);
   background: none;
   text-align: left;
-  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.pick + .pick {
+  margin-top: 4px;
 }
 
 .pick:disabled {
@@ -14,18 +17,18 @@
   cursor: default;
 }
 
-/* The box fills when a fan picks. Everything on it takes the colours that read on blue. */
+/* The box turns navy at once, as the ball drops. Everything on it takes the colours that read on navy. */
 .pick[aria-pressed="true"] {
-  --ink: var(--on-blue);
-  --muted: color-mix(in srgb, var(--on-blue) 82%, var(--blue));
-  --blue-text: var(--on-blue);
-  --page: var(--blue);
-  background: var(--blue);
-  box-shadow: -8px 0 var(--blue), 8px 0 var(--blue);
-  color: var(--on-blue);
+  --ink: #fff;
+  --muted: #cdd6e6;
+  --blue-text: #fff;
+  --page: var(--picked);
+  background: var(--picked);
+  color: #fff;
 }
 
-.pick:hover:enabled:not([aria-pressed="true"]) {
-  background: var(--soft);
-  box-shadow: -8px 0 var(--soft), 8px 0 var(--soft);
+@media (hover: hover) {
+  .pick:hover:enabled:not([aria-pressed="true"]) {
+    background: var(--soft);
+  }
 }

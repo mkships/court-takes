@@ -1,49 +1,7 @@
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+.title {
   margin-bottom: 14px;
 }
 
-.head span {
-  color: var(--muted);
-}
-
-.after {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 16px;
-  min-height: 44px;
-  margin-top: 6px;
-}
-
-.note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-}
-
-.why {
-  margin: 0 0 18px;
-  font-size: 18px;
-  line-height: 1.45;
-}
-
-@media (max-width: 720px) {
-  .why {
-    font-size: 17px;
-  }
-}
-
-.why a {
-  display: block;
-  width: fit-content;
-  margin-bottom: -10px;
-  padding: 10px 0;
-  color: var(--blue-text);
-  font-size: 16px;
-  text-underline-offset: 3px;
+.numbers {
+  margin-top: 20px;
 }

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Icon } from "@/components/Icon";
 import { PlayerRow, playerDetail } from "@/components/PlayerRow";
+import { SubHeader, SubNav } from "@/components/SubHeader";
 import { loadTitles, practiceTitles } from "@/lib/titles/load";
 import { chanceText, type TitleDraw, type TitleRow } from "@/lib/titles/view";
 import styles from "./title-chances.module.css";
@@ -19,12 +21,20 @@ type Search = Promise<{ event?: string | string[] }>;
 
 export default function TitleChancesPage({ searchParams }: { searchParams: Search }) {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <h1>Title chances</h1>
-      <Suspense fallback={<p className={styles.lead}>Loading the draws…</p>}>
-        <Titles searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <>
+          <SubHeader>
+            <span>Loading the draws…</span>
+          </SubHeader>
+          <div className={`wrap ${styles.page}`}>
+            <h1>Title chances</h1>
+          </div>
+        </>
+      }
+    >
+      <Titles searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -35,32 +45,43 @@ async function Titles({ searchParams }: { searchParams: Search }) {
   const event = events.find((e) => e.key === wanted) ?? events[0] ?? practiceTitles;
   return (
     <>
-      <p className={styles.lead}>
-        <i className={styles.court} data-surface={event.surface} aria-hidden="true" />
-        {event.practice ? `Practice draw, ${event.name}, before round 3` : `${event.name}, ${event.surface}`}
-      </p>
-      {events.length > 1 && (
-        <nav aria-label="Tournaments" className={styles.events}>
-          {events.map((e) => (
-            <Link key={e.key} href={`/title-chances?event=${encodeURIComponent(e.key)}`} aria-current={e.key === event.key ? "page" : undefined}>
-              {e.name}
-            </Link>
+      <SubHeader>
+        {events.length > 1 ? (
+          <SubNav label="Tournaments">
+            {events.map((e) => (
+              <Link key={e.key} href={`/title-chances?event=${encodeURIComponent(e.key)}`} aria-current={e.key === event.key ? "page" : undefined}>
+                <Icon name={e.surface} />
+                {e.name}
+              </Link>
+            ))}
+          </SubNav>
+        ) : (
+          <>
+            <strong>{event.name}</strong>
+            <span>{event.practice ? "Practice draw, before round 3" : "The draw today"}</span>
+            <span>
+              <Icon name={event.surface} />
+              {event.surface[0].toUpperCase() + event.surface.slice(1)} <i data-extra>court</i>
+            </span>
+          </>
+        )}
+      </SubHeader>
+      <div className={`wrap ${styles.page}`}>
+        <h1 className={styles.title}>Title chances</h1>
+        <div className={styles.draws}>
+          {event.draws.map((draw) => (
+            <Draw key={draw.tour} draw={draw} />
           ))}
-        </nav>
-      )}
-      <div className={styles.draws}>
-        {event.draws.map((draw) => (
-          <Draw key={draw.tour} draw={draw} />
-        ))}
+        </div>
+        <section className={styles.how}>
+          <h2>How this works</h2>
+          <p>
+            We take each player’s path through the draw and work out their chance in every match they could play, from the same ratings as every other
+            win chance here. ATP and WTA ratings are separate, so compare players within one tour only. The likeliest exit is the opponent and round where
+            that player’s run most often ends. Injuries and news are not included.
+          </p>
+        </section>
       </div>
-      <section className={styles.how}>
-        <h2>How this works</h2>
-        <p>
-          We take each player’s path through the draw and work out their chance in every match they could play, from the same ratings as every other
-          win chance here. ATP and WTA ratings are separate, so compare players within one tour only. The likeliest exit is the opponent and round where
-          that player’s run most often ends. Injuries and news are not included.
-        </p>
-      </section>
     </>
   );
 }

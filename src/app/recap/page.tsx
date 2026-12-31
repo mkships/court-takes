@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { latestDay } from "@/lib/recap/read";
+import { DayTabs } from "@/components/DayTabs";
 import styles from "./recap.module.css";
 
 export const metadata: Metadata = { title: "Daily recap", description: "How your takes and the model's did on the Daily Eight." };
@@ -10,11 +11,14 @@ export const metadata: Metadata = { title: "Daily recap", description: "How your
 /** /recap always leads to the newest day with a result. */
 export default function RecapIndex() {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <Suspense>
-        <Latest />
-      </Suspense>
-    </div>
+    <>
+      <DayTabs />
+      <div className={`wrap ${styles.page}`}>
+        <Suspense>
+          <Latest />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

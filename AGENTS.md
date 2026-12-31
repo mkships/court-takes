@@ -48,9 +48,11 @@ Buttons and instructions can use plain words such as "pick".
 
 - The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
 - Loosen the check only with a test for the sentence it wrongly refused.
-- A preview is written once per match and stored with its stats. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Sonnet 5.6 writes (MK's pick from `npm run previews:compare`), Claude Opus 5.6 steps in when Sonnet is down or declines, and plain text is used once the limit is reached. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
+- `writeUpcoming` in `src/lib/preview/upcoming.ts` runs every hour and is the only code that writes `match_previews`. It covers matches that start within 30 hours and have a prediction, the Daily Eight first, and uses the prediction's own chance.
+- A preview is written once per match and stored with its stats. Plain text that cost nothing, because there was no key, no money or no API, is replaced when AI is available again. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Sonnet 5.6 writes (MK's pick from `npm run previews:compare`), Claude Opus 5.6 steps in when Sonnet is down or declines, and plain text is used once the limit is reached. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
 - Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form.
 - The board's one-line reason is `take.line.text`.
+- `past_results` holds every tour-level singles match since 1968. `updateResults` in `src/lib/results/update.ts` fills it from the archive and TennisMyLife every eight hours, and may replace any row, so never store a row's id. Sort by `played_on`, then `position`. No preview is written until every season is in, because head-to-heads would be wrong.
 - `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
 
 ## Title chances
@@ -74,6 +76,17 @@ Buttons and instructions can use plain words such as "pick".
 - Fan Takes stay hidden for a match until 20 fans have picked it.
 - The record does not compare the model with the rankings: rankings are not stored with each prediction.
 
+## Player and head-to-head pages
+
+- `/players` lists both tours by rating, `/player/<id>` is one player and `/h2h/<id>/<id>` is any two from the same tour. All of them read `past_results` through `src/lib/players/read.ts`.
+- `results.ts` does the counting and `lines.ts` and `h2h/compare.ts` write the talking points. A line appears only when its numbers are clear, so some pages have fewer than three, or none.
+- A place on the ratings needs ten matches in the last 52 weeks. Without them a rating is out of date, as after a comeback, so the page shows the career instead.
+- "Last 52 weeks" counts back from the tour's newest result, not from today.
+- There is no win chance once either player has stopped. The page links to What If instead.
+- They say the results are still loading (`ResultsComing`) until every season of `past_results` is loaded (`resultsTo`), because totals and head-to-heads would be wrong before that.
+- Never link to them from a practice day: they include its results.
+- Walkovers are listed and never counted. Team events have no titles.
+
 ## Data
 
 - Never commit source data files or offer them for download. `/data` is ignored by git.
@@ -86,17 +99,23 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Design
 
-MK approved this look on 31 December 2026. It is a white page with real photos, a lot of space and one blue. CourtCockpit inspired the space and the photos, TenisScore the calm lists, and TennisMomentum the blue. It must not look like a copy of any of them. The first look, with the blue banner, is kept on the branch `old-look`.
+MK approved the calm white page with real photos on 31 December 2026, then asked for the old look's header, its pick animation and clearer match cards on top of it. CourtCockpit inspired the space and the photos, TenisScore the calm lists, and TennisMomentum the blue header. It must not look like a copy of any of them. The first look is kept on the branch `old-look`.
+
+**The header**
+
+- Two rows on one blue gradient, on every page. `Header` draws the first: the name, the tabs, "Picked 3/8" and Day or Night. MK wants the gradient: it "gives it the look". It is the only one on the site.
+- `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the surface and sets on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page.
+- Put `data-extra` on words a phone can do without.
 
 **Colour**
 
-- **One blue.** It means a link, the open tab, the main button, or something that belongs to the fan: their pick, their score, their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
+- **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
-- Court colours mark a surface: the court on the match of the day, or a small square beside a tournament. Never fill a panel with one.
-- **The court** is the one loud thing on a page, so draw it once. It is the whole scene, never a strip between two photos: the players are cut out and stand on it, with their flags, names and chances. It takes the colour of the match's surface, and the side the fan picks turns navy with a ball on it.
-- **A pick fills its box with colour and a ball drops on it.** MK asked for both. In a list the box turns blue, and on the court it turns navy.
-- **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls use them. MK found the old neon lime "too much like AI".
-- No gradients, shadows, glows or neon.
+- Court colours mark a surface: the court on the match of the day, or a small square in a table. Never fill a panel with one.
+- **The court** is the one loud thing on a page, so draw it once. Each player's usual square photo, only bigger, is in the backcourt. The name is in one service box and the chance in the other. No cut-out players: MK said they looked badly added.
+- **A picked player turns navy everywhere** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that.
+- **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls and the marks in the header use them. MK found the old neon lime "too much like AI".
+- No other gradients, and no shadows, glows or neon.
 - Day is the default theme. Check Night too.
 
 **Type and space**
@@ -104,6 +123,7 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 - Archivo is the only typeface, at its normal width. The What If ticket is the one exception. Weight and size show what matters, not capitals or colour.
 - Names come first, and details are small and grey underneath.
 - Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
+- **A match to pick is one card** (`MatchCard`): what it is on top, the two players stacked, and beside them what the fan's take means (`TakePanel`). The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card.
 - Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.
 
@@ -113,12 +133,14 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 | --- | --- |
 | `PlayerRow` | One player in a match: photo, name, detail and number |
 | `PickRows` | The same two rows as pick buttons |
-| `FeaturedMatch` | One match on a court, with its reason and numbers. Once on a page |
-| `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 680px. A player without a cut-out gets a big flag instead |
+| `MatchCard`, `TakePanel` | A match to pick, and what the take means: its kind, its points, one fact and why |
+| `FeaturedMatch` | The same card with a court in it. Once on a page |
+| `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 520px |
+| `SubHeader`, `SubNav`, `Choice` | The second row of the header |
+| `Icon` | The site's own icons |
 | `Flag` | A player's flag. Plain for players who compete as neutrals. Say the country in words nearby |
 | `PlayerPhoto`, `PhotoPair` | A small face, or two big photos. Initials stand in where we have no photo |
-| `MatchPlace` | Event, round and start time or state above a real match. Draws nothing on a practice day |
-| `PickReason`, `PickProblem` | Under the pick buttons: why the fan picked, and why a pick was undone |
+| `PickReason`, `PickProblem` | In `TakePanel`: why the fan picked, and why a pick was undone |
 | `ChanceBar` | Two win chances as one line |
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
@@ -127,8 +149,13 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 
 **Photos**
 
-- They come only from Wikimedia Commons, with the licence checked. Crop them, or cut the player out for the court, and change nothing else: no retouching, no new background, no AI faces.
-- To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. For the court, add `<player id>-cutout.webp`, trimmed to the player, and `"cutout": true` to the credit. Leave it out when the photo cuts off the top of the head. Write `"left"` or `"right"` when the player only looks right with that side against the edge of the court. `/credits` reads that file. The page a photo is on carries no credit.
+- They come only from Wikimedia Commons, with the licence checked. Crop them and change nothing else: no retouching, no new background, no AI faces.
+- To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. `/credits` reads that file. The page a photo is on carries no credit.
+
+**Icons**
+
+- One set, drawn for this site in `Icon.tsx`: a 24 grid, one line weight, round ends. Draw a new one the same way, and never mix in another set.
+- An icon needs a job: a tab, a surface, the kind of take, the points, or a reason. It always stands beside its words. No emoji.
 
 **Words and marks**
 
@@ -139,7 +166,7 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 ## Working in the repo
 
 - Each feature gets its own folder in `src/app` and `src/lib`. Put a part in `src/components` once two pages use it.
-- Add a page to `src/lib/nav.ts` when it exists, not before.
+- Add a page to `src/lib/nav.ts` when it exists, not before. The phone's bottom bar has room for five, so mark any other page `wide`: it then shows in the header and the footer only.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `FeaturedMatch` and `PickRows` draw them.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `PickReason` asks for it, and `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.

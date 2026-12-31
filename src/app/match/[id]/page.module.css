@@ -1,15 +1,15 @@
 .page { padding-bottom: 56px; }
-.head { padding: 40px 0 28px; }
-.meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 8px; color: var(--muted); }
-.meta strong { font-weight: 600; color: var(--ink); }
+.head { padding: 32px 0 26px; }
 .square { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; background: var(--court); }
 
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 48px 64px; }
 .main { display: grid; gap: 48px; min-width: 0; }
+.notice { margin-block: 0 14px; font-weight: 600; }
 
 .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 24px 40px; margin-top: 14px; }
 .case { padding-top: 16px; border-top: 1px solid var(--line); }
 .case h3 { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 1.25; font-weight: 620; letter-spacing: -0.012em; }
+.case h3 a { color: var(--blue-text); text-underline-offset: 3px; }
 .case p { margin-top: 10px; text-wrap: pretty; }
 .case b { font-weight: 680; font-variant-numeric: tabular-nums; }
 .note { margin-top: 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }

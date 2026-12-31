@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { boardFor, untimed, type BoardRow } from "@/lib/matches/board";
 import { findPlayer, nameKey, type Known } from "@/lib/matches/names";
-import { merge, parseLive, parseResult, parseScheduled, parseSets } from "@/lib/matches/parse";
+import { merge, parseLive, parseMatch, parseResult, parseScheduled, parseSets } from "@/lib/matches/parse";
 import { planCalls } from "@/lib/matches/plan";
 import { syncMatches, type MatchStore } from "@/lib/matches/sync";
 import type { FetchedMatch as Match } from "@/lib/matches/types";
@@ -105,14 +105,16 @@ it("matches live rows whichever player is first", () => {
 describe("request plan", () => {
   const at = (h: number) => new Date(Date.parse("2027-01-22T00:00:00Z") + h * 3_600_000);
   it("asks for nothing when nothing has started", () => {
-    expect(planCalls({ now: at(1), matches: [sched({ date: at(5).toISOString() })], lastScheduleAt: at(0), remaining: 50 })).toEqual([]);
+    expect(planCalls({ now: at(1), matches: [sched({ date: at(5).toISOString() })], lastScheduleAt: at(0), lastResultsAt: null, remaining: 50 })).toEqual([]);
   });
   it("stays within 50 requests on a slam day with 14 hours of play, and still fetches schedules", () => {
     // Both tours start a match every hour and no result ever arrives, which is the worst case.
     const matches = Array.from({ length: 14 }, (_, h) => ["atp", "wta"].map((type) => sched({ type, date: at(h).toISOString(), roundId: 4, tournament: { ...tournament, id: 900 + h } }))).flat();
-    let remaining = 50, last: Date | null = null, schedules = 0;
+    matches.forEach((m, i) => (m.eight = i % 3 === 0 && i < 24));
+    let remaining = 50, last: Date | null = null, results: Date | null = null, schedules = 0;
     for (let h = 0; h < 24; h++) {
-      const calls = planCalls({ now: at(h), matches, lastScheduleAt: last, remaining });
+      const calls = planCalls({ now: at(h), matches, lastScheduleAt: last, lastResultsAt: results, remaining });
+      if (calls.some((c) => c.kind === "results")) results = at(h);
       remaining -= calls.length;
       if (calls.some((c) => c.kind === "schedule")) { last = at(h); schedules++; }
       expect(remaining).toBeGreaterThanOrEqual(0);
@@ -121,10 +123,45 @@ describe("request plan", () => {
   });
 });
 
+describe("asking for one match", () => {
+  const at = (minutes: number) => new Date(Date.parse(sched().startsAt!) + minutes * 60_000);
+  const plan = (minutes: number, over: Partial<Match>, lastResultsAt: Date | null = null) =>
+    planCalls({ now: at(minutes), matches: [{ ...sched(), ...over }], lastScheduleAt: at(minutes), lastResultsAt, remaining: 50 }).map((c) => c.kind);
+  it("asks about a Daily Eight match once it is likely over, and leaves the rest to the results list", () => {
+    expect(plan(80, { eight: true, status: "in_progress" })).toEqual([]);
+    expect(plan(100, { eight: true, status: "in_progress" })).toEqual(["match"]);
+    expect(plan(100, { eight: true, status: "in_progress", bestOf: 5 })).toEqual([]);
+    expect(plan(100, { status: "in_progress" })).toEqual(["results"]);
+    expect(plan(400, { eight: true, status: "in_progress" })).toEqual(["results"]);
+  });
+  it("asks for the results list at most every three hours, and for matches in play only when that could tell us something", () => {
+    expect(plan(100, { status: "in_progress" }, at(-60))).toEqual([]);
+    expect(plan(10, {})).toEqual(["live"]);
+    expect(plan(10, { status: "in_progress" })).toEqual([]);
+  });
+
+  const looked = (score: string, winnerId: number, status = "Ended") => ({
+    result: "", liveResult: { score, status, winnerId, official: false }, roundId: 4, tournamentId: 900,
+    player1: { id: 10, name: "Player Ten" }, player2: { id: 20, name: "Player Twenty" },
+  });
+  it("reads the score from the first player's side, whoever won", () => {
+    expect(parseMatch(looked("2-6 6-7", 20), 3, NOW)).toMatchObject({ winner: "b", status: "finished", sets: [{ a: 2, b: 6 }, { a: 6, b: 7 }] });
+    expect(parseMatch(looked("6-2 3-6 7-5", 10), 3, NOW)).toMatchObject({ winner: "a" });
+    expect(parseMatch(looked("6-2 1-0", 0, "InPlay"), 3, NOW)).toBe("in_progress");
+  });
+  it("leaves a match that stopped early, or a score that does not add up, to the results list", () => {
+    expect(parseMatch(looked("6-2 3-1", 10), 3, NOW)).toBeNull();
+    expect(parseMatch(looked("6-2 6-3", 10), 5, NOW)).toBeNull();
+    expect(parseMatch(looked("6-2 6-3", 20), 3, NOW)).toBeNull();
+    expect(parseMatch(looked("6-2 6-3", 99), 3, NOW)).toBeNull();
+    expect(parseMatch({ ...looked("", 10), liveResult: null }, 3, NOW)).toBeNull();
+  });
+});
+
 describe("board", () => {
   const row = (over: Partial<BoardRow> = {}): BoardRow => ({
     id: "1", tour: "ATP", event: { id: "e1", name: "Brisbane", level: "tour", surface: "hard" }, round: "Round 1",
-    startsAt: "2026-12-31T20:00:00Z", status: "scheduled", winner: null, sets: [], chanceA: null, why: null,
+    startsAt: "2026-12-31T20:00:00Z", status: "scheduled", winner: null, sets: [], chanceA: null, why: null, preview: false,
     a: { id: "atp-1", name: "A", short: "A" }, b: { id: "atp-2", name: "B", short: "B" }, ...over,
   });
   it("puts a match on the fan's own day", () => {
@@ -174,7 +211,7 @@ describe("sync", () => {
       recent: async () => held,
       resolve: async (matches) => ({ matches, problems: [] }),
       save: async (m) => void saved.push(...m),
-      state: async () => ({ lastScheduleAt: null, usedLastDay: 0 }),
+      state: async () => ({ lastScheduleAt: null, lastResultsAt: null, usedLastDay: 0 }),
       record: async (e) => void (used += e.requests),
     };
     return { store, saved, used: () => used };
@@ -193,6 +230,19 @@ describe("sync", () => {
     expect(db.saved).toHaveLength(1);
     expect(db.saved[0]!.winner).toBe("b");
     expect(db.used()).toBe(report.requests);
+  });
+
+  it("settles a Daily Eight match from a look-up, on the sides we hold", async () => {
+    // We hold player 20 as side a, and the API lists player 10 first.
+    const db = memory([{ ...sched(), eight: true }]);
+    const asked: string[] = [];
+    await syncMatches(db.store, "key", new Date(NOW), async (url) => {
+      asked.push(String(url));
+      if (String(url).includes("/upcoming/")) return reply({ matches: [], hasNextPage: false });
+      return reply({ liveResult: { score: "6-4 7-6", status: "Ended", winnerId: 10 }, player1: { id: 10, name: "Player Ten" }, player2: { id: 20, name: "Player Twenty" } });
+    });
+    expect(asked[1]).toContain("/tennis/v2/matches/10-20-900-4?type=atp&source=today");
+    expect(db.saved).toMatchObject([{ id: sched().id, winner: "b", status: "finished", sets: [{ a: 4, b: 6 }, { a: 6, b: 7 }], a: { id: "20", seed: 3 } }]);
   });
 
   it("drops a pairing that left the schedule, but not one that has started", async () => {

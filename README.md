@@ -50,8 +50,10 @@ The script prints how often the favourite won against what the model expected, a
 | `src/lib/elo.ts` | The ratings model. Every win chance comes from `winChance` |
 | `src/lib/scoring.ts` | Points, and which matches count |
 | `src/lib/what-if` | Match maths, players and shared links for What If |
+| `src/lib/players`, `src/lib/h2h` | What the player and head-to-head pages count and say |
 | `src/lib/preview` | Match previews: `facts.ts` lists what the stats say, `generate.ts` has the prompt, `check.ts` rejects text the stats do not back, `plain.ts` writes it without AI |
 | `src/lib/matches` | Fetches the schedule and scores: see [docs/match-data.md](docs/match-data.md) |
+| `src/lib/results` | Reads the results files and keeps past results in the database |
 | `src/lib/titles` | Title chances: `chances.ts` works them out from a draw, `store.ts` fetches draws and saves the chances |
 | `src/lib/daily-eight.ts` | How the eight matches are chosen |
 | `src/lib/takes.ts` | The fan's picks in the browser |

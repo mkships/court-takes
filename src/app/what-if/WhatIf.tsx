@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { Ball } from "@/components/Ball";
 import { ChanceBar } from "@/components/ChanceBar";
+import { Icon } from "@/components/Icon";
 import { PhotoPair } from "@/components/PlayerPhoto";
+import { Choice, SubHeader } from "@/components/SubHeader";
 import { splitName } from "@/lib/format";
 import type { Side, Surface, Tour } from "@/lib/types";
 import {
@@ -24,6 +26,12 @@ import { Ticket } from "./Ticket";
 import styles from "./WhatIf.module.css";
 
 const SURFACE_NAMES: Record<Surface, string> = { hard: "Hard", clay: "Clay", grass: "Grass" };
+const TOURS: { value: Tour; label: string }[] = [
+  { value: "ATP", label: "ATP" },
+  { value: "WTA", label: "WTA" },
+];
+const COURTS = SURFACES.map((value) => ({ value, label: SURFACE_NAMES[value], icon: <Icon name={value} size={18} /> }));
+const LENGTHS = ([3, 5] as const).map((value) => ({ value, label: `Best of ${value}` }));
 const flip = (side: Side): Side => (side === "a" ? "b" : "a");
 
 const longDate = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -150,6 +158,11 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
 
   return (
     <div data-surface={surface}>
+      <SubHeader>
+        <Choice label="Tour" options={TOURS} value={tour} onChange={chooseTour} />
+        <Choice label="Surface" options={COURTS} value={surface} onChange={(next) => change({ surface: next })} />
+        <Choice label="Match length" options={LENGTHS} value={bestOf} onChange={(next) => change({ bestOf: next })} />
+      </SubHeader>
       <div className={`wrap ${styles.page}`}>
         <div className={styles.top}>
           <h1>What if they played?</h1>
@@ -167,31 +180,6 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
         </div>
 
         <section className={styles.matchup}>
-          <div className={styles.settings}>
-            <div role="group" aria-label="Tour">
-              {(["ATP", "WTA"] as const).map((t) => (
-                <button key={t} type="button" aria-pressed={t === tour} onClick={() => chooseTour(t)}>
-                  {t}
-                </button>
-              ))}
-            </div>
-            <div role="group" aria-label="Surface">
-              {SURFACES.map((s) => (
-                <button key={s} type="button" aria-pressed={s === surface} onClick={() => change({ surface: s })}>
-                  <i data-surface={s} aria-hidden="true" />
-                  {SURFACE_NAMES[s]}
-                </button>
-              ))}
-            </div>
-            <div role="group" aria-label="Match length">
-              {([3, 5] as const).map((n) => (
-                <button key={n} type="button" aria-pressed={n === bestOf} onClick={() => change({ bestOf: n })}>
-                  Best of {n}
-                </button>
-              ))}
-            </div>
-          </div>
-
           <PhotoPair players={[a.player, b.player]} />
           <div className={styles.versus}>
             {heading("a")}

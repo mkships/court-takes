@@ -1,5 +1,5 @@
 .page {
-  padding-block: 12px 40px;
+  padding-block: 32px 56px;
 }
 
 .columns {
@@ -204,5 +204,11 @@
 
   .table .best {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-block: 24px 36px;
   }
 }

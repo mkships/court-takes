@@ -3,8 +3,9 @@ import { eq, gte, sum } from "drizzle-orm";
 import { cache } from "react";
 import practicePreviews from "@/data/practice-previews.json";
 import { db } from "@/db";
-import { matchPreviews } from "@/db/schema";
-import { getToday } from "@/lib/today";
+import { matches, matchPreviews } from "@/db/schema";
+import { outcomeOf } from "@/lib/recap/day";
+import { PRACTICE_DAY } from "@/lib/today";
 import type { BoardMatch } from "@/lib/types";
 import type { Take } from "./check.ts";
 import type { MatchStats } from "./facts.ts";
@@ -21,6 +22,7 @@ export interface LoadedPreview {
   sample?: boolean;
   /** The practice day it belongs to. Its results stay hidden until the fan asks for them. */
   practiceDay?: string;
+  calledOff?: boolean;
 }
 
 const boardMatch = ({ matchId, tour, round, bestOf, startsAt, a, b, chance, surface, meetings }: MatchStats, take: Take): BoardMatch => ({
@@ -35,13 +37,17 @@ export const loadPreview = cache(async (id: string): Promise<LoadedPreview | nul
     return found ? { ...found, match: boardMatch(found.stats, found.take), source: "ai", sample: true } : null;
   }
   const practice = (practicePreviews as unknown as { stats: MatchStats; take: Take }[]).find((p) => p.stats.matchId === id);
-  const today = practice && (await getToday());
-  const match = today?.practice && today.matches.find((m) => m.id === id);
-  if (practice && match) return { ...practice, match, source: "plain", practiceDay: today.id };
+  const played = practice && PRACTICE_DAY.matches.find((m) => m.id === id);
+  if (practice && played) return { ...practice, match: played, source: "plain", practiceDay: PRACTICE_DAY.id };
 
   if (!process.env.DATABASE_URL) return null;
-  const [row] = await db().select().from(matchPreviews).where(eq(matchPreviews.matchId, id));
-  return row ? { match: boardMatch(row.stats, row.take), stats: row.stats, take: row.take, source: row.source } : null;
+  const [row] = await db().select({ p: matchPreviews, m: matches }).from(matchPreviews).innerJoin(matches, eq(matches.id, matchPreviews.matchId)).where(eq(matchPreviews.matchId, id));
+  if (!row) return null;
+  // The start can move after the preview is written, and the result comes later still.
+  const stats = { ...row.p.stats, startsAt: row.m.startsAt?.toISOString() };
+  const { m, p } = row;
+  const match = { ...boardMatch(stats, p.take), real: true, outcome: outcomeOf(m), inPlay: m.status === "in_progress" };
+  return { match, stats, take: p.take, source: p.source, calledOff: m.status === "cancelled" };
 });
 
 /** What previews have cost since the first of the month, UTC. */

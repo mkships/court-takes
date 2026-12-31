@@ -1,6 +1,6 @@
 import type { SetScore } from "@/db/schema";
 import type { Side, Surface, Tour } from "@/lib/types";
-import type { FetchedMatch as Match, FetchedPlayer, Level, Status } from "./types";
+import type { FetchedMatch as Match, FetchedPlayer, FetchedScore, Level, Status } from "./types";
 
 /*
  * Turns Tennis API rows into our Match shape. Checked against real responses on
@@ -167,6 +167,30 @@ export function parseLive(row: unknown): string | null {
   const [p1, p2, tid, round] = parts as [number, number, number, number];
   return matchId(tour, tid, round, p1, p2);
 }
+
+/**
+ * One match, looked up before the results list has it. The score is from player1's side here, whoever won.
+ * It has no tiebreak points, and is marked unofficial. A match that stopped early has too few sets, and
+ * nothing says why, so that one waits for the results list.
+ */
+export function parseMatch(row: unknown, bestOf: 3 | 5, now: string): FetchedScore | "in_progress" | null {
+  const r = obj(row);
+  const live = obj(r.liveResult);
+  const status = str(live.status)?.toLowerCase();
+  if (status === "inplay") return "in_progress";
+  const [a, b, winnerId] = [player(r, 1), player(r, 2), str(live.winnerId)];
+  if (status !== "ended" || !a || !b || (winnerId !== a.id && winnerId !== b.id)) return null;
+  const sets = parseSets(str(live.score));
+  const winner: Side = winnerId === a.id ? "a" : "b";
+  const won = (side: Side) => sets.filter((s) => isWonBy(s, side)).length;
+  if (won(winner) !== (bestOf + 1) / 2 || won("a") + won("b") !== sets.length) return null;
+  return { a, b, status: "finished", winner, sets, updatedAt: now };
+}
+
+const isWonBy = (s: SetScore, side: Side) => {
+  const [mine, theirs] = side === "a" ? [s.a, s.b] : [s.b, s.a];
+  return mine >= 6 && mine > theirs && (mine - theirs >= 2 || mine === 7);
+};
 
 const flip = (s: Side): Side => (s === "a" ? "b" : "a");
 

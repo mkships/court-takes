@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import panel from "@/components/CourtPanel.module.css";
+import { SubHeader } from "@/components/SubHeader";
 import styles from "@/components/Form.module.css";
 import { Scoreline } from "@/components/Scoreline";
 import { signInOptions } from "@/lib/account/auth";
@@ -21,11 +22,14 @@ const PROBLEMS: Record<string, string> = {
 
 export default function SignIn({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <div className={styles.page}>
-      <Suspense>
-        <Content searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <>
+      <SubHeader><span>You can pick without an account</span></SubHeader>
+      <div className={styles.page}>
+        <Suspense>
+          <Content searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

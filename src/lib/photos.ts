@@ -10,11 +10,6 @@ export interface Photo {
   licenseUrl: string;
   /** The photo's own page on Wikimedia Commons. */
   source: string;
-  /**
-   * The player without the background, for the court: public/players/<id>-cutout.webp. Where the photo ends at an arm or a
-   * racket, this says on which side, because that edge has to meet the edge of the court.
-   */
-  cutout?: boolean | string;
 }
 
 export const PHOTOS: Photo[] = photos;

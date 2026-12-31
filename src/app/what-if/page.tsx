@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { SubHeader } from "@/components/SubHeader";
 import { fromQuery, inSets, percentFor, playedFor, sideName, toQuery } from "@/lib/what-if/matchup";
 import { loadMatchups } from "@/lib/what-if/players";
 import { WhatIf } from "./WhatIf";
@@ -43,20 +44,21 @@ export default function Page({ searchParams }: Props) {
 async function Loaded({ searchParams }: Pick<Props, "searchParams">) {
   const { tries, matchup, asOf } = await read(searchParams);
   if (matchup) return <WhatIf start={matchup} tries={tries} asOf={asOf} />;
-  return (
-    <div className="wrap" style={{ paddingBlock: 32 }}>
-      <h1>What if they played?</h1>
-      <p style={{ marginTop: 8, color: "var(--muted)" }}>The players are still warming up. Their ratings are on the way.</p>
-    </div>
-  );
+  return <Waiting>The players are still warming up. Their ratings are on the way.</Waiting>;
 }
 
-function Waiting() {
+function Waiting({ children }: { children?: string }) {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <div className={styles.waiting}>
-        <h1>What if they played?</h1>
+    <>
+      <SubHeader>
+        <span>Any two players, on any court</span>
+      </SubHeader>
+      <div className={`wrap ${styles.page}`}>
+        <div className={styles.waiting}>
+          <h1>What if they played?</h1>
+          {children && <p className={styles.note}>{children}</p>}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -1,0 +1,2 @@
+.page { padding-block: 40px 80px; }
+.page p { margin-top: 12px; color: var(--muted); text-wrap: pretty; }

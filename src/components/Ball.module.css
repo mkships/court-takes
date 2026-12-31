@@ -36,18 +36,18 @@
 }
 
 .drop {
-  animation: drop 0.55s ease-in both;
+  animation: drop 0.5s ease-in both;
 }
 
 @keyframes drop {
   0% {
-    transform: translateY(-34px);
+    transform: translateY(-26px);
   }
   55% {
     transform: none;
   }
   75% {
-    transform: translateY(-9px);
+    transform: translateY(-7px);
   }
   100% {
     transform: none;

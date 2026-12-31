@@ -9,6 +9,7 @@ import { CARD_SIZES } from "@/lib/share/card";
 import { imagePath } from "@/lib/share/code";
 import { cardText, cardTitle } from "@/lib/share/data";
 import { loadCard } from "@/lib/share/load";
+import { DayTabs } from "@/components/DayTabs";
 import styles from "./share.module.css";
 
 type Props = PageProps<"/share/[day]/[code]">;
@@ -27,11 +28,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function SharePage({ params }: Props) {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <Suspense fallback={<p className={styles.text}>Loading…</p>}>
-        <Shared params={params} />
-      </Suspense>
-    </div>
+    <>
+      <DayTabs />
+      <div className={`wrap ${styles.page}`}>
+        <Suspense fallback={<p className={styles.text}>Loading…</p>}>
+          <Shared params={params} />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

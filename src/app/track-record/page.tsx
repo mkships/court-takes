@@ -19,13 +19,9 @@ export const metadata: Metadata = {
 
 export default function TrackRecordPage({ searchParams }: PageProps<"/track-record">) {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <h1>Track Record</h1>
-      <p className={styles.promise}>Every take is locked before the match. Nothing is edited or removed, however bad it looks.</p>
-      <Suspense fallback={<p className={styles.muted}>Loading the record…</p>}>
-        <Records searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<RecordTabs start="model" mine={null} model={<p className={styles.muted}>Loading the record…</p>} />}>
+      <Records searchParams={searchParams} />
+    </Suspense>
   );
 }
 

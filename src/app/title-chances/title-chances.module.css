@@ -1,39 +1,9 @@
 .page {
-  padding-block: 40px 56px;
+  padding-block: 32px 56px;
 }
 
-.lead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 6px 0 28px;
-  color: var(--muted);
-}
-
-.court {
-  width: 10px;
-  height: 10px;
-  flex: none;
-  border-radius: 2px;
-  background: var(--court);
-}
-
-.events {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-  margin-bottom: 24px;
-}
-
-.events a {
-  color: var(--blue-text);
-  line-height: 44px;
-  text-decoration: none;
-}
-
-.events [aria-current] {
-  color: var(--ink);
-  font-weight: 620;
+.title {
+  margin-bottom: 28px;
 }
 
 .draws {
@@ -150,10 +120,6 @@
 @media (max-width: 720px) {
   .page {
     padding-block: 24px 36px;
-  }
-
-  .lead {
-    margin-bottom: 20px;
   }
 
   .draws {

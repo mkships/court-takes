@@ -11,13 +11,15 @@ export const metadata: Metadata = { title: "My players", description: "Follow yo
 
 export default function MyPlayers() {
   return (
-    <div className={`wrap ${styles.page}`}>
+    <>
       <TakesTabs />
-      <h1>Who do you follow?</h1>
-      <Suspense>
-        <Content />
-      </Suspense>
-    </div>
+      <div className={`wrap ${styles.page}`}>
+        <h1>Who do you follow?</h1>
+        <Suspense>
+          <Content />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

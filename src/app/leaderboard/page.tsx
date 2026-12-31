@@ -15,12 +15,14 @@ export const metadata: Metadata = { title: "Leaderboard", description: "Who read
 
 export default function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   return (
-    <div className={`wrap ${styles.page}`}>
+    <>
       <TakesTabs />
-      <Suspense fallback={<h1>Leaderboard</h1>}>
-        <Content searchParams={searchParams} />
-      </Suspense>
-    </div>
+      <div className={`wrap ${styles.page}`}>
+        <Suspense fallback={<h1>Leaderboard</h1>}>
+          <Content searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

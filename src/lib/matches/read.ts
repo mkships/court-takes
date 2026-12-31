@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull, max, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { matches, matchFetches, players, predictions, tournaments } from "@/db/schema";
+import { matches, matchFetches, matchPreviews, players, predictions, tournaments } from "@/db/schema";
 import type { Board, BoardRow } from "./board";
 
 export const MATCHES_TAG = "matches";
@@ -18,12 +18,13 @@ export async function loadBoard(): Promise<Board> {
   const b = alias(players, "b");
   const [rows, [scores]] = await Promise.all([
     db()
-      .select({ m: matches, t: tournaments, a, b, p: predictions })
+      .select({ m: matches, t: tournaments, a, b, p: predictions, line: sql<string | null>`${matchPreviews.take}->'line'->>'text'` })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
       .innerJoin(b, eq(b.id, matches.playerB))
       .leftJoin(predictions, eq(predictions.matchId, matches.id))
+      .leftJoin(matchPreviews, eq(matchPreviews.matchId, matches.id))
       .where(
         and(
           ne(matches.status, "cancelled"),
@@ -36,12 +37,12 @@ export async function loadBoard(): Promise<Board> {
     db()
       .select({ at: max(matchFetches.at) })
       .from(matchFetches)
-      .where(and(eq(matchFetches.ok, true), inArray(matchFetches.kind, ["results", "schedule"]))),
+      .where(and(eq(matchFetches.ok, true), inArray(matchFetches.kind, ["results", "schedule", "match"]))),
   ]);
   return {
     updatedAt: scores?.at?.toISOString() ?? null,
     rows: rows.map(
-      ({ m, t, a, b, p }): BoardRow => ({
+      ({ m, t, a, b, p, line }): BoardRow => ({
         id: m.id,
         tour: t.tour,
         event: { id: t.id, name: t.name, level: t.level, surface: t.surface },
@@ -53,7 +54,8 @@ export async function loadBoard(): Promise<Board> {
         a: { id: a.id, name: a.name, short: a.short, country: a.country ?? undefined, seed: m.seedA ?? undefined },
         b: { id: b.id, name: b.name, short: b.short, country: b.country ?? undefined, seed: m.seedB ?? undefined },
         chanceA: p?.chanceA ?? null,
-        why: p?.why ?? null,
+        why: line ?? p?.why ?? null,
+        preview: line !== null,
       }),
     ),
   };

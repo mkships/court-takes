@@ -1,6 +1,6 @@
 /*
  * One court, seen from above, with real proportions: the service line is just past halfway to the net. The players stand
- * behind it, and the words fill the service boxes. It lies on its side where there is room, and stands upright on a phone.
+ * in the backcourt, and the words fill the service boxes. It lies on its side where there is room, and stands upright on a phone.
  */
 .frame {
   container-type: inline-size;
@@ -13,9 +13,7 @@
   --back: 50%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 4px minmax(0, 1fr);
-  overflow: hidden;
   padding: var(--apron);
-  border-radius: var(--round);
   background: var(--court-edge);
   color: var(--on-court);
 }
@@ -29,7 +27,7 @@
 .half {
   position: relative;
   display: grid;
-  grid-template: "player name" 1fr "player chance" 1fr / var(--back) minmax(0, 1fr);
+  grid-template: "photo name" 1fr "photo chance" 1fr / var(--back) minmax(0, 1fr);
   min-width: 0;
   height: 344px;
   padding: calc(var(--alley) + 2px) 0;
@@ -37,19 +35,23 @@
   background: var(--court);
   color: inherit;
   text-align: left;
-  transition: background-color 0.2s;
+  transition: background-color 0.15s;
 }
 
 .half[data-side="b"] {
-  grid-template: "name player" 1fr "chance player" 1fr / minmax(0, 1fr) var(--back);
+  grid-template: "name photo" 1fr "chance photo" 1fr / minmax(0, 1fr) var(--back);
 }
 
 .half:disabled {
+  color: inherit;
   cursor: default;
 }
 
-.half:hover:enabled {
-  background: color-mix(in srgb, var(--court) 88%, #000);
+/* Only the side that isn't picked answers the pointer. */
+@media (hover: hover) {
+  .half:hover:enabled:not([aria-pressed="true"]) {
+    background: color-mix(in srgb, var(--court) 88%, #fff);
+  }
 }
 
 .half[aria-pressed="true"] {
@@ -65,7 +67,7 @@
   opacity: 0.7;
 }
 
-.half[data-lost] .player {
+.half[data-lost] .photo {
   filter: grayscale(1);
 }
 
@@ -128,32 +130,14 @@
   inset-inline: 0 var(--back);
 }
 
-/* The player stands on the apron, so nothing cuts them off but the edge of the picture. */
-.player {
-  position: absolute;
-  bottom: calc(-1 * var(--apron));
-  left: calc(-1 * var(--apron) - 28px);
-  width: calc(var(--back) + var(--apron) + 50px);
-  height: 330px;
-  pointer-events: none;
-}
-
-.half[data-side="b"] .player {
-  left: auto;
-  right: calc(-1 * var(--apron) - 28px);
-}
-
-.player img {
-  object-fit: contain;
-  object-position: 50% 100%;
-}
-
-/* Where we have no photo, the flag takes the player's place. */
-.flag {
+.photo {
   position: relative;
-  grid-area: player;
+  grid-area: photo;
   place-self: center;
-  display: grid;
+  width: 128px;
+  height: 128px;
+  outline: 3px solid var(--on-court);
+  font-size: 42px;
 }
 
 .name,
@@ -163,7 +147,7 @@
   flex-direction: column;
   justify-content: center;
   min-width: 0;
-  padding-left: 16px;
+  padding-inline: 14px 8px;
 }
 
 .name {
@@ -184,30 +168,35 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
 .name b {
-  font-size: 34px;
+  font-size: 30px;
   line-height: 1.05;
   font-weight: 720;
   letter-spacing: -0.03em;
 }
 
 .name[data-size="medium"] b {
-  font-size: 27px;
+  font-size: 25px;
 }
 
 .name[data-size="small"] b {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .chance b {
-  font-size: 48px;
-  line-height: 1;
+  font-size: 42px;
+  line-height: 1.05;
   font-weight: 720;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
+}
+
+/* The ball lands on the photo's side of the box, and the chance keeps to the net's. */
+.half[data-side="a"] .chance {
+  padding-left: 64px;
 }
 
 .mark {
@@ -215,15 +204,67 @@
   --ink: var(--on-court);
   --muted: var(--on-court);
   --page: var(--court-picked);
+  --ring: rgb(255 255 255 / 0.75);
   position: relative;
   grid-area: chance;
   align-self: center;
-  justify-self: end;
+  justify-self: start;
   display: grid;
-  margin-right: 14px;
+  margin-inline: 14px;
 }
 
+.half[data-side="b"] .mark {
+  justify-self: end;
+}
+
+/* The same court, smaller, for a tablet. */
 @container (max-width: 680px) {
+  .court {
+    --apron: 12px;
+    --alley: 30px;
+  }
+
+  .half {
+    height: 290px;
+  }
+
+  .photo {
+    width: 100px;
+    height: 100px;
+    font-size: 33px;
+  }
+
+  .name b {
+    font-size: 25px;
+  }
+
+  .name[data-size="medium"] b {
+    font-size: 21px;
+  }
+
+  .name[data-size="small"] b {
+    font-size: 18px;
+  }
+
+  .chance b {
+    font-size: 34px;
+  }
+
+  .half[data-side="a"] .chance {
+    padding-left: 50px;
+  }
+
+  .mark {
+    margin-inline: 12px;
+  }
+
+  .mark svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@container (max-width: 520px) {
   .court {
     --apron: 10px;
     --alley: 20px;
@@ -236,13 +277,14 @@
   }
 
   .half[data-side] {
-    grid-template: "name ." 54% "chance ." 46% / minmax(0, 1fr) 42%;
+    grid-template: "photo name name" var(--back) "chance chance mark" minmax(0, 1fr) / 84px minmax(0, 1fr) 50%;
     height: 184px;
-    padding: 0 0 0 var(--alley);
+    padding: 0 var(--alley);
   }
 
-  .half[data-side="a"] {
-    grid-template-rows: 46% 54%;
+  .half[data-side="b"] {
+    grid-template-areas: "chance chance mark" "photo name name";
+    grid-template-rows: minmax(0, 1fr) var(--back);
   }
 
   .half[data-side] .lines i:nth-child(1) {
@@ -290,50 +332,48 @@
     inset: 0 auto var(--back) 50%;
   }
 
-  .half[data-side] .player {
-    right: 0;
-    bottom: 0;
-    left: auto;
-    width: 50%;
-    height: 178px;
+  .photo {
+    width: 62px;
+    height: 62px;
+    outline-width: 2px;
+    font-size: 21px;
   }
 
-  .half[data-side="b"] .player {
-    bottom: calc(-1 * var(--apron));
-    height: 184px;
-  }
-
-  .flag {
-    grid-area: 1 / 2 / -1;
-  }
-
-  .name,
-  .chance {
-    padding-left: 12px;
+  .name {
+    padding-left: 8px;
   }
 
   .name small {
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   .name b {
-    font-size: 26px;
+    font-size: 25px;
   }
 
   .name[data-size="medium"] b {
-    font-size: 22px;
+    font-size: 23px;
   }
 
   .name[data-size="small"] b {
-    font-size: 19px;
+    font-size: 21px;
+  }
+
+  .half[data-side] .chance {
+    padding-left: 14px;
   }
 
   .chance b {
-    font-size: 38px;
+    font-size: 36px;
   }
 
-  .mark {
-    justify-self: start;
-    margin: 0 0 14px 98px;
+  .half[data-side] .mark {
+    grid-area: mark;
+    place-self: center;
+  }
+
+  .mark svg {
+    width: 38px;
+    height: 38px;
   }
 }

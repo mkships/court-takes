@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { PHOTOS } from "@/lib/photos";
+import { SubHeader } from "@/components/SubHeader";
 import styles from "./credits.module.css";
 
 export const metadata: Metadata = { title: "Credits", description: "Who shares the match data and player photos that CourtTakes uses, with their licences and links to the originals." };
@@ -9,56 +10,59 @@ export const metadata: Metadata = { title: "Credits", description: "Who shares t
 export default function Credits() {
   const photos = PHOTOS.toSorted((x, y) => x.name.localeCompare(y.name, "en"));
   return (
-    <div className={`wrap ${styles.page}`}>
-      <h1>Credits</h1>
-      <p className={styles.lead}>CourtTakes only exists because these people share their work. Thank you.</p>
+    <>
+      <SubHeader><span>Match data, flags and player photos</span></SubHeader>
+      <div className={`wrap ${styles.page}`}>
+        <h1>Credits</h1>
+        <p className={styles.lead}>CourtTakes only exists because these people share their work. Thank you.</p>
 
-      <h2>Match data</h2>
-      <ul className={styles.data}>
-        <li>
-          <strong>
-            <a href="https://github.com/JeffSackmann">Jeff Sackmann’s tennis datasets</a>
-          </strong>
-          <span>
-            Players, rankings and past results up to the 2026 French Open, from a <a href="https://github.com/Aneeshers/tennis-sackmann-archive">public copy</a>, under{" "}
-            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
-          </span>
-        </li>
-        <li>
-          <strong>
-            <a href="https://stats.tennismylife.org/tennis-match-database">TennisMyLife</a>
-          </strong>
-          <span>Results since then.</span>
-        </li>
-        <li>
-          <strong>CourtTakes</strong>
-          <span>The ratings and win chances are our own. We worked them out from both sources and share them under CC BY-NC-SA 4.0 too.</span>
-        </li>
-      </ul>
-
-      <h2>Flags</h2>
-      <p className={styles.lead}>
-        The flags come from <a href="https://github.com/lipis/flag-icons">flag-icons</a> by Panayiotis Lipiridis, under the MIT licence.
-      </p>
-
-      <h2>Player photos</h2>
-      <p className={styles.lead}>
-        Every photo comes from Wikimedia Commons. We cropped them, and removed the background where a player stands on a court. We changed nothing else. Where a licence is share-alike, our version carries it too.
-      </p>
-      <ul className={styles.photos}>
-        {photos.map((photo) => (
-          <li key={photo.id}>
-            <PlayerPhoto player={photo} />
-            <strong>{photo.name}</strong>
+        <h2>Match data</h2>
+        <ul className={styles.data}>
+          <li>
+            <strong>
+              <a href="https://github.com/JeffSackmann">Jeff Sackmann’s tennis datasets</a>
+            </strong>
             <span>
-              Photo by {photo.photographer}, <a href={photo.licenseUrl}>{photo.license}</a>
+              Players, rankings and past results up to the 2026 French Open, from a <a href="https://github.com/Aneeshers/tennis-sackmann-archive">public copy</a>, under{" "}
+              <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
             </span>
-            <a href={photo.source}>
-              See the original<span className="srOnly"> of {photo.name}</span>
-            </a>
           </li>
-        ))}
-      </ul>
-    </div>
+          <li>
+            <strong>
+              <a href="https://stats.tennismylife.org/tennis-match-database">TennisMyLife</a>
+            </strong>
+            <span>Results since then.</span>
+          </li>
+          <li>
+            <strong>CourtTakes</strong>
+            <span>The ratings and win chances are our own. We worked them out from both sources and share them under CC BY-NC-SA 4.0 too.</span>
+          </li>
+        </ul>
+
+        <h2>Flags</h2>
+        <p className={styles.lead}>
+          The flags come from <a href="https://github.com/lipis/flag-icons">flag-icons</a> by Panayiotis Lipiridis, under the MIT licence.
+        </p>
+
+        <h2>Player photos</h2>
+        <p className={styles.lead}>
+          Every photo comes from Wikimedia Commons. We cropped them and changed nothing else. Where a licence is share-alike, our cropped version carries it too.
+        </p>
+        <ul className={styles.photos}>
+          {photos.map((photo) => (
+            <li key={photo.id}>
+              <PlayerPhoto player={photo} />
+              <strong>{photo.name}</strong>
+              <span>
+                Photo by {photo.photographer}, <a href={photo.licenseUrl}>{photo.license}</a>
+              </span>
+              <a href={photo.source}>
+                See the original<span className="srOnly"> of {photo.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 }

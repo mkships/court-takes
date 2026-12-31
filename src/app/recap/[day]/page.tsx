@@ -9,6 +9,7 @@ import { cardFor, cardTitle } from "@/lib/share/data";
 import { PRACTICE_DAY } from "@/lib/today";
 import { PracticeRecap } from "../PracticeRecap";
 import { RecapView } from "../RecapView";
+import { DayTabs } from "@/components/DayTabs";
 import styles from "../recap.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/recap/[day]">): Promise<Metadata> {
@@ -29,11 +30,14 @@ export async function generateMetadata({ params }: PageProps<"/recap/[day]">): P
 
 export default function RecapPage({ params }: PageProps<"/recap/[day]">) {
   return (
-    <div className={`wrap ${styles.page}`}>
-      <Suspense fallback={<p className={styles.sub}>Loading the recap…</p>}>
-        <Recap params={params} />
-      </Suspense>
-    </div>
+    <>
+      <DayTabs />
+      <div className={`wrap ${styles.page}`}>
+        <Suspense fallback={<p className={styles.sub}>Loading the recap…</p>}>
+          <Recap params={params} />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

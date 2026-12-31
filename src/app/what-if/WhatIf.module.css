@@ -54,48 +54,6 @@
   font-weight: 600;
 }
 
-.settings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  margin-bottom: 20px;
-}
-
-.settings > div {
-  display: flex;
-  gap: 2px;
-  border-radius: var(--round-button);
-  background: var(--soft);
-}
-
-.settings button {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: var(--round-button);
-  background: none;
-  color: var(--muted);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.settings button:hover {
-  color: var(--ink);
-}
-
-.settings [aria-pressed="true"] {
-  border-color: var(--ring);
-  background: var(--page);
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.settings i,
 .table i {
   flex: none;
   width: 10px;
@@ -242,15 +200,18 @@
   line-height: 1.2;
 }
 
-.buttons button:hover,
+.buttons button:hover:not([aria-pressed="true"]),
 .again:hover {
   border-color: var(--ring);
 }
 
-.buttons [aria-pressed="true"],
+.buttons [aria-pressed="true"] {
+  border-color: var(--picked);
+  background: var(--picked);
+  color: #fff;
+}
+
 .actions .share {
-  --ball: var(--on-blue);
-  --seam: var(--blue);
   border-color: var(--blue);
   background: var(--blue);
   color: var(--on-blue);
@@ -461,18 +422,6 @@
 
   .try :focus-visible {
     outline-offset: -3px;
-  }
-
-  .settings {
-    gap: 8px;
-  }
-
-  .settings > div {
-    flex: 1 1 auto;
-  }
-
-  .settings button {
-    padding-inline: 10px;
   }
 
   .versus {

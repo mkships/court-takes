@@ -19,12 +19,14 @@ export const metadata: Metadata = { title: "My Takes", robots: { index: false } 
 
 export default function MyTakes() {
   return (
-    <div className={`wrap ${styles.page}`}>
+    <>
       <TakesTabs />
-      <Suspense fallback={<h1>My Takes</h1>}>
-        <Content />
-      </Suspense>
-    </div>
+      <div className={`wrap ${styles.page}`}>
+        <Suspense fallback={<h1>My Takes</h1>}>
+          <Content />
+        </Suspense>
+      </div>
+    </>
   );
 }
 
