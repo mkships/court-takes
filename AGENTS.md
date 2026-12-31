@@ -50,7 +50,7 @@ Buttons and instructions can use plain words such as "pick".
 - Loosen the check only with a test for the sentence it wrongly refused.
 - `writeUpcoming` in `src/lib/preview/upcoming.ts` runs every hour and is the only code that writes `match_previews`. It covers matches that start within 30 hours and have a prediction, the Daily Eight first, and uses the prediction's own chance.
 - A preview is written once per match and stored with its stats. Plain text that cost nothing, because there was no key, no money or no API, is replaced when AI is available again. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Sonnet 5.6 writes (MK's pick from `npm run previews:compare`), Claude Opus 5.6 steps in when Sonnet is down or declines, and plain text is used once the limit is reached. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
-- Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form.
+- Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form: the fact gives the month they run to. Past 75 days they are left out.
 - The board's one-line reason is `take.line.text`.
 - `past_results` holds every tour-level singles match since 1968. `updateResults` in `src/lib/results/update.ts` fills it from the archive and TennisMyLife every eight hours, and may replace any row, so never store a row's id. Sort by `played_on`, then `position`. No preview is written until every season is in, because head-to-heads would be wrong.
 - `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
@@ -69,7 +69,10 @@ Buttons and instructions can use plain words such as "pick".
 - `src/lib/recap/picks.ts` is where these pages read fans' saved picks for the score. My Takes in Track Record also shows the streak and each pick of the last two weeks, from `src/lib/takes/server.ts`. `/track-record?show=mine` or `?show=model` opens one of the two, and without it a fan with picks gets their own.
 - A share link holds only the picks. Names, chances and results are looked up when it opens. The card shows the picks until every match is over, then the result.
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
-- `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card is always white, in Night too.
+- `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card looks the same in Day and Night.
+- A card is a poster, not a piece of a page: MK found the white version "bland and like a screenshot". It lies on the corner of a court in the surface's colour, with a ball on the line, and the players are on a white sheet. No line passes behind words. This is the one place where a court colour fills the background.
+- Give the words above and below the sheet room: one title, then a number with its label under it. MK found them "too tightly maintained".
+- Cards use the site's icons through `CardIcon` in the same file, which draws `Icon.tsx` and fills in the colours: the flame before a Hot Take and the cup before a total. Not on every row's points, and MK's "no need to overdo it" counts here too.
 - A card travels without the footer, so one line of fine print points to the credits page. That is enough for photos under CC0, public domain or version 4.0 of the CC licences. Older versions ask for the photographer's name with every copy, so those players get initials on a card (`creditByLink`).
 - Shared cards print `/credits`. If that page moves, redirect the old address.
 - Cards are sent as JPEGs: with photos a PNG can be too large for WhatsApp to show.
@@ -79,7 +82,11 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Player and head-to-head pages
 
-- `/players` lists both tours by rating, `/player/<id>` is one player and `/h2h/<id>/<id>` is any two from the same tour. All of them read `past_results` through `src/lib/players/read.ts`.
+- `/players` and `/players/wta` show a tour's official top ten beside our Elo top ten, and `/players/<tour>/ranking` and `/elo` the full hundred. MK asked for these two lists and no more. `/player/<id>` is one player, `/h2h` finds a pair and `/h2h/<id>/<id>` is any two from the same tour. All of them read `past_results` through `src/lib/players/read.ts`.
+- The official ranking is in `rankings`. `syncRankings` fetches it once a week, with one Tennis API request a tour, from the Tuesday after each Monday. MK wants no more than that. Anywhere a rank is shown, use `rankNow`: `ratings.rank` is only the rank at a player's last tournament.
+- Fans see our ratings as "Our Elo". The official list is always called "ranking".
+- "Coming up" on `/h2h` reads the stored schedule. Never spend a request on it.
+- One number a row in a top ten. Anything more goes in the full list.
 - `results.ts` does the counting and `lines.ts` and `h2h/compare.ts` write the talking points. A line appears only when its numbers are clear, so some pages have fewer than three, or none.
 - A place on the ratings needs ten matches in the last 52 weeks. Without them a rating is out of date, as after a comeback, so the page shows the career instead.
 - "Last 52 weeks" counts back from the tour's newest result, not from today.
@@ -111,11 +118,11 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 
 **Colour**
 
-- **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
+- **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their pick, their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
-- Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one.
+- Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one. Share cards are the exception.
 - **The court** is the one loud thing on a page, so draw it once. Each player's usual square photo, only bigger, is in the backcourt. The name is in one service box and the chance in the other. No cut-out players: MK said they looked badly added.
-- **A picked player turns navy everywhere** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that.
+- **A picked player gets a soft blue box** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that. On the court the picked half is navy (`--court-picked`). Lists were navy too until people MK showed it to found eight dark bars too strong.
 - **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls, the points cup and the marks in the header use them. MK found the old neon lime "too much like AI".
 - No other gradients, and no shadows, glows or neon.
 - Day is the default theme. Check Night too.

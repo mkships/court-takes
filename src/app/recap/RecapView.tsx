@@ -1,5 +1,6 @@
 import Link from "next/link";
 import button from "@/components/Button.module.css";
+import { Icon } from "@/components/Icon";
 import { Mark } from "@/components/Mark";
 import { PhotoPair } from "@/components/PlayerPhoto";
 import { PlayerRow } from "@/components/PlayerRow";
@@ -164,7 +165,7 @@ function Row({ m, picks, fans, hasPicks }: { m: DayMatch; picks: Picks; fans: Fa
         )}
       </div>
       <div className={styles.takes}>
-        {hasPicks && <TakeLine name={pick ? m[pick].short : "No pick"} detail={pick && isHotTake(m, pick) ? "My Hot Take" : "My Take"} settled={mine || undefined} mine={!!pick} />}
+        {hasPicks && <TakeLine name={pick ? m[pick].short : "No pick"} detail={pick && isHotTake(m, pick) ? "My Hot Take" : "My Take"} hot={!!pick && isHotTake(m, pick)} settled={mine || undefined} mine={!!pick} />}
         <TakeLine name={m[favourite].short} detail={`Model’s Take, ${chanceOf(m, favourite)}%`} settled={model} />
       </div>
       <Note m={m} fans={fans} />
@@ -173,13 +174,16 @@ function Row({ m, picks, fans, hasPicks }: { m: DayMatch; picks: Picks; fans: Fa
 }
 
 /** What someone said about a match, and what it earned. */
-function TakeLine({ name, detail, settled, mine }: { name: string; detail: string; settled?: ReturnType<typeof settle>; mine?: boolean }) {
+function TakeLine({ name, detail, hot, settled, mine }: { name: string; detail: string; hot?: boolean; settled?: ReturnType<typeof settle>; mine?: boolean }) {
   return (
     <div className={styles.take} data-mine={mine || undefined}>
       <Mark result={settled?.result} />
       <span>
         <span className={styles.name}>{name}</span>
-        <span className={styles.detail}>{detail}</span>
+        <span className={styles.detail}>
+          {hot && <Icon name="hotTake" size={18} />}
+          {detail}
+        </span>
       </span>
       {settled && settled.result !== "pending" && <span className={styles.points}>{settled.result === "void" ? "Void" : settled.points ? `+${settled.points}` : "0"}</span>}
     </div>

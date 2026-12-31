@@ -44,8 +44,8 @@
   /* The header: from the top of the first row to the end of the second. */
   --bar-top: #1b3879;
   --bar: #2f62c2;
-  /* A player the fan picked, in a list or on a court. */
-  --picked: #14213a;
+  /* A player the fan picked: a soft blue in a list, where eight of them stand together, and navy on the one court. */
+  --picked: #dde8fa;
   --court-picked: #14213a;
   --on-court: #ffffff;
   /* A right pick and a Hot Take. Only their icons use these. */
@@ -98,7 +98,7 @@
   --banner-ink: #24334d;
   --bar-top: #14264f;
   --bar: #23488f;
-  --picked: #35518a;
+  --picked: #24365a;
   --flame: #ee7046;
   color-scheme: dark;
 }

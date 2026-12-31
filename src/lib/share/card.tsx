@@ -1,7 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
-import { word } from "@/lib/recap/day";
+import { Fragment, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { Icon, type IconName } from "@/components/Icon";
 import { SITE_URL } from "@/lib/site";
-import { resultHeadline, type CardData, type CardFace, type CardPick } from "./data";
+import type { Surface } from "@/lib/types";
+import type { CardData, CardFace, CardPick } from "./data";
 
 /**
  * The picture a fan posts. next/og draws it, not a browser: flexbox only, no CSS variables,
@@ -15,16 +16,24 @@ export const CARD_SIZES: Record<CardSize, { width: number; height: number }> = {
   wide: { width: 1200, height: 630 },
   tall: { width: 1080, height: 1350 },
 };
-const PADDING = { wide: { x: 48, y: 36 }, tall: { x: 60, y: 56 } };
-const inner = (tall: boolean) => (tall ? CARD_SIZES.tall.width - 2 * PADDING.tall.x : CARD_SIZES.wide.width - 2 * PADDING.wide.x);
+/** The space around everything, and the white sheet with the picks or the photos. */
+const PAD = { wide: 44, tall: 60 };
+const SHEET = { wide: 726, tall: 960 };
 
 const PAGE = "#FFFFFF";
 const SOFTER = "#E8EEF7";
 const LINE = "#E4E9F1";
 const INK = "#14213A";
 const MUTED = "#58647A";
-const BLUE = "#2C5CB5";
 const RIGHT = "#2F8556";
+const FLAME = "#D9532C";
+const BALL = "#CED25A";
+const BALL_SHADE = "#B3B748";
+const BALL_SEAM = "#FBFBF0";
+const COURTS: Record<Surface, string> = { hard: "#3A6CC9", clay: "#A8583B", grass: "#47794D" };
+const EDGES: Record<Surface, string> = { hard: "#274B99", clay: "#8A442B", grass: "#36613C" };
+/** Small words on the court. */
+const CHALK = "rgba(255,255,255,0.82)";
 
 const row = (s: CSSProperties = {}): CSSProperties => ({ display: "flex", boxSizing: "border-box", alignItems: "center", ...s });
 const col = (s: CSSProperties = {}): CSSProperties => ({ display: "flex", boxSizing: "border-box", flexDirection: "column", ...s });
@@ -35,6 +44,36 @@ const big = (fontSize: number, s: CSSProperties = {}): CSSProperties => text(fon
 const fit = (words: string, max: number, width: number) => Math.min(max, Math.floor(width / (words.length * 0.57)));
 
 const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+
+/** One of the site's own icons. next/og knows no CSS variables, currentColor or Fragments in a drawing, so they are filled in here. */
+function CardIcon({ name, size, color = INK }: { name: IconName; size: number; color?: string }) {
+  const paints: Record<string, string> = { currentColor: color, "var(--flame)": FLAME, "var(--ball)": BALL, "var(--court)": COURTS[name as Surface] };
+  const draw = (node: ReactNode): ReactNode[] => {
+    if (Array.isArray(node)) return node.flatMap(draw);
+    if (!isValidElement(node)) return [];
+    const { children, ...props } = node.props as { children?: ReactNode } & Record<string, unknown>;
+    if (node.type === Fragment) return draw(children);
+    const painted = Object.fromEntries(Object.entries(props).map(([key, value]) => [key, paints[value as string] ?? value]));
+    const Shape = node.type as "g";
+    return [<Shape key={JSON.stringify(props)} {...painted}>{draw(children)}</Shape>];
+  };
+  const svg = Icon({ name, size }) as ReactElement<{ children: ReactNode }>;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      {draw(svg.props.children)}
+    </svg>
+  );
+}
+
+/** Words with their icon in front, sized to the words. */
+function Labelled({ icon, size, style, children }: { icon?: IconName; size: number; style?: CSSProperties; children: string }) {
+  return (
+    <div style={text(size, { alignItems: "center", gap: size * 0.28, ...style })}>
+      {icon && <CardIcon name={icon} size={Math.round(size * 1.12)} color={style?.color as string} />}
+      {children}
+    </div>
+  );
+}
 
 /** A full green circle with a tick is right, an empty one with a cross is wrong, a dash is void. */
 function Mark({ right, size }: { right: boolean | null; size: number }) {
@@ -66,19 +105,64 @@ function Face({ player, photos, w, h = w, radius = w * 0.2, faded }: { player: C
   );
 }
 
-function Header({ data, tall }: { data: CardData; tall: boolean }) {
+/**
+ * What makes it a card and not a screenshot: the ground it lies on is the corner of a court in the colour of the surface,
+ * with a ball on the line. The words stay on the run-off, so no line passes behind them.
+ */
+function Ground({ surface, size }: { surface: Surface; size: CardSize }) {
+  const { width, height } = CARD_SIZES[size];
+  const [x, y, r, line] = size === "tall" ? [742, 292, 74, 11] : [318, 246, 42, 8];
+  const alley = r * 2.1;
   return (
-    <div style={row({ justifyContent: "space-between", width: "100%" })}>
-      <div style={big(tall ? 40 : 34)}>CourtTakes</div>
-      <div style={text(tall ? 28 : 24, { color: MUTED })}>{`${data.day}, ${data.event}`}</div>
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: "absolute", top: 0, left: 0 }}>
+      <rect width={width} height={height} fill={EDGES[surface]} />
+      <g transform={`translate(${x} ${y}) rotate(14)`}>
+        <rect x="0" y="-900" width="1600" height="900" fill={COURTS[surface]} />
+        <path d={`M0 -900V0H1600M${alley} -900V0`} fill="none" stroke={PAGE} strokeWidth={line} />
+      </g>
+      <g transform={`translate(${x - r * 0.5} ${y - r * 0.72}) rotate(-24) scale(${r / 11}) translate(-11 -11)`}>
+        <circle cx="11" cy="11" r="11" fill={BALL} />
+        <path d="M20.2 5a11 11 0 0 1-15.2 15.2A13.5 13.5 0 0 0 20.2 5z" fill={BALL_SHADE} />
+        <path d="M4.6 2.6C8.2 7 8.2 15 4.6 19.4M17.4 2.6C13.8 7 13.8 15 17.4 19.4" fill="none" stroke={BALL_SEAM} strokeWidth="1.2" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/** Whose card it is and which day, always first and always quiet. */
+function Masthead({ data, tall }: { data: CardData; tall: boolean }) {
+  const when = tall ? `${data.event}, ${data.day.replace("Practice", "practice")}` : data.event;
+  return (
+    <div style={col()}>
+      <div style={big(tall ? 44 : 34)}>CourtTakes</div>
+      <div style={text(tall ? fit(when, 30, 690) : 23, { marginTop: tall ? 20 : 14, maxWidth: tall ? 690 : 262, whiteSpace: tall ? "nowrap" : "normal", color: CHALK })}>{when}</div>
+      {!tall && <div style={text(23, { marginTop: 2, color: CHALK })}>{data.day}</div>}
+    </div>
+  );
+}
+
+/** A number and, with air between them, what it counts. */
+function Stat({ n, label, size, small, icon }: { n: string; label: string; size: number; small: number; icon?: IconName }) {
+  return (
+    <div style={col()}>
+      <div style={row({ gap: size * 0.16 })}>
+        {icon && <CardIcon name={icon} size={Math.round(size * 0.72)} color={PAGE} />}
+        <div style={big(size)}>{n}</div>
+      </div>
+      <div style={text(small, { marginTop: small * 0.5, color: CHALK })}>{label}</div>
     </div>
   );
 }
 
 /** Fine print. A card travels without the footer, so it says where the photographers are credited. */
 function Credit({ tall }: { tall: boolean }) {
-  return <div style={text(tall ? 17 : 15, { color: MUTED })}>{`*Photo credits: ${new URL(SITE_URL).host}/credits`}</div>;
+  return <div style={text(tall ? 17 : 14, { color: CHALK })}>{`*Photo credits: ${new URL(SITE_URL).host}/credits`}</div>;
 }
+
+/** The white sheet that lies on the court. */
+const Sheet = ({ tall, children }: { tall: boolean; children: ReactNode }) => (
+  <div style={col({ width: SHEET[tall ? "tall" : "wide"], flexShrink: 0, borderRadius: tall ? 32 : 26, overflow: "hidden", background: PAGE, color: INK })}>{children}</div>
+);
 
 /** Player and opponent share the space beside the number, so a long pair shrinks instead of wrapping. */
 function PickRow({ p, photos, w, h, first, result }: { p: CardPick; photos: Photos; w: number; h: number; first: boolean; result: boolean }) {
@@ -95,202 +179,157 @@ function PickRow({ p, photos, w, h, first, result }: { p: CardPick; photos: Phot
       )}
       <Face player={p.player} photos={photos} w={face} />
       <div style={col({ marginLeft: h * 0.2 })}>
-        <div style={big(fit(p.pick, h * 0.35, space), { lineHeight: 1.15 })}>{p.pick}</div>
-        <div style={text(fit(over, h * 0.235, space), { color: MUTED })}>{over}</div>
+        <div style={big(fit(p.pick, h * 0.38, space), { lineHeight: 1.15 })}>{p.pick}</div>
+        <Labelled icon={hot ? "hotTake" : undefined} size={fit(over, h * 0.27, hot ? space - h * 0.34 : space)} style={{ color: MUTED }}>
+          {over}
+        </Labelled>
       </div>
       <div style={big(h * 0.38, { marginLeft: "auto", color: result && !p.right ? MUTED : INK })}>{!result ? String(p.points) : p.right === null ? "Void" : p.right ? `+${p.points}` : "0"}</div>
     </div>
   );
 }
 
-function Scores({ you, model, size, gap }: { you: number; model: number; size: number; gap: number }) {
-  const score = (label: string, n: number, color: string) => (
-    <div style={col()}>
-      <div style={text(size * 0.15)}>{label}</div>
-      <div style={big(size, { color, marginTop: size * 0.04 })}>{String(n)}</div>
-    </div>
-  );
+/** The picks, one under the other. A short day gets the same rows and a shorter sheet. */
+function PickSheet({ picks, photos, tall, result }: { picks: CardPick[]; photos: Photos; tall: boolean; result: boolean }) {
+  const x = tall ? 36 : 28;
   return (
-    <div style={row({ gap })}>
-      {score("My Takes", you, BLUE)}
-      {score("Model’s Take", model, INK)}
+    <Sheet tall={tall}>
+      <div style={col({ padding: `${tall ? 14 : 7}px ${x}px` })}>
+        {picks.map((p, i) => (
+          <PickRow key={i} p={p} photos={photos} w={SHEET[tall ? "tall" : "wide"] - 2 * x} h={tall ? (result ? 81 : 87) : 66} first={i === 0} result={result} />
+        ))}
+      </div>
+    </Sheet>
+  );
+}
+
+/** Tall: the title on top, the sheet, then the numbers. Wide: words on the left and the sheet on the right. */
+function Layout({ data, tall, title, sheet, foot, ask, credit }: { data: CardData; tall: boolean; title: ReactNode; sheet: ReactNode; foot: ReactNode; ask: string; credit: boolean }) {
+  if (tall)
+    return (
+      <div style={col({ width: "100%", height: "100%", justifyContent: "space-between" })}>
+        <Masthead data={data} tall />
+        {title}
+        {sheet}
+        <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
+          {foot}
+          <div style={col({ alignItems: "flex-end" })}>
+            <div style={big(38, { marginBottom: 22 })}>{ask}</div>
+            {credit && <Credit tall />}
+          </div>
+        </div>
+      </div>
+    );
+  return (
+    <div style={row({ width: "100%", height: "100%", justifyContent: "space-between" })}>
+      <div style={col({ height: "100%", justifyContent: "space-between" })}>
+        <Masthead data={data} tall={false} />
+        <div style={col()}>
+          {title}
+          <div style={{ display: "flex", margin: "26px 0 22px" }}>{foot}</div>
+          {credit && <Credit tall={false} />}
+        </div>
+      </div>
+      {sheet}
     </div>
   );
 }
 
-/** Everything between the header and the credit, spread over the height. */
-const Body = ({ tall, children }: { tall: boolean; children: ReactNode }) => (
-  <div style={col({ width: "100%", flexGrow: 1, justifyContent: "space-between", padding: tall ? "44px 0 28px" : "26px 0 16px" })}>{children}</div>
-);
-
 type Props<K extends CardData["kind"]> = { data: Extract<CardData, { kind: K }>; tall: boolean; photos: Photos };
+const some = (photos: Photos) => Object.keys(photos).length > 0;
 
 function Result({ data, tall, photos }: Props<"result">) {
-  const { picks, right, of, points, modelRight } = data;
-  const line = resultHeadline(picks);
-  const w = inner(tall);
-  if (tall)
-    return (
-      <Body tall={tall}>
-        <Scores you={right} model={modelRight} size={200} gap={110} />
-        <div style={col()}>
-          {picks.map((p, i) => (
-            <PickRow key={i} p={p} photos={photos} w={w} h={92} first={i === 0} result />
-          ))}
-        </div>
-        <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
-          <div style={big(56, { color: BLUE })}>{plural(points, "point")}</div>
-          <div style={text(32)}>Think you’d beat me?</div>
-        </div>
-      </Body>
-    );
-  const [tile, gap] = [136, 20];
+  const { picks, right, points, modelRight } = data;
+  const [size, small] = tall ? [140, 32] : [104, 23];
   return (
-    <Body tall={tall}>
-      <div style={row({ width: "100%", justifyContent: "space-between" })}>
-        <Scores you={right} model={modelRight} size={190} gap={52} />
-        <div style={row({ width: 4 * tile + 3 * gap, flexWrap: "wrap", gap, justifyContent: "flex-end" })}>
-          {picks.map((p, i) => (
-            <div key={i} style={col({ width: tile, position: "relative" })}>
-              <Face player={p.player} photos={photos} w={tile} h={124} radius={16} faded={!p.right} />
-              <div style={{ display: "flex", position: "absolute", top: 86, right: -6 }}>
-                <Mark right={p.right} size={44} />
-              </div>
-              <div style={text(fit(p.pick, 21, tile), { marginTop: 6, color: p.right ? INK : MUTED })}>{p.pick}</div>
-            </div>
-          ))}
+    <Layout
+      data={data}
+      tall={tall}
+      title={
+        <div style={row({ gap: tall ? 90 : 44 })}>
+          <Stat n={String(right)} label="My Takes" size={size} small={small} />
+          <Stat n={String(modelRight)} label="Model’s Take" size={size} small={small} />
         </div>
-      </div>
-      <div style={col()}>
-        <div style={big(fit(line, 40, w))}>{line}</div>
-        <div style={text(25, { marginTop: 10, color: MUTED })}>{`${right} of ${of} right for ${plural(points, "point")}`}</div>
-      </div>
-    </Body>
+      }
+      sheet={<PickSheet picks={picks} photos={photos} tall={tall} result />}
+      foot={
+        <div style={row({ gap: tall ? 14 : 10 })}>
+          <CardIcon name="points" size={tall ? 48 : 34} color={PAGE} />
+          <div style={big(tall ? 60 : 40)}>{plural(points, "point")}</div>
+        </div>
+      }
+      ask="Think you’d beat me?"
+      credit={some(photos)}
+    />
   );
 }
 
 function Picks({ data, tall, photos }: Props<"picks">) {
   const { picks } = data;
-  const n = picks.length;
   const hot = picks.filter((p) => p.chance < 50).length;
   const total = picks.reduce((sum, p) => sum + p.points, 0).toLocaleString("en-GB");
-  const foot = `points if ${n === 1 ? "it is" : `all ${word(n)} are`} right`;
-  const hotTakes = hot ? plural(hot, "Hot Take") : "";
-  if (tall)
-    return (
-      <Body tall={tall}>
-        <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
-          <div style={big(104)}>My Takes</div>
-          <div style={text(34, { marginBottom: 6 })}>{hotTakes}</div>
-        </div>
-        <div style={col()}>
-          {picks.map((p, i) => (
-            <PickRow key={i} p={p} photos={photos} w={inner(true)} h={101} first={i === 0} result={false} />
-          ))}
-        </div>
-        <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
-          <div style={row({ alignItems: "flex-end" })}>
-            <div style={big(88, { color: BLUE })}>{total}</div>
-            <div style={text(28, { marginLeft: 16, marginBottom: 6, color: MUTED })}>{foot}</div>
-          </div>
-          <div style={text(32, { marginBottom: 6 })}>Think I’m wrong?</div>
-        </div>
-      </Body>
-    );
-  const half = Math.ceil(n / 2);
-  const w = (inner(false) - 56) / 2;
+  const [size, small] = tall ? [76, 28] : [54, 22];
   return (
-    <Body tall={tall}>
-      <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
-        <div style={row({ alignItems: "flex-end" })}>
-          <div style={big(72)}>My Takes</div>
-          <div style={text(26, { marginLeft: 20, marginBottom: 5 })}>{hotTakes}</div>
+    <Layout
+      data={data}
+      tall={tall}
+      title={<div style={big(tall ? 128 : 82)}>My Takes</div>}
+      sheet={<PickSheet picks={picks} photos={photos} tall={tall} result={false} />}
+      foot={
+        <div style={row({ gap: tall ? 64 : 36 })}>
+          <Stat n={total} label={picks.length === 1 ? "points if right" : "points if all right"} size={size} small={small} icon="points" />
+          {hot > 0 && <Stat n={String(hot)} label={hot === 1 ? "Hot Take" : "Hot Takes"} size={size} small={small} />}
         </div>
-        <div style={row({ alignItems: "flex-end" })}>
-          <div style={big(72, { color: BLUE })}>{total}</div>
-          <div style={text(24, { marginLeft: 14, marginBottom: 5, color: MUTED })}>{foot}</div>
-        </div>
-      </div>
-      <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-start" })}>
-        {[picks.slice(0, half), picks.slice(half)].map((list, k) => (
-          <div key={k} style={col({ width: w })}>
-            {list.map((p, i) => (
-              <PickRow key={i} p={p} photos={photos} w={w} h={92} first={i === 0} result={false} />
-            ))}
-          </div>
-        ))}
-      </div>
-    </Body>
+      }
+      ask="Think I’m wrong?"
+      credit={some(photos)}
+    />
   );
 }
 
 function Upset({ data, tall, photos }: Props<"upset">) {
-  const w = inner(tall);
   const { faces, winner, loser, chance, score, fansCalled } = data;
   const line = `${winner} beat ${loser}`;
-  const model = `The model gave ${winner} ${chance}%.`;
   const fans = fansCalled === null ? "" : fansCalled < 1 ? "Almost no Fan Takes had it." : `${fansCalled}% of Fan Takes had it.`;
-  const hasPhotos = faces.some((f) => photos[f.id]);
-  const pair = hasPhotos && (
-    <div style={row({ width: w, gap: 6, borderRadius: 24, overflow: "hidden" })}>
-      {faces.map((f) => (
-        <Face key={f.id} player={f} photos={photos} w={(w - 6) / 2} h={tall ? 560 : 310} radius={0} />
-      ))}
-    </div>
-  );
-  const sets = score.join("   ");
-  if (tall)
-    return (
-      <Body tall={tall}>
-        <div style={big(80)}>Upset of the day</div>
-        {pair}
-        <div style={col()}>
-          <div style={big(fit(line, hasPhotos ? 84 : 120, w))}>{line}</div>
-          <div style={text(34, { marginTop: 18, color: MUTED, whiteSpace: "pre" })}>{sets}</div>
-        </div>
-        <div style={col()}>
-          <div style={big(fit(model, 48, w))}>{model}</div>
-          <div style={text(34, { marginTop: 14, color: MUTED })}>{`${fans} Did you see it coming?`.trim()}</div>
-        </div>
-      </Body>
-    );
+  const width = SHEET[tall ? "tall" : "wide"];
+  const x = tall ? 40 : 30;
   return (
-    <Body tall={tall}>
-      {pair || (
+    <Layout
+      data={data}
+      tall={tall}
+      title={
         <div style={col()}>
-          <div style={text(30, { color: MUTED, marginBottom: 14 })}>Upset of the day</div>
-          <div style={big(fit(line, 120, w))}>{line}</div>
+          <div style={big(tall ? 100 : 64)}>Upset</div>
+          <div style={big(tall ? 100 : 64)}>of the day</div>
         </div>
-      )}
-      <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
-        <div style={col()}>
-          {hasPhotos && <div style={text(24, { color: MUTED, marginBottom: 6 })}>Upset of the day</div>}
-          {hasPhotos && <div style={big(fit(line, 60, w * 0.66))}>{line}</div>}
-          <div style={text(26, { marginTop: 12, color: MUTED, whiteSpace: "pre" })}>{[sets, fans].filter(Boolean).join("   ")}</div>
-        </div>
-        <div style={col({ alignItems: "flex-end" })}>
-          <div style={big(hasPhotos ? 92 : 150)}>{`${chance}%`}</div>
-          <div style={text(24, { marginTop: 6, color: MUTED })}>was the model’s chance</div>
-        </div>
-      </div>
-    </Body>
+      }
+      sheet={
+        <Sheet tall={tall}>
+          <div style={row({ gap: 6 })}>
+            {faces.map((f) => (
+              <Face key={f.id} player={f} photos={photos} w={(width - 6) / 2} h={tall ? 440 : fans ? 350 : 380} radius={0} />
+            ))}
+          </div>
+          <div style={col({ padding: tall ? "36px 40px 38px" : "26px 30px 28px" })}>
+            <div style={big(fit(line, tall ? 76 : 56, width - 2 * x))}>{line}</div>
+            <div style={text(tall ? 32 : 25, { marginTop: tall ? 18 : 14, color: MUTED, whiteSpace: "pre" })}>{score.join("   ")}</div>
+            {fans && <div style={text(tall ? 28 : 22, { marginTop: 6, color: MUTED })}>{fans}</div>}
+          </div>
+        </Sheet>
+      }
+      foot={<Stat n={`${chance}%`} label="was the model’s chance" size={tall ? 92 : 72} small={tall ? 28 : 22} />}
+      ask="Did you see it coming?"
+      credit={some(photos)}
+    />
   );
 }
 
 export function ShareCard({ data, size, photos }: { data: CardData; size: CardSize; photos: Photos }) {
   const tall = size === "tall";
-  const { x, y } = PADDING[size];
   return (
-    <div style={col({ width: "100%", height: "100%", justifyContent: "space-between", padding: `${y}px ${x}px ${y * 0.7}px`, background: PAGE, color: INK, fontFamily: "Archivo", fontWeight: 500 })}>
-      <Header data={data} tall={tall} />
-      {data.kind === "result" ? (
-        <Result data={data} tall={tall} photos={photos} />
-      ) : data.kind === "picks" ? (
-        <Picks data={data} tall={tall} photos={photos} />
-      ) : (
-        <Upset data={data} tall={tall} photos={photos} />
-      )}
-      {Object.keys(photos).length > 0 && <Credit tall={tall} />}
+    <div style={col({ width: "100%", height: "100%", position: "relative", padding: tall ? `${PAD.tall}px ${PAD.tall}px 56px` : `${PAD.wide}px ${PAD.wide}px 34px`, color: PAGE, fontFamily: "Archivo", fontWeight: 500 })}>
+      <Ground surface={data.surface} size={size} />
+      {data.kind === "result" ? <Result data={data} tall={tall} photos={photos} /> : data.kind === "picks" ? <Picks data={data} tall={tall} photos={photos} /> : <Upset data={data} tall={tall} photos={photos} />}
     </div>
   );
 }

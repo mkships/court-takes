@@ -45,7 +45,7 @@ export interface MatchStats {
   meetings: Meeting[];
 }
 
-export type Topic = "chance" | "surface" | "h2h" | "form" | "serve" | "return" | "rank" | "seed";
+export type Topic = "chance" | "surface" | "h2h" | "form" | "results" | "serve" | "return" | "rank" | "seed";
 
 export interface Fact {
   id: string;
@@ -62,6 +62,9 @@ const MIN_MATCHES = 10;
 const MIN_RECENT = 5;
 // Older than this, a run of results is not recent, so nobody gets to call it form.
 const FRESH_DAYS = 21;
+// Long enough for the off-season. The fact then says when the results are from.
+const USABLE_DAYS = 75;
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const EDGE = { chance: 3, points: 2, form: 2 };
 const BIG = { chance: 20, points: 6, form: 5 };
 
@@ -76,10 +79,12 @@ export { otherSide };
 /** As a sentence says it: "on hard courts", "on clay". */
 export const onSurface = (s: Surface) => (s === "hard" ? "hard courts" : s);
 
-export function isFresh(m: MatchStats, now?: number): boolean {
+export const isFresh = (m: MatchStats, now?: number) => daysOld(m, now) <= FRESH_DAYS;
+
+function daysOld(m: MatchStats, now?: number): number {
   // The clock is read only for a match with no date: a page can't read it while it is prerendered.
   const at = Date.parse(m.startsAt ?? m.day ?? "") || (now ?? Date.now());
-  return at - Date.parse(m.statsTo) <= FRESH_DAYS * 86_400_000;
+  return (at - Date.parse(m.statsTo)) / 86_400_000;
 }
 
 export function buildFacts(m: MatchStats): Fact[] {
@@ -154,18 +159,21 @@ export function buildFacts(m: MatchStats): Fact[] {
   }
 
   const x = a.recent, y = b.recent;
-  if (isFresh(m) && x && y && x.length >= MIN_RECENT && y.length >= MIN_RECENT) {
+  if (daysOld(m) <= USABLE_DAYS && x && y && x.length >= MIN_RECENT && y.length >= MIN_RECENT) {
     const won = x.filter(Boolean).length, wonB = y.filter(Boolean).length;
     const same = x.length === y.length;
+    const fresh = isFresh(m);
+    const upTo = fresh ? "" : `, up to ${MONTH.format(new Date(m.statsTo))}`;
     facts.push({
-      id: "form", topic: "form",
+      id: fresh ? "form" : "last_results", topic: fresh ? "form" : "results",
       text: won >= wonB
-        ? `${A} has won ${won} of the last ${x.length} matches and ${B} ${wonB} of the last ${y.length}.`
-        : `${B} has won ${wonB} of the last ${y.length} matches and ${A} ${won} of the last ${x.length}.`,
+        ? `${A} has won ${won} of the last ${x.length} matches and ${B} ${wonB} of the last ${y.length}${upTo}.`
+        : `${B} has won ${wonB} of the last ${y.length} matches and ${A} ${won} of the last ${x.length}${upTo}.`,
       ...(same ? gap(won, wonB, EDGE.form, BIG.form) : { edge: null, big: false }),
       nums: [
         { v: `${won}`, of: "a" }, { v: `${wonB}`, of: "b" },
         { v: `${x.length}`, of: same ? "both" : "a" }, { v: `${y.length}`, of: same ? "both" : "b" },
+        ...(fresh ? [] : [{ v: m.statsTo.slice(0, 4), of: "both" as const }]),
       ],
     });
   }

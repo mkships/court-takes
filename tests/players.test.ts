@@ -85,11 +85,9 @@ const two = { a: { id: "a", short: "Ana" }, b: { id: "b", short: "Bea" } };
 const claims = (...args: Parameters<typeof meetingLines>) => meetingLines(...args).map((l) => l.claim);
 
 describe("head-to-head", () => {
-  it("splits sets and tiebreaks by who won them, not by who won the match", () => {
-    const rows = splits([result("b", "a", { score: "6-7(3) 6-4 6-2" })], "a");
-    expect(rows).toContainEqual({ label: "Tiebreaks", a: 1, b: 0 });
-    expect(rows).toContainEqual({ label: "Sets", a: 1, b: 2 });
-    expect(rows.some((r) => r.label === "Grass")).toBe(false);
+  it("counts wins by court and event, and leaves out where they never met", () => {
+    const rows = splits([result("b", "a", { surface: "clay", level: "slam", round: "F" }), result("a", "b", { surface: "clay" })], "a");
+    expect(rows).toEqual([{ label: "Clay", a: 1, b: 1 }, { label: "Grand slams", a: 0, b: 1 }, { label: "Finals", a: 0, b: 1 }]);
   });
 
   it("says so when one surface carries the lead", () => {

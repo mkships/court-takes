@@ -12,7 +12,7 @@ export interface MatchStore {
   resolve(matches: FetchedMatch[]): Promise<{ matches: FetchedMatch[]; problems: string[] }>;
   save(matches: FetchedMatch[]): Promise<void>;
   state(now: Date): Promise<{ lastScheduleAt: Date | null; lastResultsAt: Date | null; usedLastDay: number }>;
-  record(entry: { kind: Call["kind"] | "draw"; requests: number; ok: boolean; at: Date }): Promise<void>;
+  record(entry: { kind: Call["kind"] | "draw" | "ranking"; requests: number; ok: boolean; at: Date }): Promise<void>;
 }
 
 /** The free plan. Counted over the last 24 hours, because the API doesn't say when its day resets. */

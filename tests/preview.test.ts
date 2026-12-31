@@ -3,7 +3,7 @@ import { test } from "vitest";
 import Anthropic from "@anthropic-ai/sdk";
 import { checkSentence, checkTake, LIMITS, type Take } from "@/lib/preview/check";
 import { buildFacts, type MatchStats } from "@/lib/preview/facts";
-import { FALLBACK, MODEL, MONTHLY_LIMIT_USD, writePreview } from "@/lib/preview/generate";
+import { FALLBACK, MODEL, MONTHLY_LIMIT_USD, userPrompt, writePreview } from "@/lib/preview/generate";
 import practiceDay from "@/data/practice-day.json";
 import practicePreviews from "@/data/practice-previews.json";
 import { buildStats, type PastMatch } from "@/lib/preview/stats";
@@ -22,6 +22,9 @@ const good: [string, string[]][] = [
   ["Osaka’s serve wins 63 percent of points.", ["serve"]],
   ["Gauff is ranked No. 3 and Osaka No. 16.", ["rank_a", "rank_b"]],
   ["Hard-court serving favours Osaka.", ["serve"]],
+  ["Across the last 52 weeks, Osaka serves better.", ["serve"]],
+  ["On clay the model gives Gauff 71%.", ["chance_clay"]],
+  ["The model favours Gauff on clay.", ["chance_clay"]],
   ["Osaka serves better than Gauff, who returns better.", ["serve", "return"]],
 ];
 for (const [t, ids] of good) test(`accepts: ${t}`, () => assert.deepEqual(check(t, ids), []));
@@ -35,6 +38,8 @@ const bad: [string, string, string[], RegExp][] = [
   ["its own sum", "Gauff wins 5 more return points in every 100.", ["return"], /not in the cited/],
   ["swapped comparison, no number", "Osaka returns better.", ["return"], /do not show/],
   ["swapped halves", "Gauff serves better, Osaka returns better.", ["serve", "return"], /do not show/],
+  ["another court's chance passed off as this match's", "The model favours Gauff.", ["chance_clay"], /without citing/],
+  ["swapped comparison on another court", "The model favours Osaka on clay.", ["chance_clay"], /do not show/],
   ["swapped comparison after who", "Gauff meets Osaka, who returns better.", ["return"], /do not show/],
   ["a surface word that is not about a court", "Hard-hitting Osaka serves better.", ["serve"], /could be a name/],
   ["a surface no fact covers", "Clay-court serving favours Osaka.", ["serve"], /mentions clay/],
@@ -70,6 +75,16 @@ test("results months old are never called form", () => {
   assert.match(checkSentence({ text: "Gauff has the better recent form.", facts: ["chance"] }, gauffOsaka, old, 150).join(), /without citing a form fact/);
 });
 
+test("off-season results count, with their month, but are never called form", () => {
+  const m = { ...gauffOsaka, startsAt: "2027-01-01T09:00:00Z", statsTo: "2026-11-22", a: { ...gauffOsaka.a, recent: Array(10).fill(true).fill(false, 8) }, b: { ...gauffOsaka.b, recent: Array(10).fill(true).fill(false, 5) } };
+  const f = buildFacts(m);
+  const say = (text: string) => checkSentence({ text, facts: ["last_results"] }, m, f, 150);
+  assert.deepEqual(say("Gauff won 8 of her last 10 matches, up to November 2026, and Osaka won 5."), []);
+  assert.deepEqual(say(f.find((x) => x.id === "last_results")!.text), []);
+  assert.match(say("Gauff has the better recent form.").join(), /without citing a form fact/);
+  assert.match(say("Osaka won 8 of her last 10 matches.").join(), /other player's/);
+});
+
 test("plain text always passes its own check", () => {
   const player = (short: string) => ({ id: short, name: short, short });
   const flip = (m: MatchStats): MatchStats => ({ ...m, a: m.b, b: m.a, chance: { hard: 100 - m.chance.hard, clay: 100 - m.chance.clay, grass: 100 - m.chance.grass }, meetings: m.meetings.map((x) => ({ ...x, winner: x.winner === "a" ? "b" : "a" })) });
@@ -78,7 +93,8 @@ test("plain text always passes its own check", () => {
   const mixed: MatchStats = { ...gauffOsaka, meetings: gauffOsaka.meetings.map((x, i) => ({ ...x, surface: i % 3 ? "clay" : "hard" })) };
   const long: MatchStats = { ...gauffOsaka, a: { ...gauffOsaka.a, short: "Auger-Aliassime" }, b: { ...gauffOsaka.b, short: "Davidovich Fokina" } };
   const accents: MatchStats = { ...gauffOsaka, a: { ...gauffOsaka.a, short: "Świątek" }, b: { ...gauffOsaka.b, short: "Muchová" } };
-  for (const m of [gauffOsaka, firstMeeting, level, bare, mixed, long, accents]) for (const x of [m, flip(m)]) {
+  const offSeason: MatchStats = { ...gauffOsaka, startsAt: "2027-01-01T09:00:00Z", statsTo: "2026-11-22", a: { ...gauffOsaka.a, recent: Array(10).fill(true) } };
+  for (const m of [gauffOsaka, firstMeeting, level, bare, mixed, long, accents, offSeason]) for (const x of [m, flip(m)]) {
     const f = buildFacts(x);
     assert.deepEqual(checkTake(plainTake(x, f), x, f), [], JSON.stringify(plainTake(x, f)));
   }
@@ -111,6 +127,11 @@ test("a rejected answer gets one retry that says what was wrong", async () => {
   const p = await writePreview(client, gauffOsaka, money);
   assert.equal(p.source, "ai"); assert.equal(sent[1]!.messages.length, 3);
   assert.match(String(sent[1]!.messages[2]!.content), /facts do not show/);
+});
+test("the AI is told when nothing favours the underdog", async () => {
+  const prompt = (m: MatchStats) => userPrompt(m, buildFacts(m));
+  assert.doesNotMatch(prompt(gauffOsaka), /leave underdog empty/);
+  assert.match(prompt({ ...firstMeeting, a: { ...firstMeeting.a, recent: undefined, rank: 5 }, b: { ...firstMeeting.b, recent: undefined, rank: 90 } }), /leave underdog empty/);
 });
 test("two rejected answers fall back to plain text", async () => {
   const p = await writePreview(fake(lie, "not json").client, gauffOsaka, money);

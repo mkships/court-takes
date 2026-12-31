@@ -88,7 +88,7 @@ export const matchFetches = pgTable(
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     at: utc("at").notNull().defaultNow(),
     requests: integer("requests").notNull(),
-    kind: text("kind", { enum: ["schedule", "results", "live", "match", "draw"] }).notNull(),
+    kind: text("kind", { enum: ["schedule", "results", "live", "match", "draw", "ranking"] }).notNull(),
     ok: boolean("ok").notNull(),
   },
   (t) => [index().on(t.at)],
@@ -122,6 +122,27 @@ export const ratings = pgTable("ratings", {
   clayMatches: integer("clay_matches").notNull(),
   grassMatches: integer("grass_matches").notNull(),
 });
+
+/** The official singles rankings, as last published. Each tour's rows are replaced together once a week. */
+export const rankings = pgTable(
+  "rankings",
+  {
+    /** The source's id with the tour in front, as in `player_ids`. */
+    sourceId: text("source_id").primaryKey(),
+    tour: tour("tour").notNull(),
+    position: integer("position").notNull(),
+    points: integer("points").notNull(),
+    /** As the source writes them, for players we have no page for. */
+    name: text("name").notNull(),
+    country: text("country"),
+    playerId: text("player_id").references(() => players.id),
+    /** The Monday they were published. */
+    asOf: date("as_of").notNull(),
+    /** The position in the list before. Null for a newcomer, and in the first list we hold. */
+    before: integer("before"),
+  },
+  (t) => [index().on(t.tour, t.position), index().on(t.playerId)],
+);
 
 export const eraKind = pgEnum("era_kind", ["peak", "season"]);
 

@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { RANKINGS_TAG } from "@/lib/rankings/store";
 import { RESULTS_TAG, resultsTo } from "@/lib/results/update";
 import type { Surface } from "@/lib/types";
 import { playerLines, type Line } from "./lines";
@@ -33,7 +34,7 @@ export interface Career {
 /** Everything a player's page shows, or null for someone without a page. */
 export async function loadCareer(id: string): Promise<Career | null> {
   "use cache";
-  cacheTag(RESULTS_TAG);
+  cacheTag(RESULTS_TAG, RANKINGS_TAG);
   cacheLife("hours");
   if (!process.env.DATABASE_URL) return null;
   const player = await findPerson(id);

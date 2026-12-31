@@ -4,6 +4,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { dailyEight, matches, players, predictions, ratings, tournaments } from "@/db/schema";
 import { asPercent, winChance, type PlayerRatings } from "@/lib/elo";
+import { rankNow } from "@/lib/rankings/store";
 import type { BestOf, Tour } from "@/lib/types";
 import { additions } from "./days";
 import { whyOf } from "./why";
@@ -39,7 +40,7 @@ export async function predictAndChoose(now = new Date()): Promise<PredictReport>
     const [a, b] = [alias(players, "a"), alias(players, "b")];
     const [ra, rb] = [alias(ratings, "ra"), alias(ratings, "rb")];
     const upcoming = await tx
-      .select({ m: matches, t: tournaments, a: a.short, b: b.short, ra, rb })
+      .select({ m: matches, t: tournaments, a: a.short, b: b.short, ra, rb, rankA: rankNow(tournaments.tour, matches.playerA, ra.rank), rankB: rankNow(tournaments.tour, matches.playerB, rb.rank) })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
@@ -53,10 +54,10 @@ export async function predictAndChoose(now = new Date()): Promise<PredictReport>
       .orderBy(matches.startsAt, matches.id);
 
     const used = new Map<string, number>();
-    const rows = upcoming.map(({ m, t, a, b, ra, rb }) => {
+    const rows = upcoming.map(({ m, t, a, b, ra, rb, rankA, rankB }) => {
       const [one, two] = [asRatings(ra), asRatings(rb)];
       const chanceA = asPercent(winChance(one, two, { tour: t.tour, surface: t.surface, bestOf: m.bestOf as BestOf }));
-      const why = whyOf({ a: { short: a, ratings: one, rank: ra.rank }, b: { short: b, ratings: two, rank: rb.rank }, chanceA, surface: t.surface }, used);
+      const why = whyOf({ a: { short: a, ratings: one, rank: rankA }, b: { short: b, ratings: two, rank: rankB }, chanceA, surface: t.surface }, used);
       return { matchId: m.id, chanceA, why, lockedAt: now };
     });
     if (rows.length) await tx.insert(predictions).values(rows).onConflictDoNothing();
@@ -71,7 +72,7 @@ export async function predictAndChoose(now = new Date()): Promise<PredictReport>
     for (const day of [utcDay(now.getTime()), utcDay(now.getTime() + DAY)]) {
       const from = new Date(`${day}T00:00:00Z`);
       const free = await tx
-        .select({ id: matches.id, tour: tournaments.tour, chanceA: predictions.chanceA, startsAt: matches.startsAt, rankA: ra.rank, rankB: rb.rank })
+        .select({ id: matches.id, tour: tournaments.tour, chanceA: predictions.chanceA, startsAt: matches.startsAt, rankA: rankNow(tournaments.tour, matches.playerA, ra.rank), rankB: rankNow(tournaments.tour, matches.playerB, rb.rank) })
         .from(matches)
         .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
         .innerJoin(predictions, eq(predictions.matchId, matches.id))
