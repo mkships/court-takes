@@ -9,8 +9,7 @@ import { takeOut } from "@/lib/follows/board";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
 import { titleKey } from "@/lib/titles/view";
 import type { Surface, Tour } from "@/lib/types";
-import { DayHighlights } from "./DayHighlights";
-import { clock, MatchTake } from "./MatchTake";
+import { clock, MatchLine } from "./MatchLine";
 import styles from "./matches.module.css";
 
 const never = () => () => {};
@@ -46,13 +45,11 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
   const [which, setWhich] = useState<Tour | "both">("both");
   const tour = which === "both" ? undefined : which;
   const day = shiftDay(dayIn(timeZone, now), by);
-  const all = boardFor(board.rows, { day, timeZone, tour });
-  const { mine, groups } = takeOut(all, followed);
+  const { mine, groups } = takeOut(boardFor(board.rows, { day, timeZone, tour }), followed);
+  // Matches without a time stand under their own tournament.
   const waiting = by === 1 ? untimed(board.rows, tour) : [];
-  const count = all.reduce((n, g) => n + g.rows.length, 0);
-  // Only while the whole day is still ahead.
-  const starts = all.flatMap((g) => g.rows.map((r) => r.startsAt!)).sort();
-  const first = starts[0] > now ? starts[0] : undefined;
+  const events = [...groups, ...waiting.filter((w) => !groups.some((g) => g.key === w.key)).map((w) => ({ ...w, rows: [] }))];
+  const updated = board.updatedAt && dayIn(timeZone, board.updatedAt);
 
   return (
     <>
@@ -61,109 +58,103 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
         <Choice label="Tour" options={TOURS} value={which} onChange={setWhich} />
       </SubHeader>
       <div className={`wrap ${styles.page}`}>
+        <h1>{longDay(day)}</h1>
         {practice && <p className={styles.practice}>Test version: the real Australian Open 2026, with made-up start times.</p>}
-        <div className={styles.head}>
-          <div className={styles.day} role="status">
-            <h1>{longDay(day)}</h1>
-            {count > 0 && (
-              <p>
-                {count === 1 ? "1 match" : `${count} matches`}
-                {first && `, ${count === 1 ? "" : "the first "}at ${clock(first, timeZone)}`}
-              </p>
-            )}
-          </div>
-          <DayHighlights rows={all.flatMap((g) => g.rows)} />
-        </div>
 
         {mine.length > 0 && (
           <section className={styles.event}>
-            <header className={styles.eventHead}>
-              <h2>Your players</h2>
+            <header className={styles.head}>
+              <div className={styles.title}>
+                <h2>Your players</h2>
+              </div>
+              <span className={styles.label}>Model’s Take</span>
             </header>
-            <ul className={styles.matches}>
+            <ul>
               {mine.map((r) => (
-                <MatchTake key={r.id} row={r} timeZone={timeZone} now={now} showTour showEvent />
+                <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} showTour showEvent showRound />
               ))}
             </ul>
           </section>
         )}
-        {groups.map((g) => (
-          <section key={g.key} className={styles.event}>
-            <EventHead group={g} titles={titles} />
-            <ul className={styles.matches}>
-              {g.rows.map((r) => (
-                <MatchTake key={r.id} row={r} timeZone={timeZone} now={now} showTour={g.tours.length > 1} />
-              ))}
-            </ul>
-          </section>
+        {events.map((g) => (
+          <Event key={g.key} group={g} waiting={waiting.find((w) => w.key === g.key)?.rows ?? []} timeZone={timeZone} now={now} titles={titles} />
         ))}
-        {count === 0 && <p className={styles.empty}>{empty(tour, by, waiting.length > 0)}</p>}
-        {waiting.length > 0 && (
-          <>
-            <h2 className={styles.waiting}>Start time not set yet</h2>
-            {waiting.map((g) => (
-              <section key={g.key} className={styles.event}>
-                <EventHead group={g} titles={titles} small />
-                <ul className={styles.pairs}>
-                  {g.rows.map((r) => (
-                    <Pair key={r.id} row={r} />
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </>
-        )}
+        {mine.length + events.length === 0 && <p className={styles.empty}>{empty(tour, by)}</p>}
 
         <p className={styles.fine}>
-          <span>Times are in {zoneName(now, timeZone, locale)}.</span>
-          {board.updatedAt && (
+          <span>Times in {zoneName(now, timeZone, locale)}</span>
+          {board.updatedAt && updated && (
             <span>
-              Scores and times updated {dayIn(timeZone, board.updatedAt) === dayIn(timeZone, now) ? "today" : `on ${longDay(dayIn(timeZone, board.updatedAt))}`} at {clock(board.updatedAt, timeZone)}.
+              Updated {updated === dayIn(timeZone, now) ? "" : `${longDay(updated)}, `}
+              {clock(board.updatedAt, timeZone)}
             </span>
           )}
           {/* Each tournament with a draw has its own link. Without one, the page still needs a way there. */}
-          {!groups.some((g) => titles.includes(titleKey(g.name, g.surface))) && <Link href="/title-chances">Title chances</Link>}
+          {!events.some((g) => titles.includes(titleKey(g.name, g.surface))) && <Link href="/title-chances">Title chances</Link>}
         </p>
       </div>
     </>
   );
 }
 
-function empty(tour: Tour | undefined, by: number, waiting: boolean) {
+function empty(tour: Tour | undefined, by: number) {
   const which = tour ? `${tour} matches` : "ATP or WTA matches";
   if (by < 0) return `No ${which} were played.`;
-  if (by === 1) return waiting ? `No ${which} have a start time yet.` : `No ${which} are scheduled yet. Tomorrow's order of play often comes out in the evening.`;
+  if (by === 1) return `No ${which} are scheduled yet.`;
   return `No ${which} today.`;
 }
 
-const COURT: Record<Surface, string> = { hard: "Hard court", clay: "Clay court", grass: "Grass court" };
+const COURT: Record<Surface, string> = { hard: "Hard", clay: "Clay", grass: "Grass" };
 
-function EventHead({ group, titles, small }: { group: BoardGroup; titles: string[]; small?: boolean }) {
+/** One tournament: its name once, then a line for each match. */
+function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; waiting: BoardRow[]; timeZone: string; now: string; titles: string[] }) {
   const title = titleKey(group.name, group.surface);
-  const Name = small ? "h3" : "h2";
+  // A round or tour that all matches share is said once, in the heading.
+  const rounds = new Set([...group.rows, ...waiting].map((r) => r.round));
+  const tours = new Set([...group.rows, ...waiting].map((r) => r.tour));
   return (
-    <header className={styles.eventHead} data-small={small || undefined}>
-      {group.country && <Flag country={group.country} width={small ? 28 : 44} />}
-      <div>
-        <Name>{group.name}</Name>
-        <p>
-          {group.tours.toSorted().join(" and ")}
-          <span>
-            <Icon name={group.surface} size={18} />
-            {COURT[group.surface]}
-          </span>
-        </p>
-      </div>
-      {!small && titles.includes(title) && <Link href={`/title-chances?event=${encodeURIComponent(title)}`}>Title chances</Link>}
-    </header>
+    <section className={styles.event}>
+      <header className={styles.head}>
+        <div className={styles.title}>
+          {group.country && <Flag country={group.country} width={36} />}
+          <div>
+            <h2>{group.name}</h2>
+            <p>
+              <span>{[...tours].sort().join(" and ")}</span>
+              <span>
+                <Icon name={group.surface} size={18} />
+                {COURT[group.surface]}
+              </span>
+              {rounds.size === 1 && <span>{[...rounds][0]}</span>}
+              {titles.includes(title) && <Link href={`/title-chances?event=${encodeURIComponent(title)}`}>Title chances</Link>}
+            </p>
+          </div>
+        </div>
+        {group.rows.some((r) => r.chanceA !== null) && <span className={styles.label}>Model’s Take</span>}
+      </header>
+      <ul>
+        {group.rows.map((r) => (
+          <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} showTour={tours.size > 1} showRound={rounds.size > 1} />
+        ))}
+      </ul>
+      {waiting.length > 0 && (
+        <>
+          <h3 className={styles.unset}>Time not set</h3>
+          <ul className={styles.pairs}>
+            {waiting.map((r) => (
+              <Pair key={r.id} row={r} />
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 
-/** A match without a time has no prediction yet, so one line says it all. */
 function Pair({ row }: { row: BoardRow }) {
   return (
     <li>
-      <span className={styles.pairTour}>{row.tour}</span>
+      <span className={styles.tour}>{row.tour}</span>
       <Flag country={row.a.country} />
       <b>{row.a.short}</b>
       <span>v</span>

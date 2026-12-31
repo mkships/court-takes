@@ -110,11 +110,13 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Matches
 
-- The title is the day, with how many matches and the first start under it. MK found one grey line of five facts "very unappealing", with "no flair or personality or information hierarchy". The timezone and when the scores were updated are fine print under the list.
-- Beside the day stand two things worth knowing (`DayHighlights`): the closest match and the model's surest pick before play, and how the model did with the biggest upset after it. `highlights` picks them from stored numbers, and needs three matches ahead or two results.
-- **The Model's Take is the point of a match card** (`MatchTake`), because MK found the reason "not even given the importance". It has the tinted lower part, in the biggest words on the card, and the link to the preview comes out of it. After the match it says whether the model was right.
-- A tournament has the flag of the country it is played in, as MK asked, and the court icon stands beside "Hard court". `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
-- A match without a start time has no prediction, so it gets one line and no card.
+- **It is a plain list, and it stays one.** MK: "this is simple stuff like a tennistack feature. Just list matches in a clean, nice way". The title is the date and nothing more. MK called a line such as "4 matches, the first at 07:30" and a panel of highlights beside the date AI slop.
+- One block for each tournament (`Event`), one line for each match (`MatchLine`): time, players with their chances or score, then the model's reason. The columns are set once, on the block. The whole line opens the preview.
+- The reason has its own column in dark text under the label "Model's Take", because MK found it "not even given the importance". After a match the column has who the model had, with a tick or a cross.
+- Say a thing once: a tour or round that every match shares stands in the heading, not on each line.
+- A tournament has the flag of the country it is played in, level with the top of its name, and the court icon stands beside "Hard", both as MK asked. `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
+- Players have a flag and no photo here, because half of them would be initials.
+- Matches without a start time have no prediction, so they are short lines at the end of their tournament.
 - `reasonOf` in `src/lib/preview/line.ts` uses the prediction's reason where the preview's line is only "The model leans Kym.", which the chances already say.
 
 ## Player and head-to-head pages

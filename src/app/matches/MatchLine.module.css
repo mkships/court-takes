@@ -1,0 +1,170 @@
+/* The columns are set on the list in matches.module.css, so its heading lines up with every match. */
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: center;
+  gap: 0 var(--gap);
+  padding: 12px var(--side);
+  border-top: 1px solid var(--line);
+}
+
+@media (hover: hover) {
+  .line[data-opens]:hover {
+    background: var(--soft);
+  }
+}
+
+.when {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.when b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.when span {
+  display: block;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.name small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+
+.player[data-strong] {
+  font-weight: 650;
+}
+
+.chance {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.player[data-strong] .chance {
+  color: var(--ink);
+}
+
+.sets {
+  display: flex;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+
+.sets > span {
+  position: relative;
+  width: 26px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.sets > span[data-won] {
+  color: var(--ink);
+  font-weight: 680;
+}
+
+/* Hangs off the figure, so the sets stay in line. */
+.sets sup {
+  position: absolute;
+  top: -5px;
+  left: 100%;
+  font-size: 11px;
+}
+
+.take p {
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.take .verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Above the link that covers the line. */
+.take a {
+  position: relative;
+  z-index: 1;
+  color: var(--blue-text);
+  font-size: 14px;
+  line-height: 32px;
+  text-underline-offset: 3px;
+}
+
+.open {
+  display: grid;
+  color: var(--muted);
+}
+
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 2px solid var(--blue-text);
+  outline-offset: -2px;
+}
+
+@media (max-width: 860px) {
+  .line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 14px;
+  }
+
+  .when {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .players,
+  .take {
+    grid-column: 1 / -1;
+  }
+
+  .open {
+    grid-area: 1 / 2;
+  }
+
+  .players {
+    margin-top: 4px;
+  }
+
+  .take p {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+}

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { boardFor, untimed, type BoardRow } from "@/lib/matches/board";
 import { findPlayer, nameKey, type Known } from "@/lib/matches/names";
-import { highlights, modelWasRight } from "@/lib/matches/highlights";
 import { merge, parseLive, parseMatch, parseResult, parseScheduled, parseSets } from "@/lib/matches/parse";
 import { planCalls } from "@/lib/matches/plan";
 import { syncMatches, type MatchStore } from "@/lib/matches/sync";
 import { reasonOf } from "@/lib/preview/line";
+import { modelWasRight } from "@/lib/matches/verdict";
 import type { FetchedMatch as Match } from "@/lib/matches/types";
 
 // Rows have the fields of real responses (read 2026-12-31) with made-up values.
@@ -265,7 +265,7 @@ describe("sync", () => {
   });
 });
 
-describe("a day in short", () => {
+describe("the model after a match", () => {
   const p = (id: string) => ({ id, name: id, short: id });
   const row = (id: string, chanceA: number | null, over: Partial<BoardRow> = {}): BoardRow => ({
     id, tour: "ATP", event: { id: "e", name: "Brisbane", level: "tour", surface: "hard" }, round: "Round 1", startsAt: NOW, status: "scheduled",
@@ -273,14 +273,11 @@ describe("a day in short", () => {
   });
   const won = (winner: "a" | "b") => ({ status: "finished" as const, winner, sets: [{ a: 6, b: 4 }, { a: 6, b: 4 }] });
 
-  it("names the closest match and the surest favourite before play", () => {
-    expect(highlights([row("1", 70), row("2", 48), row("3", 15), row("4", null)])).toMatchObject({ kind: "ahead", closest: { id: "2" }, surest: { id: "3" }, favourite: "b" });
-    expect(highlights([row("1", 70), row("2", 48)])).toBeNull();
-  });
-  it("counts what the model got right and finds the biggest upset afterwards", () => {
-    const rows = [row("1", 70, won("a")), row("2", 60, won("b")), row("3", 80, won("b")), row("4", 90, { status: "walkover", winner: "b" })];
-    expect(highlights(rows)).toMatchObject({ kind: "over", right: 1, of: 3, upset: { row: { id: "3" }, winner: "b", chance: 20 } });
-    expect(highlights([rows[0]!, row("5", 50, won("b"))])).toEqual({ kind: "over", right: 1, of: 2 });
+  it("knows when the model was right", () => {
+    expect(modelWasRight(row("1", 70, won("a")))).toBe(true);
+    expect(modelWasRight(row("1", 70, won("b")))).toBe(false);
+    expect(modelWasRight(row("1", null, won("b")))).toBeUndefined();
+    expect(modelWasRight(row("1", 90, { status: "walkover", winner: "b" }))).toBeUndefined();
   });
   it("leaves out a retirement before a set was completed", () => {
     expect(modelWasRight(row("1", 70, { status: "retired", winner: "b", sets: [{ a: 2, b: 3 }] }))).toBeUndefined();
