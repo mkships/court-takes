@@ -22,13 +22,27 @@ Vercel calls `/api/cron/matches` once an hour (`vercel.json`). It needs `DATABAS
 
 Load the archive's players first. The API's players are matched to them by name, and nothing is saved for a tour that has no players. A player with no match in the archive is added without a rating.
 
-## Still to check against real responses
+Both lists ask only for tour-level events. Without that filter, ITF and Challenger rows fill a page of 500 in two days.
 
-The code follows the API's field tables (docs.tennis-api.com, read on 2026-12-31). No real response has been seen yet.
+A day with play in both tours from 01:00 to 11:00 UTC works out at 37 requests if results take 2 hours to appear, 40 at 6 hours and 46 at 12.
 
-- Page sizes, and whether a slam day fits on one page
+## What real responses showed
+
+Read on 2026-12-31: the schedule, matches in play and results for that week, plus results from the first days of Wimbledon, a Davis Cup weekend, a Billie Jean King Cup weekend, the start of January 2026, and both top 500 rankings.
+
+- **Results are late.** At 06:27 UTC, matches that had started from 00:43 were missing from results, though the API's page for one of them already had its final score, marked unofficial. Every match from the day before was there.
+- **Start times change once play begins.** Matches listed for 05:30 moved to 06:05 and 06:10 when they started. Lock picks on the time held before the start, and treat it as an estimate.
+- An unset time is null. Those matches still list both players.
+- Tiebreaks are the loser's points, and the winner's games come first: `6-7(4) 7-5 6-3`. Retirements end in `ret.`, and walkovers are `w/o`.
+- Names are first name first. Some have extra middle or family names, so `findPlayer` allows for those within one country. A few use another first name, such as Cori Gauff: add those to `ALSO` in `names.ts`.
+- All of the top 100 on both tours match a rated player. From 101 to 200, 82 ATP and 83 WTA players match. The rest have no match in the archive.
+- The United Cup comes as an ordinary tour event, once for each tour. We store it as a team event.
+- Level 5 includes zone groups of the Davis Cup and Billie Jean King Cup. We leave those out.
+- Team tie names carry the score, such as `HUN-USA 0-4`. We remove it.
+- An event's date is its Monday, which can be after its first match. We store the earlier day.
+
+## Still to check
+
 - How soon a result appears after a match ends
-- How tiebreaks are written, and whose points come first
-- The order of first and last names
-- Whether level 5 brings in minor team ties, and whether the United Cup is in it
-- Whether times are good enough to lock picks against
+- A slam day's schedule, which may need a second page of 200
+- Masters events, tour finals and an Australian Open or US Open: none were in the responses
