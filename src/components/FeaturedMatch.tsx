@@ -10,7 +10,6 @@ import { ChanceBar } from "./ChanceBar";
 import { Compare, type CompareRow } from "./Compare";
 import styles from "./FeaturedMatch.module.css";
 import { Mark } from "./Mark";
-import { PhotoCredit } from "./PhotoCredit";
 import { PhotoPair } from "./PlayerPhoto";
 
 /** One match with big photos, its numbers and a pick button for each player. Use it once on a page. */
@@ -74,7 +73,6 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
       <p className={styles.note} aria-live="polite">
         {state === "open" && pick && takeNote(match, pick)}
       </p>
-      <PhotoCredit players={[a, b]} />
     </section>
   );
 }
