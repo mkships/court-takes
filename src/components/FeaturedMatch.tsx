@@ -9,6 +9,9 @@ import { ChanceBar } from "./ChanceBar";
 import { Compare, type CompareRow } from "./Compare";
 import styles from "./FeaturedMatch.module.css";
 import { Mark } from "./Mark";
+import { MatchPlace } from "./MatchPlace";
+import { PickProblem } from "./PickProblem";
+import { PickReason } from "./PickReason";
 import { PhotoPair } from "./PlayerPhoto";
 
 /** "Lorenzo" and "Musetti". A name that doesn't end with its short form stays whole. */
@@ -45,6 +48,7 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
         <h2>{title}</h2>
         <span>{detail}</span>
       </div>
+      <MatchPlace match={match} state={state} />
       <PhotoPair players={[a, b]} />
       <div className={styles.versus}>
         {name("a")}
@@ -58,7 +62,7 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
       {state === "open" ? (
         <div className={styles.buttons}>
           {(["a", "b"] as const).map((side) => (
-            <button key={side} type="button" aria-pressed={pick === side} onClick={() => togglePick(match.id, side)}>
+            <button key={side} type="button" aria-pressed={pick === side} onClick={() => togglePick(match, side)}>
               {pick === side && <Ball size={20} drop={wasJustPicked(match.id)} />}
               <span>
                 {pick === side ? "You picked" : "Pick"} {match[side].short}
@@ -72,9 +76,13 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
           <span>{pick ? `You picked ${match[pick].short}. ${state === "over" ? settledNote(match, pick) : "Picks are locked."}` : state === "over" ? "You didn’t pick this one." : "Picks are locked."}</span>
         </p>
       )}
-      <p className={styles.note} aria-live="polite">
-        {state === "open" && pick && takeNote(match, pick)}
-      </p>
+      <div className={styles.after}>
+        <p className={styles.note} aria-live="polite">
+          {state === "open" && pick && takeNote(match, pick)}
+        </p>
+        <PickReason match={match} locked={state !== "open"} />
+        <PickProblem matchId={match.id} />
+      </div>
     </section>
   );
 }

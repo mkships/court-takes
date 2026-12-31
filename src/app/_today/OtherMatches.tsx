@@ -1,49 +1,53 @@
 "use client";
 
 import { modelPick } from "@/lib/scoring";
-import { useTakes } from "@/lib/takes";
+import { useDay } from "@/lib/today-state";
 import type { BoardMatch, Side } from "@/lib/types";
+import type { WhichDay } from "./DailyEight";
 import styles from "./today.module.css";
 
-/** The rest of the day: chances until the fan asks for the results, then scores. */
-export function OtherMatches({ dayId, matches }: { dayId: string; matches: BoardMatch[] }) {
-  const settled = useTakes().revealed.includes(dayId);
+function scoreOf({ outcome, chanceA }: BoardMatch) {
+  if (!outcome) return `${chanceA}–${100 - chanceA}`;
+  if (outcome.kind === "walkover") return "Walkover";
+  return outcome.kind === "retired" ? `${outcome.score}, retired` : outcome.score;
+}
+
+/** The rest of the day, one line each: the model's chances until a match is over, then its score. */
+export function OtherMatches({ day, matches }: { day: WhichDay; matches: BoardMatch[] }) {
+  const { state } = useDay(day, matches);
+  const over = matches.filter((m) => state(m) === "over").length;
+  const heading = over === matches.length ? "Score" : over ? "Win chance or score" : "Win chance";
   return (
     <div className={styles.tables}>
-      {(["ATP", "WTA"] as const).map((tour) => (
-        <table key={tour}>
-          <thead>
-            <tr>
-              <th scope="col">{tour}</th>
-              <th scope="col">{settled ? "Score" : "Win chance"}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {matches
-              .filter((m) => m.tour === tour)
-              .map((m) => {
-                const strong = settled ? m.outcome?.winner : modelPick(m);
+      {(["ATP", "WTA"] as const).map((tour) => {
+        const mine = matches.filter((m) => m.tour === tour);
+        if (!mine.length) return null;
+        return (
+          <table key={tour}>
+            <thead>
+              <tr>
+                <th scope="col">{tour}</th>
+                <th scope="col">{heading}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mine.map((m) => {
+                const shown = state(m) === "over" ? m : { ...m, outcome: undefined };
+                const strong = shown.outcome?.winner ?? modelPick(m);
                 const name = (side: Side) => (strong === side ? <b>{m[side].short}</b> : m[side].short);
                 return (
                   <tr key={m.id}>
                     <th scope="row">
                       {name("a")} v {name("b")}
                     </th>
-                    <td>
-                      {!settled || !m.outcome
-                        ? `${m.chanceA}–${100 - m.chanceA}`
-                        : m.outcome.kind === "walkover"
-                          ? "Walkover"
-                          : m.outcome.kind === "retired"
-                            ? `${m.outcome.score}, retired`
-                            : m.outcome.score}
-                    </td>
+                    <td>{scoreOf(shown)}</td>
                   </tr>
                 );
               })}
-          </tbody>
-        </table>
-      ))}
+            </tbody>
+          </table>
+        );
+      })}
     </div>
   );
 }
