@@ -6,7 +6,7 @@ import { PhotoPair } from "@/components/PlayerPhoto";
 import { PlayerRow } from "@/components/PlayerRow";
 import { ScorePanel } from "@/components/ScorePanel";
 import { ShareButton } from "@/components/ShareButton";
-import { ShareCardPreview } from "@/components/ShareCardPreview";
+import { ShareDialog } from "@/components/ShareDialog";
 import {
   averageFan, dayLabel, fanShare, isOver, loserOf, setsOf, shortWeekday, summarise, verdict, weekday, weekRows, winnerOf, word,
   type DayMatch, type EightDay, type FanTakes, type Picks, type Summary, type Upset,
@@ -65,6 +65,7 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
           leftAhead={!!mine && mine.right > model.right}
           line={verdict(summary)}
           detail={detail(summary, total, average)}
+          action={mine && <Share day={day} picks={picks} />}
         />
         {upset && <UpsetOfTheDay day={day.day} upset={upset} fans={fans} picks={picks} />}
         <section aria-labelledby="matches" className={styles.list}>
@@ -77,11 +78,6 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
         </section>
       </div>
       <div className={styles.side}>
-        {mine && (
-          <div className={styles.share}>
-            <Share day={day} picks={picks} />
-          </div>
-        )}
         {week && <Week week={week} days={days} picks={picks} />}
         <section className={styles.next}>
           <h2>{day.practice ? "Fancy another go?" : over ? "Ready for the next eight?" : "The day isn’t over"}</h2>
@@ -134,7 +130,7 @@ function Share({ day, picks }: { day: EightDay; picks: Picks }) {
   const card = cardFor(day, code);
   if (!card) return null;
   const title = cardTitle(card);
-  return <ShareCardPreview day={day.day} code={code} title={title} label={isOver(day) ? "Share my result" : "Share my takes"} alt={`${title}. ${cardText(card)}`} />;
+  return <ShareDialog className={button.main} day={day.day} code={code} title={title} label={isOver(day) ? "Share my result" : "Share my takes"} alt={`${title}. ${cardText(card)}`} />;
 }
 
 function Row({ m, picks, fans, hasPicks }: { m: DayMatch; picks: Picks; fans: FanTakes; hasPicks: boolean }) {

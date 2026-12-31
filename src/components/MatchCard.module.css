@@ -1,4 +1,3 @@
-/* Nothing is clipped, because the list of reasons opens over the edge. */
 .card {
   border: 1px solid var(--line);
   border-radius: var(--round);
@@ -55,35 +54,6 @@
   text-underline-offset: 3px;
 }
 
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-
-/* The players keep their place when the words beside them are longer. */
-/* A container, so the rows can show their numbers in columns when there is room. */
-.body > :first-child {
-  container-type: inline-size;
-  align-self: center;
-  padding: 10px;
-}
-
-.body > :nth-child(2) {
-  border-left: 1px solid var(--line);
-}
-
-.card[data-stacked] .body {
-  display: block;
-}
-
-.card[data-stacked] .body > :first-child {
-  padding: 0;
-}
-
-.card[data-stacked] .body > :nth-child(2) {
-  border: 0;
-}
-
 @media (max-width: 720px) {
   .strip {
     flex-wrap: wrap;
@@ -104,18 +74,5 @@
 
   .place b {
     margin-left: auto;
-  }
-
-  .body {
-    display: block;
-  }
-
-  .body > :first-child {
-    padding: 8px 6px;
-  }
-
-  .body > :nth-child(2) {
-    border: 0;
-    border-top: 1px solid var(--line);
   }
 }

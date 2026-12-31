@@ -87,6 +87,7 @@ Buttons and instructions can use plain words such as "pick".
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
 - `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card looks the same in Day and Night.
 - A card is a poster, not a piece of a page: MK found the white version "bland and like a screenshot". It lies on the corner of a court in the surface's colour, with a ball on the line, and the players are on a white sheet. No line passes behind words. This is the one place where a court colour fills the background.
+- The card never lies in a page: MK found that "weird". `ShareDialog` is a button that opens it in a pop-up, with Share link and Save image. It stands where the picks or the score are summed up: the list at the end of the Daily Eight, and the score panel of the recap.
 - Give the words above and below the sheet room: one title, then a number with its label under it. MK found them "too tightly maintained".
 - Cards use the site's icons through `CardIcon` in the same file, which draws `Icon.tsx` and fills in the colours: the flame before a Hot Take and the cup before a total. Not on every row's points, and MK's "no need to overdo it" counts here too.
 - A card travels without the footer, so one line of fine print points to the credits page. That is enough for photos under CC0, public domain or version 4.0 of the CC licences. Older versions ask for the photographer's name with every copy, so those players get initials on a card (`creditByLink`).
@@ -137,8 +138,8 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 - **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their pick, their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
 - Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one. Share cards and the What If ticket are the exceptions.
-- **The court** is the one loud thing on a page, so draw it once. Each player's usual square photo, only bigger, is in the backcourt. The name is in one service box and the chance in the other. No cut-out players: MK said they looked badly added.
-- **A picked player gets a soft blue box** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that. On the court the picked half is navy (`--court-picked`). Lists were navy too until people MK showed it to found eight dark bars too strong.
+- **The court** is the one loud thing on a page, so show one at a time. Each player's usual square photo, only bigger, is in the backcourt. The name is in one service box and the chance in the other. No cut-out players: MK said they looked badly added.
+- **A picked half of the court turns navy** (`--court-picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that. In a list or a menu the chosen one is a soft blue (`--picked`): people MK showed the site to found rows of navy too strong.
 - **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls, the points cup and the marks in the header use them. MK found the old neon lime "too much like AI".
 - No other gradients, and no shadows, glows or neon.
 - Day is the default theme. Check Night too.
@@ -148,7 +149,9 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 - Archivo is the only typeface, at its normal width. The What If ticket is the one exception. Weight and size show what matters, not capitals or colour.
 - Names come first, and details are small and grey underneath.
 - Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
-- **A match to pick is one card** (`MatchCard`): what it is on top, the two players stacked, and beside them what the fan's take means (`TakePanel`). The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card: the ranking and head-to-head wins of each player are in it too, in columns where there is room and in the small line under the name on a phone.
+- **Today shows one match at a time** (`DailyEight`), because MK found eight cards on one screen "too tightly done", and a page to scroll up and down bad UX. Each match is a court in a row that swipes. A new pick waits 1.7 seconds, so the fan can read what it means, then slides to the next match without a pick. Touching anything stops that, and a reason starts it again. The balls are the meter and go to any match, and the row ends with `Picks`, the list of all of them. The points and "Worth arguing about" stay beside the row.
+- A whole match fits on a laptop's screen (1440 by 800). Measure it before you add a line.
+- **A match to pick is one card** (`MatchCard`): what it is on top, the court, then what the fan's take means (`TakePanel`) and the two rankings and head-to-head wins. The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card.
 - Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.
 
@@ -157,9 +160,8 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 | Part | Use it for |
 | --- | --- |
 | `PlayerRow` | One player in a match: photo, name, detail and number |
-| `PickRows` | The same two rows as pick buttons |
 | `MatchCard`, `TakePanel` | A match to pick, and what the take means: its kind, its points, one fact and why |
-| `FeaturedMatch` | The same card with a court in it. Once on a page |
+| `FeaturedMatch` | That card for one match. Show one at a time |
 | `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 520px |
 | `SubHeader`, `SubNav`, `Choice` | The second row of the header |
 | `Icon` | The site's own icons |
@@ -170,6 +172,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
 | `ScorePanel` | Two scores facing each other, the fan's in blue |
+| `ShareDialog` | The button that opens the share card |
 | `Button.module.css` | The main button, and the quiet one beside it |
 
 **Photos**
@@ -194,7 +197,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 
 - Each feature gets its own folder in `src/app` and `src/lib`. Put a part in `src/components` once two pages use it.
 - Add a page to `src/lib/nav.ts` when it exists, not before. There are five and the phone's bottom bar has no room for a sixth, so anything else goes in the second row of one of them. My Takes and the leaderboard are under Track Record, and the followed players under Players.
-- Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `FeaturedMatch` and `PickRows` draw them.
+- Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `Court` draws them.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `PickReason` asks for it, and `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.

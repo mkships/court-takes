@@ -19,6 +19,9 @@ const DRAWN = {
   coinFlip: <><circle cx="12" cy="12" r="8.6" /><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor" /></>,
   points: <><path d="M7 3.5h10v6a5 5 0 0 1-10 0z" fill="var(--ball)" /><path d="M12 14.5V18M8 21h8M9.5 21c0-2 1-3 2.5-3s2.5 1 2.5 3" /><path d="M7 5.5H3.8c0 3 1.2 4.8 3.5 5.2M17 5.5h3.2c0 3-1.2 4.8-3.5 5.2" /></>,
   closed: <><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" /><path d="M8 10.5V7.3a4 4 0 0 1 8 0v3.2" /></>,
+  // One match on, one match back
+  back: <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />,
+  next: <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />,
   // Why a fan picked
   surface: <><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M12 4v16M7 8.5h10v7H7zM7 12h10" strokeWidth="1.3" /></>,
   form: <path d="m3 17.5 5.5-6 4 3.5L21 6M15.5 5.5H21V11" />,

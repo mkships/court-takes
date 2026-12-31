@@ -1,92 +1,116 @@
 "use client";
 
-import Link from "next/link";
-import { MatchCard } from "@/components/MatchCard";
-import { PickRows } from "@/components/PickRow";
-import { ShareCardPreview } from "@/components/ShareCardPreview";
-import { TakePanel } from "@/components/TakePanel";
-import { word } from "@/lib/recap/day";
-import { isHotTake } from "@/lib/scoring";
-import { listOf } from "@/lib/take-text";
-import { reveal, startAgain } from "@/lib/takes";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { FeaturedMatch } from "@/components/FeaturedMatch";
+import { Icon } from "@/components/Icon";
+import { useTakes, wasJustPicked } from "@/lib/takes";
 import { useDay } from "@/lib/today-state";
-import type { BoardMatch, Day } from "@/lib/types";
+import type { BoardMatch, Day, Surface } from "@/lib/types";
+import { Meter } from "./Meter";
+import { Picks } from "./Picks";
+import { nextToPick } from "./next-to-pick";
 import styles from "./today.module.css";
 
 export type WhichDay = Pick<Day, "id" | "practice">;
 
-/** Every match of the eight after the match of the day, then what to do next. */
-export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
-  const { picks, state, share } = useDay(day, eight);
-  const rest = eight.slice(1);
-  const picked = eight.filter((m) => picks[m.id]);
+/** Long enough to see the ball land and read what the pick means. */
+const LOOK = 1700;
+
+const never = () => () => {};
+
+/**
+ * The day's matches one at a time, each on its own court. A pick slides on to the next match that needs one, and after
+ * the last comes the list of every pick. A swipe, the balls and the two buttons go anywhere, at any time.
+ */
+export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: BoardMatch[]; surface: Surface }) {
+  const { picks, state } = useDay(day, eight);
+  const { reasons } = useTakes();
+  const [at, setAt] = useState(0);
+  const section = useRef<HTMLElement>(null);
+  const deck = useRef<HTMLOListElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const last = eight.length;
+
+  const go = useCallback((to: number, smooth = true) => {
+    clearTimeout(timer.current);
+    const list = deck.current;
+    const slide = list?.children[to] as HTMLElement | undefined;
+    if (!list || !slide) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Focus can't stay on a match that is out of view.
+    if (list.contains(document.activeElement)) slide.focus({ preventScroll: true });
+    const behavior = smooth && !calm ? "smooth" : "instant";
+    list.scrollTo({ left: slide.offsetLeft - (list.children[0] as HTMLElement).offsetLeft, behavior });
+    // On a phone the end of a match can be further down than the start of the next one.
+    const top = section.current!.getBoundingClientRect().top;
+    if (smooth && top < 0) scrollBy({ top, behavior });
+  }, []);
+
+  // Someone who comes back starts at the first match without a pick. The browser's picks are there from the second render.
+  const ready = useSyncExternalStore(never, () => true, () => false);
+  const first = nextToPick(eight, picks, state, 0);
+  const started = useRef(false);
+  useEffect(() => {
+    if (!ready || started.current) return;
+    started.current = true;
+    if (first) go(first, false);
+  }, [ready, first, go]);
+
+  // A new pick, or a reason for it, moves on. Changing a pick or taking it back doesn't.
+  const id = eight[at]?.id;
+  const pick = id && picks[id];
+  const reason = id && reasons[id];
+  const before = useRef({ id, pick, reason });
+  const moveOn = useEffectEvent(() => go(nextToPick(eight, picks, state, at)));
+  // Only these three: saving a pick refreshes the matches, and that must not stop the clock.
+  useEffect(() => {
+    const was = before.current;
+    before.current = { id, pick, reason };
+    clearTimeout(timer.current);
+    if (!id || was.id !== id || !wasJustPicked(id)) return;
+    if ((pick && !was.pick) || (reason && !was.reason)) timer.current = setTimeout(() => moveOn(), LOOK);
+  }, [id, pick, reason]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const onScroll = () => {
+    const list = deck.current!;
+    const slides = [...list.children] as HTMLElement[];
+    const from = list.scrollLeft + slides[0].offsetLeft;
+    const far = (i: number) => Math.abs(slides[i].offsetLeft - from);
+    const nearest = slides.reduce((best, _, i) => (far(i) < far(best) ? i : best), 0);
+    // The last one can't scroll all the way to the left.
+    setAt(list.scrollLeft + list.clientWidth >= list.scrollWidth - 2 ? last : nearest);
+  };
+  const stay = () => clearTimeout(timer.current);
 
   return (
-    <section className={styles.eight} aria-label="The rest of the Daily Eight">
-      <div className={styles.head}>
-        <h2>{rest.length ? `The other ${word(rest.length)}` : "Just one match today"}</h2>
+    <section ref={section} id="daily-eight" className={styles.eight} aria-label="Pick the Daily Eight" onPointerDown={stay} onKeyDown={stay}>
+      <div className={styles.bar}>
+        <h1>The Daily Eight</h1>
+        <Meter eight={eight} picks={picks} at={at} onGo={go} />
+        <button type="button" className={styles.step} disabled={!at} onClick={() => go(at - 1)}>
+          <Icon name="back" />
+          <span>Back</span>
+        </button>
+        <button type="button" className={styles.step} disabled={at === last} onClick={() => go(at + 1)}>
+          <span>{at === last - 1 ? "My picks" : "Next"}</span>
+          <Icon name="next" />
+        </button>
       </div>
-      <div className={styles.matches}>
-        {rest.map((m) => {
-          const now = state(m);
-          return (
-            <MatchCard key={m.id} match={m} state={now} preview={!m.real || m.preview}>
-              <PickRows match={m} pick={picks[m.id]} state={now} />
-              <TakePanel match={m} state={now} />
-            </MatchCard>
-          );
-        })}
-      </div>
-      <Finish day={day} eight={eight} />
-      {share && (
-        <div className={styles.share}>
-          <ShareCardPreview {...share} title="My takes on the Daily Eight" label="Share my takes" alt={`Share card with my takes: ${picked.map((m) => m[picks[m.id]].short).join(", ")}`} />
-        </div>
-      )}
+      <ol ref={deck} className={styles.deck} onScroll={onScroll}>
+        {eight.map((m, i) => (
+          <li key={m.id} tabIndex={-1} aria-label={`Match ${i + 1} of ${last}: ${m.a.short} against ${m.b.short}`} onClick={i === at ? undefined : () => go(i)}>
+            <div inert={i !== at}>
+              <FeaturedMatch match={m} surface={m.surface ?? surface} state={state(m)} preview={!m.real || m.preview} lead={!i} />
+            </div>
+          </li>
+        ))}
+        <li tabIndex={-1} aria-label="All your picks" onClick={at === last ? undefined : () => go(last)}>
+          <div inert={at !== last}>
+            <Picks day={day} eight={eight} onGo={go} />
+          </div>
+        </li>
+      </ol>
     </section>
-  );
-}
-
-function Finish({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
-  const { picks, state, left } = useDay(day, eight);
-  const over = eight.filter((m) => state(m) === "over").length;
-  const done = over === eight.length;
-  const picked = eight.filter((m) => picks[m.id]);
-  const hotTakes = picked.filter((m) => isHotTake(m, picks[m.id])).map((m) => m[picks[m.id]].short);
-
-  let title = `${left} to go`;
-  let text = day.practice ? "Then see what really happened." : "Each match takes picks until it could start.";
-  if (done) {
-    title = "That’s how it went";
-    text = day.practice ? "These are the real results from January." : "The next eight open 12 hours before their first match.";
-  } else if (!left) {
-    title = !picked.length ? "Picks are closed" : picked.length === eight.length ? `All ${word(eight.length)} are in` : "Your takes are in";
-    text = !picked.length ? "The next eight open 12 hours before their first match." : hotTakes.length ? `Your Hot Takes: ${listOf(hotTakes)}.` : "No Hot Takes today. You went with the model.";
-  }
-
-  return (
-    <div className={styles.finish}>
-      <div>
-        <h3>{title}</h3>
-        <p>{text}</p>
-      </div>
-      <div className={styles.actions}>
-        {over > 0 && (
-          <Link href={`/recap/${day.practice ? "practice" : day.id}`} className={done ? styles.main : styles.quiet}>
-            {done ? "See the full recap" : "See the recap so far"}
-          </Link>
-        )}
-        {day.practice && !done && !left && (
-          <button type="button" className={styles.main} onClick={() => reveal(day.id)}>
-            See what happened
-          </button>
-        )}
-        {day.practice && done && (
-          <button type="button" className={styles.quiet} onClick={() => startAgain(day.id, eight.map((m) => m.id))}>
-            Play again
-          </button>
-        )}
-      </div>
-    </div>
   );
 }

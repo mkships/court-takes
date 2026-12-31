@@ -228,12 +228,6 @@
     display: contents;
   }
 
-  .share {
-    order: 1;
-    max-width: 640px;
-    margin-top: 40px;
-  }
-
   .list {
     order: 2;
     margin-top: 40px;
