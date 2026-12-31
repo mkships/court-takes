@@ -52,6 +52,14 @@ Buttons and instructions can use plain words such as "pick".
 - Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form.
 - The board's one-line reason is `take.line.text`.
 
+## Title chances
+
+- They are worked out exactly from the draw, with `winChance` for every match. There is no simulation and no second model.
+- The chances as each round begins are written once and never changed. The page shows today's number and the one before the first match.
+- A place with no player yet counts as a typical qualifier, and the page says the numbers don't add up to 100% yet.
+- Never show a draw with a gap: `parseDraw` turns it down instead of guessing.
+- After a change to `winChance`, run `npm run practice:titles` and `npm run titles:check`.
+
 ## Recap, share cards and Track Record
 
 - `src/lib/recap/picks.ts` is the only place these pages read fans' saved picks from.

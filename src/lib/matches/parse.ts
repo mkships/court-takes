@@ -8,13 +8,13 @@ import type { FetchedMatch as Match, FetchedPlayer, Level, Status } from "./type
  * we can't identify is dropped, never guessed.
  */
 
-type Row = Record<string, unknown>;
-const obj = (v: unknown): Row => (v && typeof v === "object" && !Array.isArray(v) ? (v as Row) : {});
-const str = (v: unknown): string | null => {
+export type Row = Record<string, unknown>;
+export const obj = (v: unknown): Row => (v && typeof v === "object" && !Array.isArray(v) ? (v as Row) : {});
+export const str = (v: unknown): string | null => {
   const s = typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "";
   return s === "" ? null : s;
 };
-const int = (v: unknown): number | null => {
+export const int = (v: unknown): number | null => {
   const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
   return typeof n === "number" && Number.isInteger(n) ? n : null;
 };
@@ -60,17 +60,17 @@ const ROUNDS: Record<number, string> = {
   9: "Quarterfinal", 24: "Quarterfinal", 10: "Semifinal", 11: "Bronze medal match", 12: "Final",
   13: "Match 1", 14: "Match 2", 15: "Match 3", 16: "Match 4", 17: "Match 5",
 };
-const QUALIFYING = new Set([0, 1, 2, 3, 22, 25]);
+export const QUALIFYING = new Set([0, 1, 2, 3, 22, 25]);
 
 /** What the API calls a player it has not identified. */
-const UNKNOWN = "Unknown Player";
+export const UNKNOWN = "Unknown Player";
 
 export function matchId(tour: Tour, tournamentId: number, roundId: number, p1: number, p2: number): string {
   // A result row lists the winner first, so ids are sorted to find the same match again.
   return [tour.toLowerCase(), tournamentId, roundId, Math.min(p1, p2), Math.max(p1, p2)].join("-");
 }
 
-function player(row: Row, n: 1 | 2): FetchedPlayer | null {
+export function player(row: Row, n: 1 | 2): FetchedPlayer | null {
   const p = obj(row[`player${n}`]);
   const id = int(p.id) ?? int(row[`player${n}Id`]);
   const name = str(p.name);
@@ -110,7 +110,7 @@ function base(row: Row, tour: Tour, now: string): Match | null {
   return {
     id: matchId(tour, tid, roundId, Number(a.id), Number(b.id)),
     tour,
-    tournament: { id: `api-${tour.toLowerCase()}-${tid}`, name: eventName(name, level), level, surface, startsOn },
+    tournament: { id: `api-${tour.toLowerCase()}-${tid}`, name: eventName(name, level), sourceName: name, level, surface, startsOn },
     round: ROUNDS[roundId] ?? "Main draw",
     // The schedule leaves best_of out, and results leave it empty for retirements.
     bestOf: (int(row.best_of) ?? (tour === "ATP" && level === "slam" ? 5 : 3)) === 5 ? 5 : 3,

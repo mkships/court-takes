@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
 import { isDone } from "@/lib/matches/types";
+import { titleKey } from "@/lib/titles/view";
 import type { Side, Tour } from "@/lib/types";
 import styles from "./matches.module.css";
 
@@ -32,7 +34,8 @@ const DAYS = [
 ];
 const TOURS = [undefined, "ATP", "WTA"] as const;
 
-export function BoardView({ board, now }: { board: Board; now: string }) {
+/** `titles` lists the events whose title chances are ready. */
+export function BoardView({ board, now, titles }: { board: Board; now: string; titles: string[] }) {
   const timeZone = useTimeZone();
   const locale = useLocale();
   const [by, setBy] = useState(0);
@@ -68,14 +71,14 @@ export function BoardView({ board, now }: { board: Board; now: string }) {
       </p>
 
       {groups.map((g) => (
-        <Event key={g.key} group={g} timeZone={timeZone} now={now} />
+        <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
       ))}
       {count === 0 && <p className={styles.empty}>{empty(tour, by, waiting.length > 0)}</p>}
       {waiting.length > 0 && (
         <>
           <h2 className={styles.waiting}>Start time not set yet</h2>
           {waiting.map((g) => (
-            <Event key={g.key} group={g} timeZone={timeZone} now={now} />
+            <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
           ))}
         </>
       )}
@@ -90,7 +93,8 @@ function empty(tour: Tour | undefined, by: number, waiting: boolean) {
   return `No ${which} today.`;
 }
 
-function Event({ group, timeZone, now }: { group: BoardGroup; timeZone: string; now: string }) {
+function Event({ group, timeZone, now, titles }: { group: BoardGroup; timeZone: string; now: string; titles: string[] }) {
+  const title = titleKey(group.name, group.surface);
   const predicted = group.rows.some((r) => r.chanceA !== null);
   return (
     <section data-surface={group.surface} className={styles.event}>
@@ -99,6 +103,11 @@ function Event({ group, timeZone, now }: { group: BoardGroup; timeZone: string; 
         <span>
           {group.tours.toSorted().join(" and ")}, {group.surface}
         </span>
+        {titles.includes(title) && (
+          <Link href={`/title-chances?event=${encodeURIComponent(title)}`} className={styles.titles}>
+            Title chances
+          </Link>
+        )}
         {predicted && <span className={styles.takeLabel}>Model’s Take</span>}
       </header>
       <ul>

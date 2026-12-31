@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { chanceOf, modelPick, otherSide, pointsFor } from "@/lib/scoring";
 import { startWith } from "@/lib/take-text";
 import type { BoardMatch } from "@/lib/types";
@@ -8,8 +9,8 @@ const favouriteChance = (m: BoardMatch) => chanceOf(m, modelPick(m));
 /** On a real day a finished match is no longer worth arguing about. A practice day keeps its results secret, so all of them stay. */
 const undecided = (m: BoardMatch) => !(m.real && m.outcome);
 
-/** Up to three takes on the day, each worked out from its numbers. */
-export function Arguments(day: { eight: BoardMatch[]; rest: BoardMatch[] }) {
+/** Up to three takes on the day, each worked out from its numbers. `titles` is the tournament whose title chances to link to. */
+export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: BoardMatch[]; titles?: { key: string; name: string } }) {
   const eight = day.eight.filter(undecided);
   const rest = day.rest.filter(undecided);
   if (!eight.length) return null;
@@ -44,6 +45,11 @@ export function Arguments(day: { eight: BoardMatch[]; rest: BoardMatch[] }) {
             {favouriteChance(safest)}% against {safest[otherSide(modelPick(safest))].short}. Is anyone brave enough to argue?
           </p>
         </article>
+      )}
+      {titles && (
+        <Link href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles}>
+          Who wins {titles.name}?
+        </Link>
       )}
     </section>
   );
