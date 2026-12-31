@@ -1,6 +1,6 @@
 /* All in the court's colour and printed in one chalk white. The same in Day and Night. */
 .ticket {
-  --stub: 158px;
+  --stub: 180px;
   --bite: calc(100% - var(--stub));
   background: var(--ticket);
   color: var(--ticket-chalk);
@@ -131,6 +131,15 @@
   line-height: 28px;
   font-weight: 900;
   letter-spacing: -0.01em;
+}
+
+/* How often it ends like this. The space is there on a blank ticket too. */
+.result span {
+  min-height: 20px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 /* Kept to one line, so the stub stays as high as it is. */

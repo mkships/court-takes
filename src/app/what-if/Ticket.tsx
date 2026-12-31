@@ -1,8 +1,9 @@
 import { Besley } from "next/font/google";
 import type { CSSProperties } from "react";
 import type { Side, Surface } from "@/lib/types";
-import type { PlayedMatch } from "@/lib/what-if/match-math";
+import type { MatchOutlook, PlayedMatch } from "@/lib/what-if/match-math";
 import { inSets, nameSize, shortName, sideName, stubName, ticketNumber, type Matchup } from "@/lib/what-if/matchup";
+import { howOften } from "@/lib/what-if/story";
 import styles from "./Ticket.module.css";
 
 // A Clarendon, the letter that old tickets and posters were printed in.
@@ -17,7 +18,7 @@ const turn = (i: number) => ({ "--i": i }) as CSSProperties;
  * The Vintage Match Ticket: one simulated match, CourtTake's chance and the fan's pick, all in the court's colour.
  * Without `played` it is blank and gives nothing away.
  */
-export function Ticket({ matchup, played, chance }: { matchup: Matchup; played?: PlayedMatch; chance: number }) {
+export function Ticket({ matchup, played, chance, outlook }: { matchup: Matchup; played?: PlayedMatch; chance: number; outlook: MatchOutlook }) {
   const { surface, bestOf, ticket, take } = matchup;
   const favourite: Side | undefined = chance === 50 ? undefined : chance > 50 ? "a" : "b";
   const result = played ? `${sideName(matchup, played.winner)} ${inSets(played.sets.length)}` : "Who wins?";
@@ -65,6 +66,7 @@ export function Ticket({ matchup, played, chance }: { matchup: Matchup; played?:
       <div className={styles.stub}>
         <p key={ticket ?? "blank"} className={styles.result} data-long={result.length > 20 || undefined} style={turn(played?.sets.length ?? 0)}>
           {result}
+          <span>{played && howOften(played, bestOf, outlook)}</span>
         </p>
         <dl>
           <div>

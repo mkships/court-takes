@@ -293,7 +293,7 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
         </section>
 
         <aside className={styles.side} aria-label="Your ticket">
-          <Ticket matchup={matchup} played={played} chance={chance} />
+          <Ticket matchup={matchup} played={played} chance={chance} outlook={outlook} />
           <div className={styles.actions}>
             <button type="button" className={button.main} disabled={!played} onClick={again}>
               Simulate again

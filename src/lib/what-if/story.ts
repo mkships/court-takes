@@ -153,16 +153,27 @@ export function numbersFor(played?: PlayedMatch): NumberRow[] {
   ];
 }
 
+/** The score of a match in sets, with the chance it had before the first ball. */
+function finalScore({ winner, sets }: PlayedMatch, bestOf: BestOf, outlook: MatchOutlook) {
+  const need = (bestOf + 1) / 2;
+  const lost = sets.length - need;
+  return outlook.setScores.find((s) => (winner === "a" ? s.a === need && s.b === lost : s.b === need && s.a === lost))!;
+}
+
+/** The line under the result on the ticket: how often this winner wins in this many sets. */
+export function howOften(played: PlayedMatch, bestOf: BestOf, outlook: MatchOutlook): string {
+  const share = Math.round(finalScore(played, bestOf, outlook).chance * 100);
+  return `That happens ${share > 1 ? `${share} times` : share ? "once" : "less than once"} in 100.`;
+}
+
 /** How usual this result is, next to every score the match could have had. */
 export function howUsual(matchup: Matchup, played: PlayedMatch, outlook: MatchOutlook): string {
   const { winner, sets } = played;
   const w = sideName(matchup, winner);
   const chance = percentFor(matchup);
   const wins = winner === "a" ? chance : 100 - chance;
-  const need = (matchup.bestOf + 1) / 2;
-  const lost = sets.length - need;
-  const score = outlook.setScores.find((s) => (winner === "a" ? s.a === need && s.b === lost : s.b === need && s.a === lost))!;
-  const share = Math.max(1, Math.round(score.chance * 100));
+  const score = finalScore(played, matchup.bestOf, outlook);
+  const share = Math.round(score.chance * 100) || "less than one";
   const likeliest = outlook.setScores.every((s) => s.chance <= score.chance);
   const who = wins < 50 ? `This one is an upset. Simulate it 100 times and ${w} wins about ${wins}` : `Simulate it 100 times and ${w} wins about ${wins}`;
   return `${who}, ${share} of them ${inSets(sets.length)}.${likeliest ? " No other score is more likely." : ""}`;

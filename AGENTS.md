@@ -79,6 +79,7 @@ Buttons and instructions can use plain words such as "pick".
 - There is an empty box for every set the match could have, so nothing moves when the score is printed. The winner of a set has the filled box.
 - The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. Elsewhere it is still the Model's Take.
 - Every line on the ticket says something about the match. MK called "Admits one argument" AI slop. "Simulated match, not a real result." stays, as fine print.
+- Under the result the ticket says how often that happens ("That happens 15 times in 100."), because people MK showed it to didn't believe a 56% favourite could win in three. MK: "this stat being in the ticket helps a lot". It is about this winner in this many sets, the same number as in "How often it ends like this".
 - `src/app/what-if/ticket/route.tsx` draws the share picture with next/og, so its colours are written out. Change them together with the `--ticket` colours in `globals.css`.
 
 ## Title chances
