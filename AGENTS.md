@@ -62,6 +62,7 @@ The look is calm and dense, with a few moments that pop.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `Court` in `src/components` draws one match with its pick buttons.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.
+- Vercel puts `main` online after each push. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.
 - Before you push: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 
 <!-- BEGIN:nextjs-agent-rules -->
