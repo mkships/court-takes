@@ -1,15 +1,24 @@
 import Link from "next/link";
+import { NAV } from "@/lib/nav";
 import styles from "./Footer.module.css";
 
-/** Credits every data source. Add a source here when a page starts to use it. */
+/** Every page, then one line of fine print. It is the only credit on the site: the names, licences and links are on /credits. */
 export function Footer() {
   return (
     <footer className={`wrap ${styles.footer}`}>
-      <p>
-        CourtTakes is free, with no betting. Ratings and win chances are our own, worked out from{" "}
-        <a href="https://github.com/JeffSackmann">Jeff Sackmann’s tennis datasets</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>) and results from{" "}
-        <a href="https://stats.tennismylife.org/tennis-match-database">TennisMyLife</a>. <Link href="/photo-credits">Photo credits</Link>
-      </p>
+      <div className={styles.top}>
+        <nav aria-label="All pages">
+          {NAV.map(({ href, label }) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <p>Free for every fan, with no betting.*</p>
+      </div>
+      <small>
+        * Thanks to the people who share their match data and player photos. <Link href="/credits">They’re all credited here</Link>.
+      </small>
     </footer>
   );
 }
