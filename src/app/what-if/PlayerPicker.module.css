@@ -3,7 +3,7 @@
   max-height: min(600px, calc(100dvh - 48px));
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--round);
   background: var(--surface);
   color: var(--ink);
 }
@@ -35,8 +35,8 @@
   min-width: 0;
   height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--muted);
-  border-radius: 6px;
+  border: 1px solid var(--ring);
+  border-radius: var(--round-small);
   background: var(--page);
   color: var(--ink);
   font: inherit;
@@ -58,11 +58,10 @@
 
 .inside li button {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
+  min-height: 56px;
   padding: 8px 4px;
   border: 0;
   background: none;
@@ -70,11 +69,12 @@
 }
 
 .inside li button:hover {
-  background: var(--tint);
+  background: var(--soft);
 }
 
 .inside li strong {
-  font-size: 21px;
+  flex: 1;
+  font-weight: 620;
 }
 
 .inside li span {

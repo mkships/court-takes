@@ -24,8 +24,8 @@ export function PhotoPair({ players }: { players: [{ id: string; name: string },
   if (!players.some((p) => photoOf(p.id))) return null;
   return (
     <div className={styles.pair}>
-      {players.map((p) => (
-        <div key={p.id}>
+      {players.map((p, i) => (
+        <div key={i}>
           {photoOf(p.id) ? (
             <Image src={`/players/${p.id}-large.jpg`} alt={p.name} fill preload sizes="(max-width: 1080px) 50vw, 384px" />
           ) : (
