@@ -1,21 +1,20 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { NAV } from "@/lib/nav";
-import { AccountLink } from "./AccountLink";
 import { getToday } from "@/lib/today";
-import styles from "./Banner.module.css";
-import { MyTakes } from "./MyTakes";
+import { AccountLink } from "./AccountLink";
+import styles from "./Header.module.css";
 import { NavLink } from "./NavLink";
+import { TakesCount } from "./TakesCount";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-export async function Banner() {
+export async function Header() {
   const { eight } = await getToday();
   return (
-    <header className={styles.banner}>
+    <header className={styles.header}>
       <div className={`wrap ${styles.row}`}>
         <Link href="/" className={styles.name}>
           CourtTakes
-          <span className={styles.dot} aria-hidden="true" />
         </Link>
         <nav aria-label="Main" className={styles.nav}>
           {NAV.map((item) => (
@@ -25,7 +24,7 @@ export async function Banner() {
           ))}
         </nav>
         <div className={styles.tools}>
-          <MyTakes matchIds={eight} />
+          <TakesCount matchIds={eight} />
           <ThemeSwitch />
           <Suspense>
             <AccountLink />

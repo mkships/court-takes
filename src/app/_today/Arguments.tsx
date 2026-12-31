@@ -4,41 +4,38 @@ import styles from "./today.module.css";
 
 const favouriteChance = (m: BoardMatch) => chanceOf(m, modelPick(m));
 
-/** Three talking points, each worked out from the day's numbers. */
+/** Three takes on the day, each worked out from its numbers. */
 export function Arguments({ eight, rest }: { eight: BoardMatch[]; rest: BoardMatch[] }) {
   const closest = eight.reduce((best, m) => (favouriteChance(m) < favouriteChance(best) ? m : best));
   const boldest = eight.reduce((best, m) => (favouriteChance(m) > favouriteChance(best) ? m : best));
+  const favourite = boldest[modelPick(boldest)];
   const outsider = boldest[otherSide(modelPick(boldest))];
   const outsiderChance = 100 - favouriteChance(boldest);
   const safest = rest.reduce<BoardMatch | undefined>((best, m) => (!best || favouriteChance(m) > favouriteChance(best) ? m : best), undefined);
+  const { a, b } = closest;
 
   return (
     <section className={styles.arguments}>
       <h2>Worth arguing about</h2>
-      <div>
-        <h3>Closest match</h3>
-        <p>
-          <span className="figures">
-            {closest.chanceA}–{100 - closest.chanceA}
-          </span>
-          is {closest.a.short} against {closest.b.short}. {closest.why}
-        </p>
-      </div>
-      <div>
-        <h3>Biggest Hot Take</h3>
-        <p>
-          <span className="figures">{pointsFor(outsiderChance)}</span>
-          points if you pick {outsider.short} and you’re right. The model gives that {outsiderChance}%.
-        </p>
-      </div>
+      <article>
+        <h3>{closest.chanceA === 50 ? `${a.short} against ${b.short} is a coin flip.` : `Nothing is closer than ${a.short} against ${b.short}.`}</h3>
+        <p>{closest.chanceA === 50 ? closest.why : `The model has it at ${closest.chanceA}–${100 - closest.chanceA}.`}</p>
+      </article>
+      {outsiderChance < 50 && (
+        <article>
+          <h3>
+            {outsider.short} beating {favourite.short} is worth {pointsFor(outsiderChance)} points.
+          </h3>
+          <p>It’s the biggest Hot Take of the day. The model gives it {outsiderChance}%.</p>
+        </article>
+      )}
       {safest && (
-        <div>
-          <h3>Safest match of the round</h3>
+        <article>
+          <h3>Nobody is safer than {safest[modelPick(safest)].short}.</h3>
           <p>
-            <span className="figures">{favouriteChance(safest)}%</span>
-            for {safest[modelPick(safest)].short} against {safest[otherSide(modelPick(safest))].short}. Is anyone brave enough to argue?
+            {favouriteChance(safest)}% against {safest[otherSide(modelPick(safest))].short}. Is anyone brave enough to argue?
           </p>
-        </div>
+        </article>
       )}
     </section>
   );

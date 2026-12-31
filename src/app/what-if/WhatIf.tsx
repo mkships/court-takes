@@ -311,8 +311,8 @@ function Chevron() {
 
 function Ball() {
   return (
-    <svg className={styles.ball} aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="var(--on-lime)">
-      <circle cx="12" cy="12" r="10.6" fill="var(--lime)" strokeWidth="1.6" />
+    <svg className={styles.ball} aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="var(--on-blue)">
+      <circle cx="12" cy="12" r="10.6" fill="var(--blue)" strokeWidth="1.6" />
       <path d="M5 4.4c4.2 4 4.2 11.2 0 15.2M19 4.4c-4.2 4-4.2 11.2 0 15.2" fill="none" strokeWidth="1.5" />
     </svg>
   );

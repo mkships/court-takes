@@ -1,11 +1,6 @@
-/* A panel in the colour of the day's court. */
+/* A quiet panel for the one thing on a page that isn't a list. Never put one inside another. */
 .panel {
-  padding: 14px 16px 16px;
-  border-radius: 8px;
-  background: var(--court-edge);
-  color: #fff;
-}
-
-.panel :focus-visible {
-  outline-color: var(--lime);
+  padding: 20px 22px;
+  border-radius: var(--round);
+  background: var(--soft);
 }

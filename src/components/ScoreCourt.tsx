@@ -7,13 +7,12 @@ export interface Half {
   detail: string;
 }
 
-/** Two figures facing each other across a net, on the day's court. */
+/** Two figures facing each other in one panel, the leader in bold. */
 export function ScoreCourt({ label, left, right, leftAhead, line, detail }: { label: string; left: Half; right: Half; leftAhead: boolean; line: ReactNode; detail?: ReactNode }) {
   return (
     <section aria-label={label} className={styles.apron}>
       <div className={styles.court}>
         <Side half={left} ahead={leftAhead} />
-        <span aria-hidden="true" className={styles.net} />
         <Side half={right} />
       </div>
       <p className={styles.line}>

@@ -1,0 +1,19 @@
+.pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-small);
+  background: none;
+  text-align: left;
+}
+
+.pick:disabled {
+  color: inherit;
+  cursor: default;
+}
+
+.pick:hover:enabled {
+  background: var(--soft);
+  box-shadow: -8px 0 var(--soft), 8px 0 var(--soft);
+}
