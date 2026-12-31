@@ -9,6 +9,7 @@ export function PlayersTabs() {
           All players
         </NavLink>
         <NavLink href="/h2h">Head-to-head</NavLink>
+        <NavLink href="/my-players">My players</NavLink>
       </SubNav>
     </SubHeader>
   );

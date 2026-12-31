@@ -27,6 +27,6 @@ export default function Welcome() {
 async function Content() {
   const fan = await currentFan();
   if (!fan || fan.guest) redirect("/sign-in");
-  if (fan.fanName) redirect("/my-takes");
+  if (fan.fanName) redirect("/track-record?show=mine");
   return <ProfileForm first />;
 }

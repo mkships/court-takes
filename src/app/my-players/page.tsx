@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { TakesTabs } from "@/components/TakesTabs";
+import { PlayersTabs } from "@/components/PlayersTabs";
 import { accountsReady } from "@/lib/account/auth";
 import { myFollows, topPlayers } from "@/lib/follows/server";
 import { PlayerPicker } from "./PlayerPicker";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "My players", description: "Follow yo
 export default function MyPlayers() {
   return (
     <>
-      <TakesTabs />
+      <PlayersTabs />
       <div className={`wrap ${styles.page}`}>
         <h1>Who do you follow?</h1>
         <Suspense>

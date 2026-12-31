@@ -1,6 +1,7 @@
 .signIn {
   font-weight: 500;
   line-height: 44px;
+  text-decoration: none;
   white-space: nowrap;
 }
 

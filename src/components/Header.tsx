@@ -1,18 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { NAV } from "@/lib/nav";
-import { getToday } from "@/lib/today";
 import { AccountLink } from "./AccountLink";
 import { Ball } from "./Ball";
 import styles from "./Header.module.css";
 import { Icon } from "./Icon";
 import { NavLink } from "./NavLink";
-import { TakesCount } from "./TakesCount";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 /** The first row of the header. Each page adds the second one with `SubHeader`. */
-export async function Header() {
-  const { eight } = await getToday();
+export function Header() {
   return (
     <header className={styles.header}>
       <div className={`wrap ${styles.row}`}>
@@ -29,7 +26,6 @@ export async function Header() {
           ))}
         </nav>
         <div className={styles.tools}>
-          <TakesCount matchIds={eight} />
           <ThemeSwitch />
           <Suspense>
             <AccountLink />

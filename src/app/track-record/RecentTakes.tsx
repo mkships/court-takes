@@ -1,71 +1,50 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
-import { Suspense } from "react";
 import { Ball } from "@/components/Ball";
 import panel from "@/components/CourtPanel.module.css";
 import { Mark } from "@/components/Mark";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
-import { TakesTabs } from "@/components/TakesTabs";
-import { currentFan } from "@/lib/account/session";
+import type { currentFan } from "@/lib/account/session";
 import { dayName } from "@/lib/format";
-import { addDays, weekOf } from "@/lib/leaderboard/period";
+import { addDays } from "@/lib/leaderboard/period";
 import { chanceOf, modelPick, otherSide, pointsFor, settle, tally } from "@/lib/scoring";
 import { REASONS } from "@/lib/takes/reasons";
-import { streakOf, takesSince, type DayMark, type Take } from "@/lib/takes/server";
-import styles from "./my-takes.module.css";
+import type { DayMark, streakOf, Take } from "@/lib/takes/server";
+import styles from "./recent.module.css";
 
-export const metadata: Metadata = { title: "My Takes", robots: { index: false } };
+/** The last two weeks of a fan's picks, from the Monday in `from`, and the streak they make. */
+export interface Recent {
+  fan: NonNullable<Awaited<ReturnType<typeof currentFan>>>;
+  streak: Awaited<ReturnType<typeof streakOf>>;
+  from: string;
+  takes: Take[];
+}
 
-export default function MyTakes() {
+export function Streak({ fan, streak, from }: Recent) {
   return (
-    <>
-      <TakesTabs />
-      <div className={`wrap ${styles.page}`}>
-        <Suspense fallback={<h1>My Takes</h1>}>
-          <Content />
-        </Suspense>
+    <section className={panel.panel}>
+      <div className={styles.streakHead}>
+        <h2>{streak.current}-day streak</h2>
+        {streak.best > streak.current && <p>Your best is {streak.best} days</p>}
       </div>
-    </>
+      <Calendar from={from} marks={streak.marks} />
+      <p className={styles.rule}>A day counts once you make a pick, right or wrong. Days without matches never break it.</p>
+      {fan.guest && (
+        <p className={styles.rule}>
+          <Link href="/sign-in">Add a free account to keep it</Link>
+        </p>
+      )}
+    </section>
   );
 }
 
-async function Content() {
-  await connection();
-  const fan = await currentFan();
-  const streak = fan && (await streakOf(fan.id));
-  const lastDay = streak?.marks.at(-1)?.day;
-  if (!fan || !streak || !lastDay)
-    return (
-      <>
-        <h1>My Takes</h1>
-        <p className={styles.lead}>
-          Your picks, points and streak show here after your first Daily Eight. Practice picks don&apos;t count. <Link href="/">Make your picks</Link>
-        </p>
-      </>
-    );
-
-  const from = addDays(weekOf(lastDay).from, -7);
-  const takes = await takesSince(fan.id, from);
+export function RecentTakes({ takes }: Recent) {
   const days = [...new Set(takes.map((take) => take.day))];
+  if (!days.length) return <p>No picks in the last two weeks. The next Daily Eight is a good place to start.</p>;
   return (
-    <div className={styles.columns}>
-      <section className={`${panel.panel} ${styles.streak}`}>
-        <div className={styles.streakHead}>
-          <h1>{streak.current}-day streak</h1>
-          {streak.best > streak.current && <p>Your best is {streak.best} days</p>}
-        </div>
-        <Calendar from={from} marks={streak.marks} />
-        <p className={styles.rule}>A day counts once you make a pick, right or wrong. Days without matches never break it.</p>
-        {fan.guest && (
-          <p className={styles.rule}>
-            <Link href="/sign-in">Add a free account to keep it</Link>
-          </p>
-        )}
-      </section>
-      <div className={styles.days}>
-        {days.length ? days.map((day) => <Day key={day} day={day} takes={takes.filter((take) => take.day === day)} />) : <p>No picks in the last two weeks. The next Daily Eight is a good place to start.</p>}
-      </div>
+    <div className={styles.days}>
+      {days.map((day) => (
+        <Day key={day} day={day} takes={takes.filter((take) => take.day === day)} />
+      ))}
     </div>
   );
 }
@@ -102,7 +81,14 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
     <section className={styles.day}>
       <div className={styles.dayHead}>
         <h2>{dayName(day)}</h2>
-        <p>{you.of ? `${you.right} of ${you.of} right, Model's Take ${model.right}` : `${takes.length} picked, no results yet`}</p>
+        <p>
+          {you.of ? `${you.right} of ${you.of} right, Model’s Take ${model.right}` : `${takes.length} picked, no results yet`}
+          {you.of > 0 && (
+            <Link href={`/recap/${day}`} aria-label={`Recap of ${dayName(day)}`}>
+              Recap
+            </Link>
+          )}
+        </p>
       </div>
       <table className={styles.table}>
         <thead className="srOnly">

@@ -65,7 +65,7 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Recap, share cards and Track Record
 
-- `src/lib/recap/picks.ts` is the only place these pages read fans' saved picks from.
+- `src/lib/recap/picks.ts` is where these pages read fans' saved picks for the score. My Takes in Track Record also shows the streak and each pick of the last two weeks, from `src/lib/takes/server.ts`. `/track-record?show=mine` or `?show=model` opens one of the two, and without it a fan with picks gets their own.
 - A share link holds only the picks. Names, chances and results are looked up when it opens. The card shows the picks until every match is over, then the result.
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
 - `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card is always white, in Night too.
@@ -104,7 +104,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 
 **The header**
 
-- Two rows on one blue gradient, on every page. `Header` draws the first: the name, the tabs, "Picked 3/8" and Day or Night. MK wants the gradient: it "gives it the look". It is the only one on the site.
+- Two rows on one blue gradient, on every page. `Header` draws the first: the name, five tabs, one small Day or Night button and the account. Keep it calm: MK took the pick count out, because it says nothing on other pages and made the header noisy. MK wants the gradient: it "gives it the look". It is the only one on the site.
 - `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the surface and sets on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page.
 - Put `data-extra` on words a phone can do without.
 
@@ -169,7 +169,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 ## Working in the repo
 
 - Each feature gets its own folder in `src/app` and `src/lib`. Put a part in `src/components` once two pages use it.
-- Add a page to `src/lib/nav.ts` when it exists, not before. The phone's bottom bar has room for five, so mark any other page `wide`: it then shows in the header and the footer only.
+- Add a page to `src/lib/nav.ts` when it exists, not before. There are five and the phone's bottom bar has no room for a sixth, so anything else goes in the second row of one of them. My Takes and the leaderboard are under Track Record, and the followed players under Players.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `FeaturedMatch` and `PickRows` draw them.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `PickReason` asks for it, and `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.

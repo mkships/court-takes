@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Choice, SubHeader } from "@/components/SubHeader";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
+import { SubHeader, SubNav } from "@/components/SubHeader";
 import styles from "./record.module.css";
 
 const TABS = [
@@ -9,19 +11,47 @@ const TABS = [
   { value: "model", label: "Model’s Take" },
 ] as const;
 
-export function RecordTabs({ start, mine, model }: { start: "mine" | "model"; mine: ReactNode; model: ReactNode }) {
-  const [tab, setTab] = useState<"mine" | "model">(start);
+export type RecordTab = (typeof TABS)[number]["value"];
+
+export const isRecordTab = (value: unknown): value is RecordTab => value === "mine" || value === "model";
+
+/** The top of the page, with one of the two records below it. */
+export function RecordFrame({ tab, onChoose, children }: { tab: RecordTab; onChoose?: (tab: RecordTab) => void; children: ReactNode }) {
   return (
     <>
       <SubHeader>
-        <Choice label="Whose record" options={TABS} value={tab} onChange={setTab} />
+        <SubNav label="Track Record">
+          {TABS.map(({ value, label }) => (
+            <button key={value} type="button" aria-pressed={value === tab} onClick={() => onChoose?.(value)}>
+              {label}
+            </button>
+          ))}
+          <Link href="/leaderboard">Leaderboard</Link>
+        </SubNav>
       </SubHeader>
       <div className={`wrap ${styles.page}`}>
         <h1>Track Record</h1>
         <p className={styles.promise}>Every take is locked before the match. Nothing is edited or removed, however bad it looks.</p>
-        <div hidden={tab !== "mine"}>{mine}</div>
-        <div hidden={tab !== "model"}>{model}</div>
+        {children}
       </div>
     </>
+  );
+}
+
+/** Both records are on the page, so a tap switches at once. The choice is in the address, so other pages can link to it. */
+export function RecordTabs({ start, mine, model }: { start: RecordTab; mine: ReactNode; model: ReactNode }) {
+  const search = useSearchParams();
+  const show = search.get("show");
+  const tab = isRecordTab(show) ? show : start;
+  const choose = (value: RecordTab) => {
+    const next = new URLSearchParams(search);
+    next.set("show", value);
+    window.history.pushState(null, "", `?${next}`);
+  };
+  return (
+    <RecordFrame tab={tab} onChoose={choose}>
+      <div hidden={tab !== "mine"}>{mine}</div>
+      <div hidden={tab !== "model"}>{model}</div>
+    </RecordFrame>
   );
 }

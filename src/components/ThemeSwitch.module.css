@@ -1,39 +1,19 @@
-/* Both choices show, and the one in use sits on the ball's colour. */
 .switch {
-  display: flex;
-  flex: none;
-  padding: 3px;
-  border: 0;
-  border-radius: 22px;
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
-}
-
-.switch span {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
+  background: none;
+  color: rgb(255 255 255 / 0.86);
 }
 
-.switch span[data-on] {
-  background: var(--ball);
-  color: #14213a;
-}
-
-/* On a phone only the other choice shows, to leave room. */
-@media (max-width: 720px) {
-  .switch {
-    padding: 0;
-  }
-
-  .switch span {
-    width: 40px;
-    height: 40px;
-  }
-
-  .switch span[data-on] {
-    display: none;
+@media (hover: hover) {
+  .switch:hover {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
   }
 }

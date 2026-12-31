@@ -6,53 +6,66 @@ import { longDay, word } from "@/lib/recap/day";
 import { betterTour, type MyDay, type MyRecord, type Slot } from "@/lib/record/mine";
 import { percent } from "@/lib/record/model";
 import type { Tally } from "@/lib/scoring";
+import { RecentTakes, Streak, type Recent } from "./RecentTakes";
 import styles from "./record.module.css";
 
 const NEWEST = 14;
 const points = (n: number) => `${n.toLocaleString("en-GB")} points`;
 
-export function MineView({ record }: { record: MyRecord | null }) {
-  if (!record || record.days.length === 0)
+/** The fan against the model, their streak, where they stand out, every pick of the last two weeks, then the days before that. */
+export function MineView({ record, recent }: { record: MyRecord | null; recent: Recent | null }) {
+  const played = record?.days.length ? record : null;
+  if (!played && !recent)
     return (
       <div className={styles.empty}>
         <h2>No takes yet</h2>
-        <p>Pick a match and your record starts, right beside the model’s. You don’t need an account.</p>
+        <p>Pick a match and your record starts, right beside the model’s. You don’t need an account. Practice picks don’t count.</p>
         <Link href="/" className={button.main}>
           Make my takes
         </Link>
       </div>
     );
-  const { mine, model, days } = record;
+  const earlier = played?.days.filter((d) => !recent || d.day < recent.from) ?? [];
+  const [newest, older] = [earlier.slice(0, NEWEST), earlier.slice(NEWEST)];
+  return (
+    <div className={styles.mine} data-new={!played || undefined}>
+      {played && <Score record={played} />}
+      {recent && <Streak {...recent} />}
+      {played && <Highlights record={played} />}
+      <div className={styles.takes}>
+        {recent && <RecentTakes {...recent} />}
+        {newest.length > 0 && (
+          <section aria-labelledby="days">
+            <h2 id="days">{recent ? "Earlier days" : "Day by day"}</h2>
+            <DayList days={newest} />
+            {older.length > 0 && (
+              <details className={styles.day}>
+                <summary>
+                  <strong>Older days</strong>
+                  <span>{older.length}</span>
+                </summary>
+                <DayList days={older} />
+              </details>
+            )}
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Score({ record: { mine, model } }: { record: MyRecord }) {
   const gap = mine.right - model.right;
-  const [newest, older] = [days.slice(0, NEWEST), days.slice(NEWEST)];
   const line = mine.of === 0 ? "Your first results are on their way." : gap === 0 ? "Level with the model." : gap > 0 ? `You lead the model by ${word(gap)}.` : `The model leads you by ${word(-gap)}.`;
   return (
-    <div className={styles.two}>
-      <div>
-        <ScorePanel
-          label="My Takes against the Model’s Take"
-          left={{ label: "My Takes", figure: String(mine.right), detail: points(mine.points), mine: true }}
-          right={{ label: "Model’s Take", figure: String(model.right), detail: points(model.points) }}
-          leftAhead={gap > 0}
-          line={line}
-          detail={mine.of ? `On the same ${mine.of} matches: ${percent(mine.right, mine.of)}% against ${percent(model.right, model.of)}%` : null}
-        />
-        <section aria-labelledby="days" className={styles.days}>
-          <h2 id="days">Day by day</h2>
-          <DayList days={newest} />
-          {older.length > 0 && (
-            <details className={styles.day}>
-              <summary>
-                <strong>Older days</strong>
-                <span>{older.length}</span>
-              </summary>
-              <DayList days={older} />
-            </details>
-          )}
-        </section>
-      </div>
-      <Highlights record={record} />
-    </div>
+    <ScorePanel
+      label="My Takes against the Model’s Take"
+      left={{ label: "My Takes", figure: String(mine.right), detail: points(mine.points), mine: true }}
+      right={{ label: "Model’s Take", figure: String(model.right), detail: points(model.points) }}
+      leftAhead={gap > 0}
+      line={line}
+      detail={mine.of ? `On the same ${mine.of} matches: ${percent(mine.right, mine.of)}% against ${percent(model.right, model.of)}%` : null}
+    />
   );
 }
 

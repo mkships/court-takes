@@ -12,7 +12,6 @@ const DRAWN = {
   matches: <><g transform="rotate(40 12 12)"><ellipse cx="12" cy="8" rx="5.2" ry="6.4" /><path d="M9.4 13.6 12 17.2l2.6-3.6M12 17.2V23M12 1.8v12M7 8h10" /></g></>,
   players: <><circle cx="12" cy="8.2" r="5" /><path d="M7.2 6.8c3.2 1 6.4 1 9.6 0M3.8 21c.8-4 4-6 8.2-6s7.4 2 8.2 6" /></>,
   whatIf: <path d="M3 12h4.5c4.5 0 3.5-6 8-6H20M7.5 12c4.5 0 3.5 6 8 6H20M17 3l3.2 3L17 9M17 15l3.2 3-3.2 3" />,
-  myTakes: <><path d="M12 3c5 0 9 3.3 9 7.7s-4 7.7-9 7.7c-1 0-2-.1-2.9-.4L4.5 20.7l.9-4.3C3.9 15 3 13 3 10.7 3 6.3 7 3 12 3z" /><path d="m8.2 10.8 2.6 2.6 5-5.2" /></>,
   record: <path d="m3 6.8 2.3 2.3 4-4.6M13 7h8M3.6 14.6l5 5M8.6 14.6l-5 5M13 17h8" />,
   // What a pick means. The two bars are the two win chances, and the full one is the pick
   hotTake: <path d="M12.6 2.5c.3 3.7 6.4 6 6.4 11.8a7 7 0 0 1-14 0c0-2.5 1.1-4.3 2.6-5.7.2 1.5 1 2.7 2.1 3.2-.4-3.4.5-6.8 2.9-9.3z" fill="var(--flame)" stroke="var(--flame)" />,

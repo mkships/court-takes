@@ -11,7 +11,7 @@
 .row {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 52px;
   min-height: 72px;
 }
 
@@ -28,7 +28,7 @@
 
 .nav {
   display: flex;
-  gap: 24px;
+  gap: 36px;
 }
 
 .link {
@@ -65,21 +65,17 @@
 .tools {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   margin-left: auto;
 }
 
 @media (max-width: 1140px) {
   .row {
-    gap: 24px;
+    gap: 32px;
   }
 
   .nav {
-    gap: 20px;
-  }
-
-  .link svg {
-    display: none;
+    gap: 24px;
   }
 }
 
@@ -101,6 +97,6 @@
   }
 
   .tools {
-    gap: 7px;
+    gap: 10px;
   }
 }

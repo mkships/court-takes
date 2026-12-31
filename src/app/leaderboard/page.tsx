@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Ball } from "@/components/Ball";
 import panel from "@/components/CourtPanel.module.css";
 import { Scoreline } from "@/components/Scoreline";
-import { TakesTabs } from "@/components/TakesTabs";
+import { SubHeader, SubNav } from "@/components/SubHeader";
 import { accountsReady } from "@/lib/account/auth";
 import { currentFan } from "@/lib/account/session";
 import { dayName, plural } from "@/lib/format";
@@ -16,7 +16,15 @@ export const metadata: Metadata = { title: "Leaderboard", description: "Who read
 export default function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   return (
     <>
-      <TakesTabs />
+      <SubHeader>
+        <SubNav label="Track Record">
+          <Link href="/track-record?show=mine">My Takes</Link>
+          <Link href="/track-record?show=model">Model’s Take</Link>
+          <Link href="/leaderboard" aria-current="page">
+            Leaderboard
+          </Link>
+        </SubNav>
+      </SubHeader>
       <div className={`wrap ${styles.page}`}>
         <Suspense fallback={<h1>Leaderboard</h1>}>
           <Content searchParams={searchParams} />

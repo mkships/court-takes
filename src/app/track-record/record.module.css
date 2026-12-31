@@ -237,8 +237,28 @@
   text-underline-offset: 3px;
 }
 
-.days {
-  padding-top: 48px;
+/* The fan's own view. On a phone the parts follow each other in this order. */
+.mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 40px 64px;
+  align-items: start;
+}
+
+/* Before the first result there is no score, so the picks come first and the streak stands beside them. */
+.mine[data-new] .takes {
+  order: -1;
+}
+
+/* Beside the picks on a wide screen, above them on a phone. */
+.mine .highlights {
+  grid-area: 2 / 2;
+}
+
+.takes {
+  grid-column: 1;
+  display: grid;
+  gap: 48px;
 }
 
 .dayList {
@@ -329,6 +349,20 @@
 @media (max-width: 1040px) {
   .two {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .mine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mine[data-new] .takes {
+    order: 0;
+  }
+
+  .mine .highlights {
+    grid-area: auto;
   }
 }
 
