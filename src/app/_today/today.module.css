@@ -159,6 +159,10 @@
   color: var(--muted);
 }
 
+.actions:empty {
+  display: none;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

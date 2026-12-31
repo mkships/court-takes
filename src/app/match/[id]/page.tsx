@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { FanReasons } from "@/components/FanReasons";
 import { LocalTime } from "@/components/LocalTime";
 import type { Sentence } from "@/lib/preview/check";
 import { chanceHere, favourite, isFresh, onSurface, type MatchStats } from "@/lib/preview/facts";
@@ -70,6 +72,11 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
         <aside className={styles.side} aria-label="Side by side">
           <SideBySide m={m} />
           {p.fansA !== undefined && <FanTakes m={m} fansA={p.fansA} />}
+          {!p.sample && process.env.DATABASE_URL && (
+            <Suspense>
+              <FanReasons match={{ id: m.matchId, a: m.a, b: m.b }} />
+            </Suspense>
+          )}
         </aside>
       </div>
       {p.sample && <p className={styles.sample}>Sample match. The win chances, form, serve and return numbers are made up.</p>}

@@ -1,4 +1,4 @@
-.court {
+.pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
@@ -20,4 +20,8 @@
   margin: 0;
   font-size: 40px;
   line-height: 1.1;
+}
+
+.pair[data-mine] dd {
+  color: var(--blue-text);
 }
