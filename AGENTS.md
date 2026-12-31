@@ -30,6 +30,8 @@ Buttons and instructions can use plain words such as "pick".
 - The model's prediction is written once and never changed. Picks lock at the earliest time a match could start.
 - A streak counts days with picks, not right picks. Days with no matches do not break it.
 - Anyone can pick without an account.
+- The leaderboard counts the Daily Eight only, by week or by slam. The Model's Take is shown without a rank.
+- Other fans see a fan name, never a real name or an email.
 - A 50-50 match has no favourite, so neither side is a Hot Take.
 - A practice day replays a past round. Its picks stay in the browser and never count for points, streaks or the leaderboard.
 
@@ -68,6 +70,8 @@ The look is calm and dense, with a few moments that pop.
 - Each feature gets its own folder in `src/app` and `src/lib`. Put a part in `src/components` once two pages use it.
 - Add a page to `src/lib/nav.ts` when it exists, not before.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `Court` in `src/components` draws one match with its pick buttons.
+- Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
+- `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.
 - Vercel puts `main` online after each push. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.

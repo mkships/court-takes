@@ -50,7 +50,9 @@ The script prints how often the favourite won against what the model expected, a
 | `src/lib/preview` | Match previews: `facts.ts` lists what the stats say, `generate.ts` has the prompt, `check.ts` rejects text the stats do not back, `plain.ts` writes it without AI |
 | `src/lib/matches` | Fetches the schedule and scores: see [docs/match-data.md](docs/match-data.md) |
 | `src/lib/daily-eight.ts` | How the eight matches are chosen |
-| `src/lib/takes.ts` | The fan's picks |
+| `src/lib/takes.ts` | The fan's picks in the browser |
+| `src/lib/takes`, `src/lib/follows`, `src/lib/leaderboard` | Saved picks, followed players and the leaderboard |
+| `src/lib/account` | Sign-in, guests and fan names |
 | `src/lib/nav.ts` | The pages in the menus |
 | `src/db/schema.ts` | Database tables |
 | `src/data` | Calculated ratings |

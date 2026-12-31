@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { NAV } from "@/lib/nav";
+import { AccountLink } from "./AccountLink";
 import { getToday } from "@/lib/today";
 import styles from "./Banner.module.css";
 import { MyTakes } from "./MyTakes";
@@ -25,6 +27,9 @@ export async function Banner() {
         <div className={styles.tools}>
           <MyTakes matchIds={eight} />
           <ThemeSwitch />
+          <Suspense>
+            <AccountLink />
+          </Suspense>
         </div>
       </div>
     </header>

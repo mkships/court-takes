@@ -1,0 +1,202 @@
+.page {
+  padding-block: 6px 40px;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 56px;
+}
+
+.main {
+  flex: 999 1 640px;
+  min-width: 0;
+}
+
+.side {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 18px;
+}
+
+.when {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.periods {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.periods a {
+  flex: 1;
+  padding-inline: 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 44px;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.periods a[aria-current] {
+  background: var(--pick);
+  color: var(--on-pick);
+}
+
+.table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.table thead th {
+  padding-block: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table tbody th {
+  /* Lets a long fan name shorten instead of pushing the points off a phone. */
+  width: 40%;
+  max-width: 0;
+  font-weight: 500;
+}
+
+.table .right {
+  text-align: right;
+}
+
+.table .big {
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 800;
+}
+
+.table .best {
+  padding-left: 40px;
+}
+
+.table td.best {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.best small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.fan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.you > * {
+  background: var(--pick);
+  color: var(--on-pick);
+}
+
+.table .you th,
+.table .model th {
+  font-weight: 700;
+}
+
+.you small {
+  color: inherit;
+}
+
+.model > * {
+  background: color-mix(in srgb, var(--tint) 55%, var(--page));
+}
+
+.around {
+  margin: 28px 0 6px;
+}
+
+.note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fact {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fact h3 {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fact span {
+  display: block;
+  color: var(--figure);
+  font-size: 44px;
+  line-height: 46px;
+}
+
+@media (max-width: 720px) {
+  .side {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  /* On a phone the fan's own place leads, and the extra facts give way to the table. */
+  .fact {
+    display: none;
+  }
+
+  .main {
+    flex-basis: 100%;
+  }
+
+  .periods {
+    width: 100%;
+  }
+
+  .table th,
+  .table td {
+    padding: 9px 8px;
+  }
+
+  .table .best {
+    display: none;
+  }
+}
