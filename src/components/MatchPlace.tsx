@@ -1,5 +1,4 @@
-import type { MatchState } from "@/lib/today-state";
-import type { BoardMatch } from "@/lib/types";
+import type { BoardMatch, MatchState } from "@/lib/types";
 import { LocalTime } from "./LocalTime";
 import styles from "./MatchPlace.module.css";
 

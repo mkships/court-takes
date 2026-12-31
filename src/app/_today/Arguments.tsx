@@ -1,4 +1,5 @@
 import { chanceOf, modelPick, otherSide, pointsFor } from "@/lib/scoring";
+import { startWith } from "@/lib/take-text";
 import type { BoardMatch } from "@/lib/types";
 import styles from "./today.module.css";
 
@@ -25,13 +26,13 @@ export function Arguments(day: { eight: BoardMatch[]; rest: BoardMatch[] }) {
     <section className={styles.arguments}>
       <h2>Worth arguing about</h2>
       <article>
-        <h3>{level ? `${a.short} against ${b.short} is a coin flip.` : `Nothing is closer than ${a.short} against ${b.short}.`}</h3>
+        <h3>{level ? `${startWith(a.short)} against ${b.short} is a coin flip.` : `Nothing is closer than ${a.short} against ${b.short}.`}</h3>
         <p>{level ? closest.why : `The model has it at ${closest.chanceA}–${100 - closest.chanceA}.`}</p>
       </article>
       {boldest !== closest && (
         <article>
           <h3>
-            {outsider.short} beating {favourite.short} is worth {pointsFor(outsiderChance)} points.
+            {startWith(outsider.short)} beating {favourite.short} is worth {pointsFor(outsiderChance)} points.
           </h3>
           <p>It’s the biggest Hot Take of the day. The model gives it {outsiderChance}%.</p>
         </article>

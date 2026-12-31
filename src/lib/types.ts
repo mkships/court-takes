@@ -5,6 +5,8 @@ export type Surface = "hard" | "clay" | "grass";
 export type BestOf = 3 | 5;
 /** Which of a match's two players: `a` is listed first. */
 export type Side = "a" | "b";
+/** What a fan can do with a match: pick it, wait for it, or read the result. `locked` means it could have started. */
+export type MatchState = "open" | "locked" | "playing" | "over";
 
 export interface MatchPlayer {
   /** Our own id: tour and Sackmann number, such as `wta-216347`, or `atp-tml-D0Q0` for someone not in his list. */
@@ -35,6 +37,9 @@ export interface BoardMatch {
   chanceA: number;
   /** One plain sentence, written only from stored numbers. */
   why: string;
+  /** World rankings before the match. Missing for unranked players. */
+  rankA?: number;
+  rankB?: number;
   /** How often each has beaten the other. Missing when nobody has counted. */
   winsA?: number;
   winsB?: number;

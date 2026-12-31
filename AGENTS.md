@@ -100,6 +100,8 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 | `FeaturedMatch` | One match with big photos. Once on a page |
 | `PlayerPhoto`, `PhotoPair` | A small face, or two big photos. Initials stand in where we have no photo |
 | `PhotoCredit` | Photographer and licence. Always under big photos |
+| `MatchPlace` | Event, round and start time or state above a real match. Draws nothing on a practice day |
+| `PickReason`, `PickProblem` | Under the pick buttons: why the fan picked, and why a pick was undone |
 | `ChanceBar` | Two win chances as one line |
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |

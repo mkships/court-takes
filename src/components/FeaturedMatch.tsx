@@ -3,8 +3,7 @@
 import { chanceOf, pointsFor, settle } from "@/lib/scoring";
 import { resultText, settledNote, takeNote } from "@/lib/take-text";
 import { togglePick, useTakes, wasJustPicked } from "@/lib/takes";
-import type { MatchState } from "@/lib/today-state";
-import type { BoardMatch, MatchPlayer, Side } from "@/lib/types";
+import type { BoardMatch, MatchPlayer, MatchState, Side } from "@/lib/types";
 import { Ball } from "./Ball";
 import { ChanceBar } from "./ChanceBar";
 import { Compare, type CompareRow } from "./Compare";

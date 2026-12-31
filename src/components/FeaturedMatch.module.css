@@ -99,12 +99,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 16px;
   margin: 12px 0 6px;
 }
 
 .note {
   font-weight: 600;
+}
+
+.note:not(:empty) {
+  margin-right: 16px;
 }
 
 @media (max-width: 720px) {
