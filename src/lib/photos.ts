@@ -16,4 +16,10 @@ export const PHOTOS: Photo[] = photos;
 
 const byId = new Map(PHOTOS.map((photo) => [photo.id, photo]));
 
+/**
+ * True when a link to the credits page is enough credit on a picture that leaves the site. Version 4.0 of the Creative
+ * Commons licences says so. Older ones ask for the photographer's name with every copy.
+ */
+export const creditByLink = ({ license }: Pick<Photo, "license">) => /4\.0$|^CC0|^public domain$/i.test(license);
+
 export const photoOf = (playerId: string) => byId.get(playerId);

@@ -1,0 +1,26 @@
+/* The main button on a page, and a quieter one beside it. */
+.main,
+.quiet {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 6px 24px;
+  border: 1px solid var(--blue);
+  border-radius: var(--round-button);
+  background: var(--blue);
+  color: var(--on-blue);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.quiet {
+  border-color: var(--edge);
+  background: none;
+  color: var(--ink);
+}
+
+.quiet:hover {
+  border-color: var(--ring);
+}

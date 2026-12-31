@@ -1,8 +1,8 @@
 /* Forms and single-column pages: signing in, the fan name and the account. */
 .page {
-  max-width: 448px;
+  max-width: 456px;
   margin-inline: auto;
-  padding: 24px 16px 40px;
+  padding: 24px 20px 40px;
 }
 
 .lead {
@@ -82,6 +82,7 @@
 }
 
 .link {
+  color: var(--blue-text);
   padding: 0;
   border: 0;
   background: none;

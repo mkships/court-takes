@@ -20,11 +20,19 @@ Vercel calls `/api/cron/matches` once an hour (`vercel.json`). It needs `DATABAS
 | Results, for each tour | When a match on that tour started at least 50 minutes ago and has no result | 1 a page |
 | Matches in play, both tours | When a match has started. The first to be dropped when requests run low | 1 |
 
+Each run then makes predictions and chooses the Daily Eight (`src/lib/predict`), which costs no requests.
+
 Load the archive's players first. The API's players are matched to them by name, and nothing is saved for a tour that has no players. A player with no match in the archive is added without a rating.
 
 Both lists ask only for tour-level events. Without that filter, ITF and Challenger rows fill a page of 500 in two days.
 
 A day with play in both tours from 01:00 to 11:00 UTC works out at 37 requests if results take 2 hours to appear, 40 at 6 hours and 46 at 12.
+
+### Draws
+
+Vercel calls `/api/cron/titles` once an hour, half an hour after the matches. `planDraws` asks for a tournament's draw once its first matches are listed, so most tournaments cost one request in all. It asks again only if a qualifier is still missing after play begins, and never when 12 or fewer requests are left. The requests count in `match_fetches` as `draw`.
+
+The address is `/tennis/v2/tournament/<atp or wta>/<name>/<year>/draws`, with the API's full name for the event (`tournaments.source_name`). `draw` numbers the matches of a round from 1, and matches 2n-1 and 2n lead to match n of the next round. A bye has `isBye: true` and no second player. Read on 2026-12-31 from one finished draw of 28.
 
 ## What real responses showed
 
@@ -43,6 +51,7 @@ Read on 2026-12-31: the schedule, matches in play and results for that week, plu
 
 ## Still to check
 
+- How a draw looks before it is finished, and where the API puts a tournament that starts in December
 - How soon a result appears after a match ends
 - A slam day's schedule, which may need a second page of 200
 - Masters events, tour finals and an Australian Open or US Open: none were in the responses

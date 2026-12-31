@@ -1,78 +1,109 @@
 "use client";
 
 import Link from "next/link";
+import { MatchPlace } from "@/components/MatchPlace";
+import { PickProblem } from "@/components/PickProblem";
+import { PickReason } from "@/components/PickReason";
 import { PickRows } from "@/components/PickRow";
+import { ShareCardPreview } from "@/components/ShareCardPreview";
+import { word } from "@/lib/recap/day";
 import { isHotTake } from "@/lib/scoring";
 import { listOf, resultText, settledNote, stakes, takeNote } from "@/lib/take-text";
-import { reveal, startAgain, useTakes } from "@/lib/takes";
-import type { BoardMatch } from "@/lib/types";
-import { ShareTakes } from "./ShareTakes";
+import { reveal, startAgain } from "@/lib/takes";
+import { useDay } from "@/lib/today-state";
+import type { BoardMatch, Day } from "@/lib/types";
 import styles from "./today.module.css";
 
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven"];
+export type WhichDay = Pick<Day, "id" | "practice">;
 
-/** Every match of the eight after the match of the day, then what to do once all are picked. */
-export function DailyEight({ dayId, eight }: { dayId: string; eight: BoardMatch[] }) {
-  const { picks, revealed } = useTakes();
-  const over = revealed.includes(dayId);
+/** Every match of the eight after the match of the day, then what to do next. */
+export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
+  const { picks, state, share } = useDay(day, eight);
   const rest = eight.slice(1);
-  const left = eight.filter((m) => !picks[m.id]).length;
-  const hotTakes = eight.filter((m) => picks[m.id] && isHotTake(m, picks[m.id])).map((m) => m[picks[m.id]].short);
+  const picked = eight.filter((m) => picks[m.id]);
 
   return (
-    <section className={styles.eight}>
+    <section className={styles.eight} aria-label="The rest of the Daily Eight">
       <div className={styles.head}>
-        <h2>The other {WORDS[rest.length] ?? rest.length}</h2>
+        <h2>{rest.length ? `The other ${word(rest.length)}` : "Just one match today"}</h2>
         <span aria-live="polite">
-          {eight.length - left} of {eight.length} picked
+          {picked.length} of {eight.length} picked
         </span>
       </div>
       <div className={styles.matches}>
         {rest.map((m) => {
           const pick = picks[m.id];
+          const now = state(m);
           return (
             <div key={m.id} className={styles.row}>
-              <PickRows match={m} pick={pick} state={over ? "over" : "open"} />
-              <p className={styles.say}>
-                {over ? resultText(m) : m.why}
-                <strong>{over ? settledNote(m, pick) : pick ? takeNote(m, pick) : stakes(m)}</strong>
-              </p>
+              <MatchPlace match={m} state={now} />
+              <PickRows match={m} pick={pick} state={now} />
+              <div className={styles.say}>
+                <p>
+                  {now === "over" ? resultText(m) : m.why}
+                  <strong>{now === "over" ? settledNote(m, pick) : pick ? takeNote(m, pick) : now === "open" ? stakes(m) : "You didn’t pick this one."}</strong>
+                  {/* Real matches have no preview page until their previews are written. */}
+                  {!m.real && (
+                    <Link href={`/match/${m.id}`} aria-label={`Match preview: ${m.a.short} v ${m.b.short}`}>
+                      Match preview
+                    </Link>
+                  )}
+                </p>
+                <PickReason match={m} locked={now !== "open"} />
+                <PickProblem matchId={m.id} />
+              </div>
             </div>
           );
         })}
-        <div className={styles.finish}>
-          {over ? (
-            <>
-              <h3>That’s how it went</h3>
-              <p>These are the real results from January.</p>
-              <div className={styles.actions}>
-                <Link href="/recap/practice" className={styles.main}>
-                  See the full recap
-                </Link>
-                <button type="button" className={styles.quiet} onClick={() => startAgain(dayId, eight.map((m) => m.id))}>
-                  Play again
-                </button>
-              </div>
-            </>
-          ) : left ? (
-            <>
-              <h3>{left} to go</h3>
-              <p>Then see what really happened.</p>
-            </>
-          ) : (
-            <>
-              <h3>All eight are in</h3>
-              <p>{hotTakes.length ? `Your Hot Takes: ${listOf(hotTakes)}.` : "No Hot Takes today. You went with the model."}</p>
-              <div className={styles.actions}>
-                <button type="button" className={styles.main} onClick={() => reveal(dayId)}>
-                  See what happened
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+        <Finish day={day} eight={eight} />
       </div>
-      {!left && !over && <ShareTakes eight={eight} picks={picks} />}
+      {share && (
+        <div className={styles.share}>
+          <ShareCardPreview {...share} title="My takes on the Daily Eight" label="Share my takes" alt={`Share card with my takes: ${picked.map((m) => m[picks[m.id]].short).join(", ")}`} />
+        </div>
+      )}
     </section>
+  );
+}
+
+function Finish({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
+  const { picks, state, left } = useDay(day, eight);
+  const over = eight.filter((m) => state(m) === "over").length;
+  const done = over === eight.length;
+  const picked = eight.filter((m) => picks[m.id]);
+  const hotTakes = picked.filter((m) => isHotTake(m, picks[m.id])).map((m) => m[picks[m.id]].short);
+
+  let title = `${left} to go`;
+  let text = day.practice ? "Then see what really happened." : "Each match takes picks until it could start.";
+  if (done) {
+    title = "That’s how it went";
+    text = day.practice ? "These are the real results from January." : "The next eight open 12 hours before their first match.";
+  } else if (!left) {
+    title = !picked.length ? "Picks are closed" : picked.length === eight.length ? `All ${word(eight.length)} are in` : "Your takes are in";
+    text = !picked.length ? "The next eight open 12 hours before their first match." : hotTakes.length ? `Your Hot Takes: ${listOf(hotTakes)}.` : "No Hot Takes today. You went with the model.";
+  }
+
+  return (
+    <div className={styles.finish}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <div className={styles.actions}>
+        {over > 0 && (
+          <Link href={`/recap/${day.practice ? "practice" : day.id}`} className={done ? styles.main : styles.quiet}>
+            {done ? "See the full recap" : "See the recap so far"}
+          </Link>
+        )}
+        {day.practice && !done && !left && (
+          <button type="button" className={styles.main} onClick={() => reveal(day.id)}>
+            See what happened
+          </button>
+        )}
+        {day.practice && done && (
+          <button type="button" className={styles.quiet} onClick={() => startAgain(day.id, eight.map((m) => m.id))}>
+            Play again
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Mark } from "@/components/Mark";
-import { ScoreCourt } from "@/components/ScoreCourt";
+import { ScorePanel } from "@/components/ScorePanel";
 import { longDay } from "@/lib/recap/day";
 import { favouriteOf, isHit, percent, TOUR_CHOICES, type Stats, type Take, type TakeDay, type TourChoice } from "@/lib/record/model";
 import type { Record } from "@/lib/record/read";
@@ -38,7 +38,7 @@ export function ModelView({ record, page, from }: { record: Record; page: { days
       <div className={styles.filter}>
         <Switch label="Tour" options={TOURS} value={tour} onChange={setTour} />
       </div>
-      <ScoreCourt
+      <ScorePanel
         label="What the model got right against what it expected"
         left={{ label: "It got right", figure: rate === null ? "–" : `${rate}%`, detail: `${stats.right} of ${stats.of}` }}
         right={{ label: "It expected", figure: stats.expected === null ? "–" : `${stats.expected}%`, detail: "average chance" }}
@@ -95,7 +95,7 @@ function Confidence({ stats }: { stats: Stats }) {
                   {b.label}
                   {b.said !== null && <span className="srOnly">, {b.said}% on average</span>}
                 </th>
-                <td className="figures">{happened === null ? "–" : `${happened}%`}</td>
+                <td>{happened === null ? "–" : `${happened}%`}</td>
                 <td aria-hidden="true">
                   <div className={styles.track}>
                     {happened !== null && <span className={styles.bar} style={{ width: `${happened}%` }} />}
@@ -122,7 +122,6 @@ function Worst({ stats }: { stats: Stats }) {
       <ol className={styles.worst}>
         {stats.worst.map((m) => (
           <li key={m.id}>
-            <span className="figures">{m.chance}%</span>
             <p>
               <strong>
                 {m.winner} beat {m.loser}
@@ -131,6 +130,7 @@ function Worst({ stats }: { stats: Stats }) {
                 {longDay(m.day)}, {m.tour}
               </span>
             </p>
+            <strong className={styles.percent}>{m.chance}%</strong>
           </li>
         ))}
       </ol>

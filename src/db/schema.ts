@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
 import type { Take } from "../lib/preview/check";
 import type { MatchStats } from "../lib/preview/facts";
+import type { Slot } from "../lib/titles/chances";
 import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, uniqueIndex, bigint } from "drizzle-orm/pg-core";
+import { REASON_KEYS } from "../lib/takes/reasons.ts";
 
 /**
  * The tables every feature shares. Times are UTC. Each feature adds its own tables
@@ -46,6 +48,8 @@ export const tournaments = pgTable("tournaments", {
   id: text("id").primaryKey(),
   tour: tour("tour").notNull(),
   name: text("name").notNull(),
+  /** The Tennis API's full name, which its draw address needs. */
+  sourceName: text("source_name"),
   city: text("city"),
   surface: surface("surface").notNull(),
   grandSlam: boolean("grand_slam").notNull().default(false),
@@ -84,7 +88,7 @@ export const matchFetches = pgTable(
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     at: utc("at").notNull().defaultNow(),
     requests: integer("requests").notNull(),
-    kind: text("kind", { enum: ["schedule", "results", "live"] }).notNull(),
+    kind: text("kind", { enum: ["schedule", "results", "live", "draw"] }).notNull(),
     ok: boolean("ok").notNull(),
   },
   (t) => [index().on(t.at)],
@@ -151,6 +155,28 @@ export const dailyEight = pgTable(
     matchId: text("match_id").notNull().references(() => matches.id),
   },
   (t) => [primaryKey({ columns: [t.day, t.position] })],
+);
+
+/** A knockout draw: every place in it, from top to bottom. */
+export const draws = pgTable("draws", {
+  tournamentId: text("tournament_id").primaryKey().references(() => tournaments.id),
+  /** Null when the API had no draw yet. */
+  slots: jsonb("slots").$type<Slot[]>(),
+  requests: integer("requests").notNull(),
+  fetchedAt: utc("fetched_at").notNull(),
+});
+
+/** Title chances as a round began, from 0 to 1 by player id. Written once a round and never changed. */
+export const titleChances = pgTable(
+  "title_chances",
+  {
+    tournamentId: text("tournament_id").notNull().references(() => tournaments.id),
+    /** Counts from 0, the first round of the draw. */
+    round: integer("round").notNull(),
+    chances: jsonb("chances").$type<Record<string, number>>().notNull(),
+    lockedAt: utc("locked_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.tournamentId, t.round] })],
 );
 
 /** One preview per match, written once. The stats are stored with the text that was checked against them. */
@@ -256,6 +282,8 @@ export const picks = pgTable(
     userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     matchId: text("match_id").notNull().references(() => matches.id),
     side: side("side").notNull(),
+    /** Why the fan picked that side. Changing the side clears it. */
+    reason: text("reason", { enum: REASON_KEYS }),
     /** The Daily Eight day the match belongs to, which the streak counts. */
     day: date("day").notNull(),
     createdAt: utc("created_at").notNull().defaultNow(),

@@ -1,21 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { chanceOf, pointsFor, settle } from "@/lib/scoring";
+import { splitName } from "@/lib/format";
 import { resultText, settledNote, takeNote } from "@/lib/take-text";
 import { togglePick, useTakes, wasJustPicked } from "@/lib/takes";
-import type { BoardMatch, MatchPlayer, MatchState, Side } from "@/lib/types";
+import type { BoardMatch, MatchState, Side } from "@/lib/types";
 import { Ball } from "./Ball";
 import { ChanceBar } from "./ChanceBar";
 import { Compare, type CompareRow } from "./Compare";
 import styles from "./FeaturedMatch.module.css";
 import { Mark } from "./Mark";
+import { MatchPlace } from "./MatchPlace";
+import { PickProblem } from "./PickProblem";
+import { PickReason } from "./PickReason";
 import { PhotoPair } from "./PlayerPhoto";
 
-/** "Lorenzo" and "Musetti". A name that doesn't end with its short form stays whole. */
-const split = ({ name, short }: MatchPlayer) => (name.endsWith(short) ? [name.slice(0, -short.length).trim(), short] : ["", name]);
-
-/** One match with big photos, its numbers and a pick button for each player. Use it once on a page. */
-export function FeaturedMatch({ match, title, detail, state }: { match: BoardMatch; title: string; detail: string; state: MatchState }) {
+/** One match with big photos, its numbers and a pick button for each player. Use it once on a page. `preview` links to the match's own page. */
+export function FeaturedMatch({ match, title, detail, state, preview }: { match: BoardMatch; title: string; detail: string; state: MatchState; preview?: boolean }) {
   const pick = useTakes().picks[match.id] as Side | undefined;
   const { a, b, chanceA } = match;
 
@@ -25,7 +27,7 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
   rows.push({ label: "Points if right", a: pointsFor(chanceA), b: pointsFor(100 - chanceA) });
 
   const name = (side: Side) => {
-    const [first, last] = split(match[side]);
+    const [first, last] = splitName(match[side]);
     return (
       <div className={styles.name} data-side={side}>
         <span>{first || " "}</span>
@@ -45,6 +47,7 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
         <h2>{title}</h2>
         <span>{detail}</span>
       </div>
+      <MatchPlace match={match} state={state} />
       <PhotoPair players={[a, b]} />
       <div className={styles.versus}>
         {name("a")}
@@ -53,12 +56,15 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
         {name("b")}
       </div>
       <ChanceBar a={chanceA} />
-      <p className={styles.why}>{state === "over" ? resultText(match) : match.why}</p>
+      <p className={styles.why}>
+        {state === "over" ? resultText(match) : match.why}
+        {preview && <Link href={`/match/${match.id}`}>Match preview</Link>}
+      </p>
       <Compare a={a.short} b={b.short} rows={rows} />
       {state === "open" ? (
         <div className={styles.buttons}>
           {(["a", "b"] as const).map((side) => (
-            <button key={side} type="button" aria-pressed={pick === side} onClick={() => togglePick(match.id, side)}>
+            <button key={side} type="button" aria-pressed={pick === side} onClick={() => togglePick(match, side)}>
               {pick === side && <Ball size={20} drop={wasJustPicked(match.id)} />}
               <span>
                 {pick === side ? "You picked" : "Pick"} {match[side].short}
@@ -72,9 +78,13 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
           <span>{pick ? `You picked ${match[pick].short}. ${state === "over" ? settledNote(match, pick) : "Picks are locked."}` : state === "over" ? "You didn’t pick this one." : "Picks are locked."}</span>
         </p>
       )}
-      <p className={styles.note} aria-live="polite">
-        {state === "open" && pick && takeNote(match, pick)}
-      </p>
+      <div className={styles.after}>
+        <p className={styles.note} aria-live="polite">
+          {state === "open" && pick && takeNote(match, pick)}
+        </p>
+        <PickReason match={match} locked={state !== "open"} />
+        <PickProblem matchId={match.id} />
+      </div>
     </section>
   );
 }

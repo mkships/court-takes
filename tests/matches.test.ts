@@ -125,7 +125,7 @@ describe("board", () => {
   const row = (over: Partial<BoardRow> = {}): BoardRow => ({
     id: "1", tour: "ATP", event: { id: "e1", name: "Brisbane", level: "tour", surface: "hard" }, round: "Round 1",
     startsAt: "2026-12-31T20:00:00Z", status: "scheduled", winner: null, sets: [], chanceA: null, why: null,
-    a: { name: "A", short: "A", country: null, seed: null }, b: { name: "B", short: "B", country: null, seed: null }, ...over,
+    a: { id: "atp-1", name: "A", short: "A" }, b: { id: "atp-2", name: "B", short: "B" }, ...over,
   });
   it("puts a match on the fan's own day", () => {
     expect(boardFor([row()], { day: "2027-01-01", timeZone: "Asia/Kolkata" })).toHaveLength(1);

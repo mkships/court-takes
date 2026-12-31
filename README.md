@@ -19,6 +19,9 @@ The sample match previews are at `/match/sample-gauff-osaka` and `/match/sample-
 | `npm run lint` and `npm run typecheck` | Check the code |
 | `npm run ratings -- <archive folder> <TennisMyLife folder>` | Calculates the ratings again. See below |
 | `npm run practice -- <archive folder>` | Writes the practice day that Today shows until the live schedule is connected |
+| `npm run previews:compare` | Has three Claude models write the same eight previews. Needs `ANTHROPIC_API_KEY` in `.env.local` |
+| `npm run practice:titles -- <archive folder>` | Writes the practice draw that Title chances shows while no real draw is stored |
+| `npm run titles:check -- <archive folder>` | Compares title chances with who won each tournament since 2015 |
 | `npm run db:load` | Puts the players and ratings in the database |
 | `npm run db:generate` | Writes a migration after a change to `src/db/schema.ts` |
 
@@ -50,6 +53,7 @@ The script prints how often the favourite won against what the model expected, a
 | `src/lib/players`, `src/lib/h2h` | What the player and head-to-head pages count and say |
 | `src/lib/preview` | Match previews: `facts.ts` lists what the stats say, `generate.ts` has the prompt, `check.ts` rejects text the stats do not back, `plain.ts` writes it without AI |
 | `src/lib/matches` | Fetches the schedule and scores: see [docs/match-data.md](docs/match-data.md) |
+| `src/lib/titles` | Title chances: `chances.ts` works them out from a draw, `store.ts` fetches draws and saves the chances |
 | `src/lib/daily-eight.ts` | How the eight matches are chosen |
 | `src/lib/takes.ts` | The fan's picks in the browser |
 | `src/lib/takes`, `src/lib/follows`, `src/lib/leaderboard` | Saved picks, followed players and the leaderboard |

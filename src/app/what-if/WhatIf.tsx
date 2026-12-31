@@ -1,15 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Ball } from "@/components/Ball";
+import { ChanceBar } from "@/components/ChanceBar";
+import { PhotoPair } from "@/components/PlayerPhoto";
+import { splitName } from "@/lib/format";
 import type { Side, Surface, Tour } from "@/lib/types";
 import {
   inSets,
-  nameSize,
   otherEra,
   outlookFor,
   percentFor,
   playedFor,
-  shortName,
   sideName,
   SURFACES,
   TICKETS,
@@ -34,6 +36,8 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
   const [tally, setTally] = useState<Tally>();
   const [picking, setPicking] = useState<Side>();
   const [shared, setShared] = useState("");
+  /** False for a pick that came with the link, so its ball doesn't drop. */
+  const [dropped, setDropped] = useState(false);
 
   const { a, b, surface, bestOf, ticket, take } = matchup;
   const tour = a.player.tour;
@@ -87,6 +91,11 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
     show(next);
   }
 
+  function back(side: Side) {
+    setDropped(true);
+    show({ ...matchup, take: take === side ? undefined : side });
+  }
+
   async function share() {
     const url = `${window.location.origin}/what-if?${toQuery(matchup)}`;
     try {
@@ -102,63 +111,62 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
   }
 
   const likely = outlook.setScores.reduce((best, s) => (s.chance > best.chance ? s : best));
-  const likelyWinner: Side = likely.a > likely.b ? "a" : "b";
   const whole = (n: number) => `${Math.round(n * 100)}%`;
 
-  const half = (side: Side) => {
+  const heading = (side: Side) => {
     const { player, era } = matchup[side];
-    const short = shortName(matchup, side);
-    const mine = take === side;
+    const [first, last] = splitName(player);
     return (
-      <div className={`${styles.half} ${styles[side]}`} data-mine={mine || undefined}>
-        <span className={styles.lines} aria-hidden="true" />
-        <div className={styles.who}>
-          <button type="button" className={`figures ${styles.name}`} data-size={nameSize(short)} onClick={() => setPicking(side)} aria-haspopup="dialog">
-            <span className="srOnly">Change player: </span>
-            <span>{short}</span>
-            <Chevron />
-          </button>
-          <span className={styles.era}>
-            <select aria-label={`${short}’s years`} value={era.id} onChange={(e) => chooseEra(side, e.target.value)}>
-              {player.eras.map((e) => (
-                <option key={e.id} value={e.id} disabled={e.id === matchup[flip(side)].era.id}>
-                  {e.label}
-                </option>
-              ))}
-            </select>
+      <div className={styles.name} data-side={side}>
+        <button type="button" onClick={() => setPicking(side)} aria-haspopup="dialog">
+          <span className="srOnly">Change player: </span>
+          <span className={styles.first}>{first}</span>{" "}
+          <span className={styles.last}>
+            {last}
             <Chevron />
           </span>
-        </div>
-        <div className={styles.odds}>
-          <span className={`figures ${styles.percent}`}>{percent[side]}%</span>
-          <button type="button" className={styles.back} aria-pressed={mine} onClick={() => show({ ...matchup, take: mine ? undefined : side })}>
-            {mine && <Ball />}
-            {mine ? "My take" : `Back ${short.length > 14 ? "this player" : short}`}
-          </button>
-        </div>
+        </button>
+        <span className={styles.era}>
+          <select aria-label={`${player.name}’s years`} value={era.id} onChange={(e) => chooseEra(side, e.target.value)}>
+            {player.eras.map((e) => (
+              <option key={e.id} value={e.id} disabled={e.id === matchup[flip(side)].era.id}>
+                {e.label}
+              </option>
+            ))}
+          </select>
+          <Chevron />
+        </span>
       </div>
     );
   };
 
+  const odds = (side: Side) => (
+    <span className={styles.chance} data-side={side} data-favourite={percent[side] >= 50 || undefined}>
+      {percent[side]}%
+    </span>
+  );
+
+  const agreement = take && favourite ? (take === favourite ? "You and the model agree." : "You’re against the model.") : "";
+
   return (
     <div data-surface={surface}>
-      <div className={styles.try}>
-        <div className={`wrap ${styles.tryRow}`}>
-          <strong>Try one</strong>
-          {tries.map((t) => {
-            const current = t.a.era.id === a.era.id && t.b.era.id === b.era.id && t.surface === surface;
-            return (
-              <button key={toQuery(t)} type="button" aria-current={current || undefined} onClick={() => change({ ...t, take: undefined })}>
-                {sideName(t, "a")} v {sideName(t, "b")} on {t.surface}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       <div className={`wrap ${styles.page}`}>
-        <section className={styles.matchup}>
+        <div className={styles.top}>
           <h1>What if they played?</h1>
+          <div className={styles.try}>
+            <span>Try</span>
+            {tries.map((t) => {
+              const current = t.a.era.id === a.era.id && t.b.era.id === b.era.id && t.surface === surface;
+              return (
+                <button key={toQuery(t)} type="button" aria-current={current || undefined} onClick={() => change({ ...t, take: undefined })}>
+                  {sideName(t, "a")} v {sideName(t, "b")} on {t.surface}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <section className={styles.matchup}>
           <div className={styles.settings}>
             <div role="group" aria-label="Tour">
               {(["ATP", "WTA"] as const).map((t) => (
@@ -170,10 +178,7 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
             <div role="group" aria-label="Surface">
               {SURFACES.map((s) => (
                 <button key={s} type="button" aria-pressed={s === surface} onClick={() => change({ surface: s })}>
-                  <svg data-surface={s} aria-hidden="true" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="#fff">
-                    <rect x=".75" y=".75" width="20.5" height="14.5" fill="var(--court)" strokeWidth="1.5" />
-                    <path d="M11 0v16M5 8h12" strokeWidth="1.2" />
-                  </svg>
+                  <i data-surface={s} aria-hidden="true" />
                   {SURFACE_NAMES[s]}
                 </button>
               ))}
@@ -187,19 +192,30 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
             </div>
           </div>
 
-          <div className={styles.court}>
-            <div className={styles.halves}>
-              {half("a")}
-              <span className={styles.net} aria-hidden="true" />
-              {half("b")}
-            </div>
-            <div className={styles.under}>
-              <span>Model’s Take: {favourite ? `${name(favourite)}, ${percent[favourite]}%.` : "too close to call."}</span>
-              <strong>
-                {!take ? "Back a player to put your take on the ticket." : favourite && take !== favourite ? "You’re against the model." : "You and the model agree."}
-              </strong>
-            </div>
+          <PhotoPair players={[a.player, b.player]} />
+          <div className={styles.versus}>
+            {heading("a")}
+            {odds("a")}
+            {odds("b")}
+            {heading("b")}
           </div>
+          <ChanceBar a={chance} />
+          <p className={styles.why}>
+            Model’s Take: {favourite ? `${name(favourite)}, most likely ${inSets(likely.a + likely.b)}.` : "too close to call."}
+          </p>
+          <div className={styles.buttons}>
+            {(["a", "b"] as const).map((side) => (
+              <button key={side} type="button" aria-pressed={take === side} onClick={() => back(side)}>
+                {take === side && <Ball size={20} drop={dropped} />}
+                <span>
+                  {take === side ? "You picked" : "Pick"} {name(side)}
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className={styles.agree} aria-live="polite">
+            {agreement}
+          </p>
         </section>
 
         <aside className={styles.side} aria-label="Your ticket">
@@ -224,14 +240,14 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
           <section>
             <h2>How it usually goes</h2>
             <p className={styles.note}>
-              Most likely: {name(likelyWinner)} {inSets(likely.a + likely.b)}. {whole(outlook.decidingSet)} go to a deciding set, and {whole(outlook.anyTiebreak)}{" "}
+              {whole(outlook.decidingSet)} go to a deciding set, and {whole(outlook.anyTiebreak)}{" "}
               have a tiebreak.
             </p>
             <ol className={styles.bars}>
               {outlook.setScores.map((s) => {
                 const winner: Side = s.a > s.b ? "a" : "b";
                 return (
-                  <li key={`${s.a}-${s.b}`} data-side={winner} data-first={(winner === "b" && s.a === (bestOf - 1) / 2) || undefined} data-likely={s === likely || undefined}>
+                  <li key={`${s.a}-${s.b}`} data-favourite={percent[winner] >= 50 || undefined} data-first={(winner === "b" && s.a === (bestOf - 1) / 2) || undefined} data-likely={s === likely || undefined}>
                     <span className={styles.column}>
                       <span>{whole(s.chance)}</span>
                       <span className={styles.bar} style={{ height: `${Math.round((s.chance / likely.chance) * 82)}%` }} />
@@ -264,7 +280,10 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
               <tbody>
                 {SURFACES.map((s) => (
                   <tr key={s}>
-                    <th scope="row">{SURFACE_NAMES[s]}</th>
+                    <th scope="row">
+                      <i data-surface={s} aria-hidden="true" />
+                      {SURFACE_NAMES[s]}
+                    </th>
                     {([3, 5] as const).map((n) => (
                       <td key={n} data-current={(s === surface && n === bestOf) || undefined}>
                         {percentFor({ a, b, surface: s, bestOf: n })}%
@@ -305,15 +324,6 @@ function Chevron() {
   return (
     <svg className={styles.chevron} aria-hidden="true" viewBox="0 0 16 10">
       <path d="m2 2 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" />
-    </svg>
-  );
-}
-
-function Ball() {
-  return (
-    <svg className={styles.ball} aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="var(--on-blue)">
-      <circle cx="12" cy="12" r="10.6" fill="var(--blue)" strokeWidth="1.6" />
-      <path d="M5 4.4c4.2 4 4.2 11.2 0 15.2M19 4.4c-4.2 4-4.2 11.2 0 15.2" fill="none" strokeWidth="1.5" />
     </svg>
   );
 }
