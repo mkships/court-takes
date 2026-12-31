@@ -12,6 +12,7 @@ import { MatchOfTheDay } from "./_today/MatchOfTheDay";
 import { OtherMatches } from "./_today/OtherMatches";
 import { Progress } from "./_today/Progress";
 import { Scoreboard } from "./_today/Scoreboard";
+import { YourPlayers } from "./_today/YourPlayers";
 import styles from "./_today/today.module.css";
 
 export default async function Today() {
@@ -57,6 +58,9 @@ export default async function Today() {
             <Progress eight={eight} />
           </div>
           <p>{day.practice ? "Pick a real round from January, then see what happened. Practice picks don’t count." : "The same matches for every fan. Each one takes picks until it could start."}</p>
+          <Suspense>
+            <YourPlayers />
+          </Suspense>
         </div>
         <div className={styles.lead}>
           <div className={styles.match}>

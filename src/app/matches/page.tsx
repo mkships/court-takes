@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SubHeader } from "@/components/SubHeader";
+import { accountsReady } from "@/lib/account/auth";
+import { myFollows } from "@/lib/follows/server";
 import { loadBoard } from "@/lib/matches/read";
 import { loadTitles } from "@/lib/titles/load";
 import { BoardView } from "./BoardView";
@@ -23,8 +25,8 @@ export default function MatchesPage() {
 async function Matches() {
   await connection();
   if (!process.env.DATABASE_URL) return <Waiting>The first matches are on their way.</Waiting>;
-  const [board, titles] = await Promise.all([loadBoard(), loadTitles()]);
-  return <BoardView board={board} now={new Date().toISOString()} titles={titles.map((e) => e.key)} />;
+  const [board, titles, followed] = await Promise.all([loadBoard(), loadTitles(), accountsReady() ? myFollows() : []]);
+  return <BoardView board={board} now={new Date().toISOString()} titles={titles.map((e) => e.key)} followed={followed.map((p) => p.id)} />;
 }
 
 function Waiting({ children }: { children: string }) {

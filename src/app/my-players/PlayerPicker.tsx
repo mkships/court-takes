@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Ball, Ring } from "@/components/Ball";
 import form from "@/components/Form.module.css";
@@ -17,6 +18,9 @@ export function PlayerPicker({ followed, top }: { followed: PlayerChoice[]; top:
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ query: string; players: PlayerChoice[] }>();
   const [failed, setFailed] = useState(false);
+  // The list of matches above would push this one down under the fan's finger, so it waits until they ask.
+  const [changed, setChanged] = useState(false);
+  const router = useRouter();
   const term = query.trim();
 
   useEffect(() => {
@@ -49,7 +53,7 @@ export function PlayerPicker({ followed, top }: { followed: PlayerChoice[]; top:
     if (!(await setFollow(player.id, on).catch(() => false))) {
       mark(player.id, !on);
       setFailed(true);
-    }
+    } else setChanged(true);
   }
 
   const searching = term.length >= 2;
@@ -61,8 +65,21 @@ export function PlayerPicker({ followed, top }: { followed: PlayerChoice[]; top:
       </label>
       <input id="player" type="search" className={form.input} placeholder="Such as Świątek or swiatek" autoComplete="off" value={query} onChange={(event) => setQuery(event.target.value)} />
       <p role="status" className={styles.status}>
-        {failed ? "That wasn't saved. Try again." : searching && found?.query === term && !players.length ? `No player matches "${term}".` : `Following ${following.size}`}
+        {failed ? "That wasn't saved. Try again." : searching && found?.query === term && !players.length ? `No player matches "${term}".` : `Following ${following.size}. Tap a name to follow or unfollow.`}
       </p>
+      {changed && (
+        <button
+          type="button"
+          className={form.link}
+          onClick={() => {
+            setChanged(false);
+            router.refresh();
+            window.scrollTo({ top: 0 });
+          }}
+        >
+          Show their matches
+        </button>
+      )}
       <div className={styles.tours}>
         {TOURS.map((tour) => {
           const list = players.filter((player) => player.tour === tour);
