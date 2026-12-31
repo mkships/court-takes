@@ -4,6 +4,7 @@ import { asPercent, winChance, type PlayerRatings } from "@/lib/elo";
 import type { Line, Standings } from "@/lib/players/lines";
 import { careerRatings, findPerson, meetingsOf, resultsOf, standingsOf, type NamedResult, type Now, type Person } from "@/lib/players/read";
 import { lastYear, played, rates, SURFACES, tally, titles, type Rates, type Tally } from "@/lib/players/results";
+import { RANKINGS_TAG } from "@/lib/rankings/store";
 import { RESULTS_TAG, resultsTo } from "@/lib/results/update";
 import type { BestOf, Side, Surface } from "@/lib/types";
 import { meetingLines, splits, type Split } from "./compare";
@@ -43,7 +44,7 @@ const rated = (s: Standings): PlayerRatings => {
 /** Null when either has no page, or they play on different tours. */
 export async function loadHeadToHead(idA: string, idB: string): Promise<HeadToHead | null> {
   "use cache";
-  cacheTag(RESULTS_TAG);
+  cacheTag(RESULTS_TAG, RANKINGS_TAG);
   cacheLife("hours");
   if (!process.env.DATABASE_URL || idA === idB) return null;
   const [playerA, playerB] = await Promise.all([findPerson(idA), findPerson(idB)]);

@@ -5,6 +5,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { dailyEight, matches, matchPreviews, pastResults, players, predictions, ratings, tournaments } from "@/db/schema";
 import type { PlayerRatings } from "@/lib/elo";
+import { rankNow } from "@/lib/rankings/store";
 import { resultsTo } from "@/lib/results/update";
 import type { BestOf } from "@/lib/types";
 import { MONTHLY_LIMIT_USD, writePreview } from "./generate.ts";
@@ -46,7 +47,7 @@ export async function writeUpcoming({ now = new Date(), until = Infinity, client
 
   const a = alias(players, "a"), b = alias(players, "b"), ra = alias(ratings, "ra"), rb = alias(ratings, "rb");
   const rows = await db()
-    .select({ m: matches, t: tournaments, a, b, ra, rb, chanceA: predictions.chanceA })
+    .select({ m: matches, t: tournaments, a, b, ra, rb, rankA: rankNow(tournaments.tour, matches.playerA, ra.rank), rankB: rankNow(tournaments.tour, matches.playerB, rb.rank), chanceA: predictions.chanceA })
     .from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
     .innerJoin(predictions, eq(predictions.matchId, matches.id))
@@ -69,17 +70,17 @@ export async function writeUpcoming({ now = new Date(), until = Infinity, client
 
   const statsTo = queue.length ? { ATP: await newestResult("ATP"), WTA: await newestResult("WTA") } : null;
 
-  async function write({ m, t, a, b, ra, rb, chanceA }: (typeof queue)[number]) {
+  async function write({ m, t, a, b, ra, rb, rankA, rankB, chanceA }: (typeof queue)[number]) {
     const to = statsTo![t.tour];
     if (!to) return;
-    // A ranking is from the player's last tournament. Two players on the same one means that one is out of date.
-    const ranked = ra.rank !== rb.rank;
-    const player = (p: typeof a, seed: number | null, rating: RatingRow) => ({
-      id: p.id, name: p.name, short: p.short, country: p.country ?? undefined, seed: seed ?? undefined, rank: (ranked && rating.rank) || undefined,
+    // Before the first official list, a ranking is from the player's last tournament. Two players on the same one means that one is out of date.
+    const ranked = rankA !== rankB;
+    const player = (p: typeof a, seed: number | null, rank: number | null) => ({
+      id: p.id, name: p.name, short: p.short, country: p.country ?? undefined, seed: seed ?? undefined, rank: (ranked && rank) || undefined,
     });
     const match: UpcomingMatch = {
       matchId: m.id, tour: t.tour, event: t.name, round: m.round, surface: t.surface, bestOf: m.bestOf as BestOf, startsAt: m.startsAt!.toISOString(),
-      a: player(a, m.seedA, ra), b: player(b, m.seedB, rb),
+      a: player(a, m.seedA, rankA), b: player(b, m.seedB, rankB),
     };
     const stats = buildStats(match, { a: toRatings(ra), b: toRatings(rb) }, await loadHistory([a.id, b.id], now), to);
     // The prediction was locked earlier, and it is the one that counts.

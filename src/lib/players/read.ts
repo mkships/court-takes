@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { matches, matchPreviews, pastResults, playerEras, players, ratings, tournaments } from "@/db/schema";
 import { MATCHES_TAG } from "@/lib/matches/read";
 import { eventName } from "@/lib/preview/stats";
+import { RANKINGS_TAG, rankNow } from "@/lib/rankings/store";
 import { RESULTS_TAG, resultsTo } from "@/lib/results/update";
 import type { Surface, Tour } from "@/lib/types";
 import type { Standings } from "./lines";
@@ -98,7 +99,7 @@ export async function findPeople(ids: string[]): Promise<Person[] | null> {
 export interface Now {
   asOf: string;
   lastPlayed: string;
-  /** The ranking at their last tournament. */
+  /** The official ranking. */
   rank: number | null;
   standings: Standings;
 }
@@ -111,13 +112,13 @@ export type RatedPlayer = Person & Now;
 /** Everyone who played on a tour in its last 52 weeks, best rating first, with where they stand among those who play regularly. */
 export async function tourStandings(tour: Tour): Promise<RatedPlayer[]> {
   "use cache";
-  cacheTag(RESULTS_TAG);
+  cacheTag(RESULTS_TAG, RANKINGS_TAG);
   cacheLife("hours");
   const newest = await resultsTo(tour);
   if (!newest) return [];
   const year = and(eq(pastResults.tour, tour), gte(pastResults.season, Number(newest.slice(0, 4)) - 1), eq(pastResults.walkover, false), sql`${pastResults.playedOn} >= ${newest}::date - 364`);
   const [rows, appearances] = await Promise.all([
-    db().select({ p: players, r: ratings }).from(ratings).innerJoin(players, eq(players.id, ratings.playerId)).where(and(eq(players.tour, tour), sql`${ratings.lastPlayed} >= ${newest}::date - 364`)).orderBy(desc(ratings.overall)),
+    db().select({ p: players, r: ratings, rank: rankNow(players.tour, players.id, ratings.rank) }).from(ratings).innerJoin(players, eq(players.id, ratings.playerId)).where(and(eq(players.tour, tour), sql`${ratings.lastPlayed} >= ${newest}::date - 364`)).orderBy(desc(ratings.overall)),
     db().select({ winner: pastResults.winner, loser: pastResults.loser }).from(pastResults).where(year),
   ]);
   const matchesPlayed = new Map<string, number>();
@@ -130,7 +131,7 @@ export async function tourStandings(tour: Tour): Promise<RatedPlayer[]> {
   };
   const at = { overall: standing("overall"), hard: standing("hard"), clay: standing("clay"), grass: standing("grass") };
   return rows.map((row) => ({
-    ...row.p, asOf: row.r.asOf, lastPlayed: row.r.lastPlayed!, rank: row.r.rank,
+    ...row.p, asOf: row.r.asOf, lastPlayed: row.r.lastPlayed!, rank: row.rank,
     standings: { overall: at.overall(row), hard: at.hard(row), clay: at.clay(row), grass: at.grass(row) },
   }));
 }

@@ -80,8 +80,8 @@ export default async function PlayerPage({ params }: Props) {
               <Link className={styles.other} href={`/h2h?first=${player.id}`}>Compare</Link>
             </div>
             <dl className={styles.facts}>
-              {now?.rank && <Fact label="World ranking" value={String(now.rank)} />}
-              {c.active && now?.standings.overall.place && <Fact label="On our ratings" value={place(now.standings.overall.place)} />}
+              {now?.rank && <Fact label="Official ranking" value={place(now.rank)} />}
+              {c.active && now?.standings.overall.place && <Fact label="Our Elo" value={place(now.standings.overall.place)} />}
               <Fact label="Titles" value={String(c.titles)} />
               <Fact label="Slam titles" value={String(c.slamTitles)} />
               <Fact label="Won and lost" value={record(c.career)} />
@@ -154,7 +154,6 @@ export default async function PlayerPage({ params }: Props) {
         </div>
         <p className={styles.note}>
           Tour-level singles, with results up to {dayName(c.newest, { day: "numeric", month: "long", year: "numeric" })}. Totals from earlier eras can differ slightly from the tours’ own.
-          {now?.rank && " The ranking is from the latest tournament played."}
         </p>
       </div>
     </>

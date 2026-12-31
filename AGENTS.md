@@ -78,7 +78,11 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Player and head-to-head pages
 
-- `/players` lists both tours by rating, `/player/<id>` is one player and `/h2h/<id>/<id>` is any two from the same tour. All of them read `past_results` through `src/lib/players/read.ts`.
+- `/players` and `/players/wta` show a tour's official top ten beside our Elo top ten, and `/players/<tour>/ranking` and `/elo` the full hundred. MK asked for these two lists and no more. `/player/<id>` is one player, `/h2h` finds a pair and `/h2h/<id>/<id>` is any two from the same tour. All of them read `past_results` through `src/lib/players/read.ts`.
+- The official ranking is in `rankings`. `syncRankings` fetches it once a week, with one Tennis API request a tour, from the Tuesday after each Monday. MK wants no more than that. Anywhere a rank is shown, use `rankNow`: `ratings.rank` is only the rank at a player's last tournament.
+- Fans see our ratings as "Our Elo". The official list is always called "ranking".
+- "Coming up" on `/h2h` reads the stored schedule. Never spend a request on it.
+- One number a row in a top ten. Anything more goes in the full list.
 - `results.ts` does the counting and `lines.ts` and `h2h/compare.ts` write the talking points. A line appears only when its numbers are clear, so some pages have fewer than three, or none.
 - A place on the ratings needs ten matches in the last 52 weeks. Without them a rating is out of date, as after a comeback, so the page shows the career instead.
 - "Last 52 weeks" counts back from the tour's newest result, not from today.
