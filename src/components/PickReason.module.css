@@ -68,7 +68,7 @@
 .list button[aria-pressed="true"],
 .list button[aria-pressed="true"] svg {
   background: var(--picked);
-  color: #fff;
+  color: var(--ink);
 }
 
 @media (hover: hover) {

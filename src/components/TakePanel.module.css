@@ -30,7 +30,7 @@
   line-height: 19px;
 }
 
-/* The same navy as the picked player, so the two read as one. */
+/* As dark as the words beside it once there is a pick. */
 .call[data-picked] > svg {
   color: var(--ink);
 }
