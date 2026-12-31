@@ -208,7 +208,7 @@
 .buttons [aria-pressed="true"] {
   border-color: var(--picked);
   background: var(--picked);
-  color: #fff;
+  color: var(--ink);
 }
 
 .actions .share {

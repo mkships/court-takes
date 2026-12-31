@@ -17,14 +17,11 @@
   cursor: default;
 }
 
-/* The box turns navy at once, as the ball drops. Everything on it takes the colours that read on navy. */
+/* The box takes its colour at once, as the ball drops. The name stays dark: blue on blue would look like a link. */
 .pick[aria-pressed="true"] {
-  --ink: #fff;
-  --muted: #cdd6e6;
-  --blue-text: #fff;
-  --page: var(--picked);
+  --blue-text: var(--ink);
   background: var(--picked);
-  color: #fff;
+  color: var(--ink);
 }
 
 @media (hover: hover) {

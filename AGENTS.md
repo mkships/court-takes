@@ -115,11 +115,11 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 
 **Colour**
 
-- **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
+- **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their pick, their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
 - Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one.
 - **The court** is the one loud thing on a page, so draw it once. Each player's usual square photo, only bigger, is in the backcourt. The name is in one service box and the chance in the other. No cut-out players: MK said they looked badly added.
-- **A picked player turns navy everywhere** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that.
+- **A picked player gets a soft blue box** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that. On the court the picked half is navy (`--court-picked`). Lists were navy too until people MK showed it to found eight dark bars too strong.
 - **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls, the points cup and the marks in the header use them. MK found the old neon lime "too much like AI".
 - No other gradients, and no shadows, glows or neon.
 - Day is the default theme. Check Night too.
