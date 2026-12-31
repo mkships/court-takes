@@ -5,7 +5,7 @@ import { MATCHES_TAG } from "@/lib/matches/read";
 import type { Level } from "@/lib/matches/types";
 import { roundsIn } from "./chances";
 import { readTitles } from "./store";
-import { drawView, type TitleEvent } from "./view";
+import { drawView, titleKey, type TitleEvent } from "./view";
 
 const LEVELS: Level[] = ["slam", "finals", "masters", "team", "tour"];
 
@@ -16,7 +16,7 @@ export async function loadTitles(): Promise<TitleEvent[]> {
   cacheLife("minutes");
   const events = new Map<string, TitleEvent & { level: number; over: boolean; startsOn: string }>();
   for (const { tournament: t, slots, names, start, started, chances, exits } of await readTitles()) {
-    const key = `${t.name.toLowerCase().replace(/[^\p{L}\d]+/gu, "-")}-${t.surface}`;
+    const key = titleKey(t.name, t.surface);
     const draw = drawView({
       tour: t.tour, rounds: roundsIn(slots), chances, exits, players: names, unknown: slots.filter((s) => s === "unknown").length,
       start: started ? start : undefined,

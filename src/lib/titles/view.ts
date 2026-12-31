@@ -28,6 +28,9 @@ export interface TitleEvent {
   draws: TitleDraw[];
 }
 
+/** An event's place in the page address. The surface keeps apart two events that share a name. */
+export const titleKey = (name: string, surface: Surface) => `${name.toLowerCase().replace(/[^\p{L}\d]+/gu, "-")}-${surface}`;
+
 /** As the site shows it. Never a false 0 or 100. */
 export function chanceText(chance: number) {
   if (chance >= 1) return "100%";
