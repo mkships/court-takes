@@ -9,7 +9,7 @@ import type { BoardMatch } from "@/lib/types";
  * Adds how often each player had beaten the other before the match. Walkovers don't count. A tour's matches stay
  * without it until every season is in, because the numbers would be wrong.
  */
-export async function withWins<M extends BoardMatch>(list: M[]): Promise<M[]> {
+export async function withWins<M extends Pick<BoardMatch, "id" | "tour" | "winsA" | "winsB">>(list: M[]): Promise<M[]> {
   if (!list.length) return list;
   const [atp, wta] = await Promise.all([resultsTo("ATP"), resultsTo("WTA")]);
   // The match's own result arrives here too. It is in the same event, whose first day can differ a little between

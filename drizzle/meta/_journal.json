@@ -57,6 +57,13 @@
       "when": 1798705437771,
       "tag": "0007_past_results",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798715275887,
+      "tag": "0008_rankings",
+      "breakpoints": true
     }
   ]
 }

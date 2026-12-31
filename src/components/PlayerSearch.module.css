@@ -1,10 +1,11 @@
-.search { max-width: 420px; }
+.search { position: relative; min-width: 0; }
 .search label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
 .search input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--edge); border-radius: var(--round-button); background: var(--page); color: var(--ink); font: inherit; font-size: 16px; }
 .status:empty { display: none; }
 .status { margin-top: 8px; font-size: 14px; color: var(--muted); }
-.search ul { margin-top: 4px; }
-.search li { border-bottom: 1px solid var(--line); }
-.search a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; text-decoration: none; }
-.search small { font-size: 13px; font-weight: 400; color: var(--muted); }
-@media (hover: hover) { .search a:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+/* The names open over the page, so nothing below moves while a fan types. */
+.search ul { position: absolute; z-index: 5; inset: calc(100% + 6px) 0 auto; overflow: hidden; border: 1px solid var(--edge); border-radius: var(--round-button); background: var(--page); }
+.search li + li { border-top: 1px solid var(--line); }
+.search li > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; padding: 6px 14px; border: 0; background: none; font-weight: 600; text-align: left; text-decoration: none; }
+.search small { flex: none; font-size: 13px; font-weight: 400; color: var(--muted); }
+@media (hover: hover) { .search li > :hover { background: var(--soft); } }

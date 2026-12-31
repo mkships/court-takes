@@ -40,6 +40,10 @@ When a Daily Eight match should be over and the Tennis API failed, had no reques
 - `terminados` holds about a day of finished matches. `est` is `final` once confirmed, `gan` is the winner (1 or 2), `m.g` is each player's games by set, `m.tbp` the tiebreak points and `fin` the reason a match stopped early. We take only confirmed, complete scores.
 - It is another site's file with no promise behind it, read on 2026-12-31. If it changes or goes away, the run reports a problem and carries on.
 
+### Official rankings
+
+Vercel calls `/api/cron/rankings` every hour, but it asks only once a week: one request a tour, `/tennis/v2/<atp or wta>/ranking/singles?pageSize=500&pageNo=1`, for the top 500. `date` on each row is the Monday it was published. It asks from Tuesday 06:00 UTC, waits 20 hours after any try, stops after three tries for each Monday, and leaves the last 12 requests of a day to the matches. We don't know yet what time a new list appears. All of the top 100 match a player we know. The rest are matched where they can be, and nobody is added. Read on 2026-12-31.
+
 ### Draws
 
 Vercel calls `/api/cron/titles` once an hour, half an hour after the matches. `planDraws` asks for a tournament's draw once its first matches are listed, so most tournaments cost one request in all. It asks again only if a qualifier is still missing after play begins, and never when 12 or fewer requests are left. The requests count in `match_fetches` as `draw`.

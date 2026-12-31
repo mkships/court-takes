@@ -1,7 +1,7 @@
 // What a head-to-head page counts and says about two players' meetings.
 
 import { onCourts, type Line } from "../players/lines.ts";
-import { decided, matchesIn, played, setsOf, SURFACES, tally, type Result, type Tally } from "../players/results.ts";
+import { decided, matchesIn, played, SURFACES, tally, type Result, type Tally } from "../players/results.ts";
 import type { Side, Surface } from "../types.ts";
 
 export interface Split {
@@ -21,25 +21,11 @@ export function splits(meetings: Result[], a: string): Split[] {
     const t = tally(some, a);
     return { label, a: t.won, b: t.lost };
   };
-  let [setsA, setsB, tiebreaksA, tiebreaksB] = [0, 0, 0, 0];
-  for (const m of list) {
-    for (const set of setsOf(m.score)) {
-      if (!set.over) continue;
-      const toA = set.won === (m.winner === a);
-      if (toA) setsA++;
-      else setsB++;
-      if (set.tiebreak && toA) tiebreaksA++;
-      else if (set.tiebreak) tiebreaksB++;
-    }
-  }
   return [
     ...SURFACES.map((s) => row(NAMES[s], list.filter((m) => m.surface === s))),
     row("Carpet or unknown", list.filter((m) => !m.surface)),
     row("Grand slams", list.filter((m) => m.level === "slam")),
     row("Finals", list.filter((m) => m.round === "F")),
-    row("Deciding sets", list.filter((m) => decided(m.score))),
-    { label: "Tiebreaks", a: tiebreaksA, b: tiebreaksB },
-    { label: "Sets", a: setsA, b: setsB },
   ].filter((s) => s.a + s.b > 0);
 }
 

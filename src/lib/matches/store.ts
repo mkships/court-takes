@@ -68,6 +68,24 @@ export async function resolvePlayers(list: { tour: Tour; player: FetchedPlayer }
   return { ours, problems };
 }
 
+/** Our ids for the API's players on one tour, by `sourceId`. Unlike `resolvePlayers`, it adds nobody: those we can't place are left out. */
+export async function linkPlayers(tour: Tour, list: FetchedPlayer[]): Promise<Map<string, string>> {
+  const ids = list.map((p) => sourceId(tour, p));
+  const [held, everyone] = await Promise.all([
+    db().select().from(playerIds).where(and(eq(playerIds.source, SOURCE), inArray(playerIds.sourceId, ids))),
+    db().select({ id: players.id, name: players.name, country: players.country }).from(players).where(eq(players.tour, tour)),
+  ]);
+  const ours = new Map(held.map((r) => [r.sourceId, r.playerId]));
+  const known = new Map<string, Known[]>();
+  for (const p of everyone) known.set(nameKey(p.name), [...(known.get(nameKey(p.name)) ?? []), p]);
+  for (const p of list) {
+    const id = sourceId(tour, p);
+    const match = ours.has(id) ? null : findPlayer(known, p.name, p.country);
+    if (match && match !== "unclear") ours.set(id, match.id);
+  }
+  return ours;
+}
+
 export const matchStore: MatchStore = {
   async recent(now) {
     const since = new Date(now.getTime() - 3 * DAY);

@@ -4,16 +4,18 @@ import { notFound } from "next/navigation";
 import { ArguingPoints } from "@/components/ArguingPoints";
 import { ChanceBar } from "@/components/ChanceBar";
 import { Compare, type CompareRow } from "@/components/Compare";
-import { PhotoPair } from "@/components/PlayerPhoto";
-import { PlayerSearch } from "@/components/PlayerSearch";
+import { Flag } from "@/components/Flag";
+import { Icon } from "@/components/Icon";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
+import { PlayersTabs } from "@/components/PlayersTabs";
 import { Results } from "@/components/Results";
 import { ResultsComing } from "@/components/ResultsComing";
-import { dayName, place, plural } from "@/lib/format";
+import { plural, splitName } from "@/lib/format";
 import { loadHeadToHead, type Corner, type HeadToHead } from "@/lib/h2h/load";
 import { findPeople } from "@/lib/players/read";
 import { matchesIn, SURFACES } from "@/lib/players/results";
 import type { Surface } from "@/lib/types";
-import { PlayersTabs } from "@/components/PlayersTabs";
+import { ComparePicker } from "../../ComparePicker";
 import styles from "../../h2h.module.css";
 
 // Any two players can be asked for, so there is nothing to show ahead of time.
@@ -24,7 +26,7 @@ type Props = PageProps<"/h2h/[a]/[b]">;
 const SURFACE: Record<Surface, string> = { hard: "Hard", clay: "Clay", grass: "Grass" };
 /** A share from fewer matches than this is noise. */
 const ENOUGH = 5;
-const SHOWN = 12;
+const SHOWN = 8;
 
 async function read(params: Props["params"]) {
   const { a, b } = await params;
@@ -60,36 +62,34 @@ export default async function HeadToHeadPage({ params }: Props) {
   }
   const { a, b, total } = h;
   const met = matchesIn(total);
+  const better = (x: number, y: number) => (x === y ? undefined : x > y ? "a" : "b");
 
   return (
     <>
       <PlayersTabs />
       <div className={`wrap ${styles.page}`}>
         <h1 className="srOnly">{a.player.name} v {b.player.name}</h1>
+        <div className={styles.versus}>
+          <Name corner={a} />
+          <p className={styles.score}>
+            {met > 0 ? (
+              <>
+                <b data-ahead={total.won >= total.lost}>{total.won}</b>
+                <i>–</i>
+                <b data-ahead={total.lost >= total.won}>{total.lost}</b>
+              </>
+            ) : "v"}
+            <small>{met ? `${met} ${plural(met, "meeting")} since ${h.meetings.at(-1)!.season}` : "They have never met"}</small>
+          </p>
+          <Name corner={b} />
+        </div>
+
         <div className={styles.columns}>
-          <div className={styles.top}>
-            <PhotoPair players={[a.player, b.player]} />
-            <div className={styles.versus}>
-              <Name corner={a} />
-              <p className={styles.score}>
-                <span className="srOnly">{standing(h)}</span>
-                <b aria-hidden="true" data-ahead={total.won >= total.lost}>{total.won}</b>
-                <b aria-hidden="true" data-ahead={total.lost >= total.won}>{total.lost}</b>
-              </p>
-              <Name corner={b} />
-            </div>
-            {met > 0 && <ChanceBar a={(100 * total.won) / met} />}
-            <p className={styles.sum}>{met ? `${standing(h)} ${met} ${plural(met, "meeting")} since ${h.meetings.at(-1)!.season}.` : `${standing(h)} The first one is still to come.`}</p>
-          </div>
-
-          <ArguingPoints lines={h.lines} className={styles.lines} />
-
           <div className={styles.main}>
-            <Chances h={h} />
             {h.splits.length > 0 && (
               <section aria-labelledby="splits">
                 <h2 id="splits">Where the wins came from</h2>
-                <Compare names a={a.player.short} b={b.player.short} rows={h.splits.map((s) => ({ ...s, better: s.a === s.b ? undefined : s.a > s.b ? "a" : "b" }))} />
+                <Compare names a={a.player.short} b={b.player.short} rows={h.splits.map((s) => ({ ...s, better: better(s.a, s.b) }))} />
               </section>
             )}
             {h.meetings.length > 0 && (
@@ -102,29 +102,36 @@ export default async function HeadToHeadPage({ params }: Props) {
                     <Results results={h.meetings.slice(SHOWN)} />
                   </details>
                 )}
+                <p className={styles.note}>Tour-level singles. Walkovers are listed but not counted.</p>
               </section>
             )}
+            {!h.meetings.length && <Now a={a} b={b} />}
           </div>
-
-          <aside className={styles.side} aria-label="The two players">
-            <Now a={a} b={b} />
-            <PlayerSearch label={`${a.player.short} against anyone`} tour={a.player.tour} against={a.player.id} />
-            <PlayerSearch label={`${b.player.short} against anyone`} tour={b.player.tour} against={b.player.id} />
-          </aside>
+          <div className={styles.main}>
+            <Chances h={h} />
+            {h.meetings.length > 0 && <Now a={a} b={b} />}
+            <ArguingPoints lines={h.lines} />
+          </div>
         </div>
-        <p className={styles.note}>Tour-level singles. Walkovers are listed but not counted.</p>
+
+        <section className={styles.block} aria-labelledby="another">
+          <h2 id="another">Compare two others</h2>
+          <ComparePicker />
+        </section>
       </div>
     </>
   );
 }
 
 function Name({ corner: { player } }: { corner: Corner }) {
-  const surname = player.name.endsWith(player.short) ? player.short : player.name.split(" ").slice(1).join(" ") || player.name;
-  const given = player.name.slice(0, player.name.length - surname.length).trim();
+  const [given, surname] = splitName(player);
   return (
     <Link href={`/player/${player.id}`} className={styles.name}>
-      <span>{given}</span>
-      <strong>{surname}</strong>
+      <PlayerPhoto player={player} size={240} className={styles.face} />
+      <span>
+        <small><Flag country={player.country ?? undefined} width={22} />{given}</small>
+        <strong>{surname}</strong>
+      </span>
     </Link>
   );
 }
@@ -140,24 +147,21 @@ function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
       </section>
     );
   }
-  const { usual, slam } = chance;
+  const { usual } = chance;
   return (
     <section aria-labelledby="chance">
       <h2 id="chance">If they met today</h2>
       <ul className={styles.chances}>
         {SURFACES.map((s) => (
           <li key={s}>
+            <span><Icon name={s} size={20} />{SURFACE[s]}</span>
             <b data-ahead={usual[s] >= 50}><span className="srOnly">{a.player.short} </span>{usual[s]}%</b>
-            <span>{SURFACE[s]}</span>
-            <b data-ahead={usual[s] <= 50}><span className="srOnly">{b.player.short} </span>{100 - usual[s]}%</b>
             <ChanceBar a={usual[s]} />
+            <b data-ahead={usual[s] <= 50}><span className="srOnly">{b.player.short} </span>{100 - usual[s]}%</b>
           </li>
         ))}
       </ul>
-      <p className={styles.note}>
-        The model’s win chance over best of three sets.
-        {slam && ` Over five sets at a slam, ${a.player.short} has ${slam.hard}% on hard courts, ${slam.clay}% on clay and ${slam.grass}% on grass.`} It comes from the ratings alone and does not count their meetings separately.
-      </p>
+      <p className={styles.note}>The model’s chance over best of three sets, {a.player.short} on the left. It comes from the ratings, not from their meetings.</p>
       <Link className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-now`, b: `${b.player.id}-now`, surface: "hard", sets: "3" })}`}>Play it in What If</Link>
     </section>
   );
@@ -171,28 +175,20 @@ function Now({ a, b }: { a: Corner; b: Corner }) {
   const rate = (c: Corner, key: "serveWon" | "returnWon") => (c.rates.matches < ENOUGH || c.rates[key] === null ? null : Math.round(c.rates[key]));
   const percent = (n: number) => `${n}%`;
   const rows = [
-    row("World ranking", a.now?.rank, b.now?.rank, String, true),
-    row("Our ratings", a.now?.standings.overall.place, b.now?.standings.overall.place, place, true),
-    ...SURFACES.map((s) => row(`On ${s === "hard" ? "hard courts" : s}`, a.now?.standings[s].place, b.now?.standings[s].place, place, true)),
+    row("Official ranking", a.now?.rank, b.now?.rank, String, true),
+    row("Our Elo", a.now?.standings.overall.place, b.now?.standings.overall.place, String, true),
     a.now && b.now ? row("Won of last ten", a.lastTen.won, b.lastTen.won) : null,
     row("Serve points won", rate(a, "serveWon"), rate(b, "serveWon"), percent),
     row("Return points won", rate(a, "returnWon"), rate(b, "returnWon"), percent),
     row("Titles", a.titles, b.titles),
     row("Slam titles", a.slamTitles, b.slamTitles),
-    row("Matches won", a.career.won, b.career.won),
   ].filter((r) => r !== null);
   const stats = rate(a, "serveWon") !== null && rate(b, "serveWon") !== null;
-  const asOf = a.now && b.now?.asOf;
   return (
     <section aria-labelledby="side">
       <h2 id="side">Side by side</h2>
       <Compare names a={a.player.short} b={b.player.short} rows={rows} />
-      {(stats || asOf) && (
-        <p className={styles.note}>
-          {stats && "Serve and return cover the last 52 weeks. "}
-          {asOf && `Ratings are from ${dayName(asOf, { day: "numeric", month: "long", year: "numeric" })}.`}
-        </p>
-      )}
+      {stats && <p className={styles.note}>Serve and return cover the last 52 weeks.</p>}
     </section>
   );
 }
