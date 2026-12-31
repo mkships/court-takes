@@ -1,0 +1,48 @@
+/** Shapes shared by every feature. Change these with care: other pages read them. */
+
+export type Tour = "ATP" | "WTA";
+export type Surface = "hard" | "clay" | "grass";
+export type BestOf = 3 | 5;
+/** Which of a match's two players: `a` is listed first. */
+export type Side = "a" | "b";
+
+export interface MatchPlayer {
+  /** Our own id: tour and Sackmann number, such as `wta-216347`. */
+  id: string;
+  /** Full name with accents, such as "Iga Świątek". */
+  name: string;
+  /** What a match row shows, such as "Świątek". */
+  short: string;
+  /** Three-letter country code. Left out for players who compete as neutrals. */
+  country?: string;
+  seed?: number;
+}
+
+/** How a finished match ended. */
+export type Outcome =
+  | { kind: "completed"; winner: Side; score: string }
+  | { kind: "retired"; winner: Side; score: string; setsCompleted: number }
+  | { kind: "walkover"; winner: Side };
+
+export interface BoardMatch {
+  id: string;
+  tour: Tour;
+  round: string;
+  bestOf: BestOf;
+  a: MatchPlayer;
+  b: MatchPlayer;
+  /** The model's chance for `a`, as a whole per cent from 1 to 99. `b` gets the rest. */
+  chanceA: number;
+  /** One plain sentence, written only from stored numbers. */
+  why: string;
+  /** UTC. Missing while the time is unknown. */
+  startsAt?: string;
+  outcome?: Outcome;
+}
+
+export interface Event {
+  name: string;
+  city: string;
+  surface: Surface;
+  round: string;
+}

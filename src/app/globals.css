@@ -1,0 +1,190 @@
+/*
+ * The design rules live in AGENTS.md. In short: the banner is always blue, lime marks
+ * what is active, picked or ready to share, and every other accent takes the colour of
+ * the day's court through [data-surface].
+ */
+:root {
+  --banner-top: #274893;
+  --banner: #3568c7;
+  --lime: #dcef67;
+  --on-lime: #122443;
+
+  --page: #f4f6fa;
+  --surface: #ffffff;
+  --line: #dbe2ee;
+  --ink: #122443;
+  --muted: #53617a;
+  --pick: #152c57;
+  --pick-fill: #28519c;
+  --on-pick: #ffffff;
+  --board: #122443;
+  --on-board: #ffffff;
+  --board-muted: #b7c4dc;
+  --board-line: #31456b;
+
+  --court: #3a6cc9;
+  --court-edge: #274b99;
+  --tint: #d2dff6;
+  --figure: #2f5fba;
+
+  --condensed: 72%;
+  --wrap: 1240px;
+  color-scheme: light;
+}
+
+[data-surface="clay"] {
+  --court: #a8583b;
+  --court-edge: #8a442b;
+  --tint: #f3dcd2;
+  --figure: #a04e31;
+}
+
+[data-surface="grass"] {
+  --court: #47794d;
+  --court-edge: #36613c;
+  --tint: #d5e7d6;
+  --figure: #3b6f42;
+}
+
+[data-theme="night"] {
+  --banner-top: #182b5b;
+  --banner: #25498f;
+
+  --page: #172131;
+  --surface: #202d42;
+  --line: #34445e;
+  --ink: #e8edf5;
+  --muted: #a9b6ca;
+  --pick: #eadfc8;
+  --pick-fill: #d8c79f;
+  --on-pick: #172131;
+  --board: #202d42;
+  --on-board: #e8edf5;
+  --board-muted: #a9b6ca;
+  --board-line: #3c4e6c;
+
+  --court: #2f5daf;
+  --court-edge: #213f7c;
+  --tint: #2b4778;
+  --figure: #97b8f3;
+  color-scheme: dark;
+}
+
+[data-theme="night"] [data-surface="clay"] {
+  --court: #9a4e33;
+  --court-edge: #6e3522;
+  --tint: #5a3527;
+  --figure: #f0a587;
+}
+
+[data-theme="night"] [data-surface="grass"] {
+  --court: #3e6e45;
+  --court-edge: #2a4d30;
+  --tint: #2b4c31;
+  --figure: #9fd1a5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 15px/1.4 var(--font-archivo), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-size: clamp(44px, 5vw, 52px);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 68%;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  font-stretch: 86%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--figure);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: calc(var(--wrap) + 64px);
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.skip:focus {
+  left: 16px;
+  top: 12px;
+  z-index: 10;
+  padding: 8px 12px;
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Names, percentages and scores. */
+.figures {
+  font-weight: 800;
+  font-stretch: var(--condensed);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    padding-inline: 16px;
+  }
+
+  /* Room for the bottom bar. */
+  body {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}

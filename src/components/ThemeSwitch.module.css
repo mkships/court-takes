@@ -1,0 +1,22 @@
+.group {
+  display: flex;
+  padding: 3px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.group button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 19px;
+  background: none;
+}
+
+.group button[aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--on-lime);
+}

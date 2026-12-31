@@ -1,0 +1,37 @@
+# CourtTakes
+
+Debate tennis takes. Eight matches a day, a win chance with a reason for each, and your picks against the model's. Free, for ATP and WTA fans.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Pages that need no data work without a database. For the rest, copy `.env.example` to `.env.local`, set `DATABASE_URL` and run `npm run db:migrate`.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Runs the tests in `tests/` |
+| `npm run lint` and `npm run typecheck` | Check the code |
+| `npm run db:generate` | Writes a migration after a change to `src/db/schema.ts` |
+
+## Where things are
+
+| Folder | What it holds |
+| --- | --- |
+| `src/app` | Pages, one folder for each address |
+| `src/components` | Parts used on more than one page |
+| `src/lib/types.ts` | The shapes every feature shares |
+| `src/lib/elo.ts` | The ratings model. Every win chance comes from `winChance` |
+| `src/lib/scoring.ts` | Points, and which matches count |
+| `src/lib/nav.ts` | The pages in the menus |
+| `src/db/schema.ts` | Database tables |
+| `drizzle` | Database migrations |
+
+The product decisions and the design rules are in [AGENTS.md](AGENTS.md).
+
+## Data
+
+Ratings are calculated from the tennis datasets compiled by Jeff Sackmann, which are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The source files are not in this repository.

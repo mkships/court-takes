@@ -1,0 +1,79 @@
+# CourtTakes: decisions and working notes
+
+Read this before you change anything. Add to it when a decision changes.
+
+## What it is
+
+- A free companion site for ATP and WTA fans. It stays free: no odds, money, prizes, ads or paid features.
+- ATP and WTA ship together, in every feature.
+- Every win chance has a reason, written only from stored numbers.
+- Left out of the first version: live point scores, comments, a native app, Challengers and ITF.
+
+## Words
+
+| Name | What it means |
+| --- | --- |
+| Daily Eight | The day's eight matches, the same for every fan: four ATP and four WTA |
+| My Takes | The fan's own picks |
+| Fan Takes | How fans split on a match |
+| Model's Take | The model's prediction |
+| Hot Takes | Picks against the favourite |
+| What If | The simulator |
+| Track Record | Past predictions, the fan's and the model's |
+
+Buttons and instructions can use plain words such as "pick".
+
+## Rules of the game
+
+- A right pick earns 50 divided by the model's chance, using the whole per cent on the page.
+- A retirement counts once a set was completed. Before that it is void, and so is a walkover.
+- The model's prediction is written once and never changed. Picks lock at the earliest time a match could start.
+- A streak counts days with picks, not right picks. Days with no matches do not break it.
+- Anyone can pick without an account.
+
+## Data
+
+- Never commit source data files or offer them for download. `/data` is ignored by git.
+- Credit every source on the site.
+- ATP and WTA ratings are separate scales. Never compare one with the other.
+- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Other sources' ids go in `player_ids`.
+- Times are UTC. Convert them to the fan's timezone in the browser.
+- Scores refresh every 45 to 60 minutes, so say when they were updated and never call them live.
+
+## Design
+
+The look is calm and dense, with a few moments that pop.
+
+- Use the colours in `src/app/globals.css`, never a raw hex. Day is the default theme. Check Night too.
+- The top banner is always blue. Every other accent takes the colour of the day's court: wrap a page or a block in `data-surface="hard"`, `"clay"` or `"grass"`.
+- Lime marks what is active, picked or ready to share. Never use it as decoration, on large areas or for text on a light page.
+- A gradient or a bright colour needs a job. Without one it looks like AI slop, so leave it out.
+- Archivo is the only typeface. Names, percentages and scores use its condensed width, through the `figures` class.
+- Mark right and wrong picks with ticks and crosses, not green and red: green means grass and clay is close to red.
+- Never: hero banners, cards inside cards, rows of pills or badges, sparkle icons, headshots made by AI.
+- Design for a 390px phone first. Tap targets are at least 44px.
+
+## Working in the repo
+
+- Each feature gets its own folder in `src/app` and `src/lib`. Put a part in `src/components` once two pages use it.
+- Add a page to `src/lib/nav.ts` when it exists, not before.
+- A change to the tables needs a new migration. Never edit one that is already on `main`.
+- Before you push: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

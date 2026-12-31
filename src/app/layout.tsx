@@ -1,0 +1,38 @@
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
+import { Banner } from "@/components/Banner";
+import { TabBar } from "@/components/TabBar";
+import { SITE_URL } from "@/lib/site";
+import "./globals.css";
+
+// `wdth` gives the condensed headings and player names.
+const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: "CourtTakes: debate tennis takes", template: "%s | CourtTakes" },
+  description: "Eight matches a day, honest win chances with a reason for each, and your takes against the model's. Free, for ATP and WTA fans.",
+};
+
+export const viewport: Viewport = { themeColor: "#274893" };
+
+// Runs before the first paint, so a saved Night theme never flashes as Day.
+const applyTheme = `try{if(localStorage.getItem("theme")==="night")document.documentElement.dataset.theme="night"}catch{}`;
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={archivo.variable} data-theme="day" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
+      </head>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <Banner />
+        <main id="main">{children}</main>
+        <TabBar />
+      </body>
+    </html>
+  );
+}
