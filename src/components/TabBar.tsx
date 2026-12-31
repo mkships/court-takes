@@ -6,7 +6,7 @@ import styles from "./TabBar.module.css";
 export function TabBar() {
   return (
     <nav aria-label="Main" className={styles.bar}>
-      {NAV.map((item) => (
+      {NAV.filter((item) => !item.wide).map((item) => (
         <NavLink key={item.href} href={item.href} className={styles.tab}>
           {item.label}
         </NavLink>

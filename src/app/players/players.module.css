@@ -1,6 +1,6 @@
 .page { padding-block: 32px 48px; }
 .find { display: grid; grid-template-columns: minmax(0, 420px) auto; align-items: start; justify-content: start; gap: 12px 28px; margin-top: 22px; }
-.find > a { display: inline-flex; align-items: center; min-height: 48px; margin-top: 25px; font-weight: 600; color: var(--link, var(--figure)); text-underline-offset: 3px; }
+.find > a { display: inline-flex; align-items: center; min-height: 48px; margin-top: 25px; font-weight: 600; color: var(--blue-text); text-underline-offset: 3px; }
 .tours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 64px; margin-top: 36px; }
 .table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 .table tr > * { height: 44px; padding: 0 0 0 14px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; color: var(--muted); }
@@ -8,7 +8,7 @@
 .table tr > :first-child { width: 24px; padding-left: 0; text-align: left; }
 .table tr > :nth-child(2) { text-align: left; }
 .table tbody th { font-weight: 600; color: var(--ink); }
-.table tbody th a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+.table tbody th a { display: flex; align-items: center; gap: 12px; min-height: 48px; text-decoration: none; }
 .table tbody tr > :nth-child(3) { font-weight: 600; color: var(--ink); }
 .note { margin-top: 20px; font-size: 13px; line-height: 19px; color: var(--muted); text-wrap: pretty; }
 @media (hover: hover) { .table a:hover { text-decoration: underline; text-underline-offset: 3px; } }

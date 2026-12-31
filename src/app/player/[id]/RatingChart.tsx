@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { SeasonRating } from "@/lib/players/read";
 import styles from "./player.module.css";
 
-const [WIDTH, HEIGHT, TOP, BOTTOM, LEFT, RIGHT] = [720, 220, 14, 26, 44, 12];
+const [WIDTH, HEIGHT, TOP, BOTTOM, LEFT, RIGHT] = [720, 240, 16, 36, 60, 12];
 
 /** The rating at the end of each season. A season with too few matches has none, so the line breaks there. */
 export function RatingChart({ seasons, name }: { seasons: SeasonRating[]; name: string }) {

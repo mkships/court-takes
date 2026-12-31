@@ -70,9 +70,13 @@ export function setsOf(score: string) {
   });
 }
 
-/** "6–4, 7–6(5)", with "ret." when it ended early. */
-export function showScore(score: string) {
-  const sets = (score.match(/\[?\d+-\d+\]?(?:\(\d+\))?/g) ?? []).filter((s) => s !== "0-0").join(", ").replaceAll("-", "–");
+/** "6–4, 7–6(5)", with "ret." when it ended early. `turned` writes it from the loser's side: "4–6, 6–7(5)". */
+export function showScore(score: string, turned = false) {
+  const sets = (score.match(/\[?\d+-\d+\]?(?:\(\d+\))?/g) ?? [])
+    .filter((s) => s !== "0-0")
+    .map((s) => (turned ? s.replace(/(\d+)-(\d+)/, "$2-$1") : s))
+    .join(", ")
+    .replaceAll("-", "–");
   return retired(score) ? `${sets} ret.`.trim() : sets || "Score not recorded";
 }
 

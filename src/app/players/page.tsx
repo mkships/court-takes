@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { tourStandings } from "@/lib/players/read";
 import type { Tour } from "@/lib/types";
@@ -48,7 +49,7 @@ async function Standings() {
                 {lists[i]!.filter((p) => p.standings.overall.place).slice(0, SHOWN).map((p) => (
                   <tr key={p.id}>
                     <td>{p.standings.overall.place}</td>
-                    <th scope="row"><Link href={`/player/${p.id}`} prefetch={false}>{p.name}</Link></th>
+                    <th scope="row"><Link href={`/player/${p.id}`} prefetch={false}><PlayerPhoto player={p} size={32} />{p.name}</Link></th>
                     <td>{Math.round(p.standings.overall.rating).toLocaleString("en")}</td>
                     <td>{p.standings.hard.place}</td>
                     <td>{p.standings.clay.place}</td>

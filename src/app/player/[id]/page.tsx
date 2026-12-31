@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArguingPoints } from "@/components/ArguingPoints";
 import { LocalTime } from "@/components/LocalTime";
+import { PhotoCredit } from "@/components/PhotoCredit";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { Results } from "@/components/Results";
 import { accountsReady } from "@/lib/account/auth";
 import { myFollows } from "@/lib/follows/server";
 import { dayName, place } from "@/lib/format";
+import { photoOf } from "@/lib/photos";
 import { loadCareer, type Career } from "@/lib/players/career";
 import { owned } from "@/lib/players/lines";
 import { nextMatch } from "@/lib/players/read";
@@ -51,6 +55,13 @@ export default async function PlayerPage({ params }: Props) {
   return (
     <div className={`wrap ${styles.page}`}>
       <header className={styles.head}>
+        {photoOf(player.id) ? (
+          <div className={styles.photo}>
+            <Image src={`/players/${player.id}-large.jpg`} alt={player.name} fill preload sizes="(max-width: 720px) 100vw, 400px" />
+          </div>
+        ) : (
+          <PlayerPhoto player={player} size={96} />
+        )}
         <div className={styles.title}>
           <h1>{player.name}</h1>
           <p className={styles.about}>{about}</p>
@@ -60,16 +71,16 @@ export default async function PlayerPage({ params }: Props) {
             </Suspense>
             <Link className={styles.other} href={`/h2h?first=${player.id}`}>Compare</Link>
           </div>
+          <dl className={styles.facts}>
+            {now?.rank && <Fact label="World ranking" value={String(now.rank)} />}
+            {c.active && now?.standings.overall.place && <Fact label="On our ratings" value={place(now.standings.overall.place)} />}
+            <Fact label="Titles" value={String(c.titles)} />
+            <Fact label="Slam titles" value={String(c.slamTitles)} />
+            <Fact label="Won and lost" value={record(c.career)} />
+          </dl>
         </div>
       </header>
-
-      <dl className={styles.facts}>
-        {now?.rank && <Fact label="World ranking" value={String(now.rank)} />}
-        {c.active && now?.standings.overall.place && <Fact label="On our ratings" value={place(now.standings.overall.place)} />}
-        <Fact label="Titles" value={String(c.titles)} />
-        <Fact label="Slam titles" value={String(c.slamTitles)} />
-        <Fact label="Won and lost" value={record(c.career)} />
-      </dl>
+      <PhotoCredit players={[player]} />
 
       <Suspense>
         <Next id={player.id} />
@@ -115,7 +126,19 @@ export default async function PlayerPage({ params }: Props) {
           <ul>
             {c.rivals.map((r) => (
               <li key={r.id}>
-                {r.known ? <Link href={`/h2h/${player.id}/${r.id}`} prefetch={false}><span>{r.name}</span><b>{record(r)}</b></Link> : <p><span>{r.name}</span><b>{record(r)}</b></p>}
+                {r.known ? (
+                  <Link href={`/h2h/${player.id}/${r.id}`} prefetch={false}>
+                    <PlayerPhoto player={r} size={36} />
+                    <span>{r.name}</span>
+                    <b>{record(r)}</b>
+                  </Link>
+                ) : (
+                  <p>
+                    <PlayerPhoto player={r} size={36} />
+                    <span>{r.name}</span>
+                    <b>{record(r)}</b>
+                  </p>
+                )}
               </li>
             ))}
           </ul>

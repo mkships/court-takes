@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { ArguingPoints } from "@/components/ArguingPoints";
+import { ChanceBar } from "@/components/ChanceBar";
+import { Compare, type CompareRow } from "@/components/Compare";
+import { PhotoCredit } from "@/components/PhotoCredit";
+import { PhotoPair } from "@/components/PlayerPhoto";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { Results } from "@/components/Results";
 import { dayName, place, plural } from "@/lib/format";
@@ -19,6 +22,7 @@ type Props = PageProps<"/h2h/[a]/[b]">;
 const SURFACE: Record<Surface, string> = { hard: "Hard", clay: "Clay", grass: "Grass" };
 /** A share from fewer matches than this is noise. */
 const ENOUGH = 5;
+const SHOWN = 12;
 
 async function read(params: Props["params"]) {
   const { a, b } = await params;
@@ -55,6 +59,7 @@ export default async function HeadToHeadPage({ params }: Props) {
       <h1 className="srOnly">{a.player.name} v {b.player.name}</h1>
       <div className={styles.columns}>
         <div className={styles.top}>
+          <PhotoPair players={[a.player, b.player]} />
           <div className={styles.versus}>
             <Name corner={a} />
             <p className={styles.score}>
@@ -64,8 +69,9 @@ export default async function HeadToHeadPage({ params }: Props) {
             </p>
             <Name corner={b} />
           </div>
-          {met > 0 && <Bar a={total.won} b={total.lost} />}
+          {met > 0 && <ChanceBar a={(100 * total.won) / met} />}
           <p className={styles.sum}>{met ? `${standing(h)} ${met} ${plural(met, "meeting")} since ${h.meetings.at(-1)!.season}.` : `${standing(h)} The first one is still to come.`}</p>
+          <PhotoCredit players={[a.player, b.player]} />
         </div>
 
         <ArguingPoints lines={h.lines} className={styles.lines} />
@@ -75,13 +81,19 @@ export default async function HeadToHeadPage({ params }: Props) {
           {h.splits.length > 0 && (
             <section aria-labelledby="splits">
               <h2 id="splits">Where the wins came from</h2>
-              <Mirror a={a} b={b} rows={h.splits.map((s) => ({ label: s.label, a: s.a, b: s.b, better: s.a === s.b ? null : s.a > s.b ? "a" : "b" }))} />
+              <Compare names a={a.player.short} b={b.player.short} rows={h.splits.map((s) => ({ ...s, better: s.a === s.b ? undefined : s.a > s.b ? "a" : "b" }))} />
             </section>
           )}
           {h.meetings.length > 0 && (
             <section aria-labelledby="meetings">
               <h2 id="meetings">Every meeting</h2>
-              <Results results={h.meetings} />
+              <Results results={h.meetings.slice(0, SHOWN)} />
+              {h.meetings.length > SHOWN && (
+                <details className={styles.more}>
+                  <summary>Show {h.meetings.length - SHOWN} more</summary>
+                  <Results results={h.meetings.slice(SHOWN)} />
+                </details>
+              )}
             </section>
           )}
         </div>
@@ -108,40 +120,6 @@ function Name({ corner: { player } }: { corner: Corner }) {
   );
 }
 
-const Bar = ({ a, b }: { a: number; b: number }) => (
-  <div className={styles.bar} aria-hidden="true">
-    {a > 0 && <i data-ahead={a >= b} style={{ flexGrow: a }} />}
-    {b > 0 && <i data-ahead={b >= a} style={{ flexGrow: b }} />}
-  </div>
-);
-
-interface Row {
-  label: string;
-  a: ReactNode;
-  b: ReactNode;
-  better: "a" | "b" | null;
-}
-
-/** One row a number: the first player's on the left, the second's on the right. */
-function Mirror({ a, b, rows }: { a: Corner; b: Corner; rows: Row[] }) {
-  return (
-    <table className={styles.mirror}>
-      <thead>
-        <tr><th scope="col">{a.player.short}</th><td /><th scope="col">{b.player.short}</th></tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.label}>
-            <td data-better={r.better === "a"}>{r.a}</td>
-            <th scope="row">{r.label}</th>
-            <td data-better={r.better === "b"}>{r.b}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
   if (!chance) {
     if (!a.hasPeak || !b.hasPeak) return null;
@@ -163,7 +141,7 @@ function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
             <b data-ahead={usual[s] >= 50}><span className="srOnly">{a.player.short} </span>{usual[s]}%</b>
             <span>{SURFACE[s]}</span>
             <b data-ahead={usual[s] <= 50}><span className="srOnly">{b.player.short} </span>{100 - usual[s]}%</b>
-            <Bar a={usual[s]} b={100 - usual[s]} />
+            <ChanceBar a={usual[s]} />
           </li>
         ))}
       </ul>
@@ -177,9 +155,9 @@ function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
 }
 
 function Now({ a, b }: { a: Corner; b: Corner }) {
-  const row = (label: string, x: number | null | undefined, y: number | null | undefined, show: (n: number) => ReactNode = String, low = false): Row | null => {
-    if (x == null && y == null) return null;
-    return { label, a: x == null ? "–" : show(x), b: y == null ? "–" : show(y), better: x == null || y == null || x === y ? null : x > y !== low ? "a" : "b" };
+  const row = (label: string, x: number | null | undefined, y: number | null | undefined, show: (n: number) => string = String, low = false): CompareRow | null => {
+    if (x == null || y == null) return null;
+    return { label, a: show(x), b: show(y), better: x === y ? undefined : x > y !== low ? "a" : "b" };
   };
   const rate = (c: Corner, key: "serveWon" | "returnWon") => (c.rates.matches < ENOUGH || c.rates[key] === null ? null : Math.round(c.rates[key]));
   const percent = (n: number) => `${n}%`;
@@ -187,19 +165,19 @@ function Now({ a, b }: { a: Corner; b: Corner }) {
     row("World ranking", a.now?.rank, b.now?.rank, String, true),
     row("Our ratings", a.now?.standings.overall.place, b.now?.standings.overall.place, place, true),
     ...SURFACES.map((s) => row(`On ${s === "hard" ? "hard courts" : s}`, a.now?.standings[s].place, b.now?.standings[s].place, place, true)),
-    row("Won of last ten", a.lastTen.won, b.lastTen.won),
+    a.now && b.now ? row("Won of last ten", a.lastTen.won, b.lastTen.won) : null,
     row("Serve points won", rate(a, "serveWon"), rate(b, "serveWon"), percent),
     row("Return points won", rate(a, "returnWon"), rate(b, "returnWon"), percent),
     row("Titles", a.titles, b.titles),
     row("Slam titles", a.slamTitles, b.slamTitles),
     row("Matches won", a.career.won, b.career.won),
   ].filter((r) => r !== null);
-  const stats = rate(a, "serveWon") !== null || rate(b, "serveWon") !== null;
-  const asOf = (a.now ?? b.now)?.asOf;
+  const stats = rate(a, "serveWon") !== null && rate(b, "serveWon") !== null;
+  const asOf = a.now && b.now?.asOf;
   return (
     <section aria-labelledby="side">
       <h2 id="side">Side by side</h2>
-      <Mirror a={a} b={b} rows={rows} />
+      <Compare names a={a.player.short} b={b.player.short} rows={rows} />
       {(stats || asOf) && (
         <p className={styles.note}>
           {stats && "Serve and return cover the last 52 weeks. "}

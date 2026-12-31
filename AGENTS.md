@@ -53,6 +53,15 @@ Buttons and instructions can use plain words such as "pick".
 - Fan Takes stay hidden for a match until 20 fans have picked it.
 - The record does not compare the model with the rankings: rankings are not stored with each prediction.
 
+## Player and head-to-head pages
+
+- `/players` lists both tours by rating, `/player/<id>` is one player and `/h2h/<id>/<id>` is any two from the same tour. All of them read `past_results` through `src/lib/players/read.ts`.
+- `results.ts` does the counting and `lines.ts` and `h2h/compare.ts` write the talking points. A line appears only when its numbers are clear, so some pages have fewer than three, or none.
+- A place on the ratings needs ten matches in the last 52 weeks. Without them a rating is out of date, as after a comeback, so the page shows the career instead.
+- "Last 52 weeks" counts back from the tour's newest result, not from today.
+- There is no win chance once either player has stopped. The page links to What If instead.
+- Walkovers are listed and never counted. Team events have no titles.
+
 ## Data
 
 - Never commit source data files or offer them for download. `/data` is ignored by git.

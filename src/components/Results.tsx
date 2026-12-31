@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { dayName } from "@/lib/format";
 import type { NamedResult } from "@/lib/players/read";
 import { roundName, showScore } from "@/lib/players/results";
 import styles from "./Results.module.css";
@@ -19,12 +18,12 @@ export function WonMark({ won }: { won: boolean }) {
 }
 
 /**
- * Results in rows, newest first. With `player`, each is a win or a loss for them, against
- * the player named. Without it, the row names the winner.
+ * Results in rows, newest first. With `player`, each is a win or a loss for them against the
+ * player named, and the score is from their side. Without it, the row names the winner.
  */
 export function Results({ results, player }: { results: NamedResult[]; player?: string }) {
   return (
-    <ul className={styles.results}>
+    <ul className={styles.results} data-plain={!player || undefined}>
       {results.map((r) => {
         const won = r.winner === player;
         const id = player && won ? r.loser : r.winner;
@@ -35,14 +34,15 @@ export function Results({ results, player }: { results: NamedResult[]; player?: 
             <span className={styles.who}>
               {player && named.known ? <Link href={`/player/${id}`} prefetch={false}>{named.name}</Link> : named.name}
             </span>
-            <span className={styles.score}>{r.walkover ? "Walkover" : showScore(r.score)}</span>
+            <span className={styles.score}>{r.walkover ? "Walkover" : showScore(r.score, !!player && !won)}</span>
             <span className={styles.where}>
               <i data-surface={r.surface ?? "none"} title={r.surface ? COURT[r.surface] : undefined} />
               <span>
                 {r.event}, {roundName(r.round).toLowerCase()}
               </span>
             </span>
-            <time dateTime={r.date}>{dayName(r.date, { month: "short", year: "numeric" })}</time>
+            {/* Only some sources have the match's own day, so a month could be the wrong one. */}
+            <span className={styles.year}>{r.season}</span>
           </li>
         );
       })}
