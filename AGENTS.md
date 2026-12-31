@@ -63,8 +63,9 @@ Buttons and instructions can use plain words such as "pick".
 - A pick that came with a link stays on the ticket but is not the visitor's: no ball, no "You called it".
 - The chance is `winChance` and nothing else. The count of right calls lasts for the visit and is never saved.
 - The examples under the heading are pills, as MK asked. That is the only row of pills on the site.
-- Photos are small here. MK: "Images are not our forte as of now".
-- The ticket is the game, not a receipt beside a form: the court, the match length, the players and the pick are all on it, and the score is printed on it. MK turned down a version with a form on the left and the ticket on the right, which "somehow looks worse".
+- **Blank, then everything.** The page has its full shape before a pick, with dashes, an empty chart and a blank ticket. The pick opens all of it at once, within about a second. MK: "Just show everything blank, let them pick a side and then boom show everything". Nothing moves when it opens.
+- The match is on the left in the site's own look: court and match length, photos, names, picks, chances. Only the ticket on the right is vintage. MK turned down a page that was one big ticket ("too much AI slop") and one with the match in a boxed form.
+- The photos are lower than on other pages. MK: "Images are not our forte as of now".
 - The whole ticket is in the court's colour with one chalk white printed on it. MK turned down a coloured band over cream paper. Hard is Australian Open blue, clay Roland Garros terracotta and grass Wimbledon green. The type is Besley.
 - There is an empty box for every set the match could have, so nothing moves when the score is printed. The winner of a set has the filled box.
 - The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. Elsewhere it is still the Model's Take.

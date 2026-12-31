@@ -1,11 +1,13 @@
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  grid-template: "top top" auto "matchup side" auto "more side" 1fr / minmax(0, 1fr) 360px;
+  gap: 24px 56px;
+  align-items: start;
   padding-block: 32px 56px;
 }
 
 .top {
+  grid-area: top;
   min-width: 0;
 }
 
@@ -48,69 +50,317 @@
   background: var(--softer);
 }
 
-/* What the pick came to, once the last set is printed. */
-.after {
+.matchup {
+  grid-area: matchup;
+  min-width: 0;
+}
+
+.side {
+  grid-area: side;
+}
+
+/* The court and the match length, as quiet tabs on one line. */
+.settings {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings > div {
+  display: flex;
+  gap: 24px;
+}
+
+.settings button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.settings button:hover {
+  color: var(--ink);
+}
+
+.settings [aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: inset 0 -3px var(--ink);
+}
+
+/* Lower than the photos are, so the faces show and the match fits on a screen. */
+.photos > div > div {
+  aspect-ratio: auto;
+  height: 190px;
+}
+
+.photos img {
+  object-position: 50% 22%;
+}
+
+.names,
+.picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.names {
+  padding: 14px 0 6px;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.name[data-side="b"] {
+  align-items: flex-end;
+}
+
+.name > button {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.name[data-side="b"] > button {
+  text-align: right;
+}
+
+.first {
+  display: block;
+  color: var(--muted);
+}
+
+.last {
+  display: block;
+  overflow-wrap: break-word;
+  font-size: 34px;
+  line-height: 1.05;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+}
+
+.chevron {
+  flex: none;
+  width: 11px;
+  height: 7px;
+}
+
+.last .chevron {
+  width: 15px;
+  height: 10px;
+  margin-left: 10px;
+  color: var(--muted);
+  vertical-align: 0.12em;
+}
+
+.era {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
+  color: var(--muted);
+}
+
+.era select {
+  height: 44px;
+  padding: 0 20px 0 0;
+  border: 0;
+  appearance: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  field-sizing: content;
+}
+
+.era option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.era .chevron {
+  position: absolute;
+  right: 2px;
+  pointer-events: none;
+}
+
+.picks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--ring);
+  border-radius: var(--round-button);
+  background: none;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 650;
+}
+
+.picks button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .picks button:hover:not([aria-pressed="true"]) {
+    border-color: var(--ink);
+    background: var(--soft);
+  }
+}
+
+.picks [aria-pressed="true"] {
+  border-color: var(--picked);
+  background: var(--picked);
+}
+
+/* The two chances with what the pick came to between them. It is as high before a pick as after. */
+.outcome {
+  display: grid;
+  grid-template: "a verdict b" auto "line line line" auto / 110px minmax(0, 1fr) 110px;
+  align-items: center;
+  gap: 12px 8px;
+  margin-top: 22px;
+  scroll-margin-top: 14px;
+}
+
+.chance {
+  grid-area: a;
+  color: var(--muted);
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.chance[data-side="b"] {
+  grid-area: b;
+  text-align: right;
+}
+
+.outcome[data-played] .chance {
+  color: var(--ink);
+}
+
+.chance[data-favourite] {
+  font-weight: 720;
+}
+
+.verdict {
+  grid-area: verdict;
+  text-align: center;
 }
 
 .verdict h2,
 .verdict p {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
 .verdict h2 {
-  font-size: 26px;
-  line-height: 32px;
+  font-size: 24px;
+  line-height: 30px;
 }
 
 .verdict p {
   gap: 6px;
-  margin-top: 2px;
+  min-height: 24px;
   color: var(--muted);
+  font-size: 15px;
+  line-height: 20px;
 }
 
-.verdict {
-  animation: verdict 0.3s ease-out both;
-  animation-delay: calc(0.45s + var(--i) * 0.45s);
+.line {
+  grid-area: line;
 }
 
-@keyframes verdict {
+.line > i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--softer);
+}
+
+/* Everything opens at once with the pick. */
+.outcome[data-played] .line > div {
+  animation: open-line 0.6s ease-out both;
+}
+
+.outcome[data-played] .chance,
+.outcome[data-played] .verdict > div,
+.more[data-played] td {
+  animation: appear 0.4s ease-out both;
+}
+
+.bar {
+  transform-origin: bottom;
+  animation: open-bar 0.6s ease-out both;
+}
+
+@keyframes open-line {
+  from {
+    clip-path: inset(0 50%);
+  }
+}
+
+@keyframes open-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes appear {
   from {
     opacity: 0;
+    scale: 0.92;
   }
 }
 
 .actions {
   display: grid;
-  grid-template-columns: 170px 170px;
-  flex: none;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
+  margin-top: 16px;
 }
 
 .actions button {
   padding-inline: 8px;
 }
 
-.actions p {
-  grid-column: 1 / -1;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.actions p:empty {
-  display: none;
+.actions :disabled {
+  border-color: var(--line);
+  background: none;
+  color: var(--ring);
+  cursor: default;
 }
 
 .more {
-  margin-top: 20px;
+  grid-area: more;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 36px 48px;
+  margin-top: 14px;
 }
 
 .table i {
@@ -278,9 +528,21 @@
   margin-bottom: 8px;
 }
 
+@media (max-width: 1040px) {
+  .page {
+    grid-template: "top" "matchup" "side" "more" / minmax(0, 1fr);
+  }
+
+  .side {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+}
+
 @media (max-width: 720px) {
   .page {
-    gap: 16px;
+    gap: 20px;
     padding-block: 18px 36px;
   }
 
@@ -303,18 +565,57 @@
     border-radius: 22px;
   }
 
-  .after {
-    display: block;
+  .settings {
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14.5px;
   }
 
-  /* Room for the buttons and the tab bar under it. */
-  .verdict {
-    scroll-margin-bottom: 160px;
+  .settings > div {
+    gap: 14px;
   }
 
-  .actions {
-    grid-template-columns: 1fr 1fr;
-    margin-top: 14px;
+  .settings button {
+    gap: 5px;
+  }
+
+  .photos > div > div {
+    height: 116px;
+  }
+
+  .names,
+  .picks {
+    gap: 10px;
+  }
+
+  .names {
+    padding-top: 10px;
+  }
+
+  .last {
+    font-size: 26px;
+  }
+
+  .last .chevron {
+    width: 12px;
+    height: 8px;
+    margin-left: 7px;
+  }
+
+  .picks button {
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 16px;
+  }
+
+  .outcome {
+    grid-template: "verdict verdict" auto "a b" auto "line line" auto / 1fr 1fr;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .chance {
+    font-size: 36px;
   }
 
   .more {
@@ -323,13 +624,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .verdict {
+  .outcome[data-played] :is(.chance, .verdict > div, .line > div),
+  .more[data-played] td,
+  .bar {
     animation: none;
   }
 }
 
 /* Holds the page's shape while the players load. */
 .waiting {
+  grid-area: top;
 }
 
 .waiting::after {
