@@ -1,0 +1,10 @@
+.problem {
+  display: block;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.problem:empty {
+  display: none;
+}

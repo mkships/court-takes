@@ -51,6 +51,7 @@ async function Content({ searchParams }: Pick<PageProps<"/sign-in">, "searchPara
       {board?.you && (
         <section aria-label="Your week so far" className={panel.panel} style={{ marginBottom: 20 }}>
           <Scoreline
+            mine
             left={{ figure: board.you.points.toLocaleString("en"), label: `${plural(board.you.points, "point")} this week` }}
             right={{ figure: place(board.you.rank), label: "your place if you join now" }}
           />
