@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Take } from "../lib/preview/check";
 import type { MatchStats } from "../lib/preview/facts";
 import type { Slot } from "../lib/titles/chances";
-import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, uniqueIndex, bigint } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, smallint, text, timestamp, uniqueIndex, bigint } from "drizzle-orm/pg-core";
 import { REASON_KEYS } from "../lib/takes/reasons.ts";
 
 /**
@@ -155,6 +155,63 @@ export const dailyEight = pgTable(
     matchId: text("match_id").notNull().references(() => matches.id),
   },
   (t) => [primaryKey({ columns: [t.day, t.position] })],
+);
+
+/** What one player did on serve in a match. Null where nobody recorded it. */
+const serving = (side: "w" | "l") => ({
+  aces: smallint(`${side}_aces`),
+  doubleFaults: smallint(`${side}_double_faults`),
+  points: smallint(`${side}_serve_points`),
+  firstIn: smallint(`${side}_first_in`),
+  firstWon: smallint(`${side}_first_won`),
+  secondWon: smallint(`${side}_second_won`),
+  breaksFaced: smallint(`${side}_breaks_faced`),
+  breaksSaved: smallint(`${side}_breaks_saved`),
+});
+const [w, l] = [serving("w"), serving("l")];
+
+/**
+ * Every tour-level singles result since 1968, for form, meetings and serve numbers. The job in
+ * src/lib/results/update.ts fills it and replaces rows as sources change, so never store a row's id.
+ * Names are kept because older players are not all in `players`.
+ */
+export const pastResults = pgTable(
+  "past_results",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    source: text("source", { enum: ["archive", "tennismylife"] }).notNull(),
+    tour: tour("tour").notNull(),
+    season: smallint("season").notNull(),
+    /** The event's first day. */
+    startsOn: date("starts_on").notNull(),
+    /** The day it was played. The archive has no match dates, so there it is the event's first day. */
+    playedOn: date("played_on").notNull(),
+    /** Puts matches with the same `playedOn` in the order they were played. */
+    position: integer("position").notNull(),
+    tournamentId: text("tournament_id").notNull(),
+    /** As the source writes it. Show it through `eventName`. */
+    event: text("event").notNull(),
+    level: text("level", { enum: ["slam", "finals", "masters", "team", "tour"] }).notNull(),
+    /** The archive's codes: R128, R64, R32, R16, QF, SF, F, RR for groups, BR for a bronze match. */
+    round: text("round").notNull(),
+    /** Null for carpet and where it is unknown. */
+    surface: surface("surface"),
+    bestOf: smallint("best_of").notNull(),
+    winner: text("winner").notNull(),
+    winnerName: text("winner_name").notNull(),
+    winnerRank: smallint("winner_rank"),
+    loser: text("loser").notNull(),
+    loserName: text("loser_name").notNull(),
+    loserRank: smallint("loser_rank"),
+    /** From the winner's side, such as "6-4 7-6(5)" or "6-3 2-0 RET". */
+    score: text("score").notNull(),
+    walkover: boolean("walkover").notNull(),
+    winnerAces: w.aces, winnerDoubleFaults: w.doubleFaults, winnerServePoints: w.points, winnerFirstIn: w.firstIn,
+    winnerFirstWon: w.firstWon, winnerSecondWon: w.secondWon, winnerBreaksFaced: w.breaksFaced, winnerBreaksSaved: w.breaksSaved,
+    loserAces: l.aces, loserDoubleFaults: l.doubleFaults, loserServePoints: l.points, loserFirstIn: l.firstIn,
+    loserFirstWon: l.firstWon, loserSecondWon: l.secondWon, loserBreaksFaced: l.breaksFaced, loserBreaksSaved: l.breaksSaved,
+  },
+  (t) => [index().on(t.winner), index().on(t.loser), index().on(t.tour, t.season)],
 );
 
 /** A knockout draw: every place in it, from top to bottom. */

@@ -1,5 +1,5 @@
 import { newRatings, rateMatch, type PlayerRatings } from "../src/lib/elo.ts";
-import type { ArchiveMatch } from "./archive.ts";
+import type { ArchiveMatch } from "../src/lib/results/archive.ts";
 
 /**
  * Plays the archive through the ratings model. `before` sees each match with both

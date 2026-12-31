@@ -16,6 +16,8 @@ export interface PastMatch {
   surface: Surface | null;
   winner: string;
   loser: string;
+  /** The day it was played, where the source has it. */
+  day?: string;
   /** From the winner's side, such as "6-4 7-6(5)" or "6-3 2-0 RET". */
   score: string;
   walkover: boolean;

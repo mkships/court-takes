@@ -36,12 +36,15 @@ export function OtherMatches({ day, matches }: { day: WhichDay; matches: BoardMa
                 const shown = state(m) === "over" ? m : { ...m, outcome: undefined };
                 const strong = shown.outcome?.winner ?? modelPick(m);
                 const name = (side: Side) => (strong === side ? <b>{m[side].short}</b> : m[side].short);
+                const names = (
+                  <>
+                    {name("a")} v {name("b")}
+                  </>
+                );
                 return (
                   <tr key={m.id}>
                     <th scope="row">
-                      <Link href={`/match/${m.id}`}>
-                        {name("a")} v {name("b")}
-                      </Link>
+                      {!m.real || m.preview ? <Link href={`/match/${m.id}`}>{names}</Link> : names}
                     </th>
                     <td>{scoreOf(shown)}</td>
                   </tr>

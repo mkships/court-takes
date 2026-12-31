@@ -14,7 +14,8 @@ import { plainTake } from "../src/lib/preview/plain.ts";
 import { buildStats } from "../src/lib/preview/stats.ts";
 import type { PlayerRow } from "../src/lib/ratings.ts";
 import type { BestOf, MatchPlayer, Outcome, Side, Surface, Tour } from "../src/lib/types.ts";
-import { readArchive, type ArchiveMatch, type ArchivePlayer } from "./archive.ts";
+import type { ArchiveMatch, ArchivePlayer } from "../src/lib/results/archive.ts";
+import { readArchive } from "./files.ts";
 import { replay } from "./history.ts";
 
 const folder = process.argv[2];

@@ -9,7 +9,7 @@ import { planDraws, type PlannedEvent } from "@/lib/titles/plan";
 import { readTitles, syncTitles } from "@/lib/titles/store";
 import { chanceText } from "@/lib/titles/view";
 import { rebuildDraw } from "../scripts/draws";
-import type { ArchiveMatch } from "../scripts/archive";
+import type { ArchiveMatch } from "@/lib/results/archive";
 import { emptyTables, testDb } from "./helpers/db";
 
 vi.mock("@/db", async () => ({ db: () => testDb }));

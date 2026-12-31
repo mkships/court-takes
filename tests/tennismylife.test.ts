@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import type { ArchiveMatch, Biography } from "../scripts/archive";
-import { readRecent } from "../scripts/tennismylife";
+import type { ArchiveMatch, Biography } from "@/lib/results/archive";
+import { readRecent } from "../scripts/files";
 
 // Invented players and results.
 const folder = mkdtempSync(join(tmpdir(), "tml-"));
