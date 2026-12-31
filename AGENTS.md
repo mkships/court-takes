@@ -84,7 +84,7 @@ The look is calm and dense, with a few moments that pop.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.
-- Vercel puts `main` online after each push. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.
+- Vercel puts `main` online after each push. Before each live build, `scripts/release.ts` runs the migrations and loads the players and ratings. Previews have no database. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.
 - Before you push: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 
 <!-- BEGIN:nextjs-agent-rules -->

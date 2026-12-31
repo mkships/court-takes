@@ -27,6 +27,7 @@ const plainName = sql`lower(translate(regexp_replace(normalize(${players.name}, 
 
 /** Players with a name that starts with the text, the highest peaks first. */
 export async function searchPlayers(tour: Tour, text: string, limit = 12) {
+  if (!process.env.DATABASE_URL) return [];
   const wanted = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim().replace(/[\\%_]/g, "\\$&");
   const starts = [`${wanted}%`, `% ${wanted}%`, `%-${wanted}%`].map((like) => sql`${plainName} like ${like}`);
   const found = await db()
@@ -53,7 +54,8 @@ const playerOf = (eraId: string) => eraId.slice(0, eraId.lastIndexOf("-"));
  * The matchups worth trying first, and a way to find the two eras in an address.
  * Cached for one request, because the page and its metadata both need it.
  */
-export const loadMatchups = cache(async (a: string, b: string) => {
+export const loadMatchups = cache(async (a: string, b: string): Promise<{ tries: Matchup[]; find: (eraId: string) => Pick | undefined; asOf?: string }> => {
+  if (!process.env.DATABASE_URL) return { tries: [], find: () => undefined };
   const [known, [latest]] = await Promise.all([
     load([...new Set([...EXAMPLES.flatMap((e) => [e.a, e.b]), a, b].map(playerOf))]),
     db().select({ asOf: max(ratings.asOf) }).from(ratings),
