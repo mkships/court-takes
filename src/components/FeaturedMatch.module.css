@@ -148,7 +148,7 @@
 
   .buttons button {
     gap: 6px;
-    padding-inline: 8px;
-    font-size: 15px;
+    padding-inline: 4px;
+    font-size: 14.5px;
   }
 }
