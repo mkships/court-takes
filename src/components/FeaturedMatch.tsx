@@ -1,9 +1,10 @@
 "use client";
 
 import { chanceOf, pointsFor, settle } from "@/lib/scoring";
+import { splitName } from "@/lib/format";
 import { resultText, settledNote, takeNote } from "@/lib/take-text";
 import { togglePick, useTakes, wasJustPicked } from "@/lib/takes";
-import type { BoardMatch, MatchPlayer, MatchState, Side } from "@/lib/types";
+import type { BoardMatch, MatchState, Side } from "@/lib/types";
 import { Ball } from "./Ball";
 import { ChanceBar } from "./ChanceBar";
 import { Compare, type CompareRow } from "./Compare";
@@ -13,9 +14,6 @@ import { MatchPlace } from "./MatchPlace";
 import { PickProblem } from "./PickProblem";
 import { PickReason } from "./PickReason";
 import { PhotoPair } from "./PlayerPhoto";
-
-/** "Lorenzo" and "Musetti". A name that doesn't end with its short form stays whole. */
-const split = ({ name, short }: MatchPlayer) => (name.endsWith(short) ? [name.slice(0, -short.length).trim(), short] : ["", name]);
 
 /** One match with big photos, its numbers and a pick button for each player. Use it once on a page. */
 export function FeaturedMatch({ match, title, detail, state }: { match: BoardMatch; title: string; detail: string; state: MatchState }) {
@@ -28,7 +26,7 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
   rows.push({ label: "Points if right", a: pointsFor(chanceA), b: pointsFor(100 - chanceA) });
 
   const name = (side: Side) => {
-    const [first, last] = split(match[side]);
+    const [first, last] = splitName(match[side]);
     return (
       <div className={styles.name} data-side={side}>
         <span>{first || " "}</span>
