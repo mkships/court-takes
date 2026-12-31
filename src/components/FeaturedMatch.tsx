@@ -3,11 +3,12 @@
 import { chanceOf, pointsFor, settle } from "@/lib/scoring";
 import { resultText, settledNote, takeNote } from "@/lib/take-text";
 import { togglePick, useTakes, wasJustPicked } from "@/lib/takes";
-import type { BoardMatch, MatchPlayer, MatchState, Side } from "@/lib/types";
+import type { BoardMatch, MatchPlayer, MatchState, Side, Surface } from "@/lib/types";
 import { Ball } from "./Ball";
 import { ChanceBar } from "./ChanceBar";
 import { Compare, type CompareRow } from "./Compare";
 import styles from "./FeaturedMatch.module.css";
+import { CourtMatch } from "./CourtMatch";
 import { Mark } from "./Mark";
 import { MatchPlace } from "./MatchPlace";
 import { PickProblem } from "./PickProblem";
@@ -18,14 +19,14 @@ import { PhotoPair } from "./PlayerPhoto";
 const split = ({ name, short }: MatchPlayer) => (name.endsWith(short) ? [name.slice(0, -short.length).trim(), short] : ["", name]);
 
 /** One match with big photos, its numbers and a pick button for each player. Use it once on a page. */
-export function FeaturedMatch({ match, title, detail, state }: { match: BoardMatch; title: string; detail: string; state: MatchState }) {
+export function FeaturedMatch({ match, title, detail, state, court, surface }: { match: BoardMatch; title: string; detail: string; state: MatchState; court?: "whole" | "buttons"; surface?: Surface }) {
   const pick = useTakes().picks[match.id] as Side | undefined;
   const { a, b, chanceA } = match;
 
   const rows: CompareRow[] = [];
   if (match.rankA || match.rankB) rows.push({ label: "World ranking", a: match.rankA ?? "None", b: match.rankB ?? "None" });
   if (match.winsA !== undefined && match.winsB !== undefined) rows.push({ label: "Wins against each other", a: match.winsA, b: match.winsB });
-  rows.push({ label: "Points if right", a: pointsFor(chanceA), b: pointsFor(100 - chanceA) });
+  if (court !== "whole") rows.push({ label: "Points if right", a: pointsFor(chanceA), b: pointsFor(100 - chanceA) });
 
   const name = (side: Side) => {
     const [first, last] = split(match[side]);
@@ -49,6 +50,7 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
         <span>{detail}</span>
       </div>
       <MatchPlace match={match} state={state} />
+      {court === "whole" ? <CourtMatch match={match} surface={surface} photos /> : <>
       <PhotoPair players={[a, b]} />
       <div className={styles.versus}>
         {name("a")}
@@ -57,9 +59,10 @@ export function FeaturedMatch({ match, title, detail, state }: { match: BoardMat
         {name("b")}
       </div>
       <ChanceBar a={chanceA} />
+      </>}
       <p className={styles.why}>{state === "over" ? resultText(match) : match.why}</p>
       <Compare a={a.short} b={b.short} rows={rows} />
-      {state === "open" ? (
+      {court === "whole" ? null : court === "buttons" ? <div style={{ marginTop: 20 }}><CourtMatch match={match} surface={surface} photos={false} /></div> : state === "open" ? (
         <div className={styles.buttons}>
           {(["a", "b"] as const).map((side) => (
             <button key={side} type="button" aria-pressed={pick === side} onClick={() => togglePick(match, side)}>
