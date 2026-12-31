@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
-import { photoOf } from "@/lib/photos";
+import { creditByLink, photoOf } from "@/lib/photos";
 import { CARD_SIZES, ShareCard, type CardSize } from "./card";
 import type { CardData } from "./data";
 
@@ -11,12 +11,15 @@ import type { CardData } from "./data";
 const font = (file: string) => readFile(join(process.cwd(), "src/lib/share/fonts", file));
 const [medium, bold] = await Promise.all([font("archivo-500.ttf"), font("archivo-720.ttf")]);
 
-/** The photos a card needs, by player id. A player without one gets initials. */
+/** The photos a card may show, by player id. Every other player gets initials. */
 async function photosFor(data: CardData): Promise<Record<string, string>> {
   const [faces, size] = data.kind === "upset" ? [data.faces, "large"] : [data.picks.map((p) => p.player), "small"];
   const found = await Promise.all(
     faces
-      .filter((f) => photoOf(f.id))
+      .filter((f) => {
+        const photo = photoOf(f.id);
+        return photo && creditByLink(photo);
+      })
       .map(async ({ id }) => [id, `data:image/jpeg;base64,${await readFile(join(process.cwd(), "public/players", `${id}-${size}.jpg`), "base64")}`] as const),
   );
   return Object.fromEntries(found);

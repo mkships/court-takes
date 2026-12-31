@@ -49,7 +49,9 @@ Buttons and instructions can use plain words such as "pick".
 - A share link holds only the picks. Names, chances and results are looked up when it opens. The card shows the picks until every match is over, then the result.
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
 - `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card is always white, in Night too.
-- A card prints its own photo credit, because it travels without the page. It is sent as a JPEG: with photos a PNG can be too large for WhatsApp to show.
+- A card travels without the footer, so one line of fine print points to the credits page. That is enough for photos under CC0, public domain or version 4.0 of the CC licences. Older versions ask for the photographer's name with every copy, so those players get initials on a card (`creditByLink`).
+- Cards already shared print `/photo-credits`. If that page moves, redirect the old address.
+- Cards are sent as JPEGs: with photos a PNG can be too large for WhatsApp to show.
 - Track Record counts every locked prediction that has a result. Void matches are listed but not counted, and nothing is ever filtered out.
 - Fan Takes stay hidden for a match until 20 fans have picked it.
 - The record does not compare the model with the rankings: rankings are not stored with each prediction.

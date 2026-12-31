@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from "react";
-import { PHOTOS } from "@/lib/photos";
 import { word } from "@/lib/recap/day";
 import { SITE_URL } from "@/lib/site";
 import { resultHeadline, type CardData, type CardFace, type CardPick } from "./data";
@@ -75,13 +74,9 @@ function Header({ data, tall }: { data: CardData; tall: boolean }) {
   );
 }
 
-/** The licences ask for the photographer's name wherever a photo goes, and a card travels without its page. */
-function Credit({ photos, tall }: { photos: Photos; tall: boolean }) {
-  const used = PHOTOS.filter((p) => photos[p.id]);
-  if (!used.length) return null;
-  const names = [...new Set(used.map((p) => `${p.photographer} (${p.license.toLowerCase() === "public domain" ? "public domain" : p.license})`))].join(", ");
-  const line = `Photos, cropped: ${names}. Links at ${new URL(SITE_URL).host}/photo-credits`;
-  return <div style={{ display: "flex", width: "100%", color: MUTED, fontSize: Math.min(tall ? 17 : 15, inner(tall) / (line.length * 0.53)), lineHeight: 1.3, whiteSpace: "nowrap" }}>{line}</div>;
+/** Fine print. A card travels without the footer, so it says where the photographers are credited. */
+function Credit({ tall }: { tall: boolean }) {
+  return <div style={text(tall ? 17 : 15, { color: MUTED })}>{`*Photo credits: ${new URL(SITE_URL).host}/photo-credits`}</div>;
 }
 
 /** Player and opponent share the space beside the number, so a long pair shrinks instead of wrapping. */
@@ -294,7 +289,7 @@ export function ShareCard({ data, size, photos }: { data: CardData; size: CardSi
       ) : (
         <Upset data={data} tall={tall} photos={photos} />
       )}
-      <Credit photos={photos} tall={tall} />
+      {Object.keys(photos).length > 0 && <Credit tall={tall} />}
     </div>
   );
 }

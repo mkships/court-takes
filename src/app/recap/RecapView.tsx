@@ -1,7 +1,6 @@
 import Link from "next/link";
 import button from "@/components/Button.module.css";
 import { Mark } from "@/components/Mark";
-import { PhotoCredit } from "@/components/PhotoCredit";
 import { PhotoPair } from "@/components/PlayerPhoto";
 import { PlayerRow } from "@/components/PlayerRow";
 import { ScorePanel } from "@/components/ScorePanel";
@@ -125,7 +124,6 @@ function UpsetOfTheDay({ day, upset: { match, winner, chance }, fans, picks }: {
           Share the upset
         </ShareButton>
       </div>
-      <PhotoCredit players={[won, lost]} />
     </section>
   );
 }
