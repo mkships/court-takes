@@ -182,6 +182,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `PickReason` asks for it, and `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
+- Following puts a player's matches first, and never changes the Daily Eight. `src/lib/follows/board.ts` picks their matches out of `loadBoard`, for My players, Matches and the line on Today. It reads stored matches only.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches. It gives a real day when there is one, however short, and the practice day otherwise. `withWins` adds the head-to-head wins from before each match, and leaves them out until every season of `past_results` is in.
 - `useDay` in `src/lib/today-state.ts` says whether a match is open, locked, under way or over. A match with `real` set saves its picks on the server. Without it they stay in the browser.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.

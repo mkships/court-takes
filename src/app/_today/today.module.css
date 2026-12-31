@@ -14,6 +14,19 @@
   color: var(--muted);
 }
 
+.title .yours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin-top: 14px;
+  color: var(--ink);
+}
+
+.yours a {
+  color: var(--blue-text);
+  text-underline-offset: 3px;
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;

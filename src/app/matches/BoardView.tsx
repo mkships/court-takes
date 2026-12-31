@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { PlayerRow } from "@/components/PlayerRow";
 import { Icon } from "@/components/Icon";
 import { Choice, SubHeader } from "@/components/SubHeader";
+import { takeOut } from "@/lib/follows/board";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
 import { isDone } from "@/lib/matches/types";
 import { chanceOf, modelPick } from "@/lib/scoring";
@@ -42,17 +43,21 @@ const TOURS = [
   { value: "WTA", label: "WTA" },
 ] as const;
 
-/** `titles` lists the events whose title chances are ready. `practice` is for a test version, which has no database. */
-export function BoardView({ board, now, titles, practice }: { board: Board; now: string; titles: string[]; practice?: boolean }) {
+/**
+ * `titles` lists the events whose title chances are ready. `followed` lists the fan's players, whose matches stand first.
+ * `practice` is for a test version, which has no database.
+ */
+export function BoardView({ board, now, titles, followed, practice }: { board: Board; now: string; titles: string[]; followed: string[]; practice?: boolean }) {
   const timeZone = useTimeZone();
   const locale = useLocale();
   const [by, setBy] = useState(0);
   const [which, setWhich] = useState<Tour | "both">("both");
   const tour = which === "both" ? undefined : which;
   const day = shiftDay(dayIn(timeZone, now), by);
-  const groups = boardFor(board.rows, { day, timeZone, tour });
+  const all = boardFor(board.rows, { day, timeZone, tour });
+  const { mine, groups } = takeOut(all, followed);
   const waiting = by === 1 ? untimed(board.rows, tour) : [];
-  const count = groups.reduce((n, g) => n + g.rows.length, 0);
+  const count = all.reduce((n, g) => n + g.rows.length, 0);
 
   return (
     <>
@@ -72,9 +77,21 @@ export function BoardView({ board, now, titles, practice }: { board: Board; now:
           <span>{count === 1 ? "1 match" : `${count} matches`}</span>
           <span>Times in {zoneName(now, timeZone, locale)}</span>
           {board.updatedAt && <span>Updated {dayIn(timeZone, board.updatedAt) === dayIn(timeZone, now) ? "" : `${longDay(dayIn(timeZone, board.updatedAt))}, `}{clock(board.updatedAt, timeZone)}</span>}
-          {groups.some((g) => g.rows.some((r) => r.chanceA !== null)) && <span>Percentages are the Model’s Take</span>}
+          {all.some((g) => g.rows.some((r) => r.chanceA !== null)) && <span>Percentages are the Model’s Take</span>}
         </p>
 
+        {mine.length > 0 && (
+          <section className={styles.event}>
+            <header className={styles.eventHead}>
+              <h2>Your players</h2>
+            </header>
+            <ul className={styles.matches}>
+              {mine.map((r) => (
+                <Match key={r.id} row={r} timeZone={timeZone} now={now} showTour showEvent />
+              ))}
+            </ul>
+          </section>
+        )}
         {groups.map((g) => (
           <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
         ))}
@@ -133,7 +150,7 @@ const ENDED: Partial<Record<BoardRow["status"], string>> = {
   walkover: "Walkover",
 };
 
-function Match({ row, timeZone, now, showTour }: { row: BoardRow; timeZone: string; now: string; showTour: boolean }) {
+function Match({ row, timeZone, now, showTour, showEvent }: { row: BoardRow; timeZone: string; now: string; showTour: boolean; showEvent?: boolean }) {
   const done = isDone(row);
   const late = row.status === "scheduled" && row.startsAt !== null && row.startsAt <= now;
   const when = done ? ENDED[row.status] : row.status === "in_progress" ? "In progress" : row.startsAt ? clock(row.startsAt, timeZone) : "Time not set";
@@ -143,6 +160,7 @@ function Match({ row, timeZone, now, showTour }: { row: BoardRow; timeZone: stri
         <b>{when}</b>
         <span>
           {showTour && `${row.tour}, `}
+          {showEvent && `${row.event.name}, `}
           {showTour ? row.round.toLowerCase() : row.round}
         </span>
       </p>
