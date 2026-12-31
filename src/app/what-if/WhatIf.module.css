@@ -1,0 +1,599 @@
+/* Continues the blue banner above it. */
+.try {
+  background: var(--banner);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24);
+}
+
+.tryRow {
+  display: flex;
+  gap: 26px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 14px;
+  line-height: 44px;
+  white-space: nowrap;
+}
+
+.tryRow strong {
+  font-weight: 700;
+}
+
+.tryRow button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.tryRow button:hover,
+.tryRow [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.tryRow [aria-current] {
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 2px;
+}
+
+.try :focus-visible,
+.court :focus-visible {
+  outline-color: var(--lime);
+}
+
+.tryRow :focus-visible {
+  outline-offset: -4px;
+}
+
+.page {
+  display: grid;
+  grid-template: "matchup side" auto "more side" 1fr / minmax(0, 1fr) 372px;
+  gap: 32px 48px;
+  align-items: start;
+  padding-block: 26px 48px;
+}
+
+.matchup {
+  grid-area: matchup;
+}
+
+.side {
+  grid-area: side;
+}
+
+.more {
+  grid-area: more;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 32px 40px;
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-block: 16px 14px;
+}
+
+.settings > div {
+  display: flex;
+  gap: 6px;
+}
+
+.settings button {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.settings [aria-pressed="true"] {
+  border-color: var(--pick);
+  background: var(--pick);
+  color: var(--on-pick);
+}
+
+.court {
+  padding: 20px 24px 16px;
+  border-radius: 8px;
+  background: var(--court-edge);
+  color: #fff;
+}
+
+.halves {
+  display: flex;
+  border: 2px solid #fff;
+}
+
+.half {
+  --tram: 46px;
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: 1fr 1fr;
+  min-width: 0;
+  height: 236px;
+  padding-block: 14px;
+  background: var(--court);
+}
+
+/* The player you back turns the same navy in Day and Night, so the white court lines stay clear. */
+.half[data-mine] {
+  background: var(--banner-ink);
+}
+
+.a {
+  padding-left: var(--tram);
+}
+
+.b {
+  padding-right: var(--tram);
+}
+
+/* Tramlines, the inner sideline and the service line. */
+.lines {
+  position: absolute;
+  inset: 12px 0;
+  border-block: 2px solid;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.lines::before,
+.lines::after {
+  content: "";
+  position: absolute;
+  background: currentcolor;
+}
+
+.lines::before {
+  inset-block: 0;
+  width: 2px;
+}
+
+.lines::after {
+  top: calc(50% - 1px);
+  height: 2px;
+}
+
+.a .lines::before {
+  left: calc(var(--tram) - 2px);
+}
+
+.b .lines::before {
+  right: calc(var(--tram) - 2px);
+}
+
+.a .lines::after {
+  inset-inline: var(--tram) 0;
+}
+
+.b .lines::after {
+  inset-inline: 0 var(--tram);
+}
+
+.net {
+  position: relative;
+  flex: none;
+  width: 4px;
+  margin-block: -8px;
+  background: #fff;
+}
+
+.who {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 20px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 52px;
+  line-height: 56px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.name[data-size="medium"] {
+  font-size: 40px;
+}
+
+.name[data-size="small"] {
+  font-size: 28px;
+}
+
+.name > span:not(:global(.srOnly)) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  flex: none;
+  width: 16px;
+  height: 10px;
+}
+
+.era {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.era select {
+  height: 32px;
+  padding: 0 20px 0 0;
+  border: 0;
+  appearance: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  field-sizing: content;
+}
+
+.era option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.era .chevron {
+  position: absolute;
+  right: 2px;
+  width: 11px;
+  height: 7px;
+  pointer-events: none;
+}
+
+.odds {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding-inline: 20px;
+}
+
+.percent {
+  font-size: 60px;
+  line-height: 62px;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  min-width: 0;
+  padding: 0 14px;
+  border: 2px solid rgb(255 255 255 / 0.75);
+  border-radius: 22px;
+  background: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.back[aria-pressed="true"] {
+  border-color: var(--lime);
+}
+
+.ball {
+  animation: drop 0.5s ease-in;
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(-26px);
+  }
+  55% {
+    transform: none;
+  }
+  75% {
+    transform: translateY(-7px);
+  }
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 24px;
+  padding-top: 14px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.under strong {
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.actions button {
+  flex: 1;
+  height: 48px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.again {
+  background: var(--pick);
+  color: var(--on-pick);
+}
+
+.share {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.note {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.more .note {
+  margin-top: 4px;
+}
+
+.bars {
+  display: flex;
+  margin-top: 12px;
+}
+
+.bars li {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The net, between the two players' wins. */
+.bars [data-first] {
+  position: relative;
+  margin-left: 26px;
+}
+
+.bars [data-first]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -15px;
+  width: 3px;
+  height: 150px;
+  background: var(--ink);
+}
+
+.bars [data-first]::after {
+  content: "";
+  position: absolute;
+  top: 149px;
+  left: -26px;
+  width: 26px;
+  height: 1px;
+  background: var(--ink);
+}
+
+.bars [data-likely] {
+  font-weight: 800;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 150px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.bar {
+  width: 76%;
+  background: var(--pick);
+}
+
+[data-side="b"] .bar {
+  background: var(--figure);
+}
+
+.legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.legend span:last-child {
+  color: var(--figure);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table caption {
+  padding: 4px 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.table :is(th, td) {
+  padding-inline: 0;
+}
+
+.table th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.table thead th {
+  padding-block: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.table th:not(:first-child),
+.table td {
+  text-align: right;
+}
+
+.table tbody > tr > * {
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.table td {
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 500;
+  font-stretch: var(--condensed);
+  font-variant-numeric: tabular-nums;
+}
+
+.table [data-current] {
+  color: var(--figure);
+  font-weight: 800;
+}
+
+.how {
+  grid-column: 1 / -1;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.how h2 {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 600;
+  font-stretch: 100%;
+}
+
+.how p {
+  max-width: 68ch;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 1040px) {
+  .page {
+    grid-template: "matchup" "side" "more" / minmax(0, 1fr);
+  }
+
+  .side {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: 28px;
+    padding-block: 18px 32px;
+  }
+
+  .settings > div {
+    flex: 1 1 100%;
+  }
+
+  .halves {
+    flex-direction: column;
+  }
+
+  .half {
+    --tram: 18px;
+    flex: none;
+    height: 178px;
+    padding-inline: var(--tram) 0;
+  }
+
+  .b .lines::before {
+    right: auto;
+    left: calc(var(--tram) - 2px);
+  }
+
+  .b .lines::after {
+    inset-inline: var(--tram) 0;
+  }
+
+  .net {
+    width: auto;
+    height: 4px;
+    margin: 0 -8px;
+  }
+
+  .who,
+  .odds {
+    padding-inline: 14px;
+  }
+
+  .name {
+    line-height: 44px;
+  }
+
+  .name:not([data-size]) {
+    font-size: 42px;
+  }
+
+  .more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ball {
+    animation: none;
+  }
+}
+
+/* Holds the page's shape while the players load. */
+.waiting {
+  grid-area: matchup;
+}
+
+.waiting::after {
+  content: "";
+  display: block;
+  height: 380px;
+  margin-top: 16px;
+  border-radius: 8px;
+  background: var(--line);
+}
