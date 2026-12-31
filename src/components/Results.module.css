@@ -1,0 +1,23 @@
+.results { font-size: 15px; }
+.results li { display: grid; grid-template-columns: 20px minmax(0, 1.1fr) minmax(0, 1.2fr) auto 72px; align-items: center; column-gap: 14px; min-height: 44px; border-bottom: 1px solid var(--line); }
+.results li:not(:has(.mark)) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) auto 72px; }
+.mark { display: grid; }
+.mark[data-won="false"] { color: var(--muted); }
+.who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.who a { text-decoration: none; }
+.where { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 14px; }
+.where span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.where i { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--court); }
+.where i[data-surface="none"] { background: var(--muted); }
+.score { order: 1; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.results time { order: 2; text-align: right; font-size: 13px; color: var(--muted); white-space: nowrap; }
+@media (hover: hover) { .who a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+@media (max-width: 720px) {
+  .results li, .results li:not(:has(.mark)) { grid-template-columns: 20px minmax(0, 1fr) auto; row-gap: 2px; column-gap: 10px; padding-block: 9px; }
+  .results li:not(:has(.mark)) { grid-template-columns: minmax(0, 1fr) auto; }
+  .score { order: 0; }
+  .where { grid-column: 2; }
+  .results li:not(:has(.mark)) .where { grid-column: 1; }
+  .where, .results time { font-size: 13px; }
+  .who a { padding-block: 6px; }
+}

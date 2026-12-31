@@ -1,0 +1,4 @@
+.lines { margin-top: 10px; }
+.lines li { padding-block: 14px; border-top: 1px solid var(--line); }
+.lines strong { display: block; font-size: 16px; line-height: 22px; font-weight: 600; text-wrap: balance; }
+.lines p { margin-top: 3px; font-size: 14px; line-height: 20px; color: var(--muted); text-wrap: pretty; }
