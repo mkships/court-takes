@@ -80,6 +80,12 @@
   color: var(--ink);
 }
 
+.titles {
+  color: var(--blue-text);
+  line-height: 44px;
+  text-underline-offset: 3px;
+}
+
 .takeLabel {
   margin-left: auto;
 }

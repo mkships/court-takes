@@ -44,7 +44,7 @@ const inRound = (name: string) => IN[name] ?? name.toLowerCase();
 /** One sentence from the draw and the ratings: where this player's run most likely ends. */
 export function whyOf(exit: Exit | undefined, opponent: string, rounds: number, first = 1) {
   if (!exit) return undefined;
-  return `Likeliest exit: ${inRound(roundName(exit.round, rounds, first))}, against ${opponent} (${chanceText(exit.chance)}).`;
+  return `Likeliest exit: ${opponent} in ${inRound(roundName(exit.round, rounds, first))}, ${chanceText(exit.chance)}`;
 }
 
 export function drawView(input: {

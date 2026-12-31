@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PlayerRow, playerDetail } from "@/components/PlayerRow";
 import { loadTitles, practiceTitles } from "@/lib/titles/load";
-import { chanceText, type TitleDraw, type TitleEvent, type TitleRow } from "@/lib/titles/view";
+import { chanceText, type TitleDraw, type TitleRow } from "@/lib/titles/view";
 import styles from "./title-chances.module.css";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default function TitleChancesPage({ searchParams }: { searchParams: Searc
   return (
     <div className={`wrap ${styles.page}`}>
       <h1>Title chances</h1>
-      <Suspense fallback={<p className={styles.muted}>Loading the draws…</p>}>
+      <Suspense fallback={<p className={styles.lead}>Loading the draws…</p>}>
         <Titles searchParams={searchParams} />
       </Suspense>
     </div>
@@ -34,7 +35,10 @@ async function Titles({ searchParams }: { searchParams: Search }) {
   const event = events.find((e) => e.key === wanted) ?? events[0] ?? practiceTitles;
   return (
     <>
-      <p className={styles.lead}>{subtitle(event)}</p>
+      <p className={styles.lead}>
+        <i className={styles.court} data-surface={event.surface} aria-hidden="true" />
+        {event.practice ? `Practice draw, ${event.name}, before round 3` : `${event.name}, ${event.surface}`}
+      </p>
       {events.length > 1 && (
         <nav aria-label="Tournaments" className={styles.events}>
           {events.map((e) => (
@@ -53,68 +57,67 @@ async function Titles({ searchParams }: { searchParams: Search }) {
         <h2>How this works</h2>
         <p>
           We take each player’s path through the draw and work out their chance in every match they could play, from the same ratings as every other
-          win chance here. ATP and WTA ratings are separate, so compare players within one tour only. Injuries and news are not included.
+          win chance here. ATP and WTA ratings are separate, so compare players within one tour only. The likeliest exit is the opponent and round where
+          that player’s run most often ends. Injuries and news are not included.
         </p>
       </section>
     </>
   );
 }
 
-const subtitle = (e: TitleEvent) =>
-  e.practice ? `Practice draw: ${e.name}, as it stood before round 3` : e.name;
-
 function Draw({ draw }: { draw: TitleDraw }) {
   const [top, rest] = [draw.rows.slice(0, TOP), draw.rows.slice(TOP)];
-  const most = draw.rows[0]?.title || 1;
-  const list = (rows: TitleRow[]) => (
-    <ol className={styles.list}>
-      {rows.map((r) => (
-        <Player key={r.player.id} row={r} most={most} />
-      ))}
-    </ol>
-  );
   return (
     <section>
       <div className={styles.head}>
         <h2>{draw.tour}</h2>
-        <span className={styles.muted}>{draw.round ? `${draw.round} next` : "Finished"}</span>
+        <span>{draw.round ?? "Finished"}</span>
       </div>
       {draw.unknown > 0 && (
         <p className={styles.note}>
-          {draw.unknown === 1 ? "One place is" : `${draw.unknown} places are`} still open for qualifiers, so these don’t add up to 100% yet.
+          {draw.unknown === 1 ? "One place is" : `${draw.unknown} places are`} still open for qualifiers, so this doesn’t add up to 100% yet.
         </p>
       )}
-      {list(top)}
+      <ol className={styles.top}>
+        {top.map((r, i) => (
+          <li key={r.player.id}>
+            <PlayerRow player={r.player} value={<Chance row={r} />} strong={i === 0 && !r.out} lost={r.out} />
+            {!r.out && (
+              <span className={styles.bar} aria-hidden="true">
+                <i style={{ width: `${r.title * 100}%` }} />
+              </span>
+            )}
+            {r.why && <p className={styles.why}>{r.why}</p>}
+          </li>
+        ))}
+      </ol>
       {rest.length > 0 && (
         <details className={styles.more}>
-          <summary>Show all {draw.rows.length} players</summary>
-          {list(rest)}
+          <summary>Show the other {rest.length}</summary>
+          <ol start={TOP + 1}>
+            {rest.map((r) => (
+              <li key={r.player.id} data-out={r.out || undefined}>
+                <span>
+                  {r.player.name} <small>{playerDetail(r.player)}</small>
+                </span>
+                <Chance row={r} />
+              </li>
+            ))}
+          </ol>
         </details>
       )}
     </section>
   );
 }
 
-function Player({ row, most }: { row: TitleRow; most: number }) {
-  const { player: p, title, start, out, why } = row;
-  const about = [p.seed ? `Seed ${p.seed}` : "", p.country ?? ""].filter(Boolean).join(", ");
-  const before = start === undefined ? null : chanceText(start);
+/** Now, and before the first match when that was different. */
+function Chance({ row: { title, start, out } }: { row: TitleRow }) {
+  const now = out ? "Out" : chanceText(title);
+  const before = start === undefined ? now : chanceText(start);
   return (
-    <li className={out ? styles.out : undefined}>
-      <span className={styles.name}>
-        <b>{p.name}</b>
-        {about && <small>{about}</small>}
-      </span>
-      <span className={styles.chance}>
-        <b>{out ? "Out" : chanceText(title)}</b>
-        {before && (out || before !== chanceText(title)) && <small>{before} at the start</small>}
-      </span>
-      {!out && (
-        <span className={styles.bar} aria-hidden="true">
-          <i style={{ width: `${Math.max(0.5, (title / most) * 100)}%` }} />
-        </span>
-      )}
-      {why && <p className={styles.why}>{why}</p>}
-    </li>
+    <span className={styles.chance}>
+      {now}
+      {before !== now && <small>{before} at the start</small>}
+    </span>
   );
 }

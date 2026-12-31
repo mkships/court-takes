@@ -26,6 +26,12 @@ Both lists ask only for tour-level events. Without that filter, ITF and Challeng
 
 A day with play in both tours from 01:00 to 11:00 UTC works out at 37 requests if results take 2 hours to appear, 40 at 6 hours and 46 at 12.
 
+### Draws
+
+Vercel calls `/api/cron/titles` once an hour, half an hour after the matches. `planDraws` asks for a tournament's draw once its first matches are listed, so most tournaments cost one request in all. It asks again only if a qualifier is still missing after play begins, and never when 12 or fewer requests are left. The requests count in `match_fetches` as `draw`.
+
+The address is `/tennis/v2/tournament/<atp or wta>/<name>/<year>/draws`, with the API's full name for the event (`tournaments.source_name`). `draw` numbers the matches of a round from 1, and matches 2n-1 and 2n lead to match n of the next round. A bye has `isBye: true` and no second player. Read on 2026-12-31 from one finished draw of 28.
+
 ## What real responses showed
 
 Read on 2026-12-31: the schedule, matches in play and results for that week, plus results from the first days of Wimbledon, a Davis Cup weekend, a Billie Jean King Cup weekend, the start of January 2026, and both top 500 rankings.
@@ -43,6 +49,7 @@ Read on 2026-12-31: the schedule, matches in play and results for that week, plu
 
 ## Still to check
 
+- How a draw looks before it is finished, and where the API puts a tournament that starts in December
 - How soon a result appears after a match ends
 - A slam day's schedule, which may need a second page of 200
 - Masters events, tour finals and an Australian Open or US Open: none were in the responses
