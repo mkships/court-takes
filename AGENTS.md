@@ -33,6 +33,16 @@ Buttons and instructions can use plain words such as "pick".
 - A 50-50 match has no favourite, so neither side is a Hot Take.
 - A practice day replays a past round. Its picks stay in the browser and never count for points, streaks or the leaderboard.
 
+## Recap, share cards and Track Record
+
+- `src/lib/recap/picks.ts` is the only place these pages read fans' saved picks from.
+- A share link holds only the picks. Names, chances and results are looked up when it opens. The card shows the picks until every match is over, then the result.
+- A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
+- `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`.
+- Track Record counts every locked prediction that has a result. Void matches are listed but not counted, and nothing is ever filtered out.
+- Fan Takes stay hidden for a match until 20 fans have picked it.
+- The record does not compare the model with the rankings: rankings are not stored with each prediction.
+
 ## Data
 
 - Never commit source data files or offer them for download. `/data` is ignored by git.

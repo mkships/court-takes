@@ -1,0 +1,25 @@
+.mark {
+  flex: none;
+  display: block;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark path {
+  stroke-width: 2;
+}
+
+.mark[data-result="right"] {
+  stroke: var(--on-lime);
+}
+
+.mark[data-result="right"] circle {
+  fill: var(--lime);
+}
+
+.mark[data-result="right"] path {
+  stroke-width: 2.6;
+}

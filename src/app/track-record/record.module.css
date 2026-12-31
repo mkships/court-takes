@@ -1,0 +1,419 @@
+.page {
+  padding-block: 26px 40px;
+}
+
+.promise {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.muted a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.tabs {
+  padding-block: 16px 20px;
+}
+
+.filter {
+  padding-bottom: 14px;
+}
+
+.switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.switch button {
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--pick);
+  color: var(--on-pick);
+}
+
+.empty {
+  max-width: 52ch;
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.empty h2 {
+  color: var(--ink);
+}
+
+.cta {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  margin-top: 16px;
+  padding-inline: 28px;
+  border-radius: 6px;
+  background: var(--pick);
+  color: var(--on-pick);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px 56px;
+  align-items: start;
+}
+
+.two:has(> section:first-child) {
+  padding-block: 32px 36px;
+}
+
+.confidence {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.confidence th {
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.confidence thead th {
+  padding-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.confidence tbody :is(th, td) {
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.confidence tbody th {
+  width: 96px;
+}
+
+.confidence tbody td:nth-child(2) {
+  width: 66px;
+  font-size: 26px;
+  line-height: 28px;
+}
+
+.confidence :is(th, td):last-child {
+  width: 92px;
+  text-align: right;
+}
+
+.confidence tbody td:last-child {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.track {
+  position: relative;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--tint);
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--court);
+}
+
+[data-theme="night"] .bar {
+  background: var(--figure);
+}
+
+.said {
+  position: absolute;
+  inset-block: -5px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--page);
+}
+
+.worst {
+  margin-top: 12px;
+}
+
+.worst li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.worst li > span {
+  flex: 0 0 80px;
+  color: var(--figure);
+  font-size: 48px;
+  line-height: 1;
+}
+
+.worst strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.worst p span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 8px;
+}
+
+.day {
+  margin-top: 8px;
+}
+
+.day summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.day summary::-webkit-details-marker {
+  display: none;
+}
+
+.day summary::after {
+  content: "Show";
+  margin-left: auto;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.day[open] summary::after {
+  content: "Hide";
+}
+
+.day summary span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.day ul li {
+  display: grid;
+  grid-template-columns: 22px 40px minmax(0, 340px) 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.tour,
+.how {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.percent {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.older {
+  display: inline-block;
+  margin-top: 8px;
+  line-height: 44px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.days {
+  padding-top: 30px;
+}
+
+.dayList {
+  margin-top: 8px;
+}
+
+.dayList li {
+  padding-block: 6px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.dayList p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.dayList a {
+  font-size: 14px;
+  line-height: 44px;
+  text-underline-offset: 3px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-block: 3px;
+}
+
+.line > span:first-child {
+  flex: 0 0 84px;
+  color: var(--muted);
+}
+
+.marks {
+  display: flex;
+  gap: 6px;
+}
+
+.right {
+  margin-left: auto;
+  font-size: 26px;
+  line-height: 28px;
+  font-stretch: var(--condensed);
+  font-variant-numeric: tabular-nums;
+}
+
+.line[data-ahead] .right {
+  font-weight: 800;
+}
+
+.pts {
+  flex: 0 0 90px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.highlights > div {
+  padding-block: 12px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.highlights h2 {
+  margin-bottom: 8px;
+}
+
+.highlights h3 {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.highlights p:global(.figures) {
+  color: var(--figure);
+  font-size: 44px;
+  line-height: 46px;
+}
+
+@media (max-width: 1040px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-block: 18px 32px;
+  }
+
+  .two:has(> section:first-child) {
+    padding-block: 26px 30px;
+  }
+
+  .confidence tbody th {
+    width: 82px;
+    font-size: 14px;
+  }
+
+  .confidence tbody td:nth-child(2) {
+    width: 64px;
+  }
+
+  .confidence :is(th, td):last-child {
+    width: 78px;
+  }
+
+  .day summary {
+    gap: 8px;
+  }
+
+  .day summary strong {
+    white-space: nowrap;
+  }
+
+  .day summary span {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .day ul li {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 0 12px;
+    align-items: start;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .day .tour {
+    display: none;
+  }
+
+  .how {
+    grid-column: 2 / -1;
+  }
+
+  .line {
+    gap: 10px;
+  }
+
+  .line > span:first-child {
+    flex-basis: 62px;
+    font-size: 13px;
+  }
+
+  .marks {
+    gap: 4px;
+  }
+
+  .pts {
+    display: none;
+  }
+}

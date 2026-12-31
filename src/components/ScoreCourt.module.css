@@ -1,0 +1,137 @@
+.apron {
+  padding: 24px 24px 18px;
+  border-radius: 8px;
+  background: var(--court-edge);
+  color: #fff;
+}
+
+.court {
+  display: flex;
+  border: 2px solid #fff;
+}
+
+.net {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 4px;
+  margin-block: -8px;
+  background: #fff;
+}
+
+.half {
+  --service: 120px;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 14px 0 14px var(--service);
+  background: var(--court);
+}
+
+.half:last-child {
+  padding: 14px var(--service) 14px 0;
+}
+
+/* The tramlines, then the service line. */
+.half::before,
+.half::after {
+  content: "";
+  position: absolute;
+  opacity: 0.5;
+}
+
+.half::before {
+  inset: 12px 0;
+  border-block: 2px solid;
+}
+
+.half::after {
+  inset-block: 14px;
+  left: var(--service);
+  border-left: 2px solid;
+}
+
+.half:last-child::after {
+  right: var(--service);
+  left: auto;
+}
+
+.half[data-ahead] {
+  background: var(--pick);
+  color: var(--on-pick);
+}
+
+.box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 204px;
+  text-align: center;
+}
+
+.label {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.figure {
+  font-size: 148px;
+  line-height: 0.92;
+}
+
+/* Lime on the navy of Day. In Night the picked side is cream, where lime would vanish. */
+:global([data-theme="day"]) .half[data-ahead] .figure {
+  color: var(--lime);
+}
+
+.detail {
+  font-size: 16px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 24px;
+  margin-top: 14px;
+  line-height: 21px;
+}
+
+.line strong {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .apron {
+    padding: 16px 16px 14px;
+  }
+
+  .half {
+    --service: 22px;
+  }
+
+  .box {
+    min-height: 156px;
+  }
+
+  .label {
+    font-size: 15px;
+  }
+
+  .figure {
+    font-size: 100px;
+  }
+
+  .figure[data-long] {
+    font-size: 62px;
+  }
+
+  .detail {
+    font-size: 14px;
+  }
+}

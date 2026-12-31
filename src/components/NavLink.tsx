@@ -2,9 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
-/** A link that marks itself as the current page. */
-export function NavLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+interface Props {
+  href: string;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/** A link that marks itself as the current page. On addresses with a changing part, the mark arrives once the address is known. */
+export function NavLink(props: Props) {
+  return (
+    <Suspense fallback={<Link {...props} />}>
+      <MarkedLink {...props} />
+    </Suspense>
+  );
+}
+
+function MarkedLink({ href, className, children }: Props) {
   const path = usePathname();
   const current = href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
   return (

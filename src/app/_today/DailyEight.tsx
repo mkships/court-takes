@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { Court } from "@/components/Court";
+import { ShareTakes } from "./ShareTakes";
 import { isHotTake } from "@/lib/scoring";
 import { listOf, resultText, settledNote, stakes, takeNote } from "@/lib/take-text";
 import { reveal, startAgain, useTakes } from "@/lib/takes";
@@ -61,6 +63,9 @@ export function DailyEight({ dayId, eight }: { dayId: string; eight: BoardMatch[
             <button type="button" className={styles.quiet} onClick={() => startAgain(dayId, eight.map((m) => m.id))}>
               Clear my picks and play again
             </button>
+            <Link href="/recap/practice" className={styles.recap}>
+              See the full recap
+            </Link>
           </>
         ) : left ? (
           <p>{left === eight.length ? "Pick all eight, then see what really happened." : `${left} to go, then see what really happened.`}</p>
@@ -76,6 +81,7 @@ export function DailyEight({ dayId, eight }: { dayId: string; eight: BoardMatch[
           </>
         )}
       </div>
+      {!left && !settled && <ShareTakes eight={eight} picks={picks} />}
     </>
   );
 }
