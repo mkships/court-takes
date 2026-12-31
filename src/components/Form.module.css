@@ -82,6 +82,7 @@
 }
 
 .link {
+  color: var(--blue-text);
   padding: 0;
   border: 0;
   background: none;

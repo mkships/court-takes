@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Ball } from "@/components/Ball";
 import panel from "@/components/CourtPanel.module.css";
 import { Mark } from "@/components/Mark";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { TakesTabs } from "@/components/TakesTabs";
 import { currentFan } from "@/lib/account/session";
 import { dayName } from "@/lib/format";
@@ -118,15 +119,23 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
                   <Result result={result} />
                 </td>
                 <th scope="row">
-                  <span className="figures">{match[side].short}</span> over {match[otherSide(side)].short}
-                  {!inEight && <small>Extra pick</small>}
-                  {reason && <small className={styles.reason}>Your reason: {REASONS[reason].toLowerCase()}</small>}
+                  <span className={styles.pick}>
+                    <PlayerPhoto player={match[side]} size={40} />
+                    <span>
+                      <b>{match[side].short}</b>
+                      <small>
+                        over {match[otherSide(side)].short}
+                        {!inEight && ", extra pick"}
+                      </small>
+                      {reason && <small>Your reason: {REASONS[reason].toLowerCase()}</small>}
+                    </span>
+                  </span>
                 </th>
                 <td>
                   {result === "pending" ? (
-                    <small>{pointsFor(chanceOf(match, side))} if right</small>
+                    `${pointsFor(chanceOf(match, side))} if right`
                   ) : result === "void" ? (
-                    <small>Doesn&apos;t count</small>
+                    "Doesn’t count"
                   ) : (
                     <span className="figures">{points}</span>
                   )}
