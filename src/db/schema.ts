@@ -88,7 +88,7 @@ export const matchFetches = pgTable(
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     at: utc("at").notNull().defaultNow(),
     requests: integer("requests").notNull(),
-    kind: text("kind", { enum: ["schedule", "results", "live", "draw"] }).notNull(),
+    kind: text("kind", { enum: ["schedule", "results", "live", "match", "draw"] }).notNull(),
     ok: boolean("ok").notNull(),
   },
   (t) => [index().on(t.at)],

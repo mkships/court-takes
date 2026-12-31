@@ -28,7 +28,12 @@ export interface FetchedMatch {
   winner: Side | null;
   sets: SetScore[];
   updatedAt: string;
+  /** In a Daily Eight. Set only on matches read from the database. */
+  eight?: boolean;
 }
+
+/** What a look-up of one match adds to it. */
+export type FetchedScore = Pick<FetchedMatch, "a" | "b" | "status" | "winner" | "sets" | "updatedAt">;
 
 /** Ended, with or without a winner. */
 export const isDone = (m: { status: Status }) => m.status !== "scheduled" && m.status !== "in_progress";

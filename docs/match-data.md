@@ -17,8 +17,9 @@ Vercel calls `/api/cron/matches` once an hour (`vercel.json`). It needs `DATABAS
 | Request | When | Requests |
 | --- | --- | --- |
 | Schedule, both tours | Every 8 hours | 1 a page |
-| Results, for each tour | When a match on that tour started at least 50 minutes ago and has no result | 1 a page |
-| Matches in play, both tours | When a match has started. The first to be dropped when requests run low | 1 |
+| One match | For each Daily Eight match, from 95 minutes after its start (150 for best of five) until it has a score, for up to 6 hours | 1 |
+| Results, for each tour | At most every 3 hours, while other matches on that tour have started and have no result | 1 a page |
+| Matches in play, both tours | When a match started in the last 5 hours and is not marked as in play yet. The first to be dropped when requests run low | 1 |
 
 Each run then makes predictions and chooses the Daily Eight (`src/lib/predict`), which costs no requests.
 
@@ -26,7 +27,9 @@ Load the archive's players first. The API's players are matched to them by name,
 
 Both lists ask only for tour-level events. Without that filter, ITF and Challenger rows fill a page of 500 in two days.
 
-A day with play in both tours from 01:00 to 11:00 UTC works out at 37 requests if results take 2 hours to appear, 40 at 6 hours and 46 at 12.
+In a simulation, a United Cup day of five to eight matches takes 17 to 25 requests, and a week with 22 matches a day, or 64, takes 37 to 40. The Daily Eight get their scores within an hour of ending.
+
+The look-up of one match reads the API's unofficial score. It has no tiebreak points, and a match that stopped early gets nothing from it, so those wait for the results list.
 
 ### Draws
 
@@ -38,7 +41,7 @@ The address is `/tennis/v2/tournament/<atp or wta>/<name>/<year>/draws`, with th
 
 Read on 2026-12-31: the schedule, matches in play and results for that week, plus results from the first days of Wimbledon, a Davis Cup weekend, a Billie Jean King Cup weekend, the start of January 2026, and both top 500 rankings.
 
-- **Results are late.** At 06:27 UTC, matches that had started from 00:43 were missing from results, though the API's page for one of them already had its final score, marked unofficial. Every match from the day before was there.
+- **Results are late.** At 06:27 UTC, matches that had started from 00:43 were missing from results, though looking up one of them gave its final score, marked unofficial. A second match had its score there within about two hours of starting. Every match from the day before was there.
 - **Start times change once play begins.** Matches listed for 05:30 moved to 06:05 and 06:10 when they started. Lock picks on the time held before the start, and treat it as an estimate.
 - An unset time is null. Those matches still list both players.
 - Tiebreaks are the loser's points, and the winner's games come first: `6-7(4) 7-5 6-3`. Retirements end in `ret.`, and walkovers are `w/o`.
