@@ -46,7 +46,7 @@ describe("a reason on a pick", () => {
   });
 });
 
-describe("why fans disagree", () => {
+describe("reasons on each side", () => {
   it("counts reasons for each side, only once picks are locked", async () => {
     await addMatch("done", { day: DAY, inHours: -3, winner: "a" });
     await addMatch("open", { day: DAY, position: 2 });
@@ -67,5 +67,6 @@ describe("why fans disagree", () => {
     expect(disagreement(match, { a: { history: 3 }, b: { serve: 2 } })).toBe("Fans on Paul point to past meetings. Fans on Shelton point to serve.");
     expect(disagreement(match, { a: { form: 3 }, b: { form: 2 } })).toBe("Both sides point to form.");
     expect(disagreement(match, { a: { form: 3 }, b: {} })).toBeUndefined();
+    expect(disagreement(match, { a: { form: 3 }, b: { serve: 2, gut: 2 } })).toBeUndefined();
   });
 });

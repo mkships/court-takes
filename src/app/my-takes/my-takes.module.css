@@ -150,6 +150,11 @@
   margin-left: 10px;
 }
 
+.table th .reason {
+  display: block;
+  margin: 0;
+}
+
 .table tfoot td,
 .table tfoot th {
   border: 0;

@@ -4,7 +4,7 @@ import { fanReasons } from "@/lib/takes/server";
 import type { MatchPlayer } from "@/lib/types";
 import styles from "./FanReasons.module.css";
 
-/** Why fans disagree on a match. Hidden until picks lock and enough fans have given a reason. */
+/** What fans on each side of a match point to. Hidden until picks lock and enough fans have given a reason. */
 export async function FanReasons({ match }: { match: { id: string; a: MatchPlayer; b: MatchPlayer } }) {
   const counts = (await fanReasons([match.id]))[match.id];
   if (!counts) return null;
@@ -13,7 +13,7 @@ export async function FanReasons({ match }: { match: { id: string; a: MatchPlaye
   const line = disagreement(match, counts);
   return (
     <section className={styles.block}>
-      <h2>Why fans disagree</h2>
+      <h2>Why fans picked each side</h2>
       {line && <p>{line}</p>}
       <div className={styles.sides}>
         {(["a", "b"] as const).map((side) => {

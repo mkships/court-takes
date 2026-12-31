@@ -30,10 +30,13 @@ export function topReasons(counts: ReasonCounts, most = 3): { reason: Reason; sh
     .map((reason) => ({ reason, share: Math.round((100 * counts[reason]!) / total) }));
 }
 
-/** "Fans on Paul point to form. Fans on Davidovich Fokina point to serve." Undefined when a side has no reasons. */
+/** "Fans on Paul point to form. Fans on Davidovich Fokina point to serve." Undefined when a side has no clear first reason. */
 export function disagreement(match: Pick<BoardMatch, "a" | "b">, counts: Record<Side, ReasonCounts>): string | undefined {
-  const [a] = topReasons(counts.a, 1);
-  const [b] = topReasons(counts.b, 1);
+  const first = (side: Side) => {
+    const [top, next] = topReasons(counts[side], 2);
+    return top && counts[side][top.reason] !== (next && counts[side][next.reason]) ? top : undefined;
+  };
+  const [a, b] = [first("a"), first("b")];
   if (!a || !b) return undefined;
   const say = (reason: Reason) => REASONS[reason].toLowerCase();
   if (a.reason === b.reason) return `Both sides point to ${say(a.reason)}.`;

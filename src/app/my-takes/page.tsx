@@ -118,8 +118,8 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
                 </td>
                 <th scope="row">
                   <span className="figures">{match[side].short}</span> over {match[otherSide(side)].short}
-                  {reason && <small>{REASONS[reason]}</small>}
                   {!inEight && <small>Extra pick</small>}
+                  {reason && <small className={styles.reason}>Your reason: {REASONS[reason].toLowerCase()}</small>}
                 </th>
                 <td>
                   {result === "pending" ? (
