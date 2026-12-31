@@ -44,9 +44,9 @@ Buttons and instructions can use plain words such as "pick".
 ## Data
 
 - Never commit source data files or offer them for download. `/data` is ignored by git.
-- Credit every source on the site.
+- Credit every source on the site: Jeff Sackmann (CC BY-NC-SA 4.0) and TennisMyLife for results and ratings. Both allow non-commercial use only.
 - ATP and WTA ratings are separate scales. Never compare one with the other.
-- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Other sources' ids go in `player_ids`. A player the archive doesn't have gets the Tennis API's number, such as `wta-api-216`.
+- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Someone who is not in Sackmann's list gets the number of the source that brought them: `atp-tml-D0Q0` from TennisMyLife or `wta-api-216` from the Tennis API. Other sources' ids go in `player_ids`.
 - Times are UTC. Convert them to the fan's timezone in the browser.
 - Scores refresh every 45 to 60 minutes, so say when they were updated and never call them live.
 

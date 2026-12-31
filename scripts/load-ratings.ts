@@ -28,7 +28,7 @@ await db.transaction(async (tx) => {
   }
 
   await upsert(t.players, "id", players);
-  await tx.insert(t.playerIds).values(players.map((p) => ({ source: "sackmann", sourceId: p.id, playerId: p.id }))).onConflictDoNothing();
+  await tx.insert(t.playerIds).values(players.map((p) => ({ source: p.id.includes("-tml-") ? "tennismylife" : "sackmann", sourceId: p.id, playerId: p.id }))).onConflictDoNothing();
   await upsert(t.playerEras, "id", eras);
   await upsert(
     t.ratings,
