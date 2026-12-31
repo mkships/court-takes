@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { checkTake, LIMITS, type Take } from "./check.ts";
-import { buildFacts, favourite, type Fact, type MatchStats } from "./facts.ts";
+import { buildFacts, favourite, otherSide, type Fact, type MatchStats } from "./facts.ts";
 import { plainTake } from "./plain.ts";
 
 export const MODEL = "claude-sonnet-5-6";
@@ -57,11 +57,13 @@ Example answer:
 export function userPrompt(m: MatchStats, facts: Fact[]): string {
   const fav = m[favourite(m)].short;
   const mark = (f: Fact) => (f.edge ? `favours ${m[f.edge].short}${f.big ? ", large" : ""}` : "level");
-  const compared = new Set(["chance", "surface", "h2h", "form", "serve", "return"]);
+  const dog = otherSide(favourite(m));
+  const compared = new Set(["chance", "surface", "h2h", "form", "results", "serve", "return"]);
   return [
     `${m.a.short} v ${m.b.short}. ${m.tour}, ${m.event}, ${m.round.toLowerCase()}, on ${m.surface}. The model's favourite is ${fav}.`,
     "",
     ...facts.map((f) => `[${f.id}] ${f.text}${compared.has(f.topic) ? ` (${mark(f)})` : ""}`),
+    ...(facts.some((f) => f.edge === dog) ? [] : ["", `No fact favours ${m[dog].short}, so leave underdog empty.`]),
   ].join("\n");
 }
 

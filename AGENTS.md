@@ -50,7 +50,7 @@ Buttons and instructions can use plain words such as "pick".
 - Loosen the check only with a test for the sentence it wrongly refused.
 - `writeUpcoming` in `src/lib/preview/upcoming.ts` runs every hour and is the only code that writes `match_previews`. It covers matches that start within 30 hours and have a prediction, the Daily Eight first, and uses the prediction's own chance.
 - A preview is written once per match and stored with its stats. Plain text that cost nothing, because there was no key, no money or no API, is replaced when AI is available again. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Sonnet 5.6 writes (MK's pick from `npm run previews:compare`), Claude Opus 5.6 steps in when Sonnet is down or declines, and plain text is used once the limit is reached. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
-- Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form.
+- Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form: the fact gives the month they run to. Past 75 days they are left out.
 - The board's one-line reason is `take.line.text`.
 - `past_results` holds every tour-level singles match since 1968. `updateResults` in `src/lib/results/update.ts` fills it from the archive and TennisMyLife every eight hours, and may replace any row, so never store a row's id. Sort by `played_on`, then `position`. No preview is written until every season is in, because head-to-heads would be wrong.
 - `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
@@ -69,6 +69,7 @@ Buttons and instructions can use plain words such as "pick".
 - A share link holds only the picks. Names, chances and results are looked up when it opens. The card shows the picks until every match is over, then the result.
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
 - `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card is always white, in Night too.
+- Cards use the site's icons through `CardIcon` in the same file, which draws `Icon.tsx` and fills in the colours: the court before the tournament, the flame before a Hot Take and the cup before a total. Not on every row's points, and MK's "no need to overdo it" counts here too.
 - A card travels without the footer, so one line of fine print points to the credits page. That is enough for photos under CC0, public domain or version 4.0 of the CC licences. Older versions ask for the photographer's name with every copy, so those players get initials on a card (`creditByLink`).
 - Shared cards print `/credits`. If that page moves, redirect the old address.
 - Cards are sent as JPEGs: with photos a PNG can be too large for WhatsApp to show.

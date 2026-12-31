@@ -1,6 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { Icon, type IconName } from "@/components/Icon";
 import { word } from "@/lib/recap/day";
 import { SITE_URL } from "@/lib/site";
+import type { Surface } from "@/lib/types";
 import { resultHeadline, type CardData, type CardFace, type CardPick } from "./data";
 
 /**
@@ -25,6 +27,9 @@ const INK = "#14213A";
 const MUTED = "#58647A";
 const BLUE = "#2C5CB5";
 const RIGHT = "#2F8556";
+const FLAME = "#D9532C";
+const BALL = "#CED25A";
+const COURTS: Record<Surface, string> = { hard: "#3A6CC9", clay: "#A8583B", grass: "#47794D" };
 
 const row = (s: CSSProperties = {}): CSSProperties => ({ display: "flex", boxSizing: "border-box", alignItems: "center", ...s });
 const col = (s: CSSProperties = {}): CSSProperties => ({ display: "flex", boxSizing: "border-box", flexDirection: "column", ...s });
@@ -35,6 +40,36 @@ const big = (fontSize: number, s: CSSProperties = {}): CSSProperties => text(fon
 const fit = (words: string, max: number, width: number) => Math.min(max, Math.floor(width / (words.length * 0.57)));
 
 const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+
+/** One of the site's own icons. next/og knows no CSS variables, currentColor or Fragments in a drawing, so they are filled in here. */
+function CardIcon({ name, size, color = INK }: { name: IconName; size: number; color?: string }) {
+  const paints: Record<string, string> = { currentColor: color, "var(--flame)": FLAME, "var(--ball)": BALL, "var(--court)": COURTS[name as Surface] };
+  const draw = (node: ReactNode): ReactNode[] => {
+    if (Array.isArray(node)) return node.flatMap(draw);
+    if (!isValidElement(node)) return [];
+    const { children, ...props } = node.props as { children?: ReactNode } & Record<string, unknown>;
+    if (node.type === Fragment) return draw(children);
+    const painted = Object.fromEntries(Object.entries(props).map(([key, value]) => [key, paints[value as string] ?? value]));
+    const Shape = node.type as "g";
+    return [<Shape key={JSON.stringify(props)} {...painted}>{draw(children)}</Shape>];
+  };
+  const svg = Icon({ name, size }) as ReactElement<{ children: ReactNode }>;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      {draw(svg.props.children)}
+    </svg>
+  );
+}
+
+/** Words with their icon in front, sized to the words. */
+function Labelled({ icon, size, style, children }: { icon?: IconName; size: number; style?: CSSProperties; children: string }) {
+  return (
+    <div style={text(size, { alignItems: "center", gap: size * 0.28, ...style })}>
+      {icon && <CardIcon name={icon} size={Math.round(size * 1.12)} color={style?.color as string} />}
+      {children}
+    </div>
+  );
+}
 
 /** A full green circle with a tick is right, an empty one with a cross is wrong, a dash is void. */
 function Mark({ right, size }: { right: boolean | null; size: number }) {
@@ -70,7 +105,7 @@ function Header({ data, tall }: { data: CardData; tall: boolean }) {
   return (
     <div style={row({ justifyContent: "space-between", width: "100%" })}>
       <div style={big(tall ? 40 : 34)}>CourtTakes</div>
-      <div style={text(tall ? 28 : 24, { color: MUTED })}>{`${data.day}, ${data.event}`}</div>
+      <Labelled icon={data.surface} size={tall ? 28 : 24} style={{ color: MUTED }}>{`${data.day}, ${data.event}`}</Labelled>
     </div>
   );
 }
@@ -96,7 +131,9 @@ function PickRow({ p, photos, w, h, first, result }: { p: CardPick; photos: Phot
       <Face player={p.player} photos={photos} w={face} />
       <div style={col({ marginLeft: h * 0.2 })}>
         <div style={big(fit(p.pick, h * 0.35, space), { lineHeight: 1.15 })}>{p.pick}</div>
-        <div style={text(fit(over, h * 0.235, space), { color: MUTED })}>{over}</div>
+        <Labelled icon={hot ? "hotTake" : undefined} size={fit(over, h * 0.235, hot ? space - h * 0.34 : space)} style={{ color: MUTED }}>
+          {over}
+        </Labelled>
       </div>
       <div style={big(h * 0.38, { marginLeft: "auto", color: result && !p.right ? MUTED : INK })}>{!result ? String(p.points) : p.right === null ? "Void" : p.right ? `+${p.points}` : "0"}</div>
     </div>
@@ -128,6 +165,7 @@ type Props<K extends CardData["kind"]> = { data: Extract<CardData, { kind: K }>;
 function Result({ data, tall, photos }: Props<"result">) {
   const { picks, right, of, points, modelRight } = data;
   const line = resultHeadline(picks);
+  const hot = picks.some((p) => p.right && p.chance < 50);
   const w = inner(tall);
   if (tall)
     return (
@@ -139,7 +177,10 @@ function Result({ data, tall, photos }: Props<"result">) {
           ))}
         </div>
         <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
-          <div style={big(56, { color: BLUE })}>{plural(points, "point")}</div>
+          <div style={row({ gap: 14 })}>
+            <CardIcon name="points" size={44} />
+            <div style={big(56, { color: BLUE })}>{plural(points, "point")}</div>
+          </div>
           <div style={text(32)}>Think you’d beat me?</div>
         </div>
       </Body>
@@ -162,8 +203,11 @@ function Result({ data, tall, photos }: Props<"result">) {
         </div>
       </div>
       <div style={col()}>
-        <div style={big(fit(line, 40, w))}>{line}</div>
-        <div style={text(25, { marginTop: 10, color: MUTED })}>{`${right} of ${of} right for ${plural(points, "point")}`}</div>
+        <div style={row({ gap: 10 })}>
+          {hot && <CardIcon name="hotTake" size={42} />}
+          <div style={big(fit(line, 40, hot ? w - 52 : w))}>{line}</div>
+        </div>
+        <Labelled icon="points" size={25} style={{ marginTop: 10, color: MUTED }}>{`${right} of ${of} right for ${plural(points, "point")}`}</Labelled>
       </div>
     </Body>
   );
@@ -175,13 +219,16 @@ function Picks({ data, tall, photos }: Props<"picks">) {
   const hot = picks.filter((p) => p.chance < 50).length;
   const total = picks.reduce((sum, p) => sum + p.points, 0).toLocaleString("en-GB");
   const foot = `points if ${n === 1 ? "it is" : `all ${word(n)} are`} right`;
-  const hotTakes = hot ? plural(hot, "Hot Take") : "";
   if (tall)
     return (
       <Body tall={tall}>
         <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
           <div style={big(104)}>My Takes</div>
-          <div style={text(34, { marginBottom: 6 })}>{hotTakes}</div>
+          {hot > 0 && (
+            <Labelled icon="hotTake" size={34} style={{ marginBottom: 6 }}>
+              {plural(hot, "Hot Take")}
+            </Labelled>
+          )}
         </div>
         <div style={col()}>
           {picks.map((p, i) => (
@@ -190,6 +237,9 @@ function Picks({ data, tall, photos }: Props<"picks">) {
         </div>
         <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
           <div style={row({ alignItems: "flex-end" })}>
+            <div style={{ display: "flex", marginRight: 14, marginBottom: 11 }}>
+              <CardIcon name="points" size={64} />
+            </div>
             <div style={big(88, { color: BLUE })}>{total}</div>
             <div style={text(28, { marginLeft: 16, marginBottom: 6, color: MUTED })}>{foot}</div>
           </div>
@@ -204,9 +254,16 @@ function Picks({ data, tall, photos }: Props<"picks">) {
       <div style={row({ width: "100%", justifyContent: "space-between", alignItems: "flex-end" })}>
         <div style={row({ alignItems: "flex-end" })}>
           <div style={big(72)}>My Takes</div>
-          <div style={text(26, { marginLeft: 20, marginBottom: 5 })}>{hotTakes}</div>
+          {hot > 0 && (
+            <Labelled icon="hotTake" size={26} style={{ marginLeft: 20, marginBottom: 5 }}>
+              {plural(hot, "Hot Take")}
+            </Labelled>
+          )}
         </div>
         <div style={row({ alignItems: "flex-end" })}>
+          <div style={{ display: "flex", marginRight: 12, marginBottom: 9 }}>
+            <CardIcon name="points" size={52} />
+          </div>
           <div style={big(72, { color: BLUE })}>{total}</div>
           <div style={text(24, { marginLeft: 14, marginBottom: 5, color: MUTED })}>{foot}</div>
         </div>
