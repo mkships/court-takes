@@ -35,7 +35,7 @@ async function Content() {
       <>
         <h1>My Takes</h1>
         <p className={styles.lead}>
-          Your picks, points and streak show here after your first Daily Eight. <Link href="/">Make your picks</Link>
+          Your picks, points and streak show here after your first Daily Eight. Practice picks don&apos;t count. <Link href="/">Make your picks</Link>
         </p>
       </>
     );
