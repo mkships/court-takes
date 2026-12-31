@@ -38,7 +38,7 @@ Buttons and instructions can use plain words such as "pick".
 - Never commit source data files or offer them for download. `/data` is ignored by git.
 - Credit every source on the site: Jeff Sackmann (CC BY-NC-SA 4.0) and TennisMyLife for results and ratings. Both allow non-commercial use only.
 - ATP and WTA ratings are separate scales. Never compare one with the other.
-- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Someone who is not in Sackmann's list gets their TennisMyLife id, such as `atp-tml-D0Q0`. Other sources' ids go in `player_ids`.
+- Player ids are ours: tour and Sackmann number, such as `wta-216347`. Someone who is not in Sackmann's list gets the number of the source that brought them: `atp-tml-D0Q0` from TennisMyLife or `wta-api-216` from the Tennis API. Other sources' ids go in `player_ids`.
 - Times are UTC. Convert them to the fan's timezone in the browser.
 - Scores refresh every 45 to 60 minutes, so say when they were updated and never call them live.
 
@@ -62,6 +62,7 @@ The look is calm and dense, with a few moments that pop.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `Court` in `src/components` draws one match with its pick buttons.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.
+- Vercel puts `main` online after each push. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.
 - Before you push: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 
 <!-- BEGIN:nextjs-agent-rules -->
