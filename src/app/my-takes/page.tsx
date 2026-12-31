@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Ball } from "@/components/Ball";
+import { Ball, Mark } from "@/components/Ball";
 import panel from "@/components/CourtPanel.module.css";
 import { TakesTabs } from "@/components/TakesTabs";
 import { currentFan } from "@/lib/account/session";
@@ -147,17 +147,6 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
 }
 
 function Result({ result }: { result: ReturnType<typeof settle>["result"] }) {
-  if (result === "right")
-    return (
-      <svg role="img" aria-label="Right" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3.5 9.5 7.3 13.3 14.5 5" />
-      </svg>
-    );
-  if (result === "wrong")
-    return (
-      <svg role="img" aria-label="Wrong" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M5 5l8 8M13 5l-8 8" />
-      </svg>
-    );
+  if (result === "right" || result === "wrong") return <Mark right={result === "right"} size={18} />;
   return <span className="srOnly">{result === "void" ? "Void" : "Not played yet"}</span>;
 }

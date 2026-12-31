@@ -74,7 +74,7 @@ export function PlayerPicker({ followed, top }: { followed: PlayerChoice[]; top:
                     <button type="button" aria-pressed={following.has(player.id)} aria-label={player.name} title={player.name} className={styles.player} onClick={() => toggle(player)}>
                       <span className="figures">{player.short}</span>
                       <small>{player.country}</small>
-                      {following.has(player.id) && <Ball />}
+                      {following.has(player.id) && <Ball size={18} />}
                     </button>
                   </li>
                 ))}
