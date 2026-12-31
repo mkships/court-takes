@@ -14,13 +14,36 @@ export interface TakeCall {
   detail: string;
 }
 
+const kindOf = (match: BoardMatch, pick: Side) =>
+  match.chanceA === 50 ? ({ icon: "coinFlip", title: "Coin flip" } as const) : isHotTake(match, pick) ? ({ icon: "hotTake", title: "Hot Take" } as const) : ({ icon: "withModel", title: "With the model" } as const);
+
+/** The same for the match on the screen, with the points on their own so they can be big. */
+export interface TakeFeedback {
+  icon?: IconName;
+  result?: TakeCall["result"];
+  title: string;
+  points?: { amount: string; label: string; more?: string };
+}
+
+export function takeFeedback(match: BoardMatch, pick: Side | undefined, state: MatchState): TakeFeedback {
+  if (!pick) {
+    if (state !== "open") return { icon: "closed", title: state === "over" ? "You didn’t pick this one" : "Picks are closed" };
+    const even = match.chanceA === 50;
+    return { title: "Pick a side", points: { amount: even ? "100" : `${worth(match, "a")} or ${worth(match, "b")}`, label: "points", more: even ? "either way" : "if right" } };
+  }
+  const kind = kindOf(match, pick);
+  if (state !== "over") return { ...kind, points: { amount: `${worth(match, pick)}`, label: worth(match, pick) === 1 ? "point" : "points", more: "if right" } };
+  const { result, points: earned } = settle(match, pick);
+  return { result, title: result === "void" ? "This one doesn’t count" : kind.title, points: result === "void" ? undefined : { amount: `${earned}`, label: earned === 1 ? "point for you" : "points for you" } };
+}
+
 /** Where a match stands for the fan: what it is worth, what kind of take their pick is, or what it earned. */
 export function takeCall(match: BoardMatch, pick: Side | undefined, state: MatchState): TakeCall {
   if (!pick) {
     if (state !== "open") return { icon: "closed", title: state === "over" ? "No pick" : "Picks are closed", detail: "You didn’t pick this one" };
     return { icon: "points", title: match.chanceA === 50 ? "100 points either way" : `${worth(match, "a")} or ${points(worth(match, "b"))}`, detail: "If your pick is right" };
   }
-  const kind = match.chanceA === 50 ? ({ icon: "coinFlip", title: "Coin flip" } as const) : isHotTake(match, pick) ? ({ icon: "hotTake", title: "Hot Take" } as const) : ({ icon: "withModel", title: "With the model" } as const);
+  const kind = kindOf(match, pick);
   if (state !== "over") return { ...kind, detail: `${points(worth(match, pick))} if right` };
   const { result, points: earned } = settle(match, pick);
   return { result, title: result === "right" ? `${points(earned)} for you` : result === "void" ? "This one doesn’t count" : "No points", detail: kind.title };
