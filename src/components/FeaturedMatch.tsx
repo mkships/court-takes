@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { settle } from "@/lib/scoring";
 import { resultText, settledNote, takeNote } from "@/lib/take-text";
 import { useTakes } from "@/lib/takes";
@@ -13,8 +14,8 @@ import { MatchPlace } from "./MatchPlace";
 import { PickProblem } from "./PickProblem";
 import { PickReason } from "./PickReason";
 
-/** One match as a court to pick on, with its reason and its numbers. Use it once on a page. */
-export function FeaturedMatch({ match, surface, title, detail, state }: { match: BoardMatch; surface: Surface; title: string; detail: string; state: MatchState }) {
+/** One match as a court to pick on, with its reason and its numbers. Use it once on a page. `preview` links to the match's own page. */
+export function FeaturedMatch({ match, surface, title, detail, state, preview }: { match: BoardMatch; surface: Surface; title: string; detail: string; state: MatchState; preview?: boolean }) {
   const pick = useTakes().picks[match.id] as Side | undefined;
   const { a, b } = match;
 
@@ -44,7 +45,10 @@ export function FeaturedMatch({ match, surface, title, detail, state }: { match:
         <PickReason match={match} locked={state !== "open"} />
         <PickProblem matchId={match.id} />
       </div>
-      <p className={styles.why}>{state === "over" ? resultText(match) : match.why}</p>
+      <p className={styles.why}>
+        {state === "over" ? resultText(match) : match.why}
+        {preview && <Link href={`/match/${match.id}`}>Match preview</Link>}
+      </p>
       {rows.length > 0 && <Compare a={a.short} b={b.short} rows={rows} />}
     </section>
   );

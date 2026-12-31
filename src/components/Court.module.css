@@ -61,8 +61,12 @@
   outline-offset: -5px;
 }
 
-.half[data-lost] :is(.name, .chance, .player) {
+.half[data-lost] :is(.name, .chance) {
   opacity: 0.7;
+}
+
+.half[data-lost] .player {
+  filter: grayscale(1);
 }
 
 /* The outline, two singles sidelines, the service line and the centre line. */
@@ -128,15 +132,15 @@
 .player {
   position: absolute;
   bottom: calc(-1 * var(--apron));
-  left: calc(-1 * var(--apron) - 44px);
-  width: calc(var(--back) + var(--apron) + 58px);
+  left: calc(-1 * var(--apron) - 28px);
+  width: calc(var(--back) + var(--apron) + 50px);
   height: 330px;
   pointer-events: none;
 }
 
 .half[data-side="b"] .player {
   left: auto;
-  right: calc(-1 * var(--apron) - 44px);
+  right: calc(-1 * var(--apron) - 28px);
 }
 
 .player img {
@@ -216,7 +220,7 @@
   align-self: center;
   justify-self: end;
   display: grid;
-  margin-right: 12px;
+  margin-right: 14px;
 }
 
 @container (max-width: 680px) {

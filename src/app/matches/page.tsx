@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadBoard } from "@/lib/matches/read";
+import { loadTitles } from "@/lib/titles/load";
 import { BoardView } from "./BoardView";
 import styles from "./matches.module.css";
 
@@ -24,6 +25,6 @@ export default function MatchesPage() {
 async function Matches() {
   await connection();
   if (!process.env.DATABASE_URL) return <p className={styles.empty}>The first matches are on their way.</p>;
-  const board = await loadBoard();
-  return <BoardView board={board} now={new Date().toISOString()} />;
+  const [board, titles] = await Promise.all([loadBoard(), loadTitles()]);
+  return <BoardView board={board} now={new Date().toISOString()} titles={titles.map((e) => e.key)} />;
 }

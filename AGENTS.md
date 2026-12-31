@@ -48,16 +48,28 @@ Buttons and instructions can use plain words such as "pick".
 
 - The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
 - Loosen the check only with a test for the sentence it wrongly refused.
-- A preview is written once per match and stored with its stats. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Opus 5.6 writes until $16 is spent, then Claude Sonnet 5.6, then plain text. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
+- A preview is written once per match and stored with its stats. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Sonnet 5.6 writes (MK's pick from `npm run previews:compare`), Claude Opus 5.6 steps in when Sonnet is down or declines, and plain text is used once the limit is reached. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
 - Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form.
 - The board's one-line reason is `take.line.text`.
+- `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
+
+## Title chances
+
+- They are worked out exactly from the draw, with `winChance` for every match. There is no simulation and no second model.
+- The chances as each round begins are written once and never changed. The page shows today's number and the one before the first match.
+- A place with no player yet counts as a typical qualifier, and the page says the numbers don't add up to 100% yet.
+- Never show a draw with a gap: `parseDraw` turns it down instead of guessing.
+- After a change to `winChance`, run `npm run practice:titles` and `npm run titles:check`.
 
 ## Recap, share cards and Track Record
 
 - `src/lib/recap/picks.ts` is the only place these pages read fans' saved picks from.
 - A share link holds only the picks. Names, chances and results are looked up when it opens. The card shows the picks until every match is over, then the result.
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
-- `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`.
+- `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card is always white, in Night too.
+- A card travels without the footer, so one line of fine print points to the credits page. That is enough for photos under CC0, public domain or version 4.0 of the CC licences. Older versions ask for the photographer's name with every copy, so those players get initials on a card (`creditByLink`).
+- Shared cards print `/credits`. If that page moves, redirect the old address.
+- Cards are sent as JPEGs: with photos a PNG can be too large for WhatsApp to show.
 - Track Record counts every locked prediction that has a result. Void matches are listed but not counted, and nothing is ever filtered out.
 - Fan Takes stay hidden for a match until 20 fans have picked it.
 - The record does not compare the model with the rankings: rankings are not stored with each prediction.
@@ -81,8 +93,10 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 - **One blue.** It means a link, the open tab, the main button, or something that belongs to the fan: their pick, their score, their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
 - Court colours mark a surface: the court on the match of the day, or a small square beside a tournament. Never fill a panel with one.
-- **The court** is the one loud thing on a page, so draw it once. MK chose it on 31 December 2026. It takes the colour of the match's surface, a player stands behind each baseline, and the side the fan picks turns navy with a ball on it.
-- No gradients, shadows, glows or lime.
+- **The court** is the one loud thing on a page, so draw it once. It is the whole scene, never a strip between two photos: the players are cut out and stand on it, with their flags, names and chances. It takes the colour of the match's surface, and the side the fan picks turns navy with a ball on it.
+- **A pick fills its box with colour and a ball drops on it.** MK asked for both. In a list the box turns blue, and on the court it turns navy.
+- **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls use them. MK found the old neon lime "too much like AI".
+- No gradients, shadows, glows or neon.
 - Day is the default theme. Check Night too.
 
 **Type and space**
@@ -100,18 +114,21 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 | `PlayerRow` | One player in a match: photo, name, detail and number |
 | `PickRows` | The same two rows as pick buttons |
 | `FeaturedMatch` | One match on a court, with its reason and numbers. Once on a page |
-| `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 680px |
+| `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 680px. A player without a cut-out gets a big flag instead |
+| `Flag` | A player's flag. Plain for players who compete as neutrals. Say the country in words nearby |
 | `PlayerPhoto`, `PhotoPair` | A small face, or two big photos. Initials stand in where we have no photo |
 | `MatchPlace` | Event, round and start time or state above a real match. Draws nothing on a practice day |
 | `PickReason`, `PickProblem` | Under the pick buttons: why the fan picked, and why a pick was undone |
 | `ChanceBar` | Two win chances as one line |
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
+| `ScorePanel` | Two scores facing each other, the fan's in blue |
+| `Button.module.css` | The main button, and the quiet one beside it |
 
 **Photos**
 
-- They come only from Wikimedia Commons, with the licence checked. Crop them and change nothing else: no retouching, no new background, no AI faces.
-- To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. `/credits` reads that file. The page a photo is on carries no credit.
+- They come only from Wikimedia Commons, with the licence checked. Crop them, or cut the player out for the court, and change nothing else: no retouching, no new background, no AI faces.
+- To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. For the court, add `<player id>-cutout.webp`, trimmed to the player, and `"cutout": true` to the credit. Leave it out when the photo cuts off the top of the head. Write `"left"` or `"right"` when the player only looks right with that side against the edge of the court. `/credits` reads that file. The page a photo is on carries no credit.
 
 **Words and marks**
 

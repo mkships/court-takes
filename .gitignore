@@ -43,3 +43,6 @@ next-env.d.ts
 
 # source data: never commit it
 /data/
+
+# npm run previews:compare
+/previews-compared.html

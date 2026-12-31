@@ -1,8 +1,8 @@
 // Turns the stored stats for one match into short, numbered facts.
 // The AI sees only these facts, and the check compares its text against them.
 
-import { chanceOf, modelPick, otherSide } from "../scoring";
-import type { BestOf, MatchPlayer, Side, Surface, Tour } from "../types";
+import { chanceOf, modelPick, otherSide } from "../scoring.ts";
+import type { BestOf, MatchPlayer, Side, Surface, Tour } from "../types.ts";
 
 export interface PreviewPlayer extends MatchPlayer {
   rank?: number;
@@ -33,6 +33,8 @@ export interface MatchStats {
   bestOf: BestOf;
   /** UTC. Missing while the time is unknown. */
   startsAt?: string;
+  /** The day it is played, YYYY-MM-DD, where that is known and the time is not. */
+  day?: string;
   /** Date of the newest result behind these numbers, such as "2027-01-20". */
   statsTo: string;
   a: PreviewPlayer;
@@ -74,8 +76,9 @@ export { otherSide };
 /** As a sentence says it: "on hard courts", "on clay". */
 export const onSurface = (s: Surface) => (s === "hard" ? "hard courts" : s);
 
-export function isFresh(m: MatchStats, now = Date.now()): boolean {
-  const at = m.startsAt ? Date.parse(m.startsAt) : now;
+export function isFresh(m: MatchStats, now?: number): boolean {
+  // The clock is read only for a match with no date: a page can't read it while it is prerendered.
+  const at = Date.parse(m.startsAt ?? m.day ?? "") || (now ?? Date.now());
   return at - Date.parse(m.statsTo) <= FRESH_DAYS * 86_400_000;
 }
 
@@ -141,7 +144,7 @@ export function buildFacts(m: MatchStats): Fact[] {
     const last = m.meetings[0]!;
     facts.push({
       id: "last_meeting", topic: "h2h",
-      text: `${m[last.winner].short} won their latest meeting, at the ${last.year} ${last.event} on ${onSurface(last.surface)}, ${last.score}${last.retired ? " when the opponent retired" : ""}.`,
+      text: `${m[last.winner].short} won their latest meeting, at ${/Open|Cup|Finals|Olympics/.test(last.event) ? "the " : ""}${last.event} in ${last.year} on ${onSurface(last.surface)}, ${last.score}${last.retired ? " when the opponent retired" : ""}.`,
       edge: last.winner, big: false,
       nums: [
         { v: `${last.year}`, of: "both" },
@@ -156,7 +159,9 @@ export function buildFacts(m: MatchStats): Fact[] {
     const same = x.length === y.length;
     facts.push({
       id: "form", topic: "form",
-      text: `${A} has won ${won} of the last ${x.length} matches and ${B} ${wonB} of the last ${y.length}.`,
+      text: won >= wonB
+        ? `${A} has won ${won} of the last ${x.length} matches and ${B} ${wonB} of the last ${y.length}.`
+        : `${B} has won ${wonB} of the last ${y.length} matches and ${A} ${won} of the last ${x.length}.`,
       ...(same ? gap(won, wonB, EDGE.form, BIG.form) : { edge: null, big: false }),
       nums: [
         { v: `${won}`, of: "a" }, { v: `${wonB}`, of: "b" },
@@ -171,7 +176,9 @@ export function buildFacts(m: MatchStats): Fact[] {
     const p = Math.round(x.pct), q = Math.round(y.pct);
     facts.push({
       id: k, topic: k,
-      text: `${A} wins ${p}% of ${k} points on ${onSurface(m.surface)} and ${B} wins ${q}%, over the last 52 weeks.`,
+      text: p >= q
+        ? `${A} wins ${p}% of ${k} points on ${onSurface(m.surface)} and ${B} wins ${q}%, over the last 52 weeks.`
+        : `${B} wins ${q}% of ${k} points on ${onSurface(m.surface)} and ${A} wins ${p}%, over the last 52 weeks.`,
       ...gap(p, q, EDGE.points, BIG.points),
       nums: [{ v: `${p}%`, of: "a" }, { v: `${q}%`, of: "b" }, { v: "52", of: "both" }],
     });

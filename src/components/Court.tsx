@@ -1,17 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { splitName } from "@/lib/format";
 import { photoOf } from "@/lib/photos";
 import { chanceOf, pointsFor, settle } from "@/lib/scoring";
 import { togglePick, useTakes, wasJustPicked } from "@/lib/takes";
-import type { BoardMatch, MatchPlayer, MatchState, Side, Surface } from "@/lib/types";
+import type { BoardMatch, MatchState, Side, Surface } from "@/lib/types";
 import { Ball } from "./Ball";
 import styles from "./Court.module.css";
 import { Flag } from "./Flag";
 import { Mark } from "./Mark";
-
-/** "Lorenzo" and "Musetti". A name that doesn't end with its short form stays whole. */
-const split = ({ name, short }: MatchPlayer) => (name.endsWith(short) ? [name.slice(0, -short.length).trim(), short] : ["", name]);
 
 /** Names break at spaces and hyphens only, so the longest part decides the size. */
 const sizeOf = (name: string) => {
@@ -25,11 +23,12 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
 
   const half = (side: Side) => {
     const player = match[side];
-    const cutout = photoOf(player.id)?.cutout;
+    const kind = photoOf(player.id)?.cutout;
+    const cutout = kind === true || kind === (side === "a" ? "left" : "right");
     const chance = chanceOf(match, side);
     const points = pointsFor(chance);
     const picked = pick === side;
-    const [first, last] = split(player);
+    const [first, last] = splitName(player);
     return (
       <button
         type="button"
@@ -71,7 +70,7 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
           <small>{points} points</small>
         </span>
         {picked && (
-          <span className={styles.mark}>{state === "over" ? <Mark result={settle(match, side).result} size={40} /> : <Ball size={44} drop={wasJustPicked(match.id)} />}</span>
+          <span className={styles.mark}>{state === "over" ? <Mark result={settle(match, side).result} size={40} /> : <Ball size={42} drop={wasJustPicked(match.id)} />}</span>
         )}
       </button>
     );

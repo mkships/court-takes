@@ -1,5 +1,5 @@
-import type { MatchStats } from "./facts";
-import type { Take } from "./check";
+import type { MatchStats } from "./facts.ts";
+import type { Take } from "./check.ts";
 
 // Meetings are real, up to September 2025. Ratings, form, serve and return numbers are made up.
 export const gauffOsaka: MatchStats = {

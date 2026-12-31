@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { matches, matchFetches, playerIds, players, tournaments } from "@/db/schema";
 import { findPlayer, nameKey, shortName, type Known } from "./names";
 import type { MatchStore } from "./sync";
+import type { Tour } from "@/lib/types";
 import type { FetchedMatch, FetchedPlayer } from "./types";
 
 const SOURCE = "tennis-api";
@@ -15,7 +16,57 @@ const a = alias(players, "a");
 const b = alias(players, "b");
 
 /** ATP and WTA may reuse a number, so the tour is part of the source id. */
-const sourceId = (m: FetchedMatch, p: FetchedPlayer) => `${m.tour.toLowerCase()}-${p.id}`;
+export const sourceId = (tour: Tour, p: FetchedPlayer) => `${tour.toLowerCase()}-${p.id}`;
+
+/** Finds our ids for the API's players, by `sourceId`. Adds the ones who are not in the archive. */
+export async function resolvePlayers(list: { tour: Tour; player: FetchedPlayer }[]): Promise<{ ours: Map<string, string>; problems: string[] }> {
+  const problems: string[] = [];
+  const wanted = new Map(list.map((w) => [sourceId(w.tour, w.player), w] as const));
+  const found = await db()
+    .select()
+    .from(playerIds)
+    .where(and(eq(playerIds.source, SOURCE), inArray(playerIds.sourceId, [...wanted.keys()])));
+  const ours = new Map(found.map((r) => [r.sourceId, r.playerId]));
+
+  for (const tour of ["ATP", "WTA"] as const) {
+    const missing = [...wanted].filter(([id, w]) => w.tour === tour && !ours.has(id));
+    if (missing.length === 0) continue;
+    const known = new Map<string, Known[]>();
+    const everyone = await db().select({ id: players.id, name: players.name, country: players.country }).from(players).where(eq(players.tour, tour));
+    if (everyone.length === 0) {
+      // Without the archive everyone would look new, and their ratings would never be found.
+      problems.push(`No ${tour} players are loaded yet, so ${tour} matches were not saved.`);
+      continue;
+    }
+    for (const p of everyone) known.set(nameKey(p.name), [...(known.get(nameKey(p.name)) ?? []), p]);
+
+    const added: (typeof players.$inferInsert)[] = [];
+    const links: (typeof playerIds.$inferInsert)[] = [];
+    for (const [id, { player }] of missing) {
+      const match = findPlayer(known, player.name, player.country);
+      if (match === "unclear") {
+        problems.push(`More than one ${tour} player is called ${player.name}. Add ${id} to player_ids by hand.`);
+        continue;
+      }
+      const playerId = match?.id ?? `${tour.toLowerCase()}-api-${player.id}`;
+      if (!match) {
+        added.push({
+          id: playerId,
+          tour,
+          name: player.name,
+          short: shortName(player.name),
+          country: player.country && !NEUTRAL.has(player.country) ? player.country : null,
+        });
+        problems.push(`${player.name} (${tour}) is not in the archive, so they were added without a rating.`);
+      }
+      links.push({ source: SOURCE, sourceId: id, playerId });
+      ours.set(id, playerId);
+    }
+    if (added.length > 0) await db().insert(players).values(added).onConflictDoNothing();
+    if (links.length > 0) await db().insert(playerIds).values(links).onConflictDoNothing();
+  }
+  return { ours, problems };
+}
 
 export const matchStore: MatchStore = {
   async recent(now) {
@@ -37,7 +88,7 @@ export const matchStore: MatchStore = {
     return rows.map(({ m, t, a, b }) => ({
       id: m.id,
       tour: t.tour,
-      tournament: { id: t.id, name: t.name, level: t.level, surface: t.surface, startsOn: t.startsOn },
+      tournament: { id: t.id, name: t.name, sourceName: t.sourceName ?? t.name, level: t.level, surface: t.surface, startsOn: t.startsOn },
       round: m.round,
       bestOf: m.bestOf === 5 ? 5 : 3,
       startsAt: m.startsAt?.toISOString() ?? null,
@@ -51,55 +102,11 @@ export const matchStore: MatchStore = {
   },
 
   async resolve(list) {
-    const problems: string[] = [];
-    if (list.length === 0) return { matches: [], problems };
-    const wanted = new Map(list.flatMap((m) => [m.a, m.b].map((p) => [sourceId(m, p), { tour: m.tour, player: p }] as const)));
-    const found = await db()
-      .select()
-      .from(playerIds)
-      .where(and(eq(playerIds.source, SOURCE), inArray(playerIds.sourceId, [...wanted.keys()])));
-    const ours = new Map(found.map((r) => [r.sourceId, r.playerId]));
-
-    for (const tour of ["ATP", "WTA"] as const) {
-      const missing = [...wanted].filter(([id, w]) => w.tour === tour && !ours.has(id));
-      if (missing.length === 0) continue;
-      const known = new Map<string, Known[]>();
-      const everyone = await db().select({ id: players.id, name: players.name, country: players.country }).from(players).where(eq(players.tour, tour));
-      if (everyone.length === 0) {
-        // Without the archive everyone would look new, and their ratings would never be found.
-        problems.push(`No ${tour} players are loaded yet, so ${tour} matches were not saved.`);
-        continue;
-      }
-      for (const p of everyone) known.set(nameKey(p.name), [...(known.get(nameKey(p.name)) ?? []), p]);
-
-      const added: (typeof players.$inferInsert)[] = [];
-      const links: (typeof playerIds.$inferInsert)[] = [];
-      for (const [id, { player }] of missing) {
-        const match = findPlayer(known, player.name, player.country);
-        if (match === "unclear") {
-          problems.push(`More than one ${tour} player is called ${player.name}. Add ${id} to player_ids by hand.`);
-          continue;
-        }
-        const playerId = match?.id ?? `${tour.toLowerCase()}-api-${player.id}`;
-        if (!match) {
-          added.push({
-            id: playerId,
-            tour,
-            name: player.name,
-            short: shortName(player.name),
-            country: player.country && !NEUTRAL.has(player.country) ? player.country : null,
-          });
-          problems.push(`${player.name} (${tour}) is not in the archive, so they were added without a rating.`);
-        }
-        links.push({ source: SOURCE, sourceId: id, playerId });
-        ours.set(id, playerId);
-      }
-      if (added.length > 0) await db().insert(players).values(added).onConflictDoNothing();
-      if (links.length > 0) await db().insert(playerIds).values(links).onConflictDoNothing();
-    }
-
+    if (list.length === 0) return { matches: [], problems: [] };
+    const { ours, problems } = await resolvePlayers(list.flatMap((m) => [m.a, m.b].map((player) => ({ tour: m.tour, player }))));
+    const idOf = (m: FetchedMatch, p: FetchedPlayer) => ours.get(sourceId(m.tour, p));
     const placed = list.flatMap((m) => {
-      const [pa, pb] = [ours.get(sourceId(m, m.a)), ours.get(sourceId(m, m.b))];
+      const [pa, pb] = [idOf(m, m.a), idOf(m, m.b)];
       return pa && pb && pa !== pb ? [{ ...m, a: { ...m.a, id: pa }, b: { ...m.b, id: pb } }] : [];
     });
     return { matches: placed, problems };
@@ -113,7 +120,7 @@ export const matchStore: MatchStore = {
         .values([...events.values()])
         .onConflictDoUpdate({
           target: tournaments.id,
-          set: { name: sql`excluded.name`, surface: sql`excluded.surface`, level: sql`excluded.level`, grandSlam: sql`excluded.grand_slam` },
+          set: { name: sql`excluded.name`, sourceName: sql`excluded.source_name`, surface: sql`excluded.surface`, level: sql`excluded.level`, grandSlam: sql`excluded.grand_slam` },
         });
       await tx
         .insert(matches)

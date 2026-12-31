@@ -36,9 +36,14 @@ export default function Credits() {
         </li>
       </ul>
 
+      <h2>Flags</h2>
+      <p className={styles.lead}>
+        The flags come from <a href="https://github.com/lipis/flag-icons">flag-icons</a> by Panayiotis Lipiridis, under the MIT licence.
+      </p>
+
       <h2>Player photos</h2>
       <p className={styles.lead}>
-        Every photo comes from Wikimedia Commons. We cropped them and changed nothing else. Where a licence is share-alike, our cropped version carries it too.
+        Every photo comes from Wikimedia Commons. We cropped them, and removed the background where a player stands on a court. We changed nothing else. Where a licence is share-alike, our version carries it too.
       </p>
       <ul className={styles.photos}>
         {photos.map((photo) => (

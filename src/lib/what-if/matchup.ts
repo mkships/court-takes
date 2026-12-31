@@ -86,10 +86,10 @@ export function shortName({ a, b }: Sides, side: Side) {
 export function sideName(sides: Sides, side: Side) {
   const { era } = side === "a" ? sides.a : sides.b;
   const name = shortName(sides, side);
-  return sides.a.player.id === sides.b.player.id ? `${name} ${era.label.replace("Peak, ", "")}` : name;
+  return sides.a.player.id === sides.b.player.id ? `${name} ${era.label.replace("Peak, ", "").replace("Now", "now")}` : name;
 }
 
-/** How much a long name has to shrink to fit the court and the ticket. */
+/** How much a long name has to shrink to fit the ticket. */
 export const nameSize = (name: string) => (name.length > 14 ? "small" : name.length > 9 ? "medium" : undefined);
 
 const WORDS: Record<number, string> = { 2: "two", 3: "three", 4: "four", 5: "five" };

@@ -1,12 +1,12 @@
 import styles from "./Ball.module.css";
 
 /** Short hairs of felt, the same on every ball: an angle and a distance from the middle, spread evenly. */
-const FELT = Array.from({ length: 46 }, (_, i) => {
+const FELT = Array.from({ length: 120 }, (_, i) => {
   const turn = i * 2.4;
-  const far = 10 * Math.sqrt((i + 0.5) / 46);
+  const far = 10 * Math.sqrt((i + 0.5) / 120);
   const x = 11 + far * Math.cos(turn);
   const y = 11 + far * Math.sin(turn);
-  return `M${x.toFixed(1)} ${y.toFixed(1)}l${(0.75 * Math.cos(turn * 3)).toFixed(2)} ${(0.75 * Math.sin(turn * 3)).toFixed(2)}`;
+  return `M${x.toFixed(1)} ${y.toFixed(1)}l${(0.4 * Math.cos(turn * 3)).toFixed(2)} ${(0.4 * Math.sin(turn * 3)).toFixed(2)}`;
 }).join("");
 
 /** Marks a pick, a followed player or a day with picks. Say it in words too. It drops when the pick has just been made. */

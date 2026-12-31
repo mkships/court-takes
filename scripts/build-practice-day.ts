@@ -1,5 +1,6 @@
 /**
- * Writes src/data/practice-day.json: a past round that fans can pick as if it were today.
+ * Writes src/data/practice-day.json: a past round that fans can pick as if it were today,
+ * and src/data/practice-previews.json: the preview of each of its matches.
  * Every chance and reason uses only what was known before the round began.
  *
  *   npm run practice -- <archive folder>
@@ -7,6 +8,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { chooseEight, type Candidate } from "../src/lib/daily-eight.ts";
 import { asPercent, winChance, type PlayerRatings } from "../src/lib/elo.ts";
+import { checkTake } from "../src/lib/preview/check.ts";
+import { buildFacts } from "../src/lib/preview/facts.ts";
+import { plainTake } from "../src/lib/preview/plain.ts";
+import { buildStats } from "../src/lib/preview/stats.ts";
 import type { PlayerRow } from "../src/lib/ratings.ts";
 import type { BestOf, MatchPlayer, Outcome, Side, Surface, Tour } from "../src/lib/types.ts";
 import { readArchive, type ArchiveMatch, type ArchivePlayer } from "./archive.ts";
@@ -18,6 +23,9 @@ if (!folder) throw new Error("Usage: npm run practice -- <archive folder>");
 const TOURNAMENT = "Australian Open";
 const SEASON = 2026;
 const ROUND = "R32";
+/** The archive only has the event's first day, so these two are set by hand. */
+const DAY = "2026-01-23";
+const LAST_RESULT = "2026-01-22";
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const word = (n: number) => NUMBERS[n] ?? String(n);
 
@@ -136,5 +144,21 @@ const day = {
     return { ...c.match, rankA: c.ranks[0], rankB: c.ranks[1], winsA: wins(a, b), winsB: wins(b, a) };
   }),
 };
+const previews = inOrder.map(({ match: m, source, ranks, before, past }) => {
+  const stats = buildStats(
+    {
+      matchId: m.id, tour: m.tour, event: TOURNAMENT, round: m.round, surface: source.surface!, bestOf: m.bestOf, day: DAY,
+      a: { ...m.a, rank: ranks[0] }, b: { ...m.b, rank: ranks[1] },
+    },
+    { a: before[0], b: before[1] },
+    past.map((x) => ({ ...x, event: x.tournament, winner: x.winner.id, loser: x.loser.id })).filter((x) => [x.winner, x.loser].some((id) => id === m.a.id || id === m.b.id)),
+    LAST_RESULT,
+  );
+  const take = plainTake(stats, buildFacts(stats));
+  const wrong = checkTake(take, stats, buildFacts(stats));
+  if (wrong.length) throw new Error(`${m.id}: ${wrong.join("; ")}`);
+  return { stats, take };
+});
+writeFileSync("src/data/practice-previews.json", `[\n${previews.map((p) => JSON.stringify(p)).join(",\n")}\n]\n`);
 writeFileSync("src/data/practice-day.json", `${JSON.stringify(day, null, 1)}\n`);
 for (const { match: m } of inOrder) console.log(eight.includes(m) ? "*" : " ", m.tour, m.a.short, m.chanceA, "v", m.b.short, "|", m.why, "|", JSON.stringify(m.outcome));

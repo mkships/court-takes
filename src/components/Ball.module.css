@@ -20,12 +20,13 @@
 
 .ball .felt {
   stroke: var(--ball-light);
-  stroke-width: 0.45;
+  stroke-width: 0.35;
+  opacity: 0.75;
 }
 
 .ball .seam {
   stroke: var(--ball-seam);
-  stroke-width: 1.4;
+  stroke-width: 1.2;
 }
 
 .ring {

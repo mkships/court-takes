@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { LocalTime } from "@/components/LocalTime";
 import { SavedTakes } from "@/components/SavedTakes";
 import { longDay } from "@/lib/recap/day";
+import { titlesInPlay } from "@/lib/titles/load";
 import { eightOf, getToday } from "@/lib/today";
 import { Arguments } from "./_today/Arguments";
 import { DailyEight } from "./_today/DailyEight";
@@ -12,7 +13,7 @@ import { Scoreboard } from "./_today/Scoreboard";
 import styles from "./_today/today.module.css";
 
 export default async function Today() {
-  const day = await getToday();
+  const [day, titles] = await Promise.all([getToday(), titlesInPlay()]);
   const eight = eightOf(day);
   const rest = day.matches.filter((m) => !day.eight.includes(m.id));
   const { event, updatedAt } = day;
@@ -52,7 +53,7 @@ export default async function Today() {
         </div>
         <aside className={styles.side} aria-label="Scoreboard and talking points">
           <Scoreboard day={which} eight={eight} />
-          <Arguments eight={eight} rest={rest} />
+          <Arguments eight={eight} rest={rest} titles={titles} />
         </aside>
       </div>
       <DailyEight day={which} eight={eight} />
