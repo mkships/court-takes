@@ -5,7 +5,7 @@ import { isDone, type Level, type Status } from "./types";
 export interface BoardRow {
   id: string;
   tour: Tour;
-  event: { id: string; name: string; level: Level; surface: Surface };
+  event: { id: string; name: string; country?: string; level: Level; surface: Surface };
   round: string;
   startsAt: string | null;
   status: Status;
@@ -40,6 +40,7 @@ export function shiftDay(day: string, by: number) {
 export interface BoardGroup {
   key: string;
   name: string;
+  country?: string;
   surface: Surface;
   tours: Tour[];
   rows: BoardRow[];
@@ -62,6 +63,7 @@ function group(rows: BoardRow[]): BoardGroup[] {
     const key = `${row.event.name.toLowerCase()}|${row.event.surface}`;
     let g = groups.get(key);
     if (!g) groups.set(key, (g = { key, name: row.event.name, surface: row.event.surface, tours: [], rows: [], level: LEVELS.length }));
+    g.country ??= row.event.country;
     g.level = Math.min(g.level, LEVELS.indexOf(row.event.level));
     if (!g.tours.includes(row.tour)) g.tours.push(row.tour);
     g.rows.push(row);

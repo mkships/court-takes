@@ -37,7 +37,7 @@ function Waiting({ children }: { children: string }) {
         <span>ATP and WTA, in your own time</span>
       </SubHeader>
       <div className={`wrap ${styles.page}`}>
-        <h1>All matches</h1>
+        <h1>Matches</h1>
         <p className={styles.empty}>{children}</p>
       </div>
     </>

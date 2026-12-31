@@ -4,6 +4,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { matches, matchFetches, matchPreviews, players, predictions, tournaments } from "@/db/schema";
+import { reasonOf } from "@/lib/preview/line";
 import type { Board, BoardRow } from "./board";
 
 export const MATCHES_TAG = "matches";
@@ -45,7 +46,7 @@ export async function loadBoard(): Promise<Board> {
       ({ m, t, a, b, p, line }): BoardRow => ({
         id: m.id,
         tour: t.tour,
-        event: { id: t.id, name: t.name, level: t.level, surface: t.surface },
+        event: { id: t.id, name: t.name, country: t.country ?? undefined, level: t.level, surface: t.surface },
         round: m.round,
         startsAt: m.startsAt?.toISOString() ?? null,
         status: m.status,
@@ -54,7 +55,7 @@ export async function loadBoard(): Promise<Board> {
         a: { id: a.id, name: a.name, short: a.short, country: a.country ?? undefined, seed: m.seedA ?? undefined },
         b: { id: b.id, name: b.name, short: b.short, country: b.country ?? undefined, seed: m.seedB ?? undefined },
         chanceA: p?.chanceA ?? null,
-        why: line ?? p?.why ?? null,
+        why: reasonOf(line, p?.why),
         preview: line !== null,
       }),
     ),

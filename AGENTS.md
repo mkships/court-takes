@@ -108,6 +108,15 @@ Buttons and instructions can use plain words such as "pick".
 - Fan Takes stay hidden for a match until 20 fans have picked it.
 - The record does not compare the model with the rankings: rankings are not stored with each prediction.
 
+## Matches
+
+- The title is the day, with how many matches and the first start under it. MK found one grey line of five facts "very unappealing", with "no flair or personality or information hierarchy". The timezone and when the scores were updated are fine print under the list.
+- Beside the day stand two things worth knowing (`DayHighlights`): the closest match and the model's surest pick before play, and how the model did with the biggest upset after it. `highlights` picks them from stored numbers, and needs three matches ahead or two results.
+- **The Model's Take is the point of a match card** (`MatchTake`), because MK found the reason "not even given the importance". It has the tinted lower part, in the biggest words on the card, and the link to the preview comes out of it. After the match it says whether the model was right.
+- A tournament has the flag of the country it is played in, as MK asked, and the court icon stands beside "Hard court". `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
+- A match without a start time has no prediction, so it gets one line and no card.
+- `reasonOf` in `src/lib/preview/line.ts` uses the prediction's reason where the preview's line is only "The model leans Kym.", which the chances already say.
+
 ## Player and head-to-head pages
 
 - `/players` and `/players/wta` show a tour's official top ten beside our Elo top ten, and `/players/<tour>/ranking` and `/elo` the full hundred. MK asked for these two lists and no more. `/player/<id>` is one player, `/h2h` finds a pair and `/h2h/<id>/<id>` is any two from the same tour. All of them read `past_results` through `src/lib/players/read.ts`.

@@ -106,7 +106,7 @@ export const matchStore: MatchStore = {
     return rows.map(({ m, t, a, b, eight }) => ({
       id: m.id,
       tour: t.tour,
-      tournament: { id: t.id, name: t.name, sourceName: t.sourceName ?? t.name, level: t.level, surface: t.surface, startsOn: t.startsOn },
+      tournament: { id: t.id, name: t.name, sourceName: t.sourceName ?? t.name, country: t.country, level: t.level, surface: t.surface, startsOn: t.startsOn },
       round: m.round,
       bestOf: m.bestOf === 5 ? 5 : 3,
       startsAt: m.startsAt?.toISOString() ?? null,
@@ -139,7 +139,7 @@ export const matchStore: MatchStore = {
         .values([...events.values()])
         .onConflictDoUpdate({
           target: tournaments.id,
-          set: { name: sql`excluded.name`, sourceName: sql`excluded.source_name`, surface: sql`excluded.surface`, level: sql`excluded.level`, grandSlam: sql`excluded.grand_slam` },
+          set: { name: sql`excluded.name`, sourceName: sql`excluded.source_name`, country: sql`coalesce(excluded.country, ${tournaments.country})`, surface: sql`excluded.surface`, level: sql`excluded.level`, grandSlam: sql`excluded.grand_slam` },
         });
       await tx
         .insert(matches)

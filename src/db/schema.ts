@@ -51,6 +51,8 @@ export const tournaments = pgTable("tournaments", {
   /** The Tennis API's full name, which its draw address needs. */
   sourceName: text("source_name"),
   city: text("city"),
+  /** Where it is played, as a three-letter code. Null until the source says so. */
+  country: text("country"),
   surface: surface("surface").notNull(),
   grandSlam: boolean("grand_slam").notNull().default(false),
   /** "tour" covers 250s and 500s, which the schedule source does not tell apart. */

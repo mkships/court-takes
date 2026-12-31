@@ -18,6 +18,8 @@ export const int = (v: unknown): number | null => {
   const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
   return typeof n === "number" && Number.isInteger(n) ? n : null;
 };
+/** A country's three letters. The API writes "N/A" where it has none. */
+const code = (v: unknown) => str(v)?.match(/^[A-Z]{3}$/)?.[0] ?? null;
 const time = (v: unknown): string | null => {
   const s = str(v);
   if (!s) return null;
@@ -75,8 +77,7 @@ export function player(row: Row, n: 1 | 2): FetchedPlayer | null {
   const id = int(p.id) ?? int(row[`player${n}Id`]);
   const name = str(p.name);
   if (id === null || id <= 0 || !name || name.includes("/") || name === UNKNOWN) return null; // "/" marks a doubles team
-  const country = str(p.countryAcr);
-  return { id: String(id), name, country: country === "N/A" ? null : country, seed: int(p.seed) ?? int(row[`seed${n}`]) }; // "WC" and "Q" are not seeds
+  return { id: String(id), name, country: code(p.countryAcr), seed: int(p.seed) ?? int(row[`seed${n}`]) }; // "WC" and "Q" are not seeds
 }
 
 /** Whether a row is a singles match the site covers, so one we then can't read is worth reporting. */
@@ -110,7 +111,7 @@ function base(row: Row, tour: Tour, now: string): Match | null {
   return {
     id: matchId(tour, tid, roundId, Number(a.id), Number(b.id)),
     tour,
-    tournament: { id: `api-${tour.toLowerCase()}-${tid}`, name: eventName(name, level), sourceName: name, level, surface, startsOn },
+    tournament: { id: `api-${tour.toLowerCase()}-${tid}`, name: eventName(name, level), sourceName: name, country: code(t.country) ?? code(t.countryAcr), level, surface, startsOn },
     round: ROUNDS[roundId] ?? "Main draw",
     // The schedule leaves best_of out, and results leave it empty for retirements.
     bestOf: (int(row.best_of) ?? (tour === "ATP" && level === "slam" ? 5 : 3)) === 5 ? 5 : 3,

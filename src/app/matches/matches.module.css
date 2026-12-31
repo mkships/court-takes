@@ -6,38 +6,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 24px 40px;
 }
 
-.head a {
-  color: var(--blue-text);
-  line-height: 44px;
-  text-underline-offset: 3px;
-}
-
-.practice {
-  margin-top: 6px;
+.day p {
+  margin-top: 8px;
   color: var(--muted);
-}
-
-.status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 20px;
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 15px;
+  font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
 
-.status strong {
-  color: var(--ink);
-  font-weight: 600;
+.practice {
+  margin-bottom: 14px;
+  color: var(--muted);
 }
 
 .empty,
 .waiting {
-  margin-top: 40px;
+  margin-top: 48px;
 }
 
 .empty {
@@ -45,109 +31,112 @@
 }
 
 .event {
-  margin-top: 44px;
+  margin-top: 40px;
 }
 
 .waiting + .event {
-  margin-top: 24px;
+  margin-top: 16px;
 }
 
 .eventHead {
-  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
 .eventHead h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.eventHead h3 {
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.eventHead[data-small] {
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
 .eventHead p {
-  padding-left: 34px;
+  display: flex;
+  gap: 16px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 15px;
 }
 
-.titles {
-  display: inline-block;
-  margin-left: 34px;
+.eventHead p span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eventHead a,
+.fine a {
   color: var(--blue-text);
   line-height: 44px;
   text-underline-offset: 3px;
+}
+
+.eventHead a {
+  margin-left: auto;
 }
 
 .matches {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 64px;
+  gap: 20px;
 }
 
-.match {
-  padding: 14px 0 20px;
-  border-top: 1px solid var(--line);
+/* One line a match, for those with nothing to say yet. */
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 0 40px;
 }
 
-/* Keeps two long names apart when they wrap. */
-.match > span {
-  padding-block: 6px;
-}
-
-.when {
+.pairs li {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 4px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.pairs b {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+.pairTour {
+  width: 40px;
+  font-size: 13px;
+}
+
+.fine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  margin-top: 32px;
   color: var(--muted);
   font-size: 14px;
 }
 
-.when b {
-  color: var(--ink);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.sets {
-  display: flex;
-}
-
-.sets > span {
-  position: relative;
-  width: 28px;
-  text-align: right;
-}
-
-.sets > span[data-won] {
-  color: var(--ink);
-  font-weight: 680;
-}
-
-/* Hangs off the figure, so the sets stay in line. */
-.sets sup {
-  position: absolute;
-  top: -5px;
-  left: 100%;
-  font-size: 11px;
-}
-
-.why {
-  padding: 6px 0 0 62px;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.45;
-}
-
-.official {
-  display: inline-block;
-  margin-left: 62px;
-  color: var(--blue-text);
-  font-size: 14.5px;
-  font-weight: 500;
-  line-height: 44px;
-  text-underline-offset: 3px;
-}
-
 @media (max-width: 960px) {
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .matches {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -158,19 +147,24 @@
     padding-top: 24px;
   }
 
+  .day p {
+    margin-top: 4px;
+    font-size: 16px;
+  }
+
   .event {
-    margin-top: 36px;
+    margin-top: 32px;
   }
 
-  .sets > span {
-    width: 27px;
+  .eventHead h2 {
+    font-size: 23px;
   }
 
-  .why {
-    padding-left: 60px;
+  .matches {
+    gap: 14px;
   }
 
-  .official {
-    margin-left: 60px;
+  .pairs {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
