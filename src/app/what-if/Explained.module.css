@@ -216,33 +216,117 @@
   font-weight: 600;
 }
 
-.reasons li {
+/* What each player has going for them. */
+.cases {
+  margin-top: 22px;
+}
+
+.cases h3 {
   display: flex;
-  gap: 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--edge);
+  font-size: 18px;
+  line-height: 32px;
+  font-weight: 650;
+}
+
+.cases h3[data-lead] {
+  border-bottom: 2px solid var(--ink);
+}
+
+.cases h3 b {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cases h3[data-lead] b {
+  font-weight: 720;
+}
+
+.cases li {
   padding: 14px 0;
+}
+
+.cases li + li {
   border-top: 1px solid var(--line);
 }
 
-.reasons li:first-child {
-  margin-top: 12px;
+.cases strong {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 650;
 }
 
-.reasons svg {
+.cases p {
+  min-height: 44px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+
+.steps {
+  margin-top: 6px;
+}
+
+.steps li {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.steps li + li {
+  border-top: 1px solid var(--line);
+}
+
+.steps svg {
   flex: none;
   margin-top: 1px;
 }
 
-.reasons h3 {
+.steps div {
+  flex: 1;
+  min-width: 0;
+}
+
+.steps h3 {
   font-size: 16px;
   line-height: 24px;
   font-weight: 650;
 }
 
-.reasons p {
+.steps p {
   min-height: 44px;
   font-size: 15px;
   line-height: 22px;
   text-wrap: pretty;
+}
+
+.steps b {
+  flex: none;
+  width: 62px;
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps li:last-child b {
+  font-weight: 720;
+}
+
+/* The second half: this one simulation. */
+.half {
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
 }
 
 .table {
@@ -273,9 +357,8 @@
 }
 
 .table thead th {
-  padding-block: 4px;
-  color: var(--muted);
-  font-size: 12px;
+  padding-block: 4px 8px;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -303,7 +386,7 @@
 }
 
 /* Everything opens at once with the pick. */
-.explained[data-played] :is(.lead, .sets p, .sets b, .reasons p, td) {
+.explained[data-played] :is(.lead, .sets p, .sets b, .cases li, .cases b, .steps p, .steps b, td) {
   animation: appear 0.5s ease-out both;
 }
 
@@ -394,13 +477,13 @@
     margin-top: 6px;
   }
 
-  .reasons p {
+  :is(.cases, .steps) p {
     min-height: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .explained :is(.lead, p, b, td, i, .bar) {
+  .explained :is(.lead, p, b, li, td, i, .bar) {
     animation: none !important;
   }
 }

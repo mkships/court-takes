@@ -28,7 +28,8 @@ export interface Opponent {
   known: boolean;
 }
 
-export type NamedResult = Result & { opponents: Record<string, Opponent> };
+/** `startsOn` is the event's first day, which `date` is not where the source has the match's own day. */
+export type NamedResult = Result & { startsOn: string; opponents: Record<string, Opponent> };
 
 type Row = typeof pastResults.$inferSelect;
 
@@ -62,6 +63,7 @@ async function read(where: SQL | undefined): Promise<NamedResult[]> {
   return rows.map(({ r, w, l }) => ({
     tour: r.tour,
     date: r.playedOn,
+    startsOn: r.startsOn,
     season: r.season,
     event: eventName(r.event),
     level: r.level,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SubHeader } from "@/components/SubHeader";
 import { fromQuery, inSets, isPlayed, percentFor, playedFor, sideName, toQuery } from "@/lib/what-if/matchup";
+import { factsFor } from "@/lib/what-if/facts";
 import { loadMatchups } from "@/lib/what-if/players";
 import { WhatIf } from "./WhatIf";
 import styles from "./WhatIf.module.css";
@@ -47,7 +48,11 @@ export default function Page({ searchParams }: Props) {
 
 async function Loaded({ searchParams }: Pick<Props, "searchParams">) {
   const { tries, matchup, asOf } = await read(searchParams);
-  if (matchup) return <WhatIf start={matchup} tries={tries} asOf={asOf} />;
+  if (matchup) {
+    // The page works without them, so a failure here must not take it down.
+    const facts = await factsFor(matchup.a.player.tour, matchup.a.player.id, matchup.b.player.id).catch(() => null);
+    return <WhatIf start={matchup} tries={tries} asOf={asOf} startFacts={facts} />;
+  }
   return <Waiting>The players are still warming up. Their ratings are on the way.</Waiting>;
 }
 

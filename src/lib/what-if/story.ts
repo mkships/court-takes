@@ -4,7 +4,7 @@
  */
 import type { BestOf, Side, Surface } from "../types.ts";
 import type { MatchOutlook, PlayedGame, PlayedMatch } from "./match-math.ts";
-import { inSets, percentFor, sideName, SURFACES, type Matchup } from "./matchup.ts";
+import { inSets, percentFor, sideName, SURFACES, type Matchup, type Pick } from "./matchup.ts";
 
 const flip = (side: Side): Side => (side === "a" ? "b" : "a");
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
@@ -170,12 +170,14 @@ export interface Reason {
   kind: "level" | "surface" | "length";
   label: string;
   text: string;
+  /** The favourite's chance with everything up to this step counted, in whole per cents. */
+  after: number;
 }
 
 const COURTS: Record<Surface, string> = { hard: "hard courts", clay: "clay", grass: "grass" };
 const elo = (n: number) => Math.round(n).toLocaleString("en-GB");
 
-/** Why the chance is what it is: the level, the court and the length of the match. */
+/** How the chance is built up from an even match: the level, then the court, then the length. */
 export function reasonsFor(matchup: Matchup): Reason[] {
   const { a, b, surface, bestOf } = matchup;
   const name = (side: Side) => sideName(matchup, side);
@@ -201,7 +203,7 @@ export function reasonsFor(matchup: Matchup): Reason[] {
   const court =
     (here.gap < 15
       ? `On ${COURTS[surface]} alone they are level, at ${here.high} and ${here.low}.`
-      : `On ${COURTS[surface]} alone ${name(here.ahead)} leads by ${here.gap}, ${here.high} to ${here.low}. This counts as much as the lead across all courts.`) +
+      : `On ${COURTS[surface]} alone ${name(here.ahead)} leads by ${here.gap}, ${here.high} to ${here.low}. This counts as much as the level across all courts.`) +
     (moved === of(lead, chance)
       ? " The other courts would change nothing."
       : moved < 50
@@ -218,9 +220,11 @@ export function reasonsFor(matchup: Matchup): Reason[] {
         ? `Best of 5 gives the better player more time to recover from a bad set. Over best of 3 ${name(lead)} would have ${there}%, not ${now}%.`
         : `Best of 3 is short, so one bad set can decide it. Over best of 5 ${name(lead)} would have ${there}%, not ${now}%.`;
 
+  // The level alone is a match on a court where each is exactly as good as anywhere else.
+  const plain = (p: Pick): Pick => ({ ...p, era: { ...p.era, ratings: { ...p.era.ratings, [surface]: p.era.ratings.overall } } });
   return [
-    { kind: "level", label: "The level", text: level },
-    { kind: "surface", label: "The court", text: court },
-    { kind: "length", label: "The length", text: length },
+    { kind: "level", label: "The level", text: level, after: of(lead, percentFor({ ...matchup, a: plain(a), b: plain(b), bestOf: 3 })) },
+    { kind: "surface", label: "The court", text: court, after: of(lead, percentFor({ ...matchup, bestOf: 3 })) },
+    { kind: "length", label: "The length", text: length, after: now },
   ];
 }

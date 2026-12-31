@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Ball, Ring } from "@/components/Ball";
 import button from "@/components/Button.module.css";
 import { ChanceBar } from "@/components/ChanceBar";
@@ -23,6 +23,7 @@ import {
   type EraPlayer,
   type Matchup,
 } from "@/lib/what-if/matchup";
+import type { Facts } from "@/lib/what-if/why";
 import { Career } from "./Career";
 import { Explained } from "./Explained";
 import { PlayerPicker } from "./PlayerPicker";
@@ -60,7 +61,7 @@ interface Score {
  * score, the chances and what explains them. The pick then stays as it is until "Simulate again", which makes the page
  * blank for a new call. A link to a ticket opens it as played.
  */
-export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[]; asOf?: string }) {
+export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tries: Matchup[]; asOf?: string; startFacts: Facts | null }) {
   const [matchup, setMatchup] = useState(start);
   const [score, setScore] = useState<Score>({ played: 0, right: 0, ours: 0 });
   const [picking, setPicking] = useState<Side>();
@@ -72,6 +73,7 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
   const outcome = useRef<HTMLDivElement>(null);
 
   const { a, b, surface, bestOf, ticket, take } = matchup;
+  const facts = useFacts(a.player.id, b.player.id, { pair: `a=${start.a.player.id}&b=${start.b.player.id}`, facts: startFacts });
   const tour = a.player.tour;
   const chance = useMemo(() => percentFor({ a, b, surface, bestOf }), [a, b, surface, bestOf]);
   const outlook = useMemo(() => outlookFor({ a, b, surface, bestOf }), [a, b, surface, bestOf]);
@@ -306,13 +308,14 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
         </aside>
 
         <div className={styles.more}>
-          <Explained matchup={matchup} played={played} chance={chance} outlook={outlook} />
+          <Explained matchup={matchup} played={played} chance={chance} outlook={outlook} facts={facts} />
           <section className={styles.how}>
             <div>
               <h2>How the match is played</h2>
               <p>
-                CourtTake works out each player’s chance from our Elo ratings. The match is then drawn point by point to fit that chance, with serves as strong
-                as they usually are on this court. So the numbers belong to this simulated match, and they don’t measure either player’s real serve.
+                CourtTake works out each player’s chance from our Elo ratings, which are built from every match they played. The records, serves and returns above
+                are what those matches looked like, and they don’t change the chance a second time. The match is then drawn point by point to fit that chance, with serves as strong
+                as they usually are on this court. So the points of the simulated match don’t measure either player’s real serve.
               </p>
             </div>
             <div>
@@ -340,4 +343,26 @@ export function WhatIf({ start, tries, asOf }: { start: Matchup; tries: Matchup[
       )}
     </div>
   );
+}
+
+/**
+ * What the two players really did. It is fetched as soon as they are chosen, so it is there when the fan picks.
+ * Undefined while it is on its way, and null when there is none.
+ */
+function useFacts(a: string, b: string, first: { pair: string; facts: Facts | null }) {
+  const pair = `a=${a}&b=${b}`;
+  const [known, setKnown] = useState<Record<string, Facts | null>>({ [first.pair]: first.facts });
+  const missing = !(pair in known);
+  useEffect(() => {
+    if (!missing) return;
+    const stop = new AbortController();
+    fetch(`/what-if/facts?${pair}`, { signal: stop.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null)
+      .then((facts: Facts | null) => {
+        if (!stop.signal.aborted) setKnown((k) => ({ ...k, [pair]: facts }));
+      });
+    return () => stop.abort();
+  }, [pair, missing]);
+  return known[pair];
 }
