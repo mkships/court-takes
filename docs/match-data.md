@@ -8,6 +8,7 @@
 - `status` is `scheduled`, `in_progress`, `finished`, `retired`, `defaulted`, `walkover` or `cancelled`. A pairing that leaves the schedule before it starts becomes `cancelled`.
 - `sets` holds the score from player a's side. `tiebreak` is the loser's points. For a retirement, the last set may be unfinished.
 - Challengers, ITF, qualifying and doubles are left out. Indoor hard counts as hard.
+- `tournaments.country` is where it is played, as three letters, or null. The schedule has it in `country` and results in `countryAcr`.
 - `tournaments.level` is `slam`, `finals`, `masters`, `team` or `tour`. The API does not tell 250s and 500s apart.
 
 ## Fetching

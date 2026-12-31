@@ -4,6 +4,8 @@ import { findPlayer, nameKey, type Known } from "@/lib/matches/names";
 import { merge, parseLive, parseMatch, parseResult, parseScheduled, parseSets } from "@/lib/matches/parse";
 import { planCalls } from "@/lib/matches/plan";
 import { syncMatches, type MatchStore } from "@/lib/matches/sync";
+import { reasonOf } from "@/lib/preview/line";
+import { modelWasRight } from "@/lib/matches/verdict";
 import type { FetchedMatch as Match } from "@/lib/matches/types";
 
 // Rows have the fields of real responses (read 2026-12-31) with made-up values.
@@ -37,6 +39,11 @@ describe("reading rows", () => {
   it("never shows a placeholder time", () => {
     expect(sched({ startTimeStatus: "not_scheduled" }).startsAt).toBeNull();
     expect(sched({ startTimeStatus: "not_scheduled", date: null }).startsAt).toBeNull();
+  });
+  it("reads the country of a tournament from the schedule and from results", () => {
+    expect(sched().tournament.country).toBe("AUS");
+    expect(parseResult(result(), "ATP", NOW)!.tournament.country).toBe("AUS");
+    expect(sched({ tournament: { ...tournament, country: "N/A" } }).tournament.country).toBeNull();
   });
   it("reads a time without a zone as UTC", () => {
     expect(sched({ date: "2026-12-31T09:30:00" }).startsAt).toBe("2026-12-31T09:30:00.000Z");
@@ -255,5 +262,34 @@ describe("sync", () => {
         : reply({ data: [], results: [] }),
     );
     expect(db.saved.map((m) => [m.id, m.status])).toEqual([[sched().id, "scheduled"], [gone.id, "cancelled"]]);
+  });
+});
+
+describe("the model after a match", () => {
+  const p = (id: string) => ({ id, name: id, short: id });
+  const row = (id: string, chanceA: number | null, over: Partial<BoardRow> = {}): BoardRow => ({
+    id, tour: "ATP", event: { id: "e", name: "Brisbane", level: "tour", surface: "hard" }, round: "Round 1", startsAt: NOW, status: "scheduled",
+    winner: null, sets: [], a: p(`${id}a`), b: p(`${id}b`), chanceA, why: null, preview: false, ...over,
+  });
+  const won = (winner: "a" | "b") => ({ status: "finished" as const, winner, sets: [{ a: 6, b: 4 }, { a: 6, b: 4 }] });
+
+  it("knows when the model was right", () => {
+    expect(modelWasRight(row("1", 70, won("a")))).toBe(true);
+    expect(modelWasRight(row("1", 70, won("b")))).toBe(false);
+    expect(modelWasRight(row("1", null, won("b")))).toBeUndefined();
+    expect(modelWasRight(row("1", 90, { status: "walkover", winner: "b" }))).toBeUndefined();
+  });
+  it("leaves out a retirement before a set was completed", () => {
+    expect(modelWasRight(row("1", 70, { status: "retired", winner: "b", sets: [{ a: 2, b: 3 }] }))).toBeUndefined();
+    expect(modelWasRight(row("1", 70, { status: "retired", winner: "b", sets: [{ a: 4, b: 6 }, { a: 0, b: 1 }] }))).toBe(false);
+  });
+});
+
+describe("the line under a match", () => {
+  it("uses the prediction's reason when the preview only repeats the chances", () => {
+    expect(reasonOf("The model leans Kym.", "Kym rates higher.")).toBe("Kym rates higher.");
+    expect(reasonOf("The model leans Kym.", null)).toBe("CourtTake leans Kym.");
+    expect(reasonOf("Kym serves better.", "Kym rates higher.")).toBe("Kym serves better.");
+    expect(reasonOf(null, undefined)).toBeNull();
   });
 });

@@ -25,7 +25,7 @@ export function practiceBoard(at: Date): { board: Board; now: string } {
   const today = at.toISOString().slice(0, 10);
   // 05:00 to 14:00 UTC is one and the same day from New York to Tokyo.
   const time = (day: string, i: number, of: number) => new Date(Date.parse(`${day}T05:00:00Z`) + Math.floor((i / of) * 18) * 30 * 60_000).toISOString();
-  const event = { id: "practice", name: practiceDay.event.name, level: "slam" as const, surface: practiceDay.event.surface as Surface };
+  const event = { id: "practice", name: practiceDay.event.name, country: "AUS", level: "slam" as const, surface: practiceDay.event.surface as Surface };
   const base = { event, why: null, preview: false };
   const before = (round as unknown as (PracticeRow & { a: MatchPlayer; b: MatchPlayer })[]).map(
     (m, i, all): BoardRow => ({ ...base, ...m, round: "Round 2", startsAt: time(shiftDay(today, -1), i % (all.length / 2), all.length / 2) }),

@@ -19,7 +19,7 @@ export function MineView({ record, recent }: { record: MyRecord | null; recent: 
     return (
       <div className={styles.empty}>
         <h2>No takes yet</h2>
-        <p>Pick a match and your record starts, right beside the model’s. You don’t need an account. Practice picks don’t count.</p>
+        <p>Pick a match and your record starts, right beside CourtTake’s. You don’t need an account. Practice picks don’t count.</p>
         <Link href="/" className={button.main}>
           Make my takes
         </Link>
@@ -56,12 +56,12 @@ export function MineView({ record, recent }: { record: MyRecord | null; recent: 
 
 function Score({ record: { mine, model } }: { record: MyRecord }) {
   const gap = mine.right - model.right;
-  const line = mine.of === 0 ? "Your first results are on their way." : gap === 0 ? "Level with the model." : gap > 0 ? `You lead the model by ${word(gap)}.` : `The model leads you by ${word(-gap)}.`;
+  const line = mine.of === 0 ? "Your first results are on their way." : gap === 0 ? "Level with CourtTake." : gap > 0 ? `You lead CourtTake by ${word(gap)}.` : `CourtTake leads you by ${word(-gap)}.`;
   return (
     <ScorePanel
-      label="My Takes against the Model’s Take"
+      label="My Takes against CourtTake"
       left={{ label: "My Takes", figure: String(mine.right), detail: points(mine.points), mine: true }}
-      right={{ label: "Model’s Take", figure: String(model.right), detail: points(model.points) }}
+      right={{ label: "CourtTake", figure: String(model.right), detail: points(model.points) }}
       leftAhead={gap > 0}
       line={line}
       detail={mine.of ? `On the same ${mine.of} matches: ${percent(mine.right, mine.of)}% against ${percent(model.right, model.of)}%` : null}
@@ -81,7 +81,7 @@ function DayList({ days }: { days: MyDay[] }) {
             </Link>
           </p>
           <Line mine label="My Takes" slots={d.mine} total={d.mineTotal} ahead={d.mineTotal.right > d.modelTotal.right} />
-          <Line label="Model" slots={d.model} total={d.modelTotal} ahead={d.modelTotal.right > d.mineTotal.right} />
+          <Line label="CourtTake" slots={d.model} total={d.modelTotal} ahead={d.modelTotal.right > d.mineTotal.right} />
         </li>
       ))}
     </ol>
@@ -114,7 +114,7 @@ function Highlights({ record }: { record: MyRecord }) {
       {hotTakes.of > 0 && (
         <article>
           <h3>{hotTakes.right ? `You landed ${hotTakes.right} of ${hotTakes.of} Hot Takes.` : `${hotTakes.of === 1 ? "Your one Hot Take hasn’t" : `None of your ${hotTakes.of} Hot Takes has`} landed yet.`}</h3>
-          <p>{hotTakes.right ? "Each one is a match you read better than the model." : "The model has had the better of these."}</p>
+          <p>{hotTakes.right ? "Each one is a match you read better than CourtTake." : "CourtTake has had the better of these."}</p>
         </article>
       )}
       {best && (
@@ -123,7 +123,7 @@ function Highlights({ record }: { record: MyRecord }) {
             Your best call was {best.winner} over {best.loser}, for {best.points} points.
           </h3>
           <p>
-            The model gave {best.winner} {best.chance}% on {longDay(best.day)}.
+            CourtTake gave {best.winner} {best.chance}% on {longDay(best.day)}.
           </p>
         </article>
       )}

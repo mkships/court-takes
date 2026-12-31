@@ -2,29 +2,20 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { PlayerRow } from "@/components/PlayerRow";
+import { Flag } from "@/components/Flag";
 import { Icon } from "@/components/Icon";
 import { Choice, SubHeader } from "@/components/SubHeader";
 import { takeOut } from "@/lib/follows/board";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
-import { isDone } from "@/lib/matches/types";
-import { chanceOf, modelPick } from "@/lib/scoring";
 import { titleKey } from "@/lib/titles/view";
-import type { Side, Tour } from "@/lib/types";
+import type { Surface, Tour } from "@/lib/types";
+import { byAi, clock, MatchLine } from "./MatchLine";
 import styles from "./matches.module.css";
-
-const OFFICIAL: Record<Tour, string> = {
-  ATP: "https://www.atptour.com/en/scores/current",
-  WTA: "https://www.wtatennis.com/scores",
-};
 
 const never = () => () => {};
 /** The fan's timezone. The server can't know it, so the first paint is UTC and says so. */
 const useTimeZone = () => useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", () => "UTC");
 const useLocale = () => useSyncExternalStore(never, () => navigator.language || "en-GB", () => "en-GB");
-
-const clock = (at: string, timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(at));
 
 const zoneName = (at: string, timeZone: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "short" }).formatToParts(new Date(at)).find((p) => p.type === "timeZoneName")?.value ?? timeZone;
@@ -54,10 +45,11 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
   const [which, setWhich] = useState<Tour | "both">("both");
   const tour = which === "both" ? undefined : which;
   const day = shiftDay(dayIn(timeZone, now), by);
-  const all = boardFor(board.rows, { day, timeZone, tour });
-  const { mine, groups } = takeOut(all, followed);
+  const { mine, groups } = takeOut(boardFor(board.rows, { day, timeZone, tour }), followed);
+  // Matches without a time stand under their own tournament.
   const waiting = by === 1 ? untimed(board.rows, tour) : [];
-  const count = all.reduce((n, g) => n + g.rows.length, 0);
+  const events = [...groups, ...waiting.filter((w) => !groups.some((g) => g.key === w.key)).map((w) => ({ ...w, rows: [] }))];
+  const updated = board.updatedAt && dayIn(timeZone, board.updatedAt);
 
   return (
     <>
@@ -66,165 +58,114 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
         <Choice label="Tour" options={TOURS} value={which} onChange={setWhich} />
       </SubHeader>
       <div className={`wrap ${styles.page}`}>
-        <div className={styles.head}>
-          <h1>All matches</h1>
-          {/* Each tournament with a draw has its own link. Without one, the page still needs a way there. */}
-          {!groups.some((g) => titles.includes(titleKey(g.name, g.surface))) && <Link href="/title-chances">Title chances</Link>}
-        </div>
+        <h1>{longDay(day)}</h1>
         {practice && <p className={styles.practice}>Test version: the real Australian Open 2026, with made-up start times.</p>}
-        <p className={styles.status} role="status">
-          <strong>{longDay(day)}</strong>
-          <span>{count === 1 ? "1 match" : `${count} matches`}</span>
-          <span>Times in {zoneName(now, timeZone, locale)}</span>
-          {board.updatedAt && <span>Updated {dayIn(timeZone, board.updatedAt) === dayIn(timeZone, now) ? "" : `${longDay(dayIn(timeZone, board.updatedAt))}, `}{clock(board.updatedAt, timeZone)}</span>}
-          {all.some((g) => g.rows.some((r) => r.chanceA !== null)) && <span>Percentages are the Model’s Take</span>}
-        </p>
 
         {mine.length > 0 && (
           <section className={styles.event}>
-            <header className={styles.eventHead}>
-              <h2>Your players</h2>
+            <header className={styles.head}>
+              <div className={styles.title}>
+                <h2>Your players</h2>
+              </div>
+              <Label rows={mine} />
             </header>
-            <ul className={styles.matches}>
+            <ul>
               {mine.map((r) => (
-                <Match key={r.id} row={r} timeZone={timeZone} now={now} showTour showEvent />
+                <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={mine.some(byAi)} showTour showEvent showRound />
               ))}
             </ul>
           </section>
         )}
-        {groups.map((g) => (
-          <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
+        {events.map((g) => (
+          <Event key={g.key} group={g} waiting={waiting.find((w) => w.key === g.key)?.rows ?? []} timeZone={timeZone} now={now} titles={titles} />
         ))}
-        {count === 0 && <p className={styles.empty}>{empty(tour, by, waiting.length > 0)}</p>}
-        {waiting.length > 0 && (
-          <>
-            <h2 className={styles.waiting}>Start time not set yet</h2>
-            {waiting.map((g) => (
-              <Event key={g.key} group={g} timeZone={timeZone} now={now} titles={titles} />
-            ))}
-          </>
-        )}
+        {mine.length + events.length === 0 && <p className={styles.empty}>{empty(tour, by)}</p>}
+
+        <p className={styles.fine}>
+          <span>Times in {zoneName(now, timeZone, locale)}</span>
+          {board.updatedAt && updated && (
+            <span>
+              Updated {updated === dayIn(timeZone, now) ? "" : `${longDay(updated)}, `}
+              {clock(board.updatedAt, timeZone)}
+            </span>
+          )}
+          {/* Each tournament with a draw has its own link. Without one, the page still needs a way there. */}
+          {!events.some((g) => titles.includes(titleKey(g.name, g.surface))) && <Link href="/title-chances">Title chances</Link>}
+        </p>
       </div>
     </>
   );
 }
 
-function empty(tour: Tour | undefined, by: number, waiting: boolean) {
+function empty(tour: Tour | undefined, by: number) {
   const which = tour ? `${tour} matches` : "ATP or WTA matches";
   if (by < 0) return `No ${which} were played.`;
-  if (by === 1) return waiting ? `No ${which} have a start time yet.` : `No ${which} are scheduled yet. Tomorrow's order of play often comes out in the evening.`;
+  if (by === 1) return `No ${which} are scheduled yet.`;
   return `No ${which} today.`;
 }
 
-function Event({ group, timeZone, now, titles }: { group: BoardGroup; timeZone: string; now: string; titles: string[] }) {
+const COURT: Record<Surface, string> = { hard: "Hard", clay: "Clay", grass: "Grass" };
+
+/** One tournament: its name once, then a line for each match. */
+function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; waiting: BoardRow[]; timeZone: string; now: string; titles: string[] }) {
   const title = titleKey(group.name, group.surface);
+  // A round or tour that all matches share is said once, in the heading.
+  const rounds = new Set([...group.rows, ...waiting].map((r) => r.round));
+  const tours = new Set([...group.rows, ...waiting].map((r) => r.tour));
   return (
-    <section data-surface={group.surface} className={styles.event}>
-      <header className={styles.eventHead}>
-        <h2>
-          <Icon name={group.surface} size={20} />
-          {group.name}
-        </h2>
-        <p>
-          {group.tours.toSorted().join(" and ")}, {group.surface}
-        </p>
-        {titles.includes(title) && (
-          <Link href={`/title-chances?event=${encodeURIComponent(title)}`} className={styles.titles}>
-            Title chances
-          </Link>
-        )}
+    <section className={styles.event}>
+      <header className={styles.head}>
+        <div className={styles.title}>
+          {group.country && <Flag country={group.country} width={36} />}
+          <div>
+            <h2>{group.name}</h2>
+            <p>
+              <span>{[...tours].sort().join(" and ")}</span>
+              <span>
+                <Icon name={group.surface} size={18} />
+                {COURT[group.surface]}
+              </span>
+              {rounds.size === 1 && <span>{[...rounds][0]}</span>}
+              {titles.includes(title) && <Link href={`/title-chances?event=${encodeURIComponent(title)}`}>Title chances</Link>}
+            </p>
+          </div>
+        </div>
+        <Label rows={group.rows} />
       </header>
-      <ul className={styles.matches}>
+      <ul>
         {group.rows.map((r) => (
-          <Match key={r.id} row={r} timeZone={timeZone} now={now} showTour={group.tours.length > 1} />
+          <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={group.rows.some(byAi)} showTour={tours.size > 1} showRound={rounds.size > 1} />
         ))}
       </ul>
+      {waiting.length > 0 && (
+        <>
+          <h3 className={styles.unset}>Time not set</h3>
+          <ul className={styles.pairs}>
+            {waiting.map((r) => (
+              <Pair key={r.id} row={r} />
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
 
-const ENDED: Partial<Record<BoardRow["status"], string>> = {
-  finished: "Finished",
-  retired: "Ended by retirement",
-  defaulted: "Ended by default",
-  walkover: "Walkover",
-};
+/** Heads the column with the reasons. Where AI wrote one it says so, and `MatchLine` marks the ones it didn't write. */
+function Label({ rows }: { rows: BoardRow[] }) {
+  if (rows.every((r) => r.chanceA === null)) return null;
+  return <span className={styles.label}>{rows.some(byAi) ? "CourtTake AI" : "CourtTake"}</span>;
+}
 
-function Match({ row, timeZone, now, showTour, showEvent }: { row: BoardRow; timeZone: string; now: string; showTour: boolean; showEvent?: boolean }) {
-  const done = isDone(row);
-  const late = row.status === "scheduled" && row.startsAt !== null && row.startsAt <= now;
-  const when = done ? ENDED[row.status] : row.status === "in_progress" ? "In progress" : row.startsAt ? clock(row.startsAt, timeZone) : "Time not set";
+function Pair({ row }: { row: BoardRow }) {
   return (
-    <li className={styles.match}>
-      <p className={styles.when}>
-        <b>{when}</b>
-        <span>
-          {showTour && `${row.tour}, `}
-          {showEvent && `${row.event.name}, `}
-          {showTour ? row.round.toLowerCase() : row.round}
-        </span>
-      </p>
-      <Player row={row} side="a" done={done} />
-      <Player row={row} side="b" done={done} />
-      {done ? <Verdict row={row} /> : row.why && <p className={styles.why}>{row.why}</p>}
-      {row.preview && (
-        <Link className={styles.official} href={`/match/${row.id}`} aria-label={`Match preview: ${row.a.short} v ${row.b.short}`}>
-          Match preview
-        </Link>
-      )}
-      {(row.status === "in_progress" || late) && (
-        <a className={styles.official} href={OFFICIAL[row.tour]} target="_blank" rel="noreferrer">
-          Official live scores
-        </a>
-      )}
+    <li>
+      <span className={styles.tour}>{row.tour}</span>
+      <Flag country={row.a.country} />
+      <b>{row.a.short}</b>
+      <span>v</span>
+      <Flag country={row.b.country} />
+      <b>{row.b.short}</b>
     </li>
-  );
-}
-
-/** After a match, the chance makes way for the score, so say what the model thought. */
-function Verdict({ row }: { row: BoardRow }) {
-  if (row.chanceA === null) return null;
-  const match = { chanceA: row.chanceA };
-  const side = modelPick(match);
-  return (
-    <p className={styles.why}>
-      Model’s Take: {row[side].short}, {chanceOf(match, side)}%
-    </p>
-  );
-}
-
-function Player({ row, side, done }: { row: BoardRow; side: Side; done: boolean }) {
-  const won = row.winner === side;
-  const chance = row.chanceA === null ? undefined : chanceOf({ chanceA: row.chanceA }, side);
-  const score = (
-    <>
-      {won && <span className="srOnly">won</span>}
-      <Sets row={row} side={side} />
-    </>
-  );
-  return (
-    <PlayerRow
-      player={row[side]}
-      value={done ? score : chance === undefined ? undefined : `${chance}%`}
-      strong={!done && chance !== undefined && chance >= 50}
-      lost={row.winner !== null && !won}
-    />
-  );
-}
-
-function Sets({ row, side }: { row: BoardRow; side: Side }) {
-  return (
-    <span className={styles.sets}>
-      {row.sets.map((s, i) => {
-        const mine = side === "a" ? s.a : s.b;
-        const theirs = side === "a" ? s.b : s.a;
-        return (
-          <span key={i} data-won={(mine > theirs && mine >= 6) || undefined}>
-            {mine}
-            {s.tiebreak !== undefined && mine < theirs && <sup>{s.tiebreak}</sup>}
-          </span>
-        );
-      })}
-    </span>
   );
 }

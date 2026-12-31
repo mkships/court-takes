@@ -18,7 +18,7 @@ export interface FetchedMatch {
   id: string;
   tour: Tour;
   /** `sourceName` is the API's full name, which its draw address needs. */
-  tournament: { id: string; name: string; sourceName: string; level: Level; surface: Surface; startsOn: string };
+  tournament: { id: string; name: string; sourceName: string; country: string | null; level: Level; surface: Surface; startsOn: string };
   round: string;
   bestOf: 3 | 5;
   startsAt: string | null;

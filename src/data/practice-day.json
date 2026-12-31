@@ -38,7 +38,7 @@
     "country": "CZE"
    },
    "chanceA": 56,
-   "why": "Macháč won their only meeting. The model still prefers Musetti.",
+   "why": "Macháč won their only meeting. CourtTake still prefers Musetti.",
    "outcome": {
     "kind": "completed",
     "winner": "a",
@@ -820,7 +820,7 @@
     "country": "CZE"
    },
    "chanceA": 67,
-   "why": "Plíšková won their only meeting. The model still prefers Keys.",
+   "why": "Plíšková won their only meeting. CourtTake still prefers Keys.",
    "outcome": {
     "kind": "completed",
     "winner": "a",
@@ -880,7 +880,7 @@
     "country": "USA"
    },
    "chanceA": 83,
-   "why": "Stearns won their only meeting. The model still prefers Anisimova.",
+   "why": "Stearns won their only meeting. CourtTake still prefers Anisimova.",
    "outcome": {
     "kind": "completed",
     "winner": "a",

@@ -15,7 +15,7 @@ export interface TakeCall {
 }
 
 const kindOf = (match: BoardMatch, pick: Side) =>
-  match.chanceA === 50 ? ({ icon: "coinFlip", title: "Coin flip" } as const) : isHotTake(match, pick) ? ({ icon: "hotTake", title: "Hot Take" } as const) : ({ icon: "withModel", title: "With the model" } as const);
+  match.chanceA === 50 ? ({ icon: "coinFlip", title: "Coin flip" } as const) : isHotTake(match, pick) ? ({ icon: "hotTake", title: "Hot Take" } as const) : ({ icon: "withModel", title: "With CourtTake" } as const);
 
 /** The same for the match on the screen, with the points on their own so they can be big. */
 export interface TakeFeedback {

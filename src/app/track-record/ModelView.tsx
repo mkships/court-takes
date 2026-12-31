@@ -39,7 +39,7 @@ export function ModelView({ record, page, from }: { record: Record; page: { days
         <Switch label="Tour" options={TOURS} value={tour} onChange={setTour} />
       </div>
       <ScorePanel
-        label="What the model got right against what it expected"
+        label="What CourtTake got right against what it expected"
         left={{ label: "It got right", figure: rate === null ? "–" : `${rate}%`, detail: `${stats.right} of ${stats.of}` }}
         right={{ label: "It expected", figure: stats.expected === null ? "–" : `${stats.expected}%`, detail: "average chance" }}
         leftAhead
@@ -75,7 +75,7 @@ function Confidence({ stats }: { stats: Stats }) {
   return (
     <section aria-labelledby="confidence">
       <h2 id="confidence">When it says 75%, does it happen 75% of the time?</h2>
-      <p className={styles.muted}>The bar is how often the favourite won. The upright line is what the model said, on average.</p>
+      <p className={styles.muted}>The bar is how often the favourite won. The upright line is what CourtTake said, on average.</p>
       <table className={styles.confidence}>
         <thead>
           <tr>

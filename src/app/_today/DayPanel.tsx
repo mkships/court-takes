@@ -32,13 +32,13 @@ export function DayPanel({ day, eight }: { day: WhichDay; eight: BoardMatch[] })
   const lead = Math.abs(gap);
   let verdict = `Points if every pick is right. ${day.practice ? "This is a real round from January, so practice picks don’t count." : "Every fan gets the same matches, and each one takes picks until it could start."}`;
   if (toPlay && over.length) verdict = `${gap ? `You’re ${lead} ${plural(lead, "point")} ${gap > 0 ? "ahead" : "behind"}` : "You’re level"}, with ${toPlay} to play.`;
-  else if (done) verdict = gap > 0 ? `You beat the model by ${lead} ${plural(lead, "point")}.` : gap < 0 ? `The model won by ${lead} ${plural(lead, "point")}.` : "You and the model finished level.";
+  else if (done) verdict = gap > 0 ? `You beat CourtTake by ${lead} ${plural(lead, "point")}.` : gap < 0 ? `CourtTake won by ${lead} ${plural(lead, "point")}.` : "You and CourtTake finished level.";
 
   return (
-    <section aria-label="You against the model" className={styles.board}>
-      <h2>You against the model</h2>
+    <section aria-label="You against CourtTake" className={styles.board}>
+      <h2>You against CourtTake</h2>
       <dl>
-        {([["You", you], ["Model’s Take", model]] as const).map(([name, score], i) => (
+        {([["You", you], ["CourtTake", model]] as const).map(([name, score], i) => (
           <div key={name} data-mine={i === 0 || undefined}>
             <dt>
               {name}

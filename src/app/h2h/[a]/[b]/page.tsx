@@ -161,7 +161,7 @@ function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
           </li>
         ))}
       </ul>
-      <p className={styles.note}>The model’s chance over best of three sets, {a.player.short} on the left. It comes from the ratings, not from their meetings.</p>
+      <p className={styles.note}>CourtTake’s chance over best of three sets, {a.player.short} on the left. It comes from the ratings, not from their meetings.</p>
       <Link className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-now`, b: `${b.player.id}-now`, surface: "hard", sets: "3" })}`}>Play it in What If</Link>
     </section>
   );

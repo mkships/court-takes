@@ -11,7 +11,7 @@ import { dayName, plural } from "@/lib/format";
 import { leaderboard, type Leaderboard, type Row } from "@/lib/leaderboard/board";
 import styles from "./leaderboard.module.css";
 
-export const metadata: Metadata = { title: "Leaderboard", description: "Who reads the Daily Eight best this week, and who is beating the model." };
+export const metadata: Metadata = { title: "Leaderboard", description: "Who reads the Daily Eight best this week, and who is beating CourtTake." };
 
 export default function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   return (
@@ -19,7 +19,7 @@ export default function LeaderboardPage({ searchParams }: PageProps<"/leaderboar
       <SubHeader>
         <SubNav label="Track Record">
           <Link href="/track-record?show=mine">My Takes</Link>
-          <Link href="/track-record?show=model">Model’s Take</Link>
+          <Link href="/track-record?show=model">CourtTake</Link>
           <Link href="/leaderboard" aria-current="page">
             Leaderboard
           </Link>
@@ -70,7 +70,7 @@ async function Content({ searchParams }: Pick<PageProps<"/leaderboard">, "search
         {board.around.length > 0 && (
           <>
             <h2 className={styles.around}>Around you</h2>
-            <Table label="Fans around you, and the model" rows={board.around} model={board.model} />
+            <Table label="Fans around you, and CourtTake" rows={board.around} model={board.model} />
           </>
         )}
         <p className={styles.note}>Only the Daily Eight counts here, so every fan plays the same matches.</p>
@@ -79,10 +79,10 @@ async function Content({ searchParams }: Pick<PageProps<"/leaderboard">, "search
         <YourPlace board={board} member={Boolean(fan && !fan.guest)} listed={Boolean(fan?.onLeaderboard)} named={Boolean(fan?.fanName)} />
         {board.fans > 0 && board.model.of > 0 && (
           <section className={styles.fact}>
-            <h3>Ahead of the Model&apos;s Take</h3>
+            <h3>Ahead of CourtTake</h3>
             <p>
               <span className="figures">{board.aheadOfModel}%</span>
-              of fans have more points than the model&apos;s {board.model.points.toLocaleString("en")}.
+              of fans have more points than CourtTake&apos;s {board.model.points.toLocaleString("en")}.
             </p>
           </section>
         )}
@@ -90,7 +90,7 @@ async function Content({ searchParams }: Pick<PageProps<"/leaderboard">, "search
           <h3>What a Hot Take is worth</h3>
           <p>
             <span className="figures">250</span>
-            points for a right pick on a player the model gives 20%. An 80% favourite pays 63.
+            points for a right pick on a player CourtTake gives 20%. An 80% favourite pays 63.
           </p>
         </section>
       </aside>
@@ -174,7 +174,7 @@ function Table({ label, rows, model }: { label: string; rows: Row[]; model?: Lea
         {model && model.of > 0 && (
           <tr className={styles.model}>
             <td />
-            <th scope="row">Model&apos;s Take</th>
+            <th scope="row">CourtTake</th>
             <td className={styles.right}>
               {model.right}/{model.of}
             </td>
