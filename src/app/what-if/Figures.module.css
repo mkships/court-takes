@@ -69,28 +69,36 @@
   white-space: nowrap;
 }
 
-.trophies svg {
+.trophies img {
   animation: land 0.4s ease-out both;
 }
 
-.trophies svg:nth-child(2) {
+.trophies img:nth-child(2) {
   animation-delay: 0.08s;
 }
 
-.trophies svg:nth-child(3) {
+.trophies img:nth-child(3) {
   animation-delay: 0.16s;
 }
 
-.trophies svg:nth-child(4) {
+.trophies img:nth-child(4) {
   animation-delay: 0.24s;
 }
 
-.trophies svg:nth-child(n + 5) {
+.trophies img:nth-child(n + 5) {
   animation-delay: 0.32s;
 }
 
+.trophies img {
+  flex: none;
+}
+
+.versus:has([data-slams]) {
+  gap: 14px;
+}
+
 .versus > [data-slams] {
-  min-height: 38px;
+  min-height: 54px;
 }
 
 .shelf {
@@ -324,9 +332,14 @@
     width: 37%;
   }
 
-  .shelf svg {
-    width: 20px;
-    height: 23px;
+  .trophies img {
+    width: auto;
+    height: 40px;
+  }
+
+  .shelf img {
+    width: auto;
+    height: 24px;
   }
 
   .versus > div {
@@ -342,7 +355,7 @@
 @media (prefers-reduced-motion: reduce) {
   .bar i,
   .arm,
-  .trophies svg {
+  .trophies img {
     animation: none;
   }
 }
