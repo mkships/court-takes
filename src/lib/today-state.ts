@@ -4,16 +4,7 @@ import { useSyncExternalStore } from "react";
 import { PRACTICE, type Picks } from "./recap/day";
 import { encodePicks } from "./share/code";
 import { useTakes } from "./takes";
-import type { BoardMatch, Day } from "./types";
-
-/**
- * Where a match is, for everything that draws one:
- * - `open`: takes picks.
- * - `locked`: could have started, so picks are closed. The scores haven't shown it under way yet.
- * - `playing`: was under way when the scores were last updated.
- * - `over`: show the result.
- */
-export type MatchState = "open" | "locked" | "playing" | "over";
+import type { BoardMatch, Day, MatchState } from "./types";
 
 export function stateOf(match: BoardMatch, { now, revealed }: { now: number; revealed: boolean }): MatchState {
   if (!match.real) return revealed ? "over" : "open";

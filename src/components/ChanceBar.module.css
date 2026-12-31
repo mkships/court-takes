@@ -1,0 +1,15 @@
+.bar {
+  display: flex;
+  gap: 4px;
+  height: 6px;
+}
+
+.bar i {
+  flex-basis: 0;
+  border-radius: 3px;
+  background: var(--rest);
+}
+
+.bar [data-favourite] {
+  background: var(--ink);
+}

@@ -1,0 +1,10 @@
+.credit {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.credit a {
+  text-decoration-color: var(--edge);
+  text-underline-offset: 3px;
+}

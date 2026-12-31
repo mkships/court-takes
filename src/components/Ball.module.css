@@ -1,25 +1,24 @@
+/* A blue ball with white seams. On a blue button it turns round: set --ball and --seam there. */
 .ball,
-.mark {
+.ring {
   display: block;
   flex: none;
-  fill: none;
-  stroke-linecap: round;
 }
 
 .ball {
-  fill: var(--lime);
-  stroke: var(--on-lime);
-  stroke-width: 1.6;
+  fill: var(--ball, var(--blue));
 }
 
 .ball path {
   fill: none;
+  stroke: var(--seam, var(--on-blue));
+  stroke-width: 1.5;
 }
 
-.mark {
-  stroke: currentColor;
-  stroke-width: 3.5;
-  stroke-linejoin: round;
+.ring {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 1.5;
 }
 
 .drop {

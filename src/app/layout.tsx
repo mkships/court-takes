@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
-import { Banner } from "@/components/Banner";
 import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
 import { TabBar } from "@/components/TabBar";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// `wdth` gives the condensed headings and player names.
-const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo" });
+const archivo = Archivo({ subsets: ["latin", "latin-ext"], variable: "--font-archivo" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#274893" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 // Runs before the first paint, so a saved Night theme never flashes as Day.
 const applyTheme = `try{if(localStorage.getItem("theme")==="night")document.documentElement.dataset.theme="night"}catch{}`;
@@ -32,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Banner />
+        <Header />
         <main id="main">{children}</main>
         <Footer />
         <TabBar />

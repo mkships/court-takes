@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Ball, Mark } from "@/components/Ball";
+import { Ball } from "@/components/Ball";
 import panel from "@/components/CourtPanel.module.css";
+import { Mark } from "@/components/Mark";
 import { TakesTabs } from "@/components/TakesTabs";
 import { currentFan } from "@/lib/account/session";
 import { dayName } from "@/lib/format";
@@ -149,6 +150,6 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
 }
 
 function Result({ result }: { result: ReturnType<typeof settle>["result"] }) {
-  if (result === "right" || result === "wrong") return <Mark right={result === "right"} size={18} />;
+  if (result === "right" || result === "wrong") return <Mark result={result} />;
   return <span className="srOnly">{result === "void" ? "Void" : "Not played yet"}</span>;
 }

@@ -1,34 +1,23 @@
 .court {
-  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 24px;
   margin: 0;
-  border: 2px solid #fff;
-  background: var(--court);
-  color: #fff;
-}
-
-/* The net. */
-.court::after {
-  content: "";
-  position: absolute;
-  inset: -8px calc(50% - 2px);
-  background: #fff;
 }
 
 .half {
   display: flex;
   flex-direction: column-reverse;
   min-width: 0;
-  padding: 12px 14px;
 }
 
 .half dt {
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .half dd {
   margin: 0;
-  font-size: 44px;
-  line-height: 46px;
+  font-size: 40px;
+  line-height: 1.1;
 }

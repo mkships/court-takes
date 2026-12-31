@@ -1,94 +1,46 @@
 .apron {
-  padding: 24px 24px 18px;
-  border-radius: 8px;
-  background: var(--court-edge);
-  color: #fff;
+  padding: 22px 24px 20px;
+  border-radius: var(--round);
+  background: var(--soft);
 }
 
 .court {
-  display: flex;
-  border: 2px solid #fff;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
-.net {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  width: 4px;
-  margin-block: -8px;
-  background: #fff;
-}
-
-.half {
-  --service: 120px;
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 14px 0 14px var(--service);
-  background: var(--court);
-}
-
-.half:last-child {
-  padding: 14px var(--service) 14px 0;
-}
-
-/* The tramlines, then the service line. */
-.half::before,
-.half::after {
-  content: "";
-  position: absolute;
-  opacity: 0.5;
-}
-
-.half::before {
-  inset: 12px 0;
-  border-block: 2px solid;
-}
-
-.half::after {
-  inset-block: 14px;
-  left: var(--service);
-  border-left: 2px solid;
-}
-
-.half:last-child::after {
-  right: var(--service);
-  left: auto;
-}
-
-.half[data-ahead] {
-  background: var(--pick);
-  color: var(--on-pick);
+.half + .half {
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
 }
 
 .box {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 204px;
-  text-align: center;
 }
 
 .label {
-  font-size: 18px;
-  line-height: 22px;
   font-weight: 600;
 }
 
 .figure {
-  font-size: 148px;
-  line-height: 0.92;
+  margin: 4px 0 2px;
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--muted);
+  font-weight: 500;
 }
 
-/* Lime on the navy of Day. In Night the picked side is cream, where lime would vanish. */
-:global([data-theme="day"]) .half[data-ahead] .figure {
-  color: var(--lime);
+.half[data-ahead] .figure,
+.court:not(:has([data-ahead])) .figure {
+  color: var(--ink);
+  font-weight: 720;
 }
 
 .detail {
-  font-size: 16px;
+  color: var(--muted);
+  font-size: 15px;
   line-height: 22px;
   font-variant-numeric: tabular-nums;
 }
@@ -98,37 +50,33 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 2px 24px;
-  margin-top: 14px;
-  line-height: 21px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .line strong {
+  color: var(--ink);
   font-weight: 600;
 }
 
 @media (max-width: 720px) {
   .apron {
-    padding: 16px 16px 14px;
+    padding: 18px 18px 16px;
   }
 
-  .half {
-    --service: 22px;
-  }
-
-  .box {
-    min-height: 156px;
-  }
-
-  .label {
-    font-size: 15px;
+  .half + .half {
+    padding-left: 18px;
   }
 
   .figure {
-    font-size: 100px;
+    font-size: 56px;
   }
 
   .figure[data-long] {
-    font-size: 62px;
+    font-size: 44px;
   }
 
   .detail {
