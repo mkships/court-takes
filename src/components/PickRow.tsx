@@ -2,7 +2,8 @@
 
 import { chanceOf, settle } from "@/lib/scoring";
 import { togglePick, wasJustPicked } from "@/lib/takes";
-import type { BoardMatch, MatchState, Side } from "@/lib/types";
+import type { MatchState } from "@/lib/today-state";
+import type { BoardMatch, Side } from "@/lib/types";
 import { Ball, Ring } from "./Ball";
 import { Mark } from "./Mark";
 import styles from "./PickRow.module.css";
@@ -18,7 +19,7 @@ export function PickRows({ match, pick, state }: { match: BoardMatch; pick?: Sid
         const chance = chanceOf(match, side);
         const result = picked && outcome ? settle(match, side).result : undefined;
         return (
-          <button key={side} type="button" className={styles.pick} aria-pressed={picked} disabled={state !== "open"} onClick={() => togglePick(match.id, side)}>
+          <button key={side} type="button" className={styles.pick} aria-pressed={picked} disabled={state !== "open"} onClick={() => togglePick(match, side)}>
             <PlayerRow
               player={match[side]}
               mark={result ? <Mark result={result} /> : picked ? <Ball size={22} drop={wasJustPicked(match.id)} /> : <Ring size={22} hidden={state !== "open"} />}
