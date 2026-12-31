@@ -4,7 +4,7 @@ import type { Side } from "../types.ts";
 import { favourite, onSurface, otherSide, type Fact, type MatchStats } from "./facts.ts";
 import type { Sentence, Take } from "./check.ts";
 
-const ORDER = ["return", "serve", "form", "h2h_surface", "h2h", "last_meeting"];
+const ORDER = ["return", "serve", "form", "last_results", "h2h_surface", "h2h", "last_meeting"];
 
 export function plainTake(m: MatchStats, facts: Fact[]): Take {
   const fav = favourite(m), dog = otherSide(fav);
