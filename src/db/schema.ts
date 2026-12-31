@@ -1,4 +1,6 @@
 import { sql } from "drizzle-orm";
+import type { Take } from "../lib/preview/check";
+import type { MatchStats } from "../lib/preview/facts";
 import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
@@ -109,3 +111,16 @@ export const dailyEight = pgTable(
   },
   (t) => [primaryKey({ columns: [t.day, t.position] })],
 );
+
+/** One preview per match, written once. The stats are stored with the text that was checked against them. */
+export const matchPreviews = pgTable("match_previews", {
+  matchId: text("match_id").primaryKey().references(() => matches.id),
+  stats: jsonb("stats").$type<MatchStats>().notNull(),
+  take: jsonb("take").$type<Take>().notNull(),
+  /** `ai`, or `plain` when the text was built from the stats without AI. */
+  source: text("source").$type<"ai" | "plain">().notNull(),
+  model: text("model"),
+  /** What the AI calls cost in US dollars, rejected attempts included. Adds up to the month's spending. */
+  costUsd: real("cost_usd").notNull().default(0),
+  createdAt: utc("created_at").notNull().defaultNow(),
+});

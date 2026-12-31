@@ -11,6 +11,8 @@ npm run dev
 
 Open http://localhost:3000. Pages that need no data work without a database. For the rest, copy `.env.example` to `.env.local`, set `DATABASE_URL` and run `npm run db:migrate`.
 
+The sample match previews are at `/match/sample-gauff-osaka` and `/match/sample-first-meeting`. They never open on the public site.
+
 | Command | What it does |
 | --- | --- |
 | `npm test` | Runs the tests in `tests/` |
@@ -26,6 +28,7 @@ Open http://localhost:3000. Pages that need no data work without a database. For
 | `src/lib/types.ts` | The shapes every feature shares |
 | `src/lib/elo.ts` | The ratings model. Every win chance comes from `winChance` |
 | `src/lib/scoring.ts` | Points, and which matches count |
+| `src/lib/preview` | Match previews: `facts.ts` lists what the stats say, `generate.ts` has the prompt, `check.ts` rejects text the stats do not back, `plain.ts` writes it without AI |
 | `src/lib/nav.ts` | The pages in the menus |
 | `src/db/schema.ts` | Database tables |
 | `drizzle` | Database migrations |

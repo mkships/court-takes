@@ -8,6 +8,13 @@
       "when": 1798697185734,
       "tag": "0000_shared_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798697433149,
+      "tag": "0001_match_previews",
+      "breakpoints": true
     }
   ]
 }
