@@ -18,6 +18,13 @@ export interface CourtFacts extends Tally {
   back?: Share;
 }
 
+/** The four slams in the order of the year. */
+export const SLAMS = ["Australian Open", "Roland Garros", "Wimbledon", "US Open"] as const;
+export type Slam = (typeof SLAMS)[number];
+
+/** Past results spell them in several ways, such as "Us Open" and "Australian Chps.". */
+const slamOf = (event: string): Slam => (/^austral/i.test(event) ? "Australian Open" : /^wimbledon/i.test(event) ? "Wimbledon" : /^us /i.test(event) ? "US Open" : "Roland Garros");
+
 /** One version of a player: a peak, a season or the last 52 weeks. */
 export interface VersionFacts {
   courts: Record<"all" | Surface, CourtFacts>;
@@ -25,9 +32,9 @@ export interface VersionFacts {
   deciders: Tally;
   tiebreaks: Tally;
   /** The slams won, in order. */
-  slams: string[];
+  slams: Slam[];
   /** The whole career up to the end of this version, for a court that hardly fits into one year. */
-  soFar: Record<Surface, Tally & { slams: number }>;
+  soFar: Record<Surface, Tally & { slams: Slam[] }>;
 }
 
 /** Matches the two really played, over their whole careers. `won` is player a's. */
@@ -64,14 +71,14 @@ export function versionFacts(results: Result[], career: Result[], id: string, se
     }),
   ) as VersionFacts["courts"];
   const breaks = played(own).flatMap((r) => setsOf(r.score).filter((s) => s.tiebreak).map((s) => s.won === (r.winner === id)));
-  const slams = (of: Result[]) => titles(of, id).filter((r) => r.level === "slam");
+  const slams = (of: Result[]) => titles(of, id).filter((r) => r.level === "slam").map((r) => slamOf(r.event));
   return {
     courts,
     topTen: againstTop(own, id, 10),
     deciders: inDeciders(own, id),
     tiebreaks: { won: breaks.filter(Boolean).length, lost: breaks.filter((won) => !won).length },
-    slams: slams(own).map((r) => r.event),
-    soFar: Object.fromEntries(SURFACES.map((court) => [court, { ...tally(byCourt(career, court), id), slams: slams(byCourt(career, court)).length }])) as VersionFacts["soFar"],
+    slams: slams(own),
+    soFar: Object.fromEntries(SURFACES.map((court) => [court, { ...tally(byCourt(career, court), id), slams: slams(byCourt(career, court)) }])) as VersionFacts["soFar"],
   };
 }
 
@@ -81,12 +88,8 @@ export function meetingsFrom(results: Result[], a: string, b: string): Meetings 
   return Object.fromEntries(COURT_KEYS.map((court) => [court, tally(byCourt(met, court), a)])) as Meetings;
 }
 
-/** The numbers behind a reason, for the picture beside it: a share in per cent, points above or below the tour, slams, or a plain count. */
-export interface Figure {
-  unit: "share" | "tour" | "slams" | "count";
-  mine: number;
-  theirs: number;
-}
+/** The numbers behind a reason, for the picture beside it: a share in per cent, points above or below the tour, a plain count, or every slam won. */
+export type Figure = { unit: "share" | "tour" | "count"; mine: number; theirs: number } | { unit: "slams"; mine: Slam[]; theirs: Slam[] };
 
 export interface Point {
   claim: string;
@@ -100,7 +103,7 @@ export interface Case {
   /** What speaks for each player, the strongest first. Never empty. */
   points: Record<Side, Point[]>;
   /** The two versions in numbers. */
-  rows: { label: string; a: string; b: string; better: Side | null; bars?: Record<Side, number> }[];
+  rows: { label: string; a: string; b: string; better: Side | null; bars?: Record<Side, number>; slams?: Record<Side, Slam[]> }[];
 }
 
 type Kind = "record" | "court" | "soFar" | "courtSlams" | "topTen" | "serve" | "return" | "slams" | "tiebreaks" | "deciders" | "meetings";
@@ -146,8 +149,8 @@ function edges(matchup: Matchup, facts: Facts): { clear: Edge[]; even: Record<Si
   const then = (s: Side) => (span.a === span.b ? "" : ` ${span[s]}`);
   const court = COURTS[surface];
   /** Both numbers of a figure, player a's first. */
-  type Pair = [Figure["unit"], number, number];
-  const seenBy = (side: Side, [unit, x, y]: Pair): Figure => ({ unit, mine: side === "a" ? x : y, theirs: side === "a" ? y : x });
+  type Pair = ["share" | "tour" | "count", number, number] | ["slams", Slam[], Slam[]];
+  const seenBy = (side: Side, [unit, x, y]: Pair): Figure => ({ unit, mine: side === "a" ? x : y, theirs: side === "a" ? y : x }) as Figure;
   const add = (kind: Kind, side: Side, weight: number, claim: string, proof: string, figure: Pair) => clear.push({ kind, side, weight: Math.min(3, weight) * VALUE[kind], claim, proof: tidy(proof), figure: seenBy(side, figure) });
   /** Nobody is ahead, which speaks for whoever is behind everywhere else. */
   const level = (kind: Kind, claim: (side: Side) => string, proof: (side: Side) => string, figure: Pair) => {
@@ -196,11 +199,11 @@ function edges(matchup: Matchup, facts: Facts): { clear: Edge[]; even: Record<Si
   const [few, many]: Side[] = matchesIn(career.a) < matchesIn(career.b) ? ["a", "b"] : ["b", "a"];
   if (matchesIn(career[few]) < 8 && matchesIn(career[many]) >= 15 && whole(career[many]) >= 55)
     add("soFar", many, 2, `${name(many)} knew ${court} far better.`, `Had played ${matches(matchesIn(career[many]))} there ${until(many)} and won ${career[many].won}. ${name(few)} had played ${matchesIn(career[few]) || "none"}.`, ["count", matchesIn(career.a), matchesIn(career.b)]);
-  const majors = career.a.slams - career.b.slams;
+  const majors = career.a.slams.length - career.b.slams.length;
   if (majors) {
     const side: Side = majors > 0 ? "a" : "b";
-    const theirs = career[flip(side)].slams;
-    add("courtSlams", side, Math.abs(majors) * 0.8, `${name(side)} had won more slams on ${court}.`, `Had won a slam there ${times(career[side].slams)} ${until(side)}. ${name(flip(side))} had ${theirs ? `done it ${times(theirs)}` : "not won one there"}.`, ["slams", career.a.slams, career.b.slams]);
+    const theirs = career[flip(side)].slams.length;
+    add("courtSlams", side, Math.abs(majors) * 0.8, `${name(side)} had won more slams on ${court}.`, `Had won a slam there ${times(career[side].slams.length)} ${until(side)}. ${name(flip(side))} had ${theirs ? `done it ${times(theirs)}` : "not won one there"}.`, ["slams", career.a.slams, career.b.slams]);
   }
 
   compare(
@@ -220,8 +223,9 @@ function edges(matchup: Matchup, facts: Facts): { clear: Edge[]; even: Record<Si
       const [mine, theirs] = side === "a" ? [x, y] : [y, x];
       return `Won ${mine.won}% of ${kind} points${onCourt ? ` on ${court}` : ""} ${span[side]}, ${than(mine)}${matchup[side].era.years ? " at the time" : ""}. ${name(flip(side))} won ${theirs.won}%, ${than(theirs)}.`;
     };
-    const above: Pair = ["tour", x.won - x.tour, y.won - y.tour];
-    const gap = above[1] - above[2];
+    const [overA, overB] = [x.won - x.tour, y.won - y.tour];
+    const above: Pair = ["tour", overA, overB];
+    const gap = overA - overB;
     const side: Side = gap > 0 ? "a" : "b";
     if (Math.abs(gap) >= 2) add(kind, side, Math.abs(gap) / 2, `${owned(name(side))} ${kind} was the bigger weapon.`, tell(side), above);
     else level(kind, (s) => `${owned(name(s))} ${kind} was just as good.`, tell, above);
@@ -231,7 +235,7 @@ function edges(matchup: Matchup, facts: Facts): { clear: Edge[]; even: Record<Si
   if (slams) {
     const side: Side = slams > 0 ? "a" : "b";
     const theirs = of[flip(side)].slams;
-    add("slams", side, Math.abs(slams), `${name(side)} was winning the biggest titles.`, `Won ${list(of[side].slams.map(cup))} ${span[side]}. ${name(flip(side))} won ${theirs.length ? list(theirs.map(cup)) : "no slam"}${then(flip(side))}.`, ["slams", of.a.slams.length, of.b.slams.length]);
+    add("slams", side, Math.abs(slams), `${name(side)} was winning the biggest titles.`, `Won ${list(of[side].slams.map(cup))} ${span[side]}. ${name(flip(side))} won ${theirs.length ? list(theirs.map(cup)) : "no slam"}${then(flip(side))}.`, ["slams", of.a.slams, of.b.slams]);
   }
 
   const small = (s: Side, mine: Tally, theirs: Tally) => `Won ${mine.won} of ${matchesIn(mine)} ${span[s]}. ${name(flip(s))} won ${theirs.won} of ${matchesIn(theirs)}${then(flip(s))}.`;
@@ -297,7 +301,7 @@ function rowsFor(matchup: Matchup, facts: Facts): Case["rows"] {
     record(top, of.a.topTen, of.b.topTen),
     ...points(serve, "serve"),
     ...points(back, "back"),
-    row(slams, String(of.a.slams.length), String(of.b.slams.length), of.a.slams.length - of.b.slams.length, [of.a.slams.length / 4, of.b.slams.length / 4]),
+    { ...row(slams, String(of.a.slams.length), String(of.b.slams.length), of.a.slams.length - of.b.slams.length, [0, 0]), slams: { a: of.a.slams, b: of.b.slams } },
   ];
 }
 

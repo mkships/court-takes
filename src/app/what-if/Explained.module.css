@@ -243,6 +243,28 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The chance before a step and after it. */
+.steps .sum {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  color: var(--muted);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps .sum b {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.steps .sum + p {
+  margin-top: 4px;
+}
+
 .steps p {
   min-height: 66px;
   margin-top: 10px;

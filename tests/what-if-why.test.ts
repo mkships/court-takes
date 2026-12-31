@@ -42,7 +42,11 @@ describe("the facts of a version", () => {
     expect(f.topTen).toEqual({ won: 12, lost: 0 });
     expect(f.tiebreaks).toEqual({ won: 1, lost: 0 });
     expect(f.slams).toEqual(["Wimbledon"]);
-    expect(f.soFar.grass).toEqual({ won: 13, lost: 0, slams: 1 });
+    expect(f.soFar.grass).toEqual({ won: 13, lost: 0, slams: ["Wimbledon"] });
+  });
+  it("give every spelling of a slam its trophy", () => {
+    const won = ["Australian Chps.", "Australian Open-2", "Us Open", "US Open", "Roland Garros"].map((event) => result(roger, "x", { event, level: "slam", round: "F" }));
+    expect(versionFacts(won, won, roger, usual).slams).toEqual(["Australian Open", "Australian Open", "US Open", "US Open", "Roland Garros"]);
   });
   it("set serve and return beside the tour of the time", () => {
     expect(f.courts.grass.serve).toEqual({ won: 72, tour: 66 });
@@ -69,7 +73,7 @@ describe("the case for each player", () => {
     const why = caseFor(match(), facts());
     expect(why.points.a.find((p) => p.claim === "Nobody beat Federer on grass.")!.figure).toEqual({ unit: "share", mine: 100, theirs: 62 });
     const champion = facts([...rogers, ...times(3, () => result(roger, "x", { event: "Wimbledon", level: "slam", round: "F" }))]);
-    expect(caseFor(match(), champion).points.a.find((p) => p.claim.includes("slams on grass"))!.figure).toEqual({ unit: "slams", mine: 4, theirs: 0 });
+    expect(caseFor(match(), champion).points.a.find((p) => p.claim.includes("slams on grass"))!.figure).toEqual({ unit: "slams", mine: ["Wimbledon", "Wimbledon", "Wimbledon", "Wimbledon"], theirs: [] });
     const met = [...times(5, () => result(carlos, roger)), result(roger, carlos)];
     expect(caseFor(match(), facts(rogers, carlosHas, met)).points.b.find((p) => p.claim.includes("rivalry"))!.figure).toEqual({ unit: "count", mine: 5, theirs: 1 });
     for (const row of why.rows) for (const bar of [row.bars!.a, row.bars!.b]) expect(bar >= 0 && bar <= 1).toBe(true);

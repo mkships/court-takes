@@ -1,23 +1,51 @@
 import type { CSSProperties } from "react";
 import { Ball } from "@/components/Ball";
-import type { BestOf, Side, Surface } from "@/lib/types";
+import type { BestOf, Side, Surface, Tour } from "@/lib/types";
 import { percentFor, SURFACES, type Matchup } from "@/lib/what-if/matchup";
-import type { Figure } from "@/lib/what-if/why";
+import { SLAMS, type Figure, type Slam } from "@/lib/what-if/why";
 import styles from "./Figures.module.css";
+import { Trophy } from "./Trophy";
 
 const width = (share: number) => ({ "--share": Math.max(0, Math.min(1, share)) }) as CSSProperties;
 
-function Cup() {
+/** A trophy for every title, slam by slam. `named` puts the count and the name behind each kind. */
+function Trophies({ slams, tour, size, named }: { slams: Slam[]; tour: Tour; size: number; named?: boolean }) {
   return (
-    <svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 2.5h10v7.2a5 5 0 0 1-10 0z" fill="var(--ball)" />
-      <path d="M6 4.6H2.6c0 3.2 1.2 5 3.6 5.4M16 4.6h3.4c0 3.2-1.2 5-3.6 5.4M11 14.7v4M7 21.5h8M8.2 21.5c0-1.9 1-2.8 2.8-2.8s2.8.9 2.8 2.8" />
-    </svg>
+    <span className={styles.trophies} data-named={named || undefined}>
+      {SLAMS.map((slam) => ({ slam, won: slams.filter((s) => s === slam).length }))
+        .filter(({ won }) => won > 0)
+        .map(({ slam, won }) => (
+          <span key={slam}>
+            {Array.from({ length: won }, (_, i) => (
+              <Trophy key={i} slam={slam} tour={tour} size={size} />
+            ))}
+            {named && (
+              <span>
+                {won} {slam}
+              </span>
+            )}
+          </span>
+        ))}
+    </span>
   );
 }
 
-/** One reason as a picture: a cup for every slam, or a bar for each player. The sentence under it says the same in words. */
-export function Versus({ figure, mine, theirs }: { figure: Figure; mine: string; theirs: string }) {
+/** One reason as a picture: a trophy for every slam, or a bar for each player. The sentence under it says the same in words. */
+export function Versus({ figure, tour, mine, theirs }: { figure: Figure; tour: Tour; mine: string; theirs: string }) {
+  if (figure.unit === "slams")
+    return (
+      <div className={styles.versus} aria-hidden="true">
+        {[
+          { name: mine, slams: figure.mine },
+          { name: theirs, slams: figure.theirs },
+        ].map(({ name, slams }, i) => (
+          <div key={i} data-slams>
+            <span>{name}</span>
+            {slams.length ? <Trophies slams={slams} tour={tour} size={34} named /> : "None"}
+          </div>
+        ))}
+      </div>
+    );
   const { unit } = figure;
   const full = unit === "share" ? 100 : unit === "tour" ? Math.max(10, figure.mine, figure.theirs) : Math.max(figure.mine, figure.theirs, 1);
   const text = (n: number) => (unit === "share" ? `${n}%` : unit === "tour" ? (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0") : n);
@@ -29,14 +57,10 @@ export function Versus({ figure, mine, theirs }: { figure: Figure; mine: string;
       ].map(({ name, n }, i) => (
         <div key={i}>
           <span>{name}</span>
-          {unit === "slams" ? (
-            <span className={styles.cups}>{n ? Array.from({ length: n }, (_, c) => <Cup key={c} />) : "None"}</span>
-          ) : (
-            <span className={styles.bar} style={width(n / full)}>
-              <i />
-              <b>{text(n)}</b>
-            </span>
-          )}
+          <span className={styles.bar} style={width(n / full)}>
+            <i />
+            <b>{text(n)}</b>
+          </span>
         </div>
       ))}
     </div>
@@ -49,11 +73,20 @@ export interface FacingRow {
   b: string;
   better: Side | null;
   bars?: Record<Side, number>;
+  /** Drawn as trophies instead of a bar. */
+  slams?: Record<Side, Slam[]>;
 }
 
 /** Two players' numbers facing each other. The bars grow from the middle, and the better one is dark. */
-export function Facing({ a, b, rows }: { a: string; b: string; rows: FacingRow[] }) {
-  const bar = (row: FacingRow, side: Side) => <i className={styles.arm} data-side={side} style={width(row.bars?.[side] ?? 0)} aria-hidden="true" />;
+export function Facing({ a, b, rows, tour }: { a: string; b: string; rows: FacingRow[]; tour: Tour }) {
+  const bar = (row: FacingRow, side: Side) =>
+    row.slams ? (
+      <span className={styles.shelf} data-side={side} aria-hidden="true">
+        <Trophies slams={row.slams[side]} tour={tour} size={26} />
+      </span>
+    ) : (
+      <i className={styles.arm} data-side={side} style={width(row.bars?.[side] ?? 0)} aria-hidden="true" />
+    );
   return (
     <table className={styles.facing}>
       <thead>

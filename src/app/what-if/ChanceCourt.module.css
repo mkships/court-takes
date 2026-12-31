@@ -10,7 +10,7 @@
 
 .court {
   position: relative;
-  height: 250px;
+  height: 210px;
   background: var(--ticket);
   outline: 3px solid var(--ticket-chalk);
   outline-offset: -3px;
@@ -109,158 +109,42 @@
   background: var(--ticket-chalk);
 }
 
-.path {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.path line {
-  stroke: var(--ball);
-  stroke-width: 2;
-  stroke-dasharray: 2 6;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-/* The mark a ball leaves, with the chance so far. */
-.shot {
-  position: absolute;
-}
-
-.shot i {
-  position: absolute;
-  width: 16px;
-  height: 11px;
-  margin: -5px 0 0 -8px;
-  border-radius: 50%;
-  background: var(--ball);
-}
-
-.shot b {
-  position: absolute;
-  top: -13px;
-  left: 18px;
-  padding-inline: 6px;
-  border-radius: 6px;
-  background: var(--ticket-ink);
-  font-size: 15px;
-  line-height: 26px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.shot[data-left] b {
-  right: 18px;
-  left: auto;
-}
-
-.shot[data-shot="3"] i {
-  display: none;
-}
-
-.shot[data-shot="3"] b {
-  top: -16px;
-  left: 24px;
-  background: var(--ticket-chalk);
-  color: var(--ticket-ink);
-  font-size: 19px;
-  line-height: 32px;
-  font-weight: 760;
-}
-
-.shot[data-shot="3"][data-left] b {
-  right: 24px;
-  left: auto;
-}
-
 .ball {
   position: absolute;
-  top: var(--y3, 50%);
-  left: var(--x3, 50%);
-  margin: -15px 0 0 -15px;
+  top: 50%;
+  margin: -17px 0 0 -17px;
 }
 
-/* The rally: from the net to the last shot, and each mark appears when the ball gets there. */
+/* One shot over the net: up, down, and a small bounce where it lands. */
 .frame[data-played] .ball {
-  animation: rally 2.1s 0.25s both;
+  animation: shot 1.3s 0.3s both;
 }
 
 .frame[data-played] .ground {
-  animation: hold 2.1s 0.25s both;
+  animation: hold 0.9s 0.3s ease-out both;
 }
 
-.frame[data-played] :is(.shot, .path line) {
-  animation: land 0.25s ease-out both;
-}
-
-.frame[data-played] :is([data-shot="1"], .path line:nth-child(1)) {
-  animation-delay: 0.85s;
-}
-
-.frame[data-played] :is([data-shot="2"], .path line:nth-child(2)) {
-  animation-delay: 1.6s;
-}
-
-.frame[data-played] :is([data-shot="3"], .path line:nth-child(3)) {
-  animation-delay: 2.3s;
-}
-
-@keyframes rally {
+@keyframes shot {
   0% {
-    top: 50%;
     left: 50%;
-    animation-timing-function: ease-out;
   }
-  15% {
-    transform: scale(1.35);
+  35% {
+    transform: scale(1.6);
   }
-  30%,
-  34% {
-    top: var(--y1);
-    left: var(--x1);
-    transform: none;
-  }
-  49% {
-    transform: scale(1.35);
-  }
-  64%,
-  68% {
-    top: var(--y2);
-    left: var(--x2);
+  70% {
     transform: none;
   }
   84% {
-    transform: scale(1.35);
+    transform: scale(1.16);
   }
   100% {
-    top: var(--y3);
-    left: var(--x3);
     transform: none;
   }
 }
 
 @keyframes hold {
-  0% {
-    width: 50%;
-  }
-  30%,
-  34% {
-    width: var(--x1);
-  }
-  64%,
-  68% {
-    width: var(--x2);
-  }
-  100% {
-    width: var(--x3);
-  }
-}
-
-@keyframes land {
   from {
-    opacity: 0;
+    width: 50%;
   }
 }
 
@@ -275,7 +159,7 @@
   .court {
     grid-row: 2;
     grid-column: 1 / -1;
-    height: 190px;
+    height: 160px;
   }
 
   .player {
@@ -308,7 +192,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frame :is(.ball, .ground, .shot, .path line) {
+  .frame :is(.ball, .ground) {
     animation: none !important;
   }
 }

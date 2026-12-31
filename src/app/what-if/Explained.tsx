@@ -7,10 +7,11 @@ import type { MatchOutlook, PlayedMatch } from "@/lib/what-if/match-math";
 import { isPlayed, sideName, type Matchup } from "@/lib/what-if/matchup";
 import { howUsual, numbersFor, reasonsFor, storyFor } from "@/lib/what-if/story";
 import { caseFor, caseRows, type Facts } from "@/lib/what-if/why";
+import { ChanceCourt } from "./ChanceCourt";
 import styles from "./Explained.module.css";
 import { Courts, Facing, Versus } from "./Figures";
-import { Rally } from "./Rally";
 
+const flip = (side: Side): Side => (side === "a" ? "b" : "a");
 const WAITING = [
   { kind: "level", label: "The level" },
   { kind: "surface", label: "The court" },
@@ -24,8 +25,10 @@ const WAITING = [
  */
 export function Explained({ matchup, played, chance, outlook, facts }: { matchup: Matchup; played?: PlayedMatch; chance: number; outlook: MatchOutlook; facts?: Facts | null }) {
   const { surface, bestOf } = matchup;
+  const { tour } = matchup.a.player;
   const name = (side: Side) => sideName(matchup, side);
   const lead: Side = chance >= 50 ? "a" : "b";
+  const top = Math.max(chance, 100 - chance);
   const story = played && storyFor(matchup, played);
   const reasons = played ? reasonsFor(matchup) : undefined;
   // Waits for the facts, so the reasons never change under the reader.
@@ -54,12 +57,18 @@ export function Explained({ matchup, played, chance, outlook, facts }: { matchup
         <h2>{why?.title ?? "Why one of them is the favourite"}</h2>
         <p className={styles.lead}>{why?.lead ?? "Pick a player to see what each of them has going for them, and how the chance is worked out."}</p>
         <div className={styles.rally} data-scene key={why ? "why" : "wait"}>
-          <Rally matchup={matchup} reasons={why && reasons} chance={chance} />
+          <ChanceCourt matchup={matchup} chance={why && chance} />
         </div>
-        <p className={styles.key}>The net is 50%. {why ? (chance === 50 ? "Each reason moves the ball, and here it ends back at the net." : `Each reason moves the ball, and it ends at ${name(lead)}’s ${Math.max(chance, 100 - chance)}%.`) : "Each reason moves the ball from there."}</p>
+        <p className={styles.key}>{!why || chance === 50 ? "The net is 50%." : `The net is 50%. The deeper the ball is in ${name(flip(lead))}’s half, the better for ${name(lead)}.`}</p>
+      </section>
+
+      <section>
+        <h2>{why && chance !== 50 ? `How it adds up to ${top}%` : "How it adds up"}</h2>
+        <p className={styles.key}>Two equal players start at 50%. Each of these adds to {why ? `${name(lead)}’s` : "the favourite’s"} chance or takes from it.</p>
         <ol className={styles.steps}>
           {(reasons ?? WAITING).map((r, i) => {
-            const push = "after" in r ? r.after - (i ? reasons![i - 1].after : 50) : undefined;
+            const before = i ? (reasons?.[i - 1].after ?? 50) : 50;
+            const push = "after" in r ? r.after - before : undefined;
             return (
               <li key={r.kind}>
                 <h3>
@@ -67,6 +76,11 @@ export function Explained({ matchup, played, chance, outlook, facts }: { matchup
                   <span>{r.label}</span>
                   <b>{push === undefined ? "–" : push > 0 ? `+${push}` : push < 0 ? `−${-push}` : "0"}</b>
                 </h3>
+                {"after" in r && (
+                  <p className={styles.sum}>
+                    {before}% <Icon name="next" size={16} /> <b>{r.after}%</b>
+                  </p>
+                )}
                 <p>{"text" in r && r.text}</p>
               </li>
             );
@@ -85,7 +99,7 @@ export function Explained({ matchup, played, chance, outlook, facts }: { matchup
               {(why?.points[side] ?? [undefined, undefined, undefined]).map((point, i) => (
                 <li key={`${why ? "why" : "wait"}-${i}`} data-scene>
                   <h3>{point?.claim ?? "–"}</h3>
-                  {point?.figure && <Versus figure={point.figure} mine={name(side)} theirs={name(side === "a" ? "b" : "a")} />}
+                  {point?.figure && <Versus figure={point.figure} tour={tour} mine={name(side)} theirs={name(flip(side))} />}
                   <p>{point?.proof}</p>
                 </li>
               ))}
@@ -99,7 +113,7 @@ export function Explained({ matchup, played, chance, outlook, facts }: { matchup
           <section data-scene key={why ? "why" : "wait"}>
             <h2>The two versions</h2>
             <p className={styles.under}>Real results from those years. In brackets, how far above or below the tour of the time.</p>
-            <Facing a={name("a")} b={name("b")} rows={why?.rows ?? blank} />
+            <Facing tour={tour} a={name("a")} b={name("b")} rows={why?.rows ?? blank} />
           </section>
         )}
         <section>
@@ -144,7 +158,7 @@ export function Explained({ matchup, played, chance, outlook, facts }: { matchup
       <div className={styles.pair}>
         <section data-scene>
           <h2>This match in numbers</h2>
-          <Facing a={name("a")} b={name("b")} rows={numbersFor(played)} />
+          <Facing tour={tour} a={name("a")} b={name("b")} rows={numbersFor(played)} />
         </section>
         <section data-scene>
           <h2>How often it ends like this</h2>
