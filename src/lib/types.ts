@@ -38,6 +38,15 @@ export interface BoardMatch {
   /** UTC. Missing while the time is unknown. */
   startsAt?: string;
   outcome?: Outcome;
+  /** Its tournament and court. Missing on a practice day, where every match shares the day's. */
+  event?: string;
+  surface?: Surface;
+  /** Set on a match of a real day: its picks are saved and count. Without it they stay in the browser. */
+  real?: boolean;
+  /** Its place in the Daily Eight. A real day can have gaps, after a match was called off. */
+  position?: number;
+  /** Under way when the scores were last updated. */
+  inPlay?: boolean;
 }
 
 export interface Event {
@@ -49,6 +58,7 @@ export interface Event {
 
 /** Everything the Today page needs for one day. */
 export interface Day {
+  /** The date of a real day, as YYYY-MM-DD. */
   id: string;
   /** A past round, played for fun. Its picks stay in the browser and never count. */
   practice?: boolean;
@@ -57,4 +67,6 @@ export interface Day {
   /** Match ids, best first. The first is match of the day. */
   eight: string[];
   matches: BoardMatch[];
+  /** When a score last changed. UTC. Missing until a match has started. */
+  updatedAt?: string;
 }
