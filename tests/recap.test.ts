@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import practice from "@/data/practice-day.json";
 import { addDays, averageFan, fanShare, isDay, isOver, outcomeOf, practiceDay, summarise, upsetOf, verdict, weekOf, weekRows, type DayMatch, type EightDay } from "@/lib/recap/day";
+import { creditByLink } from "@/lib/photos";
 import { cardFor, resultHeadline } from "@/lib/share/data";
 import { decodePicks, encodePicks } from "@/lib/share/code";
 import type { Day, Outcome, Side, Tour } from "@/lib/types";
@@ -110,5 +111,12 @@ describe("share links", () => {
     expect(cardFor(hidden, "aaaaaaaa")).toMatchObject({ kind: "picks", day: "Practice day" });
     expect(cardFor(hidden, "upset")).toBeNull();
     expect(isOver(practiceDay(today, true))).toBe(true);
+  });
+});
+
+describe("photos on share cards", () => {
+  it("need a licence that accepts a link as credit", () => {
+    for (const license of ["CC BY-SA 4.0", "CC BY 4.0", "CC0", "Public domain"]) expect(creditByLink({ license })).toBe(true);
+    for (const license of ["CC BY-SA 2.0", "CC BY 2.0", "CC BY-SA 3.0"]) expect(creditByLink({ license })).toBe(false);
   });
 });

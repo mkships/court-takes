@@ -1,14 +1,15 @@
 .page {
   max-width: 824px;
-  padding-block: 32px 40px;
+  padding-block: 40px 56px;
 }
 
 .card {
   display: block;
   width: 100%;
   height: auto;
-  margin-block: 18px;
-  border-radius: 8px;
+  margin-block: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
 }
 
 .text {
@@ -25,24 +26,12 @@
   margin-top: 18px;
 }
 
-.cta {
-  display: inline-grid;
-  place-items: center;
-  min-height: 48px;
-  padding-inline: 28px;
-  border-radius: 6px;
-  background: var(--pick);
-  color: var(--on-pick);
-  font-size: 16px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.text + .cta {
+.text + a {
   margin-top: 18px;
 }
 
 .more {
+  color: var(--blue-text);
   line-height: 44px;
   font-weight: 600;
   text-underline-offset: 3px;
@@ -50,10 +39,10 @@
 
 @media (max-width: 720px) {
   .page {
-    padding-block: 20px 32px;
+    padding-block: 24px 36px;
   }
 
-  .links .cta {
+  .links > a:first-child {
     width: 100%;
   }
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import { FeaturedMatch } from "@/components/FeaturedMatch";
-import { useTakes } from "@/lib/takes";
+import { useDay } from "@/lib/today-state";
 import type { BoardMatch } from "@/lib/types";
+import type { WhichDay } from "./DailyEight";
 
-export function MatchOfTheDay({ dayId, match }: { dayId: string; match: BoardMatch }) {
-  const over = useTakes().revealed.includes(dayId);
-  return <FeaturedMatch match={match} title="Match of the day" detail={`${match.tour}, best of ${match.bestOf}`} state={over ? "over" : "open"} preview />;
+export function MatchOfTheDay({ day, match }: { day: WhichDay; match: BoardMatch }) {
+  const { state } = useDay(day, [match]);
+  return <FeaturedMatch match={match} title="Match of the day" detail={`${match.tour}, best of ${match.bestOf}`} state={state(match)} preview={!match.real} />;
 }

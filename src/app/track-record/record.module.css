@@ -1,9 +1,9 @@
 .page {
-  padding-block: 26px 40px;
+  padding-block: 40px 56px;
 }
 
 .promise {
-  margin-top: 4px;
+  margin-top: 6px;
   color: var(--muted);
 }
 
@@ -11,46 +11,52 @@
   color: var(--muted);
 }
 
-.muted a {
-  color: var(--ink);
+.muted a,
+.older,
+.dayList a {
+  color: var(--blue-text);
   text-underline-offset: 3px;
 }
 
 .tabs {
-  padding-block: 16px 20px;
-}
-
-.filter {
-  padding-bottom: 14px;
+  display: flex;
+  gap: 24px;
+  margin-block: 20px 28px;
+  border-bottom: 1px solid var(--line);
 }
 
 .switch {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
+  display: flex;
+  gap: 22px;
 }
 
+.tabs button,
 .switch button {
-  min-height: 44px;
-  padding-inline: 16px;
+  min-height: 46px;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
   background: none;
-  font-weight: 600;
+  color: var(--muted);
+  font-weight: 500;
   white-space: nowrap;
 }
 
-.switch button[aria-pressed="true"] {
-  background: var(--pick);
-  color: var(--on-pick);
+.tabs [aria-pressed="true"],
+.switch [aria-pressed="true"] {
+  color: var(--blue-text);
+  font-weight: 600;
+}
+
+.tabs [aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--blue-text);
+}
+
+.filter {
+  padding-bottom: 8px;
 }
 
 .empty {
   max-width: 52ch;
-  padding-block: 20px;
-  border-top: 1px solid var(--line);
   color: var(--muted);
 }
 
@@ -58,28 +64,19 @@
   color: var(--ink);
 }
 
-.cta {
-  display: inline-grid;
-  place-items: center;
-  min-height: 48px;
+.empty a {
   margin-top: 16px;
-  padding-inline: 28px;
-  border-radius: 6px;
-  background: var(--pick);
-  color: var(--on-pick);
-  font-weight: 700;
-  text-decoration: none;
 }
 
 .two {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 32px 56px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 40px 64px;
   align-items: start;
 }
 
 .two:has(> section:first-child) {
-  padding-block: 32px 36px;
+  padding-block: 48px;
 }
 
 .confidence {
@@ -98,7 +95,7 @@
 .confidence thead th {
   padding-bottom: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .confidence tbody :is(th, td) {
@@ -112,8 +109,8 @@
 
 .confidence tbody td:nth-child(2) {
   width: 66px;
-  font-size: 26px;
-  line-height: 28px;
+  font-size: 19px;
+  font-weight: 680;
 }
 
 .confidence :is(th, td):last-child {
@@ -128,30 +125,29 @@
 
 .track {
   position: relative;
-  height: 14px;
-  border-radius: 4px;
-  background: var(--tint);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--softer);
 }
 
 .bar {
   position: absolute;
   inset-block: 0;
   left: 0;
-  border-radius: 0 4px 4px 0;
-  background: var(--court);
+  border-radius: 3px;
+  background: var(--ink);
 }
 
-[data-theme="night"] .bar {
-  background: var(--figure);
-}
-
+/* A gap in the page's colour keeps the line clear of the bar. */
 .said {
   position: absolute;
-  inset-block: -5px;
+  inset-block: -8px;
+  box-sizing: content-box;
   width: 3px;
-  margin-left: -1.5px;
-  background: var(--ink);
-  box-shadow: 0 0 0 2px var(--page);
+  margin-left: -3.5px;
+  border: solid var(--page);
+  border-width: 0 2px;
+  background: var(--ring);
 }
 
 .worst {
@@ -166,16 +162,12 @@
   border-top: 1px solid var(--line);
 }
 
-.worst li > span {
-  flex: 0 0 80px;
-  color: var(--figure);
-  font-size: 48px;
-  line-height: 1;
+.worst strong {
+  font-weight: 560;
 }
 
-.worst strong {
-  font-size: 16px;
-  font-weight: 600;
+.worst p {
+  flex: 1;
 }
 
 .worst p span {
@@ -213,9 +205,8 @@
 .day summary::after {
   content: "Show";
   margin-left: auto;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--blue-text);
+  font-weight: 500;
 }
 
 .day[open] summary::after {
@@ -246,6 +237,7 @@
 }
 
 .percent {
+  font-size: 19px;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -259,7 +251,7 @@
 }
 
 .days {
-  padding-top: 30px;
+  padding-top: 48px;
 }
 
 .dayList {
@@ -303,14 +295,18 @@
 
 .right {
   margin-left: auto;
-  font-size: 26px;
-  line-height: 28px;
-  font-stretch: var(--condensed);
+  color: var(--muted);
+  font-size: 19px;
   font-variant-numeric: tabular-nums;
 }
 
 .line[data-ahead] .right {
-  font-weight: 800;
+  color: var(--ink);
+  font-weight: 680;
+}
+
+.line[data-mine] .right {
+  color: var(--blue-text);
 }
 
 .pts {
@@ -320,27 +316,27 @@
   text-align: right;
 }
 
-.highlights > div {
-  padding-block: 12px 14px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 14px;
+.highlights h2 {
+  margin-bottom: 12px;
 }
 
-.highlights h2 {
-  margin-bottom: 8px;
+.highlights article {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
 }
 
 .highlights h3 {
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 620;
+  letter-spacing: -0.012em;
 }
 
-.highlights p:global(.figures) {
-  color: var(--figure);
-  font-size: 44px;
-  line-height: 46px;
+.highlights p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.45;
 }
 
 @media (max-width: 1040px) {
@@ -351,11 +347,11 @@
 
 @media (max-width: 720px) {
   .page {
-    padding-block: 18px 32px;
+    padding-block: 24px 36px;
   }
 
   .two:has(> section:first-child) {
-    padding-block: 26px 30px;
+    padding-block: 40px;
   }
 
   .confidence tbody th {

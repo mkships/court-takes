@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ChanceBar } from "@/components/ChanceBar";
 import { Compare, type CompareRow } from "@/components/Compare";
+import { FanReasons } from "@/components/FanReasons";
 import { LocalTime } from "@/components/LocalTime";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import type { Sentence } from "@/lib/preview/check";
@@ -79,6 +81,11 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
         <aside className={styles.side} aria-label="Side by side">
           <SideBySide m={m} />
           {p.fansA !== undefined && <FanTakes m={m} fansA={p.fansA} />}
+          {!p.sample && !p.practiceDay && process.env.DATABASE_URL && (
+            <Suspense>
+              <FanReasons match={{ id: m.matchId, a: m.a, b: m.b }} />
+            </Suspense>
+          )}
         </aside>
       </div>
       {p.practiceDay && <p className={styles.sample}>This match was played in {MONTH.format(new Date(m.day!))}. The preview uses only what was known before it.</p>}

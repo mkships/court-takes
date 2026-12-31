@@ -27,7 +27,7 @@ export async function moveGuest(guestId: string, accountId: string) {
       await tx.update(picks).set({ userId: accountId }).where(eq(picks.userId, guestId));
     } else {
       const open = await tx
-        .select({ matchId: picks.matchId, side: picks.side, day: picks.day, createdAt: picks.createdAt })
+        .select({ matchId: picks.matchId, side: picks.side, reason: picks.reason, day: picks.day, createdAt: picks.createdAt })
         .from(picks)
         .innerJoin(matches, eq(matches.id, picks.matchId))
         .where(and(eq(picks.userId, guestId), stillOpen()));

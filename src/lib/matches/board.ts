@@ -1,13 +1,6 @@
 import type { SetScore } from "@/db/schema";
-import type { Side, Surface, Tour } from "@/lib/types";
+import type { MatchPlayer, Side, Surface, Tour } from "@/lib/types";
 import { isDone, type Level, type Status } from "./types";
-
-export interface BoardPlayer {
-  name: string;
-  short: string;
-  country: string | null;
-  seed: number | null;
-}
 
 export interface BoardRow {
   id: string;
@@ -18,8 +11,8 @@ export interface BoardRow {
   status: Status;
   winner: Side | null;
   sets: SetScore[];
-  a: BoardPlayer;
-  b: BoardPlayer;
+  a: MatchPlayer;
+  b: MatchPlayer;
   /** The model's locked chance for `a`, or null before it is made. */
   chanceA: number | null;
   why: string | null;

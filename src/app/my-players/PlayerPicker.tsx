@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ball } from "@/components/Ball";
+import { Ball, Ring } from "@/components/Ball";
 import form from "@/components/Form.module.css";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { searchPlayers, setFollow } from "@/lib/follows/actions";
 import type { PlayerChoice } from "@/lib/follows/server";
 import styles from "./my-players.module.css";
@@ -72,9 +73,12 @@ export function PlayerPicker({ followed, top }: { followed: PlayerChoice[]; top:
                 {list.map((player) => (
                   <li key={player.id}>
                     <button type="button" aria-pressed={following.has(player.id)} aria-label={player.name} title={player.name} className={styles.player} onClick={() => toggle(player)}>
-                      <span className="figures">{player.short}</span>
-                      <small>{player.country}</small>
-                      {following.has(player.id) && <Ball size={18} />}
+                      <PlayerPhoto player={player} size={40} />
+                      <span className={styles.who}>
+                        <b>{player.short}</b>
+                        <small>{player.country}</small>
+                      </span>
+                      {following.has(player.id) ? <Ball size={20} /> : <Ring size={20} />}
                     </button>
                   </li>
                 ))}
