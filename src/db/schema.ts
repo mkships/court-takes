@@ -257,7 +257,7 @@ export const titleChances = pgTable(
   (t) => [primaryKey({ columns: [t.tournamentId, t.round] })],
 );
 
-/** One preview per match, written once. The stats are stored with the text that was checked against them. */
+/** One preview per match, written again only if a new ranking list makes its text wrong. The stats are stored with the text that was checked against them. */
 export const matchPreviews = pgTable("match_previews", {
   matchId: text("match_id").primaryKey().references(() => matches.id),
   stats: jsonb("stats").$type<MatchStats>().notNull(),
@@ -265,7 +265,7 @@ export const matchPreviews = pgTable("match_previews", {
   /** `ai`, or `plain` when the text was built from the stats without AI. */
   source: text("source").$type<"ai" | "plain">().notNull(),
   model: text("model"),
-  /** What the AI calls cost in US dollars, rejected attempts included. Adds up to the month's spending. */
+  /** What the AI calls cost in US dollars, rejected attempts and earlier versions included. Adds up to the month's spending. */
   costUsd: real("cost_usd").notNull().default(0),
   createdAt: utc("created_at").notNull().defaultNow(),
 });
