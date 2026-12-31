@@ -28,6 +28,7 @@ Open http://localhost:3000. Pages that need no data work without a database. For
 | `src/lib/types.ts` | The shapes every feature shares |
 | `src/lib/elo.ts` | The ratings model. Every win chance comes from `winChance` |
 | `src/lib/scoring.ts` | Points, and which matches count |
+| `src/lib/matches` | Fetches the schedule and scores: see [docs/match-data.md](docs/match-data.md) |
 | `src/lib/nav.ts` | The pages in the menus |
 | `src/db/schema.ts` | Database tables |
 | `src/data` | Calculated ratings |
@@ -37,5 +38,7 @@ Open http://localhost:3000. Pages that need no data work without a database. For
 The product decisions and the design rules are in [AGENTS.md](AGENTS.md).
 
 ## Data
+
+The schedule and scores come from the [Tennis API](https://tennis-api.com) once an hour. Its ids are matched to the archive's players in `player_ids`.
 
 Ratings are calculated from the tennis datasets compiled by Jeff Sackmann, which are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The source files are not in this repository.
