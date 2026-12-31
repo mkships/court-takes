@@ -112,10 +112,10 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 
 - **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
-- Court colours mark a surface: the court on the match of the day, or a small square in a table. Never fill a panel with one.
+- Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one.
 - **The court** is the one loud thing on a page, so draw it once. Each player's usual square photo, only bigger, is in the backcourt. The name is in one service box and the chance in the other. No cut-out players: MK said they looked badly added.
 - **A picked player turns navy everywhere** (`--picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that.
-- **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls and the marks in the header use them. MK found the old neon lime "too much like AI".
+- **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls, the points cup and the marks in the header use them. MK found the old neon lime "too much like AI".
 - No other gradients, and no shadows, glows or neon.
 - Day is the default theme. Check Night too.
 
@@ -156,12 +156,14 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 **Icons**
 
 - One set, drawn for this site in `Icon.tsx`: a 24 grid, one line weight, round ends. Draw a new one the same way, and never mix in another set.
+- **Colour only where it says something**, agreed with MK on 31 December 2026: a small court in its surface's colour, a green tick, an orange flame for a Hot Take and ball yellow in the points cup. Every other icon takes the colour of its words. "No need to overdo it."
+- Keep them small: 18 to 22px beside a line of text, with no circle behind. MK found 40px "too big".
 - An icon needs a job: a tab, a surface, the kind of take, the points, or a reason. It always stands beside its words. No emoji.
 
 **Words and marks**
 
 - Talking points are takes, in a full sentence, not a big number with a label.
-- Mark right and wrong picks with ticks and crosses, not green and red.
+- A right pick gets a green tick and a wrong one a grey cross. No red: a column of it reads as a telling-off.
 - Never: hero banners, rows of pills or badges, sparkle icons, decoration without a job.
 
 ## Working in the repo

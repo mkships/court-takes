@@ -7,8 +7,8 @@
 
 .call {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 8px;
   color: var(--muted);
 }
 
@@ -30,20 +30,9 @@
   line-height: 19px;
 }
 
-.call i {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--softer);
-}
-
 /* The same navy as the picked player, so the two read as one. */
-.call[data-picked] i {
-  background: var(--picked);
-  color: #fff;
+.call[data-picked] > svg {
+  color: var(--ink);
 }
 
 .fact {

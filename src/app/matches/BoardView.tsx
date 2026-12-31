@@ -100,7 +100,7 @@ function Event({ group, timeZone, now, titles }: { group: BoardGroup; timeZone: 
     <section data-surface={group.surface} className={styles.event}>
       <header className={styles.eventHead}>
         <h2>
-          <Icon name={group.surface} size={24} />
+          <Icon name={group.surface} size={20} />
           {group.name}
         </h2>
         <p>

@@ -2,7 +2,7 @@ import styles from "./Mark.module.css";
 
 const LABELS = { right: "Right", wrong: "Wrong", void: "Void", pending: "Not finished" };
 
-/** Right is a full ball with a tick, wrong an empty one with a cross, and anything else a dash. */
+/** Right is a full green ball with a tick, wrong an empty grey one with a cross, and anything else a dash. */
 export function Mark({ result, size = 22 }: { result: keyof typeof LABELS | undefined; size?: number }) {
   const right = result === "right";
   return (

@@ -24,6 +24,7 @@ const LINE = "#E4E9F1";
 const INK = "#14213A";
 const MUTED = "#58647A";
 const BLUE = "#2C5CB5";
+const RIGHT = "#2F8556";
 
 const row = (s: CSSProperties = {}): CSSProperties => ({ display: "flex", boxSizing: "border-box", alignItems: "center", ...s });
 const col = (s: CSSProperties = {}): CSSProperties => ({ display: "flex", boxSizing: "border-box", flexDirection: "column", ...s });
@@ -35,12 +36,12 @@ const fit = (words: string, max: number, width: number) => Math.min(max, Math.fl
 
 const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
 
-/** A full circle with a tick is right, an empty one with a cross is wrong, a dash is void. */
+/** A full green circle with a tick is right, an empty one with a cross is wrong, a dash is void. */
 function Mark({ right, size }: { right: boolean | null; size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="12" fill={PAGE} />
-      <circle cx="12" cy="12" r="9.6" fill={right ? INK : PAGE} stroke={right ? INK : MUTED} strokeWidth="1.5" />
+      <circle cx="12" cy="12" r="9.6" fill={right ? RIGHT : PAGE} stroke={right ? RIGHT : MUTED} strokeWidth="1.5" />
       <path
         d={right ? "M7.4 12.3l3.2 3.2 6-6.8" : right === null ? "M8 12h8" : "M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4"}
         fill="none"

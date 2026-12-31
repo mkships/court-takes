@@ -20,13 +20,9 @@ export function TakePanel({ match, state, wide, hint = "Tap a player to pick" }:
     <div className={styles.panel} data-wide={wide || undefined}>
       <p className={styles.call} data-picked={(pick && !result) || undefined} aria-live="polite">
         {result ? (
-          <Mark result={result} size={40} />
+          <Mark result={result} />
         ) : (
-          icon && (
-            <i>
-              <Icon name={icon} size={24} />
-            </i>
-          )
+          icon && <Icon name={icon} size={22} />
         )}
         <span>
           <b>{title}</b>

@@ -13,12 +13,12 @@
 }
 
 .mark[data-result="right"] {
-  stroke: var(--page);
+  stroke: #fff;
 }
 
 .mark[data-result="right"] circle {
-  fill: var(--ink);
-  stroke: var(--ink);
+  fill: var(--right);
+  stroke: var(--right);
 }
 
 .mark[data-result="right"] path {

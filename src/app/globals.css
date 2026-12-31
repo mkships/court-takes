@@ -48,7 +48,10 @@
   --picked: #14213a;
   --court-picked: #14213a;
   --on-court: #ffffff;
-  /* A tennis ball. The header's marks use it too, and nothing else does. */
+  /* A right pick and a Hot Take. Only their icons use these. */
+  --right: #2f8556;
+  --flame: #d9532c;
+  /* A tennis ball. The header's marks and the points icon use it too, and nothing else does. */
   --ball: #ced25a;
   --ball-light: #e3e694;
   --ball-shade: #b3b748;
@@ -96,6 +99,7 @@
   --bar-top: #14264f;
   --bar: #23488f;
   --picked: #35518a;
+  --flame: #ee7046;
   color-scheme: dark;
 }
 
