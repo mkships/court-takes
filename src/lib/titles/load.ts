@@ -34,3 +34,10 @@ export async function loadTitles(): Promise<TitleEvent[]> {
 
 /** A past draw as it stood before round 3. It never shows what happened next. */
 export const practiceTitles = practice as unknown as TitleEvent;
+
+/** The biggest tournament that still has a title to win, for a link to its chances. */
+export async function titlesInPlay(): Promise<{ key: string; name: string } | undefined> {
+  if (!process.env.DATABASE_URL) return undefined;
+  const event = (await loadTitles()).find((e) => e.draws.some((d) => d.round !== null));
+  return event && { key: event.key, name: event.name };
+}

@@ -1,11 +1,12 @@
+import Link from "next/link";
 import { chanceOf, modelPick, otherSide, pointsFor } from "@/lib/scoring";
 import type { BoardMatch } from "@/lib/types";
 import styles from "./today.module.css";
 
 const favouriteChance = (m: BoardMatch) => chanceOf(m, modelPick(m));
 
-/** Three takes on the day, each worked out from its numbers. */
-export function Arguments({ eight, rest }: { eight: BoardMatch[]; rest: BoardMatch[] }) {
+/** Three takes on the day, each worked out from its numbers. `titles` is the tournament whose title chances to link to. */
+export function Arguments({ eight, rest, titles }: { eight: BoardMatch[]; rest: BoardMatch[]; titles?: { key: string; name: string } }) {
   const closest = eight.reduce((best, m) => (favouriteChance(m) < favouriteChance(best) ? m : best));
   const boldest = eight.reduce((best, m) => (favouriteChance(m) > favouriteChance(best) ? m : best));
   const favourite = boldest[modelPick(boldest)];
@@ -36,6 +37,11 @@ export function Arguments({ eight, rest }: { eight: BoardMatch[]; rest: BoardMat
             {favouriteChance(safest)}% against {safest[otherSide(modelPick(safest))].short}. Is anyone brave enough to argue?
           </p>
         </article>
+      )}
+      {titles && (
+        <Link href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles}>
+          Who wins {titles.name}?
+        </Link>
       )}
     </section>
   );
