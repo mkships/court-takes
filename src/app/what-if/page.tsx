@@ -53,17 +53,10 @@ async function Loaded({ searchParams }: Pick<Props, "searchParams">) {
 
 function Waiting() {
   return (
-    <>
-      <div className={styles.try}>
-        <div className={`wrap ${styles.tryRow}`}>
-          <strong>Try one</strong>
-        </div>
+    <div className={`wrap ${styles.page}`}>
+      <div className={styles.waiting}>
+        <h1>What if they played?</h1>
       </div>
-      <div className={`wrap ${styles.page}`}>
-        <div className={styles.waiting}>
-          <h1>What if they played?</h1>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
