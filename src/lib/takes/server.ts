@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, not, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, not, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { dailyEight, matches, picks, players, predictions } from "@/db/schema";
@@ -7,6 +7,7 @@ import { stillOpen } from "@/lib/account/merge";
 import { currentFan } from "@/lib/account/session";
 import type { BoardMatch, Side } from "@/lib/types";
 import { outcomeOf } from "./outcome";
+import type { Reason, ReasonCounts } from "./reasons";
 import { streaks } from "./streak";
 
 /** The visitor's saved picks on these matches, to show when a page opens. */
@@ -18,6 +19,17 @@ export async function myPicks(matchIds: string[]): Promise<Record<string, Side>>
     .from(picks)
     .where(and(eq(picks.userId, fan.id), inArray(picks.matchId, matchIds)));
   return Object.fromEntries(rows.map((row) => [row.matchId, row.side]));
+}
+
+/** The visitor's reasons for their picks on these matches. Picks without one are left out. */
+export async function myReasons(matchIds: string[]): Promise<Record<string, Reason>> {
+  const fan = await currentFan();
+  if (!fan || !matchIds.length) return {};
+  const rows = await db()
+    .select({ matchId: picks.matchId, reason: picks.reason })
+    .from(picks)
+    .where(and(eq(picks.userId, fan.id), inArray(picks.matchId, matchIds)));
+  return Object.fromEntries(rows.flatMap(({ matchId, reason }) => (reason ? [[matchId, reason]] : [])));
 }
 
 /** The visitor's Daily Eight picks, oldest day first. */
@@ -44,9 +56,24 @@ export async function fanTakes(matchIds: string[]): Promise<Record<string, { a: 
   return Object.fromEntries(rows.map(({ matchId, a, b }) => [matchId, { a, b }]));
 }
 
+/** How often fans gave each reason, for each side. Like `fanTakes`, it waits until picks are locked. */
+export async function fanReasons(matchIds: string[]): Promise<Record<string, Record<Side, ReasonCounts>>> {
+  if (!matchIds.length) return {};
+  const rows = await db()
+    .select({ matchId: picks.matchId, side: picks.side, reason: picks.reason, fans: sql<number>`count(*)::int` })
+    .from(picks)
+    .innerJoin(matches, eq(matches.id, picks.matchId))
+    .where(and(inArray(picks.matchId, matchIds), isNotNull(picks.reason), not(stillOpen()!)))
+    .groupBy(picks.matchId, picks.side, picks.reason);
+  const counts: Record<string, Record<Side, ReasonCounts>> = {};
+  for (const { matchId, side, reason, fans } of rows) (counts[matchId] ??= { a: {}, b: {} })[side][reason!] = fans;
+  return counts;
+}
+
 export interface Take {
   match: BoardMatch;
   side: Side;
+  reason?: Reason;
   day: string;
   inEight: boolean;
 }
@@ -74,6 +101,7 @@ export async function takesSince(userId: string, since: string): Promise<Take[]>
   });
   return rows.map((row) => ({
     side: row.pick.side,
+    reason: row.pick.reason ?? undefined,
     day: row.pick.day,
     inEight: row.position !== null,
     match: {

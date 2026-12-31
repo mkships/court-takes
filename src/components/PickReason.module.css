@@ -1,0 +1,40 @@
+/* Takes its colours from whatever it sits on, so it works on the court and on the page. */
+.ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  color: inherit;
+  font-size: 14px;
+}
+
+.ask > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ask select {
+  flex: none;
+  height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* The open list is drawn by the browser, on its own background. */
+.ask option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.said {
+  display: block;
+  font-size: 14px;
+}

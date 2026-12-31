@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Take } from "../lib/preview/check";
 import type { MatchStats } from "../lib/preview/facts";
 import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, uniqueIndex, bigint } from "drizzle-orm/pg-core";
+import { REASON_KEYS } from "../lib/takes/reasons.ts";
 
 /**
  * The tables every feature shares. Times are UTC. Each feature adds its own tables
@@ -256,6 +257,8 @@ export const picks = pgTable(
     userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     matchId: text("match_id").notNull().references(() => matches.id),
     side: side("side").notNull(),
+    /** Why the fan picked that side. Changing the side clears it. */
+    reason: text("reason", { enum: REASON_KEYS }),
     /** The Daily Eight day the match belongs to, which the streak counts. */
     day: date("day").notNull(),
     createdAt: utc("created_at").notNull().defaultNow(),

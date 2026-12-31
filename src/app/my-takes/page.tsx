@@ -9,6 +9,7 @@ import { currentFan } from "@/lib/account/session";
 import { dayName } from "@/lib/format";
 import { addDays, weekOf } from "@/lib/leaderboard/period";
 import { chanceOf, modelPick, otherSide, pointsFor, settle, tally } from "@/lib/scoring";
+import { REASONS } from "@/lib/takes/reasons";
 import { streakOf, takesSince, type DayMark, type Take } from "@/lib/takes/server";
 import styles from "./my-takes.module.css";
 
@@ -108,7 +109,7 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
           </tr>
         </thead>
         <tbody>
-          {takes.map(({ match, side, inEight }) => {
+          {takes.map(({ match, side, reason, inEight }) => {
             const { result, points } = settle(match, side);
             return (
               <tr key={match.id} data-result={result}>
@@ -117,6 +118,7 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
                 </td>
                 <th scope="row">
                   <span className="figures">{match[side].short}</span> over {match[otherSide(side)].short}
+                  {reason && <small>{REASONS[reason]}</small>}
                   {!inEight && <small>Extra pick</small>}
                 </th>
                 <td>

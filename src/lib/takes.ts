@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { isReason, type Reason } from "./takes/reasons";
 import type { Side } from "./types";
 
 /**
@@ -12,12 +13,14 @@ import type { Side } from "./types";
  */
 interface Saved {
   picks: Record<string, Side>;
+  /** Why, for picks where the fan said so. */
+  reasons: Record<string, Reason>;
   /** Practice days whose results the fan has asked to see. */
   revealed: string[];
 }
 
 const KEY = "takes";
-const EMPTY: Saved = { picks: {}, revealed: [] };
+const EMPTY: Saved = { picks: {}, reasons: {}, revealed: [] };
 const listeners = new Set<() => void>();
 let current: Saved | undefined;
 /** The pick made last on this page, so that only its ball drops. */
@@ -25,9 +28,10 @@ let latest: string | undefined;
 
 function parse(text: string | null): Saved {
   try {
-    const { picks, revealed } = JSON.parse(text ?? "{}");
+    const { picks, reasons, revealed } = JSON.parse(text ?? "{}");
     return {
       picks: Object.fromEntries(Object.entries(picks ?? {}).filter(([, side]) => side === "a" || side === "b")) as Saved["picks"],
+      reasons: Object.fromEntries(Object.entries(reasons ?? {}).filter(([, reason]) => isReason(reason))) as Saved["reasons"],
       revealed: Array.isArray(revealed) ? revealed : [],
     };
   } catch {
@@ -72,27 +76,39 @@ function subscribe(listener: () => void) {
   };
 }
 
+const without = <T,>(all: Record<string, T>, ids: string[]) => Object.fromEntries(Object.entries(all).filter(([id]) => !ids.includes(id)));
+
 /** Picks a side, or takes the pick back when that side was already picked. */
 export function togglePick(matchId: string, side: Side) {
-  const { picks, revealed } = read();
+  const { picks, reasons, revealed } = read();
   const next = { ...picks };
   if (next[matchId] === side) delete next[matchId];
   else next[matchId] = side;
   latest = next[matchId] && matchId;
-  write({ picks: next, revealed });
+  // A reason belongs to the side it was given for.
+  write({ picks: next, reasons: without(reasons, [matchId]), revealed });
+}
+
+/** Says why a pick was made, or takes the reason back. */
+export function setReason(matchId: string, reason: Reason | undefined) {
+  const { picks, reasons, revealed } = read();
+  if (!picks[matchId]) return;
+  const rest = without(reasons, [matchId]);
+  write({ picks, reasons: reason ? { ...rest, [matchId]: reason } : rest, revealed });
 }
 
 export function reveal(dayId: string) {
-  const { picks, revealed } = read();
-  write({ picks, revealed: [...new Set([...revealed, dayId])] });
+  const { picks, reasons, revealed } = read();
+  write({ picks, reasons, revealed: [...new Set([...revealed, dayId])] });
 }
 
 /** Clears a practice day, so the fan can play it again. */
 export function startAgain(dayId: string, matchIds: string[]) {
-  const { picks, revealed } = read();
+  const { picks, reasons, revealed } = read();
   latest = undefined;
   write({
-    picks: Object.fromEntries(Object.entries(picks).filter(([id]) => !matchIds.includes(id))),
+    picks: without(picks, matchIds),
+    reasons: without(reasons, matchIds),
     revealed: revealed.filter((id) => id !== dayId),
   });
 }
