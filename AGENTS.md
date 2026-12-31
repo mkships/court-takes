@@ -56,7 +56,8 @@ Buttons and instructions can use plain words such as "pick".
 ## Data
 
 - Never commit source data files or offer them for download. `/data` is ignored by git.
-- Credit every source on the site: Jeff Sackmann (CC BY-NC-SA 4.0) and TennisMyLife for results and ratings. Both allow non-commercial use only.
+- MK's rule for credits, for data and photos alike: no names, licences or source lines on the pages themselves, because fans see them as noise. The footer has one fine-print line that links to `/credits`, and that page names everyone. Creative Commons licences allow this only while the page is complete and the link is on every page, so add a source or a photo there in the same change that starts to use it.
+- Results and ratings come from Jeff Sackmann (CC BY-NC-SA 4.0) and TennisMyLife. Both allow non-commercial use only.
 - ATP and WTA ratings are separate scales. Never compare one with the other.
 - Player ids are ours: tour and Sackmann number, such as `wta-216347`. Someone who is not in Sackmann's list gets the number of the source that brought them: `atp-tml-D0Q0` from TennisMyLife or `wta-api-216` from the Tennis API. Other sources' ids go in `player_ids`.
 - Times are UTC. Convert them to the fan's timezone in the browser.
@@ -90,7 +91,6 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 | `PickRows` | The same two rows as pick buttons |
 | `FeaturedMatch` | One match with big photos. Once on a page |
 | `PlayerPhoto`, `PhotoPair` | A small face, or two big photos. Initials stand in where we have no photo |
-| `PhotoCredit` | Photographer and licence. Always under big photos |
 | `ChanceBar` | Two win chances as one line |
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
@@ -98,7 +98,7 @@ MK approved this look on 31 December 2026. It is a white page with real photos, 
 **Photos**
 
 - They come only from Wikimedia Commons, with the licence checked. Crop them and change nothing else: no retouching, no new background, no AI faces.
-- To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. The credits page reads that file.
+- To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. `/credits` reads that file. The page a photo is on carries no credit.
 
 **Words and marks**
 
