@@ -11,8 +11,8 @@ import { favourite, otherSide, type MatchStats } from "../src/lib/preview/facts.
 import { CHEAPEST, FALLBACK, MODEL, writePreview, type Model, type Preview } from "../src/lib/preview/generate.ts";
 
 const MODELS: { id: Model; name: string }[] = [
-  { id: MODEL, name: "Opus 5.6" },
-  { id: FALLBACK, name: "Sonnet 5.6" },
+  { id: MODEL, name: "Sonnet 5.6" },
+  { id: FALLBACK, name: "Opus 5.6" },
   { id: CHEAPEST, name: "Haiku 5.5" },
 ];
 /** For the whole run, in US dollars. */

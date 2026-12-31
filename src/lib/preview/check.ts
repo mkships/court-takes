@@ -41,6 +41,7 @@ const TOPIC: Partial<Record<Topic, RegExp>> = {
 };
 // A sentence may open with one of these or with a word from its facts. Anything else could be a name.
 const OPENERS = new Set("A All An And Both But Even Form Head History In It Its Level Little Nearly Neither Nothing On Only Over Rankings Recent Return Returning Serve Serving She He Still That The Their There These They This Though Two While With Yet".split(" "));
+const SURFACE_OPENER = /^(Hard|Clay|Grass)[- ]courts?\b/;
 const SURFACES = ["hard", "clay", "grass"] as const;
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const norm = (s: string) => s.normalize("NFC").replace(/[’‘]/g, "'").replace(/(\d)\s*[-‐‑−–—]\s*(\d)/g, "$1–$2").replace(/\s*per ?cent\b(?! points?)/gi, "%").replace(/(\d)\s+%/g, "$1%");
@@ -89,7 +90,7 @@ export function checkSentence(s: Sentence, m: MatchStats, facts: Fact[], max: nu
   for (const hit of text.matchAll(/\p{Lu}\p{L}*/gu)) {
     const start = hit.index === 0 || /[.!?]\s+$/.test(text.slice(0, hit.index));
     if (!start && !vocab.has(hit[0])) bad.push(`names something not in the facts: "${hit[0]}"`);
-    if (start && !vocab.has(hit[0]) && !OPENERS.has(hit[0])) bad.push(`opens with a word that could be a name: "${hit[0]}"`);
+    if (start && !vocab.has(hit[0]) && !OPENERS.has(hit[0]) && !SURFACE_OPENER.test(text.slice(hit.index))) bad.push(`opens with a word that could be a name: "${hit[0]}"`);
   }
 
   // Topics. A word like "return" needs a fact about returning.
@@ -115,7 +116,8 @@ export function checkSentence(s: Sentence, m: MatchStats, facts: Fact[], max: nu
   let subject: Side | null = null;
   let clauseStart = 0;
   for (const clause of text.split(/([;:,.]\s+|\s+(?:but|while|whereas|and|though|although|yet)\s+)/i)) {
-    const own = seen.find((x) => x.at >= clauseStart && x.at < clauseStart + clause.length);
+    // "Jovic, who returns better" is about the name just before "who".
+    const own = /^who\b/i.test(clause) ? seen.findLast((x) => x.at < clauseStart) : seen.find((x) => x.at >= clauseStart && x.at < clauseStart + clause.length);
     clauseStart += clause.length;
     if (own) subject = own.side;
     const up = UP.test(clause), down = DOWN.test(clause);

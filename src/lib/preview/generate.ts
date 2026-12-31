@@ -7,21 +7,19 @@ import { checkTake, LIMITS, type Take } from "./check.ts";
 import { buildFacts, favourite, type Fact, type MatchStats } from "./facts.ts";
 import { plainTake } from "./plain.ts";
 
-export const MODEL = "claude-opus-5-6";
-/** Half the price. Takes over late in an expensive month, and when MODEL is down or declines. */
-export const FALLBACK = "claude-sonnet-5-6";
+export const MODEL = "claude-sonnet-5-6";
+/** Twice the price. Only steps in when MODEL is down or declines. */
+export const FALLBACK = "claude-opus-5-6";
 /** MK's limit for a calendar month, in US dollars. */
 export const MONTHLY_LIMIT_USD = 20;
-/** The part of the limit MODEL may use before FALLBACK takes over. */
-const MODEL_SHARE = 0.8;
 
 /** Only for `npm run previews:compare`. */
 export const CHEAPEST = "claude-haiku-5-5";
 export type Model = typeof MODEL | typeof FALLBACK | typeof CHEAPEST;
 // US dollars per million tokens. Checked on 2026-12-31 at platform.claude.com/docs/en/about-claude/pricing
 const PRICE: Record<Model, { input: number; cacheWrite: number; cacheRead: number; output: number }> = {
-  [MODEL]: { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 },
-  [FALLBACK]: { input: 2, cacheWrite: 2.5, cacheRead: 0.1, output: 10 },
+  [MODEL]: { input: 2, cacheWrite: 2.5, cacheRead: 0.1, output: 10 },
+  [FALLBACK]: { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 },
   [CHEAPEST]: { input: 0.1, cacheWrite: 0.125, cacheRead: 0.01, output: 0.5 },
 };
 
@@ -92,7 +90,7 @@ export async function writePreview(client: Client, m: MatchStats, budget: Budget
   let costUsd = 0;
   const start = (): Anthropic.MessageParam[] => [{ role: "user", content: userPrompt(m, facts) }];
   let messages = start();
-  let model: Model = only ?? (budget.spentUsd < budget.limitUsd * MODEL_SHARE ? MODEL : FALLBACK);
+  let model: Model = only ?? MODEL;
   let attempt = 0;
   // Starts over, because one model cannot read the other's thinking.
   const switchToFallback = () => { model = FALLBACK; messages = start(); attempt = 0; };

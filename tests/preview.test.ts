@@ -21,6 +21,8 @@ const good: [string, string[]][] = [
   ["Osaka beat Gauff 6–3 6–2 at the 2025 US Open.", ["last_meeting"]],
   ["Osaka’s serve wins 63 percent of points.", ["serve"]],
   ["Gauff is ranked No. 3 and Osaka No. 16.", ["rank_a", "rank_b"]],
+  ["Hard-court serving favours Osaka.", ["serve"]],
+  ["Osaka serves better than Gauff, who returns better.", ["serve", "return"]],
 ];
 for (const [t, ids] of good) test(`accepts: ${t}`, () => assert.deepEqual(check(t, ids), []));
 
@@ -33,6 +35,9 @@ const bad: [string, string, string[], RegExp][] = [
   ["its own sum", "Gauff wins 5 more return points in every 100.", ["return"], /not in the cited/],
   ["swapped comparison, no number", "Osaka returns better.", ["return"], /do not show/],
   ["swapped halves", "Gauff serves better, Osaka returns better.", ["serve", "return"], /do not show/],
+  ["swapped comparison after who", "Gauff meets Osaka, who returns better.", ["return"], /do not show/],
+  ["a surface word that is not about a court", "Hard-hitting Osaka serves better.", ["serve"], /could be a name/],
+  ["a surface no fact covers", "Clay-court serving favours Osaka.", ["serve"], /mentions clay/],
   ["swapped head-to-head", "Gauff won their latest meeting.", ["last_meeting"], /do not show/],
   ["swapped result with beat", "Gauff beat Osaka at the 2025 US Open.", ["last_meeting"], /do not show/],
   ["lead in a level series", "Gauff leads their meetings 3–3.", ["h2h"], /do not show/],
@@ -99,7 +104,7 @@ test("a good answer is used as it is", async () => {
   const { client, sent } = fake(gauffOsakaTake);
   const p = await writePreview(client, gauffOsaka, money);
   assert.equal(p.source, "ai"); assert.equal(sent.length, 1); assert.equal(sent[0]!.model, MODEL);
-  assert.equal(p.costUsd.toFixed(4), "0.0140");
+  assert.equal(p.costUsd.toFixed(4), "0.0070");
 });
 test("a rejected answer gets one retry that says what was wrong", async () => {
   const { client, sent } = fake(lie, gauffOsakaTake);
@@ -116,21 +121,20 @@ test("a spent budget makes no call", async () => {
   const p = await writePreview(client, gauffOsaka, { ...money, spentUsd: 20 });
   assert.equal(p.source, "plain"); assert.equal(sent.length, 0);
 });
-test("Sonnet takes over at $16, at its own price", async () => {
-  const before = fake(gauffOsakaTake), after = fake(gauffOsakaTake);
-  await writePreview(before.client, gauffOsaka, { ...money, spentUsd: 15.99 });
-  const p = await writePreview(after.client, gauffOsaka, { ...money, spentUsd: 16 });
-  assert.equal(before.sent[0]!.model, MODEL); assert.equal(after.sent[0]!.model, FALLBACK);
-  assert.equal(p.model, FALLBACK); assert.equal(p.costUsd.toFixed(4), "0.0070");
+test("the main model writes right up to the limit", async () => {
+  const { client, sent } = fake(gauffOsakaTake);
+  await writePreview(client, gauffOsaka, { ...money, spentUsd: 19.99 });
+  assert.equal(sent[0]!.model, MODEL);
 });
 for (const [why, failure] of [["declines", { stop: "refusal" }], ["is down", new Anthropic.APIConnectionError({ message: "down" })]] as const) {
-  test(`when Opus ${why}, Sonnet starts fresh and still gets its retry`, async () => {
+  test(`when Sonnet ${why}, Opus starts fresh and still gets its retry`, async () => {
     const { client, sent } = fake(lie, failure, lie, gauffOsakaTake);
     const p = await writePreview(client, gauffOsaka, money);
     assert.deepEqual(sent.map((x) => x.model), [MODEL, MODEL, FALLBACK, FALLBACK]);
     assert.equal(sent[2]!.messages.length, 1); assert.equal(p.source, "ai"); assert.equal(p.model, FALLBACK);
+    assert.ok(p.costUsd > 0.034); // the backup's calls are counted at its own price
   });
-  test(`when Opus and Sonnet both fail because it ${why}, the text is plain`, async () => {
+  test(`when Sonnet and Opus both fail because it ${why}, the text is plain`, async () => {
     const p = await writePreview(fake(failure, failure, failure).client, gauffOsaka, money);
     assert.equal(p.source, "plain");
   });
