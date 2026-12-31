@@ -333,7 +333,7 @@
   }
 
   .result {
-    flex: 1 0 calc(100% - 80px);
+    flex: 1 0 calc(100% - 100px);
     min-width: 0;
   }
 

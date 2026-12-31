@@ -1,22 +1,17 @@
-.group {
-  display: flex;
-  padding: 3px;
-  border-radius: 22px;
-  background: rgb(255 255 255 / 0.16);
-}
-
-.group button {
+.switch {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 38px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 19px;
+  border-radius: 50%;
   background: none;
+  color: var(--muted);
 }
 
-.group button[aria-pressed="true"] {
-  background: var(--lime);
-  color: var(--on-lime);
+.switch:hover {
+  background: var(--soft);
+  color: var(--ink);
 }

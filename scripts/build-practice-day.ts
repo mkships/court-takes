@@ -130,7 +130,11 @@ const day = {
   event: { name: TOURNAMENT, city: "Melbourne", surface: source.surface, round: "Round 3" },
   season: SEASON,
   eight: eight.map((m) => m.id),
-  matches: inOrder.map((c) => ({ ...c.match, rankA: c.ranks[0], rankB: c.ranks[1] })),
+  matches: inOrder.map((c) => {
+    const { a, b } = c.match;
+    const wins = (p: MatchPlayer, over: MatchPlayer) => c.past.filter((x) => !x.walkover && x.winner.id === p.id && x.loser.id === over.id).length;
+    return { ...c.match, rankA: c.ranks[0], rankB: c.ranks[1], winsA: wins(a, b), winsB: wins(b, a) };
+  }),
 };
 writeFileSync("src/data/practice-day.json", `${JSON.stringify(day, null, 1)}\n`);
 for (const { match: m } of inOrder) console.log(eight.includes(m) ? "*" : " ", m.tour, m.a.short, m.chanceA, "v", m.b.short, "|", m.why, "|", JSON.stringify(m.outcome));
