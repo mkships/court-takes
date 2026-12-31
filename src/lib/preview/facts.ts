@@ -76,8 +76,9 @@ export { otherSide };
 /** As a sentence says it: "on hard courts", "on clay". */
 export const onSurface = (s: Surface) => (s === "hard" ? "hard courts" : s);
 
-export function isFresh(m: MatchStats, now = Date.now()): boolean {
-  const at = Date.parse(m.startsAt ?? m.day ?? "") || now;
+export function isFresh(m: MatchStats, now?: number): boolean {
+  // The clock is read only for a match with no date: a page can't read it while it is prerendered.
+  const at = Date.parse(m.startsAt ?? m.day ?? "") || (now ?? Date.now());
   return at - Date.parse(m.statsTo) <= FRESH_DAYS * 86_400_000;
 }
 
