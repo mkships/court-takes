@@ -1,61 +1,56 @@
 .page {
-  padding-block: 26px 48px;
+  padding-block: 40px 56px;
 }
 
+/* The day and the tour, as two sets of tabs on one line. */
 .controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: 18px;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--line);
 }
 
-.switch {
+.tabs {
   display: flex;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  overflow: clip;
+  gap: 24px;
 }
 
-.switch button {
-  min-height: 44px;
-  padding: 0 14px;
+.tabs button {
+  min-width: 44px;
+  padding: 0;
   border: 0;
-  background: transparent;
+  background: none;
+  color: var(--muted);
   font-weight: 500;
+  line-height: 46px;
+  white-space: nowrap;
 }
 
-.switch button + button {
-  border-left: 1px solid var(--line);
-}
-
-.switch button[aria-pressed="true"] {
-  background: var(--pick);
-  color: var(--on-pick);
-  font-weight: 700;
-}
-
-.switch button:focus-visible {
-  outline-offset: -4px;
+.tabs button[aria-pressed="true"] {
+  color: var(--blue-text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--blue-text);
 }
 
 .status {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 20px;
-  margin-top: 14px;
-  font-size: 14px;
+  margin-top: 16px;
   color: var(--muted);
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 
 .status strong {
   color: var(--ink);
+  font-weight: 600;
 }
 
 .empty,
 .waiting {
-  margin-top: 28px;
+  margin-top: 40px;
 }
 
 .empty {
@@ -63,201 +58,146 @@
 }
 
 .event {
-  margin-top: 26px;
+  margin-top: 44px;
+}
+
+.waiting + .event {
+  margin-top: 24px;
 }
 
 .eventHead {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-bottom: 6px;
-  border-bottom: 3px solid var(--court);
-  font-size: 13px;
-  color: var(--muted);
+  margin-bottom: 14px;
 }
 
-.eventHead h2 {
-  color: var(--ink);
+.eventHead h2::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border-radius: 3px;
+  background: var(--court);
+}
+
+.eventHead p {
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .titles {
+  display: inline-block;
+  margin-left: 22px;
   color: var(--blue-text);
   line-height: 44px;
   text-underline-offset: 3px;
 }
 
-.takeLabel {
-  margin-left: auto;
+.matches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 64px;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) minmax(0, 300px);
-  align-items: center;
-  gap: 4px 20px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
+.match {
+  padding: 14px 0 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* Keeps two long names apart when they wrap. */
+.match > span {
+  padding-block: 6px;
 }
 
 .when {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.when strong,
-.when span {
-  display: block;
-}
-
-.when strong {
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.player {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-}
-
-.name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 21px;
-  line-height: 26px;
-}
-
-.player[data-lost] .name {
-  font-weight: 500;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
   color: var(--muted);
+  font-size: 14px;
 }
 
-.meta {
-  flex: none;
-  font-size: 12px;
-  color: var(--muted);
+.when b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .sets {
   display: flex;
-  flex: none;
-  margin-left: auto;
-  font-size: 19px;
 }
 
 .sets > span {
-  width: 26px;
-  text-align: center;
-  font-weight: 500;
-  color: var(--muted);
+  position: relative;
+  width: 28px;
+  text-align: right;
 }
 
 .sets > span[data-won] {
-  font-weight: 800;
   color: var(--ink);
+  font-weight: 680;
 }
 
+/* Hangs off the figure, so the sets stay in line. */
 .sets sup {
-  font-size: 11px;
-  line-height: 0;
-}
-
-.chance {
-  position: relative;
-  flex: none;
-  width: 84px;
-  padding: 0 8px;
-  overflow: hidden;
-  text-align: right;
-  font-size: 17px;
-  line-height: 26px;
-  font-weight: 500;
-}
-
-.chance[data-favourite] {
-  font-weight: 800;
-}
-
-.chance > span {
-  position: relative;
-}
-
-.chance > .bar {
   position: absolute;
-  inset: 2px auto 2px 0;
-  background: var(--tint);
+  top: -5px;
+  left: 100%;
+  font-size: 11px;
 }
 
 .why {
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-  line-height: 19px;
+  padding: 6px 0 0 62px;
   color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.45;
 }
 
-.why a {
-  color: var(--ink);
+.official {
+  display: inline-block;
+  margin-left: 62px;
+  color: var(--blue-text);
+  font-size: 14.5px;
+  font-weight: 500;
   line-height: 44px;
   text-underline-offset: 3px;
 }
 
+@media (max-width: 960px) {
+  .matches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 720px) {
+  .page {
+    padding-top: 28px;
+  }
+
   .controls {
-    gap: 8px;
+    flex-direction: column;
+    gap: 0;
+    border: 0;
   }
 
-  .switch {
-    flex: 1 1 100%;
+  .tabs {
+    border-bottom: 1px solid var(--line);
   }
 
-  .switch button {
-    flex: 1;
-  }
-
-  .row {
-    grid-template-columns: 78px minmax(0, 1fr);
-    gap: 2px 12px;
-  }
-
-  .why {
-    grid-column: 2;
-  }
-
-  .why:empty {
-    display: none;
-  }
-
-  .when strong {
-    font-size: 14px;
-  }
-
-  .name {
-    font-size: 19px;
-  }
-
-  /* Five sets need the room. */
-  .row[data-done] .meta,
-  .row[data-done] .bar {
-    display: none;
-  }
-
-  .row[data-done] .chance {
-    width: 44px;
-    padding: 0;
+  .event {
+    margin-top: 36px;
   }
 
   .sets > span {
-    width: 22px;
+    width: 27px;
   }
 
-  .chance {
-    width: 60px;
-    padding: 0 6px;
+  .why {
+    padding-left: 60px;
+  }
+
+  .official {
+    margin-left: 60px;
   }
 }

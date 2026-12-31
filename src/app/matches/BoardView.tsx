@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { PlayerRow } from "@/components/PlayerRow";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
 import { isDone } from "@/lib/matches/types";
+import { chanceOf, modelPick } from "@/lib/scoring";
 import { titleKey } from "@/lib/titles/view";
 import type { Side, Tour } from "@/lib/types";
 import styles from "./matches.module.css";
@@ -48,14 +50,14 @@ export function BoardView({ board, now, titles }: { board: Board; now: string; t
   return (
     <>
       <div className={styles.controls}>
-        <div role="group" aria-label="Day" className={styles.switch}>
+        <div role="group" aria-label="Day" className={styles.tabs}>
           {DAYS.map((d) => (
             <button key={d.by} type="button" aria-pressed={by === d.by} onClick={() => setBy(d.by)}>
               {d.label}
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Tour" className={styles.switch}>
+        <div role="group" aria-label="Tour" className={styles.tabs}>
           {TOURS.map((t) => (
             <button key={t ?? "both"} type="button" aria-pressed={tour === t} onClick={() => setTour(t)}>
               {t ?? "Both tours"}
@@ -68,6 +70,7 @@ export function BoardView({ board, now, titles }: { board: Board; now: string; t
         <span>{count === 1 ? "1 match" : `${count} matches`}</span>
         <span>Times in {zoneName(now, timeZone, locale)}</span>
         {board.updatedAt && <span>Updated {dayIn(timeZone, board.updatedAt) === dayIn(timeZone, now) ? "" : `${longDay(dayIn(timeZone, board.updatedAt))}, `}{clock(board.updatedAt, timeZone)}</span>}
+        {groups.some((g) => g.rows.some((r) => r.chanceA !== null)) && <span>Percentages are the Model’s Take</span>}
       </p>
 
       {groups.map((g) => (
@@ -95,24 +98,22 @@ function empty(tour: Tour | undefined, by: number, waiting: boolean) {
 
 function Event({ group, timeZone, now, titles }: { group: BoardGroup; timeZone: string; now: string; titles: string[] }) {
   const title = titleKey(group.name, group.surface);
-  const predicted = group.rows.some((r) => r.chanceA !== null);
   return (
     <section data-surface={group.surface} className={styles.event}>
       <header className={styles.eventHead}>
         <h2>{group.name}</h2>
-        <span>
+        <p>
           {group.tours.toSorted().join(" and ")}, {group.surface}
-        </span>
+        </p>
         {titles.includes(title) && (
           <Link href={`/title-chances?event=${encodeURIComponent(title)}`} className={styles.titles}>
             Title chances
           </Link>
         )}
-        {predicted && <span className={styles.takeLabel}>Model’s Take</span>}
       </header>
-      <ul>
+      <ul className={styles.matches}>
         {group.rows.map((r) => (
-          <Row key={r.id} row={r} timeZone={timeZone} now={now} showTour={group.tours.length > 1} />
+          <Match key={r.id} row={r} timeZone={timeZone} now={now} showTour={group.tours.length > 1} />
         ))}
       </ul>
     </section>
@@ -121,68 +122,80 @@ function Event({ group, timeZone, now, titles }: { group: BoardGroup; timeZone: 
 
 const ENDED: Partial<Record<BoardRow["status"], string>> = {
   finished: "Finished",
-  retired: "Retired",
-  defaulted: "Default",
+  retired: "Ended by retirement",
+  defaulted: "Ended by default",
   walkover: "Walkover",
 };
 
-function Row({ row, timeZone, now, showTour }: { row: BoardRow; timeZone: string; now: string; showTour: boolean }) {
+function Match({ row, timeZone, now, showTour }: { row: BoardRow; timeZone: string; now: string; showTour: boolean }) {
   const done = isDone(row);
   const late = row.status === "scheduled" && row.startsAt !== null && row.startsAt <= now;
+  const when = done ? ENDED[row.status] : row.status === "in_progress" ? "In progress" : row.startsAt ? clock(row.startsAt, timeZone) : "Time not set";
   return (
-    <li className={styles.row} data-done={done ? "" : undefined}>
-      <div className={styles.when}>
-        <strong>{done ? ENDED[row.status] : row.status === "in_progress" ? "In progress" : row.startsAt ? clock(row.startsAt, timeZone) : "Not set"}</strong>
+    <li className={styles.match}>
+      <p className={styles.when}>
+        <b>{when}</b>
         <span>
-          {showTour && `${row.tour} `}
-          {row.round}
+          {showTour && `${row.tour}, `}
+          {showTour ? row.round.toLowerCase() : row.round}
         </span>
-      </div>
-      <div className={styles.players}>
-        <PlayerLine row={row} side="a" />
-        <PlayerLine row={row} side="b" />
-      </div>
-      <p className={styles.why}>
-        {row.why}
-        {(row.status === "in_progress" || late) && (
-          <a href={OFFICIAL[row.tour]} target="_blank" rel="noreferrer">
-            Official live scores
-          </a>
-        )}
       </p>
+      <Player row={row} side="a" done={done} />
+      <Player row={row} side="b" done={done} />
+      {done ? <Verdict row={row} /> : row.why && <p className={styles.why}>{row.why}</p>}
+      {(row.status === "in_progress" || late) && (
+        <a className={styles.official} href={OFFICIAL[row.tour]} target="_blank" rel="noreferrer">
+          Official live scores
+        </a>
+      )}
     </li>
   );
 }
 
-function PlayerLine({ row, side }: { row: BoardRow; side: Side }) {
-  const p = row[side];
-  const chance = row.chanceA === null ? null : side === "a" ? row.chanceA : 100 - row.chanceA;
-  const won = row.winner === side;
+/** After a match, the chance makes way for the score, so say what the model thought. */
+function Verdict({ row }: { row: BoardRow }) {
+  if (row.chanceA === null) return null;
+  const match = { chanceA: row.chanceA };
+  const side = modelPick(match);
   return (
-    <div className={styles.player} data-lost={row.winner !== null && !won ? "" : undefined}>
-      <span className={`figures ${styles.name}`} title={p.name}>
-        {p.short}
-      </span>
-      <span className={styles.meta}>{[p.seed && `(${p.seed})`, p.country].filter(Boolean).join(" ")}</span>
+    <p className={styles.why}>
+      Model’s Take: {row[side].short}, {chanceOf(match, side)}%
+    </p>
+  );
+}
+
+function Player({ row, side, done }: { row: BoardRow; side: Side; done: boolean }) {
+  const won = row.winner === side;
+  const chance = row.chanceA === null ? undefined : chanceOf({ chanceA: row.chanceA }, side);
+  const score = (
+    <>
       {won && <span className="srOnly">won</span>}
-      <span className={`figures ${styles.sets}`}>
-        {row.sets.map((s, i) => {
-          const mine = side === "a" ? s.a : s.b;
-          const theirs = side === "a" ? s.b : s.a;
-          return (
-            <span key={i} data-won={mine > theirs && mine >= 6 ? "" : undefined}>
-              {mine}
-              {s.tiebreak !== undefined && mine < theirs && <sup>{s.tiebreak}</sup>}
-            </span>
-          );
-        })}
-      </span>
-      {chance !== null && (
-        <span className={`figures ${styles.chance}`} data-favourite={chance > 50 ? "" : undefined}>
-          <span aria-hidden="true" className={styles.bar} style={{ width: `${chance}%` }} />
-          <span>{chance}%</span>
-        </span>
-      )}
-    </div>
+      <Sets row={row} side={side} />
+    </>
+  );
+  return (
+    <PlayerRow
+      player={row[side]}
+      value={done ? score : chance === undefined ? undefined : `${chance}%`}
+      strong={!done && chance !== undefined && chance >= 50}
+      lost={row.winner !== null && !won}
+    />
+  );
+}
+
+function Sets({ row, side }: { row: BoardRow; side: Side }) {
+  return (
+    <span className={styles.sets}>
+      {row.sets.map((s, i) => {
+        const mine = side === "a" ? s.a : s.b;
+        const theirs = side === "a" ? s.b : s.a;
+        return (
+          <span key={i} data-won={(mine > theirs && mine >= 6) || undefined}>
+            {mine}
+            {s.tiebreak !== undefined && mine < theirs && <sup>{s.tiebreak}</sup>}
+          </span>
+        );
+      })}
+    </span>
   );
 }
