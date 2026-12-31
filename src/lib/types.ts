@@ -41,6 +41,9 @@ export interface BoardMatch {
   /** Its tournament and court. Missing on a practice day, where every match shares the day's. */
   event?: string;
   surface?: Surface;
+  /** Each player's world ranking, where we know it. */
+  rankA?: number;
+  rankB?: number;
   /** Set on a match of a real day: its picks are saved and count. Without it they stay in the browser. */
   real?: boolean;
   /** Its place in the Daily Eight. A real day can have gaps, after a match was called off. */

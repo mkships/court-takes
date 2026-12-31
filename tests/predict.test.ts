@@ -143,7 +143,7 @@ describe("the day the Today page shows", () => {
     expect(today.practice).toBeUndefined();
     expect(today.eight).toHaveLength(8);
     expect(today.matches.map((m) => m.id).slice(8).sort()).toEqual(["ATP-4", "WTA-4"]);
-    expect(today.matches[0]).toMatchObject({ id: "ATP-0", position: 1, real: true, why: "From the preview.", event: "Example Open" });
+    expect(today.matches[0]).toMatchObject({ id: "ATP-0", position: 1, real: true, why: "From the preview.", event: "Example Open", rankA: 10, rankB: 10 });
     expect(today.matches.every((m) => m.real)).toBe(true);
   });
 });
