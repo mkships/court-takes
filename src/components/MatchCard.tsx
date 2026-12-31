@@ -10,19 +10,20 @@ interface Props {
   state: MatchState;
   /** Links to the match's own page. */
   preview?: boolean;
-  /** The players, then a `TakePanel`. They stand side by side unless `stacked`, which can take more below. */
+  /** The match of the day. */
+  lead?: boolean;
   children: ReactNode;
-  stacked?: boolean;
 }
 
 /** One match with a clear edge: what it is on top, then the players and what the fan's take means. */
-export function MatchCard({ match, state, preview, children, stacked }: Props) {
+export function MatchCard({ match, state, preview, lead, children }: Props) {
   const { tour, bestOf, event, round, surface, startsAt } = match;
   return (
-    <article className={styles.card} data-stacked={stacked || undefined}>
+    <article className={styles.card}>
       <div className={styles.strip}>
         <p className={styles.kind}>
           <b>{tour}</b>, best of {bestOf}
+          {lead && ". Match of the day"}
         </p>
         {match.real && event && (
           <p className={styles.place}>
@@ -35,11 +36,11 @@ export function MatchCard({ match, state, preview, children, stacked }: Props) {
         )}
         {preview && (
           <Link href={`/match/${match.id}`} aria-label={`Match preview: ${match.a.short} v ${match.b.short}`}>
-            Match preview
+            Preview
           </Link>
         )}
       </div>
-      <div className={styles.body}>{children}</div>
+      <div>{children}</div>
     </article>
   );
 }

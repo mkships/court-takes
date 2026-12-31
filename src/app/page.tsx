@@ -8,10 +8,8 @@ import { titlesInPlay } from "@/lib/titles/load";
 import { eightOf, getToday } from "@/lib/today";
 import { Arguments } from "./_today/Arguments";
 import { DailyEight } from "./_today/DailyEight";
-import { MatchOfTheDay } from "./_today/MatchOfTheDay";
+import { DayPanel } from "./_today/DayPanel";
 import { OtherMatches } from "./_today/OtherMatches";
-import { Progress } from "./_today/Progress";
-import { Scoreboard } from "./_today/Scoreboard";
 import { YourPlayers } from "./_today/YourPlayers";
 import styles from "./_today/today.module.css";
 
@@ -53,26 +51,20 @@ export default async function Today() {
             <SavedTakes matchIds={day.matches.map((m) => m.id)} />
           </Suspense>
         )}
-        <div className={styles.title} id="daily-eight">
-          <div className={styles.top}>
-            <h1>The Daily Eight</h1>
-            <Progress eight={eight} />
-          </div>
-          <p>{day.practice ? "Pick a real round from January, then see what happened. Practice picks don’t count." : "The same matches for every fan. Each one takes picks until it could start."}</p>
-          <Suspense>
-            <YourPlayers />
-          </Suspense>
-        </div>
-        <div className={styles.lead}>
-          <div className={styles.match}>
-            <MatchOfTheDay day={which} match={eight[0]} surface={event.surface} />
-          </div>
-          <aside className={styles.side} aria-label="Scoreboard and talking points">
-            <Scoreboard day={which} eight={eight} />
-            <Arguments eight={eight} rest={rest} titles={titles} />
+        <div className={styles.game}>
+          <DailyEight day={which} eight={eight} surface={event.surface} />
+          <aside className={styles.side} aria-label="Your points and talking points">
+            <div>
+              <DayPanel day={which} eight={eight} />
+              <div>
+                <Suspense>
+                  <YourPlayers />
+                </Suspense>
+                <Arguments eight={eight} rest={rest} titles={titles} />
+              </div>
+            </div>
           </aside>
         </div>
-        <DailyEight day={which} eight={eight} />
         {rest.length > 0 && (
           <section className={styles.others}>
             <h2>{day.practice ? `Other matches in ${event.round.toLowerCase()}` : "Other matches"}</h2>

@@ -1,11 +1,13 @@
+/* The take and why the fan made it on the left, the one fact that matters beside them. */
 .panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 14px 20px 6px;
+  display: grid;
+  grid-template: "call fact" auto "reason fact" auto / minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 24px;
+  padding: 12px 20px 4px;
 }
 
 .call {
+  grid-area: call;
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -36,12 +38,15 @@
 }
 
 .fact {
-  margin-top: 10px;
-  font-size: 15px;
+  grid-area: fact;
+  align-self: center;
+  margin: 0 0 8px;
+  font-size: 17px;
   line-height: 1.42;
 }
 
 .reason {
+  grid-area: reason;
   min-height: 44px;
   color: var(--muted);
   font-size: 14px;
@@ -52,38 +57,14 @@
   min-height: 10px;
 }
 
-/* Under a court there is room for the fact beside the take. */
-.panel[data-wide] {
-  display: grid;
-  grid-template: "call fact" auto "reason fact" auto / minmax(0, 2fr) minmax(0, 3fr);
-  gap: 0 24px;
-  padding: 14px 20px 6px;
-}
-
-.panel[data-wide] .call {
-  grid-area: call;
-}
-
-.panel[data-wide] .fact {
-  grid-area: fact;
-  align-self: center;
-  margin: 0 0 8px;
-  font-size: 17px;
-}
-
-.panel[data-wide] .reason {
-  grid-area: reason;
-}
-
 @media (max-width: 720px) {
-  .panel,
-  .panel[data-wide] {
+  .panel {
     display: block;
-    padding: 12px 16px 4px;
+    padding: 10px 16px 2px;
   }
 
-  .panel[data-wide] .fact {
-    margin: 8px 0 0;
+  .fact {
+    margin: 6px 0 0;
     font-size: 16px;
   }
 }

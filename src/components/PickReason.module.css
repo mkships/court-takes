@@ -29,10 +29,10 @@
   text-underline-offset: 3px;
 }
 
-/* Six reasons, over whatever is below. */
+/* Six reasons, over the court above: a row of matches would cut them off below. */
 .list {
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   left: -8px;
   z-index: 5;
   display: grid;

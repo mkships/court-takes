@@ -7,11 +7,6 @@ import styles from "./PlayerRow.module.css";
 /** "Seed 12, UKR". */
 export const playerDetail = (p: Pick<MatchPlayer, "seed" | "country">) => [p.seed && `Seed ${p.seed}`, p.country].filter(Boolean).join(", ");
 
-export interface PlayerStat {
-  label: string;
-  value: string | number;
-}
-
 interface Props {
   player: MatchPlayer;
   /** Stands first, such as a ball for a pick. */
@@ -23,41 +18,20 @@ interface Props {
   /** The fan picked this player. */
   mine?: boolean;
   lost?: boolean;
-  /** Numbers about this player. In columns where there is room, and in the small line under the name where there isn't. */
-  stats?: PlayerStat[];
 }
 
 /** One player in a match: face, name, a small detail and a number. Two of these, one above the other, make a match. */
-export function PlayerRow({ player, mark, value, strong, mine, lost, stats }: Props) {
+export function PlayerRow({ player, mark, value, strong, mine, lost }: Props) {
   return (
     <span className={styles.row} data-mine={mine || undefined} data-lost={lost || undefined}>
       {mark}
       <PlayerPhoto player={player} />
-      <span className={styles.who} data-stats={!!stats?.length || undefined}>
+      <span className={styles.who}>
         <span className={styles.name}>
           <Flag country={player.country} />
           {player.name}
         </span>
-        {stats?.length ? (
-          <>
-            <span className={styles.detail}>
-              {player.seed && `Seed ${player.seed}`}
-              <span className={styles.country}>
-                {player.seed && player.country && ", "}
-                {player.country}
-              </span>
-            </span>
-            <span className={styles.stats}>
-              {stats.map(({ label, value }) => (
-                <span key={label}>
-                  <i>{label}</i> {value}
-                </span>
-              ))}
-            </span>
-          </>
-        ) : (
-          <span className={styles.detail}>{playerDetail(player)}</span>
-        )}
+        <span className={styles.detail}>{playerDetail(player)}</span>
       </span>
       {value !== undefined && (
         <span className={styles.value} data-strong={strong || undefined}>
