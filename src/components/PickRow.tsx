@@ -8,7 +8,7 @@ import { Mark } from "./Mark";
 import styles from "./PickRow.module.css";
 import { PlayerRow, type PlayerStat } from "./PlayerRow";
 
-/** Above the columns there is room for the whole word. */
+/** Above wide columns there is room for the whole word. */
 const HEADINGS: Record<string, string> = { Rank: "Ranking", H2H: "Head-to-head" };
 
 /** Both players of a match as pick buttons. Tap a player to pick them, and again to take it back. Their rankings and wins against each other stand beside them. */
@@ -27,7 +27,10 @@ export function PickRows({ match, pick, state }: { match: BoardMatch; pick?: Sid
       {stats.a.length > 0 && (
         <p className={styles.columns} aria-hidden="true">
           {stats.a.map(({ label }) => (
-            <span key={label}>{HEADINGS[label]}</span>
+            <span key={label}>
+              <i>{label}</i>
+              <b>{HEADINGS[label]}</b>
+            </span>
           ))}
           <span>Win chance</span>
         </p>

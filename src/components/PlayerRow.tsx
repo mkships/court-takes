@@ -40,7 +40,7 @@ export function PlayerRow({ player, mark, value, strong, mine, lost, stats }: Pr
         </span>
         {stats?.length ? (
           <>
-            <span className={styles.detail}>
+            <span className={styles.detail} data-seed={player.seed ? true : undefined}>
               {player.seed && `Seed ${player.seed}`}
               <span className={styles.country}>
                 {player.seed && player.country && ", "}

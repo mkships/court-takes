@@ -84,6 +84,39 @@
   border: 0;
 }
 
+/* Half a page wide: the take goes under the players, and everything starts below the ring. */
+@media (min-width: 961px) {
+  .card:not([data-stacked]) .strip {
+    flex-wrap: wrap;
+    padding: 0 24px 0 22px;
+  }
+
+  .card:not([data-stacked]) .kind {
+    line-height: 44px;
+  }
+
+  /* The tournament and the time get a line of their own, as on a phone. */
+  .card:not([data-stacked]) .place {
+    order: 1;
+    width: 100%;
+    margin-top: -8px;
+    padding-bottom: 11px;
+  }
+
+  .card:not([data-stacked]) .place b {
+    margin-left: auto;
+  }
+
+  .body {
+    display: block;
+  }
+
+  .card:not([data-stacked]) .body > :nth-child(2) {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
 @media (max-width: 720px) {
   .strip {
     flex-wrap: wrap;

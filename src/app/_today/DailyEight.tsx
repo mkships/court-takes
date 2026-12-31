@@ -5,20 +5,22 @@ import { MatchCard } from "@/components/MatchCard";
 import { PickRows } from "@/components/PickRow";
 import { ShareCardPreview } from "@/components/ShareCardPreview";
 import { TakePanel } from "@/components/TakePanel";
+import { pairTours } from "@/lib/pair-tours";
 import { word } from "@/lib/recap/day";
 import { isHotTake } from "@/lib/scoring";
 import { listOf } from "@/lib/take-text";
 import { reveal, startAgain } from "@/lib/takes";
 import { useDay } from "@/lib/today-state";
 import type { BoardMatch, Day } from "@/lib/types";
+import { Balls } from "./Progress";
 import styles from "./today.module.css";
 
 export type WhichDay = Pick<Day, "id" | "practice">;
 
-/** Every match of the eight after the match of the day, then what to do next. */
+/** Every match of the eight after the match of the day, two side by side on a computer. What to do next takes the last place. */
 export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
   const { picks, state, share } = useDay(day, eight);
-  const rest = eight.slice(1);
+  const rest = pairTours(eight.slice(1));
   const picked = eight.filter((m) => picks[m.id]);
 
   return (
@@ -36,8 +38,8 @@ export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] 
             </MatchCard>
           );
         })}
+        <Finish day={day} eight={eight} />
       </div>
-      <Finish day={day} eight={eight} />
       {share && (
         <div className={styles.share}>
           <ShareCardPreview {...share} title="My takes on the Daily Eight" label="Share my takes" alt={`Share card with my takes: ${picked.map((m) => m[picks[m.id]].short).join(", ")}`} />
@@ -70,6 +72,7 @@ function Finish({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
+      {left > 0 && picked.length + left === eight.length && <Balls eight={eight} picked={picked.length} />}
       <div className={styles.actions}>
         {over > 0 && (
           <Link href={`/recap/${day.practice ? "practice" : day.id}`} className={done ? styles.main : styles.quiet}>

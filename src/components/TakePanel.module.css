@@ -52,6 +52,24 @@
   min-height: 10px;
 }
 
+/* Under the players in half a page: the take and its fact side by side, then the reason. */
+@media (min-width: 961px) {
+  .panel:not([data-wide]) {
+    display: grid;
+    grid-template: "call fact" auto "reason reason" auto / minmax(184px, 2fr) minmax(0, 3fr);
+    gap: 0 20px;
+    padding: 14px 24px 2px 22px;
+  }
+
+  .panel:not([data-wide]) .fact {
+    margin: 1px 0 0;
+  }
+
+  .panel:not([data-wide]) .reason {
+    grid-area: reason;
+  }
+}
+
 /* Under a court there is room for the fact beside the take. */
 .panel[data-wide] {
   display: grid;
