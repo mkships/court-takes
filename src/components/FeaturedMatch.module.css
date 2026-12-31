@@ -3,5 +3,16 @@
 }
 
 .numbers {
-  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding: 4px 20px;
+}
+
+.numbers tr:first-child > * {
+  border-top: 0;
+}
+
+@media (max-width: 720px) {
+  .numbers {
+    padding-inline: 16px;
+  }
 }

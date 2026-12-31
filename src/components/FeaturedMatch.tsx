@@ -11,7 +11,7 @@ export function FeaturedMatch({ match, surface, title, state, preview }: { match
 
   const rows: CompareRow[] = [];
   if (match.rankA || match.rankB) rows.push({ label: "World ranking", a: match.rankA ?? "None", b: match.rankB ?? "None" });
-  if (match.winsA !== undefined && match.winsB !== undefined) rows.push({ label: "Wins against each other", a: match.winsA, b: match.winsB });
+  if (match.winsA !== undefined && match.winsB !== undefined) rows.push({ label: "Head-to-head wins", a: match.winsA, b: match.winsB });
 
   return (
     <section aria-label={title}>
@@ -19,12 +19,12 @@ export function FeaturedMatch({ match, surface, title, state, preview }: { match
       <MatchCard match={match} state={state} preview={preview} stacked>
         <Court match={match} surface={surface} state={state} />
         <TakePanel match={match} state={state} wide hint="Tap a side of the court to pick" />
+        {rows.length > 0 && (
+          <div className={styles.numbers}>
+            <Compare a={a.short} b={b.short} rows={rows} />
+          </div>
+        )}
       </MatchCard>
-      {rows.length > 0 && (
-        <div className={styles.numbers}>
-          <Compare a={a.short} b={b.short} rows={rows} />
-        </div>
-      )}
     </section>
   );
 }

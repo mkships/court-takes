@@ -40,7 +40,7 @@ export interface BoardMatch {
   /** World rankings before the match. Missing for unranked players. */
   rankA?: number;
   rankB?: number;
-  /** How often each has beaten the other. Missing when nobody has counted. */
+  /** How often each had beaten the other before the match. Missing while past results are still loading. */
   winsA?: number;
   winsB?: number;
   /** UTC. Missing while the time is unknown. */

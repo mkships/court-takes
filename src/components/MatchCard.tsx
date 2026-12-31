@@ -10,7 +10,7 @@ interface Props {
   state: MatchState;
   /** Links to the match's own page. */
   preview?: boolean;
-  /** The players, then a `TakePanel`. They stand side by side unless `stacked`. */
+  /** The players, then a `TakePanel`. They stand side by side unless `stacked`, which can take more below. */
   children: ReactNode;
   stacked?: boolean;
 }

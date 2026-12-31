@@ -61,7 +61,9 @@
 }
 
 /* The players keep their place when the words beside them are longer. */
+/* A container, so the rows can show their numbers in columns when there is room. */
 .body > :first-child {
+  container-type: inline-size;
   align-self: center;
   padding: 10px;
 }
