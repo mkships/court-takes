@@ -7,6 +7,7 @@ import { Arguments } from "./_today/Arguments";
 import { DailyEight } from "./_today/DailyEight";
 import { MatchOfTheDay } from "./_today/MatchOfTheDay";
 import { OtherMatches } from "./_today/OtherMatches";
+import { Progress } from "./_today/Progress";
 import { Scoreboard } from "./_today/Scoreboard";
 import styles from "./_today/today.module.css";
 
@@ -25,7 +26,10 @@ export default async function Today() {
         </Suspense>
       )}
       <div className={styles.title} id="daily-eight">
-        <h1>The Daily Eight</h1>
+        <div className={styles.top}>
+          <h1>The Daily Eight</h1>
+          <Progress eight={eight} />
+        </div>
         {day.practice ? (
           <p>
             Practice day, {event.name} {day.season}, {event.round.toLowerCase()}. Pick a real round from January, then see what happened. Practice picks don’t count.

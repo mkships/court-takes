@@ -17,6 +17,9 @@
 }
 
 .name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 17px;
   line-height: 1.25;
   font-weight: 560;

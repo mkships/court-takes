@@ -1,47 +1,59 @@
-/* The court lies on its side where there is room, and stands upright on a phone. */
+/*
+ * One court, seen from above, with real proportions: the service line is just past halfway to the net. The players stand
+ * behind it, and the words fill the service boxes. It lies on its side where there is room, and stands upright on a phone.
+ */
 .frame {
   container-type: inline-size;
 }
 
 .court {
-  --chalk: rgb(255 255 255 / 0.62);
-  --photo: 0px;
+  --chalk: rgb(255 255 255 / 0.7);
+  --apron: 14px;
+  --alley: 40px;
+  --back: 50%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 4px minmax(0, 1fr);
   overflow: hidden;
+  padding: var(--apron);
   border-radius: var(--round);
   background: var(--court-edge);
   color: var(--on-court);
 }
 
-.court[data-photos] {
-  --photo: 148px;
-}
-
 .net {
   z-index: 1;
-  margin: 6px 0;
+  margin: -7px 0;
   background: var(--on-court);
 }
 
 .half {
+  position: relative;
   display: grid;
-  grid-template-columns: var(--photo) minmax(0, 1fr);
+  grid-template: "player name" 1fr "player chance" 1fr / var(--back) minmax(0, 1fr);
   min-width: 0;
-  height: 340px;
-  padding: 0;
+  height: 344px;
+  padding: calc(var(--alley) + 2px) 0;
   border: 0;
-  background: none;
+  background: var(--court);
   color: inherit;
   text-align: left;
+  transition: background-color 0.2s;
 }
 
 .half[data-side="b"] {
-  grid-template-columns: minmax(0, 1fr) var(--photo);
+  grid-template: "name player" 1fr "chance player" 1fr / minmax(0, 1fr) var(--back);
 }
 
 .half:disabled {
   cursor: default;
+}
+
+.half:hover:enabled {
+  background: color-mix(in srgb, var(--court) 88%, #000);
+}
+
+.half[aria-pressed="true"] {
+  background: var(--court-picked);
 }
 
 .half:focus-visible {
@@ -49,113 +61,95 @@
   outline-offset: -5px;
 }
 
-.photo {
-  position: relative;
-  display: grid;
-  place-items: center;
-  background: var(--softer);
-  color: var(--muted);
-  font-size: 44px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+.half[data-lost] :is(.name, .chance, .player) {
+  opacity: 0.7;
 }
 
-.half[data-side="b"] .photo {
-  order: 1;
-}
-
-.photo img {
-  object-fit: cover;
-  object-position: 50% 30%;
-}
-
-.ground {
-  position: relative;
-  grid-column: 2;
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  margin: 14px 0 14px 14px;
-  padding: 28px 12px 28px 46px;
-  background: var(--court);
-  transition: background-color 0.15s;
-}
-
-.half[data-side="b"] .ground {
-  grid-column: 1;
-  margin: 14px 14px 14px 0;
-  padding: 28px 46px 28px 16px;
-}
-
-.half:hover:enabled .ground {
-  background: color-mix(in srgb, var(--court) 90%, #000);
-}
-
-.half[aria-pressed="true"] .ground {
-  background: var(--court-picked);
-}
-
-.half[data-lost] :is(.name, .chance) {
-  opacity: 0.72;
-}
-
-/* The outline, the singles sidelines, the service line and the centre line. */
-.ground::before {
-  content: "";
+/* The outline, two singles sidelines, the service line and the centre line. */
+.lines,
+.lines i {
   position: absolute;
-  inset: 0;
-  border: 2px solid var(--chalk);
-}
-
-.half[data-side="a"] .ground::before {
-  border-right: 0;
-}
-
-.half[data-side="b"] .ground::before {
-  border-left: 0;
 }
 
 .lines {
-  position: absolute;
   inset: 0;
 }
 
 .lines i {
-  position: absolute;
   background: var(--chalk);
 }
 
-.lines i:nth-child(-n + 2) {
-  inset-inline: 0;
-  height: 2px;
+.lines i:nth-child(1) {
+  inset: 0;
+  border: 2px solid var(--chalk);
+  background: none;
 }
 
-.lines i:nth-child(1) {
-  top: 26px;
+.half[data-side="a"] .lines i:nth-child(1) {
+  border-right: 0;
+}
+
+.half[data-side="b"] .lines i:nth-child(1) {
+  border-left: 0;
 }
 
 .lines i:nth-child(2) {
-  bottom: 26px;
-}
-
-.lines i:nth-child(3) {
-  inset-block: 26px;
-  left: 30px;
-  width: 2px;
-}
-
-.lines i:nth-child(4) {
-  top: calc(50% - 1px);
-  inset-inline: 30px 0;
+  inset: var(--alley) 0 auto;
   height: 2px;
 }
 
-.half[data-side="b"] .lines i:nth-child(3) {
-  left: auto;
-  right: 30px;
+.lines i:nth-child(3) {
+  inset: auto 0 var(--alley);
+  height: 2px;
+}
+
+.lines i:nth-child(4) {
+  inset-block: var(--alley);
+  left: var(--back);
+  width: 2px;
+}
+
+.lines i:nth-child(5) {
+  top: calc(50% - 1px);
+  inset-inline: var(--back) 0;
+  height: 2px;
 }
 
 .half[data-side="b"] .lines i:nth-child(4) {
-  inset-inline: 0 30px;
+  left: auto;
+  right: var(--back);
+}
+
+.half[data-side="b"] .lines i:nth-child(5) {
+  inset-inline: 0 var(--back);
+}
+
+/* The player stands on the apron, so nothing cuts them off but the edge of the picture. */
+.player {
+  position: absolute;
+  bottom: calc(-1 * var(--apron));
+  left: calc(-1 * var(--apron) - 44px);
+  width: calc(var(--back) + var(--apron) + 58px);
+  height: 330px;
+  pointer-events: none;
+}
+
+.half[data-side="b"] .player {
+  left: auto;
+  right: calc(-1 * var(--apron) - 44px);
+}
+
+.player img {
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* Where we have no photo, the flag takes the player's place. */
+.flag {
+  position: relative;
+  grid-area: player;
+  place-self: center;
+  display: grid;
 }
 
 .name,
@@ -165,31 +159,47 @@
   flex-direction: column;
   justify-content: center;
   min-width: 0;
+  padding-left: 16px;
+}
+
+.name {
+  grid-area: name;
+}
+
+.chance {
+  grid-area: chance;
 }
 
 .name small,
 .chance small {
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 20px;
 }
 
+.name small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
 .name b {
-  font-size: 32px;
+  font-size: 34px;
   line-height: 1.05;
   font-weight: 720;
   letter-spacing: -0.03em;
 }
 
 .name[data-size="medium"] b {
-  font-size: 26px;
+  font-size: 27px;
 }
 
 .name[data-size="small"] b {
-  font-size: 21px;
+  font-size: 22px;
 }
 
 .chance b {
-  font-size: 46px;
+  font-size: 48px;
   line-height: 1;
   font-weight: 720;
   letter-spacing: -0.045em;
@@ -197,103 +207,109 @@
 }
 
 .mark {
-  --ball: var(--on-court);
-  --seam: var(--court-picked);
   /* A tick or a cross in the court's own colours. */
   --ink: var(--on-court);
   --muted: var(--on-court);
   --page: var(--court-picked);
-  position: absolute;
-  right: 14px;
-  bottom: 74px;
+  position: relative;
+  grid-area: chance;
+  align-self: center;
+  justify-self: end;
   display: grid;
-}
-
-.half[data-side="b"] .mark {
-  right: 48px;
-}
-
-@container (max-width: 760px) {
-  .court[data-photos] {
-    --photo: 116px;
-  }
+  margin-right: 12px;
 }
 
 @container (max-width: 680px) {
   .court {
+    --apron: 10px;
+    --alley: 20px;
+    --back: 46%;
     grid-template: auto 4px auto / minmax(0, 1fr);
   }
 
   .net {
-    margin: 0;
+    margin: 0 -5px;
   }
 
   .half[data-side] {
-    grid-template-columns: var(--photo) minmax(0, 1fr);
-    height: 168px;
+    grid-template: "name ." 54% "chance ." 46% / minmax(0, 1fr) 42%;
+    height: 184px;
+    padding: 0 0 0 var(--alley);
   }
 
-  .half .photo[class] {
-    order: 0;
-    font-size: 34px;
-  }
-
-  .half[data-side] .ground {
-    grid-column: 2;
-    margin: 10px 10px 0;
-    padding: 20px 20px 0;
-  }
-
-  .half[data-side="b"] .ground {
-    margin: 0 10px 10px;
-    padding: 0 20px 20px;
-  }
-
-  .half[data-side] .ground::before {
-    border: 2px solid var(--chalk);
-  }
-
-  .half[data-side="a"] .ground::before {
-    border-bottom: 0;
-  }
-
-  .half[data-side="b"] .ground::before {
-    border-top: 0;
-  }
-
-  .half[data-side] .lines i {
-    inset: auto;
-  }
-
-  .half[data-side] .lines i:nth-child(-n + 2) {
-    inset-block: 0;
-    width: 2px;
-    height: auto;
+  .half[data-side="a"] {
+    grid-template-rows: 46% 54%;
   }
 
   .half[data-side] .lines i:nth-child(1) {
-    left: 11px;
+    border: 2px solid var(--chalk);
+  }
+
+  .half[data-side="a"] .lines i:nth-child(1) {
+    border-bottom: 0;
+  }
+
+  .half[data-side="b"] .lines i:nth-child(1) {
+    border-top: 0;
+  }
+
+  .half[data-side] .lines i:nth-child(n + 2) {
+    width: auto;
+    height: auto;
   }
 
   .half[data-side] .lines i:nth-child(2) {
-    right: 11px;
+    inset: 0 auto 0 var(--alley);
+    width: 2px;
   }
 
   .half[data-side] .lines i:nth-child(3) {
-    inset-inline: 11px;
-    top: 18px;
-    width: auto;
+    inset: 0 var(--alley) 0 auto;
+    width: 2px;
+  }
+
+  .half[data-side] .lines i:nth-child(4) {
+    inset: var(--back) var(--alley) auto;
     height: 2px;
   }
 
-  .half[data-side="b"] .lines i:nth-child(3) {
-    top: auto;
-    bottom: 18px;
+  .half[data-side="b"] .lines i:nth-child(4) {
+    inset: auto var(--alley) var(--back);
   }
 
-  /* The centre line would run through the names. */
-  .half[data-side] .lines i:nth-child(4) {
-    display: none;
+  .half[data-side] .lines i:nth-child(5) {
+    inset: var(--back) auto 0 50%;
+    width: 2px;
+  }
+
+  .half[data-side="b"] .lines i:nth-child(5) {
+    inset: 0 auto var(--back) 50%;
+  }
+
+  .half[data-side] .player {
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 50%;
+    height: 178px;
+  }
+
+  .half[data-side="b"] .player {
+    bottom: calc(-1 * var(--apron));
+    height: 184px;
+  }
+
+  .flag {
+    grid-area: 1 / 2 / -1;
+  }
+
+  .name,
+  .chance {
+    padding-left: 12px;
+  }
+
+  .name small {
+    margin-bottom: 2px;
   }
 
   .name b {
@@ -308,20 +324,12 @@
     font-size: 19px;
   }
 
-  .chance {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 10px;
-  }
-
   .chance b {
     font-size: 38px;
   }
 
-  .half[data-side] .mark {
-    top: auto;
-    right: 20px;
-    bottom: 50%;
+  .mark {
+    justify-self: start;
+    margin: 0 0 14px 98px;
   }
 }

@@ -44,6 +44,11 @@
 :root {
   --court-picked: #14213a;
   --on-court: #ffffff;
+  /* A tennis ball. Never use these for anything else. */
+  --ball: #ced25a;
+  --ball-light: #e3e694;
+  --ball-shade: #b3b748;
+  --ball-seam: #fbfbf0;
 }
 
 /* Court colours. They mark a surface: the court on the match of the day, or a small square beside a tournament. */

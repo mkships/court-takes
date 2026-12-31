@@ -26,9 +26,6 @@ export function DailyEight({ day, eight }: { day: WhichDay; eight: BoardMatch[] 
     <section className={styles.eight} aria-label="The rest of the Daily Eight">
       <div className={styles.head}>
         <h2>{rest.length ? `The other ${word(rest.length)}` : "Just one match today"}</h2>
-        <span aria-live="polite">
-          {picked.length} of {eight.length} picked
-        </span>
       </div>
       <div className={styles.matches}>
         {rest.map((m) => {

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { MatchPlayer } from "@/lib/types";
+import { Flag } from "./Flag";
 import { PlayerPhoto } from "./PlayerPhoto";
 import styles from "./PlayerRow.module.css";
 
@@ -26,7 +27,10 @@ export function PlayerRow({ player, mark, value, strong, mine, lost }: Props) {
       {mark}
       <PlayerPhoto player={player} />
       <span className={styles.who}>
-        <span className={styles.name}>{player.name}</span>
+        <span className={styles.name}>
+          <Flag country={player.country} />
+          {player.name}
+        </span>
         <span className={styles.detail}>{playerDetail(player)}</span>
       </span>
       {value !== undefined && (

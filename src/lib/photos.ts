@@ -10,6 +10,8 @@ export interface Photo {
   licenseUrl: string;
   /** The photo's own page on Wikimedia Commons. */
   source: string;
+  /** The player without the background, for the court: public/players/<id>-cutout.webp. */
+  cutout?: boolean;
 }
 
 export const PHOTOS: Photo[] = photos;

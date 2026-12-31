@@ -5,7 +5,8 @@
   "photographer": "Hameltion",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Lorenzo_Musetti_(2025_DC_Open)_02.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Lorenzo_Musetti_(2025_DC_Open)_02.jpg",
+  "cutout": true
  },
  {
   "id": "atp-207830",
@@ -13,7 +14,8 @@
   "photographer": "Hameltion",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Tom%C3%A1%C5%A1_Mach%C3%A1%C4%8D_(2023_US_Open)_01.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Tom%C3%A1%C5%A1_Mach%C3%A1%C4%8D_(2023_US_Open)_01.jpg",
+  "cutout": true
  },
  {
   "id": "wta-214939",
@@ -53,7 +55,8 @@
   "photographer": "Hameltion",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Jasmine_Paolini_(2023_US_Open)_01.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Jasmine_Paolini_(2023_US_Open)_01.jpg",
+  "cutout": true
  },
  {
   "id": "wta-260300",
@@ -69,7 +72,8 @@
   "photographer": "Gatorfan252525",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Tommy_Paul_at_the_2026_Delray_Beach_Open.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Tommy_Paul_at_the_2026_Delray_Beach_Open.jpg",
+  "cutout": true
  },
  {
   "id": "atp-200221",
@@ -85,7 +89,8 @@
   "photographer": "Hameltion",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Elina_Svitolina_(2023_DC_Open)_28.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Elina_Svitolina_(2023_DC_Open)_28.jpg",
+  "cutout": true
  },
  {
   "id": "wta-223670",
@@ -101,7 +106,8 @@
   "photographer": "Hameltion",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Andrey_Rublev_(2023_US_Open)_02.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Andrey_Rublev_(2023_US_Open)_02.jpg",
+  "cutout": true
  },
  {
   "id": "atp-202103",

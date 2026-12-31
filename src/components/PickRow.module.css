@@ -6,6 +6,7 @@
   border-radius: var(--round-small);
   background: none;
   text-align: left;
+  transition: background-color 0.2s, box-shadow 0.2s;
 }
 
 .pick:disabled {
@@ -13,7 +14,18 @@
   cursor: default;
 }
 
-.pick:hover:enabled {
+/* The box fills when a fan picks. Everything on it takes the colours that read on blue. */
+.pick[aria-pressed="true"] {
+  --ink: var(--on-blue);
+  --muted: color-mix(in srgb, var(--on-blue) 82%, var(--blue));
+  --blue-text: var(--on-blue);
+  --page: var(--blue);
+  background: var(--blue);
+  box-shadow: -8px 0 var(--blue), 8px 0 var(--blue);
+  color: var(--on-blue);
+}
+
+.pick:hover:enabled:not([aria-pressed="true"]) {
   background: var(--soft);
   box-shadow: -8px 0 var(--soft), 8px 0 var(--soft);
 }
