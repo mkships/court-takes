@@ -25,6 +25,8 @@ export interface TitleEvent {
   name: string;
   surface: Surface;
   practice?: boolean;
+  /** Its name in the second row of the header, when that isn't the tournament's. */
+  tab?: string;
   draws: TitleDraw[];
 }
 

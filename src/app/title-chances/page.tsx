@@ -41,24 +41,26 @@ export default function TitleChancesPage({ searchParams }: { searchParams: Searc
 async function Titles({ searchParams }: { searchParams: Search }) {
   await connection();
   const { event: wanted } = await searchParams;
-  const events = process.env.DATABASE_URL ? await loadTitles() : [];
-  const event = events.find((e) => e.key === wanted) ?? events[0] ?? practiceTitles;
+  const real = process.env.DATABASE_URL ? await loadTitles() : [];
+  const events = real.length > 0 ? real : practiceTitles;
+  const event = events.find((e) => e.key === wanted) ?? events[0];
   return (
     <>
       <SubHeader>
+        {event.practice && <strong>{event.name}</strong>}
         {events.length > 1 ? (
-          <SubNav label="Tournaments">
+          <SubNav label={event.practice ? "Rounds" : "Tournaments"}>
             {events.map((e) => (
               <Link key={e.key} href={`/title-chances?event=${encodeURIComponent(e.key)}`} aria-current={e.key === event.key ? "page" : undefined}>
-                <Icon name={e.surface} />
-                {e.name}
+                {!e.tab && <Icon name={e.surface} />}
+                {e.tab ?? e.name}
               </Link>
             ))}
           </SubNav>
         ) : (
           <>
             <strong>{event.name}</strong>
-            <span>{event.practice ? "Practice draw, before round 3" : "The draw today"}</span>
+            <span>The draw today</span>
             <span>
               <Icon name={event.surface} />
               {event.surface[0].toUpperCase() + event.surface.slice(1)} <i data-extra>court</i>
@@ -68,6 +70,9 @@ async function Titles({ searchParams }: { searchParams: Search }) {
       </SubHeader>
       <div className={`wrap ${styles.page}`}>
         <h1 className={styles.title}>Title chances</h1>
+        {event.practice && (
+          <p className={styles.practice}>A practice draw from January, as it stood before {event.tab?.toLowerCase()}. Real tournaments appear here once their draw is out.</p>
+        )}
         <div className={styles.draws}>
           {event.draws.map((draw) => (
             <Draw key={draw.tour} draw={draw} />

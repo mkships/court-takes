@@ -5,7 +5,8 @@ import { SubHeader } from "@/components/SubHeader";
 import { accountsReady } from "@/lib/account/auth";
 import { myFollows } from "@/lib/follows/server";
 import { loadBoard } from "@/lib/matches/read";
-import { loadTitles } from "@/lib/titles/load";
+import { loadTitles, practiceTitles } from "@/lib/titles/load";
+import { practiceBoard } from "@/lib/titles/practice";
 import { BoardView } from "./BoardView";
 import styles from "./matches.module.css";
 
@@ -24,7 +25,7 @@ export default function MatchesPage() {
 
 async function Matches() {
   await connection();
-  if (!process.env.DATABASE_URL) return <Waiting>The first matches are on their way.</Waiting>;
+  if (!process.env.DATABASE_URL) return <BoardView {...practiceBoard(new Date())} titles={[practiceTitles[0].key]} followed={[]} practice />;
   const [board, titles, followed] = await Promise.all([loadBoard(), loadTitles(), accountsReady() ? myFollows() : []]);
   return <BoardView board={board} now={new Date().toISOString()} titles={titles.map((e) => e.key)} followed={followed.map((p) => p.id)} />;
 }

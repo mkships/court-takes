@@ -16,7 +16,8 @@ import { YourPlayers } from "./_today/YourPlayers";
 import styles from "./_today/today.module.css";
 
 export default async function Today() {
-  const [day, titles] = await Promise.all([getToday(), titlesInPlay()]);
+  const day = await getToday();
+  const titles = await titlesInPlay(day.practice);
   const eight = eightOf(day);
   const rest = day.matches.filter((m) => !day.eight.includes(m.id));
   const { event, updatedAt } = day;

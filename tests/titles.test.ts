@@ -4,7 +4,9 @@ import { asPercent } from "@/lib/elo";
 import practiceDay from "@/data/practice-day.json";
 import { applyChanges, likelyExits, roundIndex, roundName, titleChances, type DrawMatch, type Slot } from "@/lib/titles/chances";
 import { drawPath, parseDraw } from "@/lib/titles/fetch";
+import { boardFor, shiftDay } from "@/lib/matches/board";
 import { practiceTitles } from "@/lib/titles/load";
+import { practiceBoard } from "@/lib/titles/practice";
 import { planDraws, type PlannedEvent } from "@/lib/titles/plan";
 import { readTitles, syncTitles } from "@/lib/titles/store";
 import { chanceText } from "@/lib/titles/view";
@@ -185,16 +187,29 @@ describe("from draw to page", () => {
 
 describe("the practice draw", () => {
   it("adds up to 100% on both tours", () => {
-    expect(practiceTitles.draws.map((d) => d.tour)).toEqual(["ATP", "WTA"]);
-    for (const d of practiceTitles.draws) {
-      expect(d.rows).toHaveLength(32);
+    expect(practiceTitles.map((e) => e.draws.map((d) => d.tour))).toEqual([["ATP", "WTA"], ["ATP", "WTA"]]);
+    for (const d of practiceTitles.flatMap((e) => e.draws)) {
+      expect(d.rows).toHaveLength(128);
       expect(d.rows.reduce((s, r) => s + r.title, 0)).toBeCloseTo(1, 2);
     }
   });
-  it("has the same 32 players as the practice day and shows no result", () => {
+  it("has the same 32 players left as the practice day and shows no later result", () => {
     const ids = practiceDay.matches.flatMap((m) => [m.a.id, m.b.id]).sort();
-    expect(practiceTitles.draws.flatMap((d) => d.rows.map((r) => r.player.id)).sort()).toEqual(ids);
-    expect(practiceTitles.draws.every((d) => d.round === "Round 3" && d.rows.every((r) => !r.out && r.title > 0))).toBe(true);
+    const [now, start] = practiceTitles;
+    expect(now.draws.flatMap((d) => d.rows.filter((r) => !r.out).map((r) => r.player.id)).sort()).toEqual(ids);
+    expect(now.draws.every((d) => d.round === "Round 3")).toBe(true);
+    expect(start.draws.every((d) => d.round === "Round 1" && d.rows.every((r) => !r.out && r.start === undefined))).toBe(true);
+  });
+  it("fills the match board for a test version without giving away the practice day", () => {
+    const { board, now } = practiceBoard(new Date("2027-01-05T20:00:00Z"));
+    const on = (by: number) => boardFor(board.rows, { day: shiftDay("2027-01-05", by), timeZone: "Asia/Kolkata" }).flatMap((g) => g.rows);
+    expect(on(-1)).toHaveLength(64);
+    expect(on(-1).every((r) => r.winner && r.round === "Round 2")).toBe(true);
+    expect(on(0)).toHaveLength(32);
+    expect(on(0).every((r) => r.winner === null && r.sets.length === 0 && r.startsAt! > now)).toBe(true);
+    // The practice day picks up where round 2 left off.
+    const winners = on(-1).map((r) => r[r.winner!].id).sort();
+    expect(winners).toEqual(on(0).flatMap((r) => [r.a.id, r.b.id]).sort());
   });
 });
 
