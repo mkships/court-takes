@@ -1,5 +1,5 @@
 {
-  "id": "48e1383a-a82c-4230-9b31-02c1f23549a4",
+  "id": "4d9042f9-5956-4e34-9b82-3e7b5e993030",
   "prevId": "a87b6bf1-eac4-4473-b161-faadfd17cb5f",
   "version": "7",
   "dialect": "postgresql",
@@ -52,77 +52,6 @@
           ]
         }
       },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.match_previews": {
-      "name": "match_previews",
-      "schema": "",
-      "columns": {
-        "match_id": {
-          "name": "match_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "stats": {
-          "name": "stats",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "take": {
-          "name": "take",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "model": {
-          "name": "model",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cost_usd": {
-          "name": "cost_usd",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "match_previews_match_id_matches_id_fk": {
-          "name": "match_previews_match_id_matches_id_fk",
-          "tableFrom": "match_previews",
-          "tableTo": "matches",
-          "columnsFrom": [
-            "match_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -298,6 +227,122 @@
           "value": "\"matches\".\"best_of\" in (3, 5)"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.player_eras": {
+      "name": "player_eras",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "era_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "season": {
+          "name": "season",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "starts_on": {
+          "name": "starts_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ends_on": {
+          "name": "ends_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wins": {
+          "name": "wins",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "losses": {
+          "name": "losses",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "overall": {
+          "name": "overall",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hard": {
+          "name": "hard",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clay": {
+          "name": "clay",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grass": {
+          "name": "grass",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "player_eras_player_id_index": {
+          "name": "player_eras_player_id_index",
+          "columns": [
+            {
+              "expression": "player_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "player_eras_player_id_players_id_fk": {
+          "name": "player_eras_player_id_players_id_fk",
+          "tableFrom": "player_eras",
+          "tableTo": "players",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.player_ids": {
@@ -492,6 +537,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "last_played": {
+          "name": "last_played",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rank": {
+          "name": "rank",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "overall": {
           "name": "overall",
           "type": "real",
@@ -629,6 +686,14 @@
     }
   },
   "enums": {
+    "public.era_kind": {
+      "name": "era_kind",
+      "schema": "public",
+      "values": [
+        "peak",
+        "season"
+      ]
+    },
     "public.match_status": {
       "name": "match_status",
       "schema": "public",

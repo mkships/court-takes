@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "ratings": "node scripts/build-ratings.ts",
+    "db:load": "node --env-file-if-exists=.env.local scripts/load-ratings.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -36,5 +38,6 @@
   "description": "Debate tennis takes: daily picks, honest predictions and what-ifs for ATP and WTA fans.",
   "engines": {
     "node": ">=22.18"
-  }
+  },
+  "type": "module"
 }
