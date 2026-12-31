@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import type { Side, Surface } from "@/lib/types";
-import { fromQuery, inSets, isPlayed, percentFor, playedFor, shortName, sideName, stubName, ticketNumber } from "@/lib/what-if/matchup";
+import { fromQuery, inSets, isPlayed, outlookFor, percentFor, playedFor, shortName, sideName, stubName, ticketNumber } from "@/lib/what-if/matchup";
+import { howOften } from "@/lib/what-if/story";
 import { loadMatchups } from "@/lib/what-if/players";
 
 // The picture can't read globals.css. Keep these the same as --soft and the --ticket colours there.
@@ -89,6 +90,7 @@ export async function GET(request: NextRequest) {
         <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "space-between", padding: "32px 24px 26px 28px", borderLeft: `4px dashed ${CHALK}` }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 40, lineHeight: 1.1, fontWeight: 900 }}>{played ? `${sideName(matchup, played.winner)} ${inSets(sets.length)}` : "Who wins?"}</div>
+            {played ? <div style={{ display: "flex", fontSize: 22, lineHeight: 1.25, marginTop: 8 }}>{howOften(played, bestOf, outlookFor(matchup))}</div> : null}
             {played ? fact("CourtTake", favourite ? `${stubName(matchup, favourite)} ${Math.max(chance, 100 - chance)}%` : "Too close to call") : null}
             {played ? fact("My take", take ? stubName(matchup, take) : "No pick") : null}
           </div>

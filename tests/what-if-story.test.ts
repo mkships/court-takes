@@ -3,7 +3,7 @@ import type { BestOf, Side, Surface } from "@/lib/types";
 import { careerYears } from "@/lib/what-if/eras";
 import { playMatch, serveChancesFor } from "@/lib/what-if/match-math";
 import { formatFor, outlookFor, percentFor, playedFor, type Pick, type PlayedMatchup } from "@/lib/what-if/matchup";
-import { howUsual, numbersFor, reasonsFor, storyFor } from "@/lib/what-if/story";
+import { howOften, howUsual, numbersFor, reasonsFor, storyFor } from "@/lib/what-if/story";
 
 type Levels = Pick["era"]["ratings"];
 const pick = (name: string, ratings: Levels): Pick => {
@@ -52,6 +52,20 @@ describe("the story", () => {
         expect(text).toMatch(/^[A-Z]/);
       }
     }
+  });
+
+  it("says on the ticket how often this winner wins in this many sets", () => {
+    for (const { m, played, outlook } of many) {
+      const lost = played.sets.length - (m.bestOf + 1) / 2;
+      const score = outlook.setScores.find((s) => (played.winner === "a" ? s.a > s.b && s.b === lost : s.b > s.a && s.a === lost))!;
+      expect(howOften(played, m.bestOf, outlook)).toBe(`That happens ${Math.round(score.chance * 100)} times in 100.`);
+    }
+    const rare = (chance: number) => {
+      const { played, m, outlook } = many[0];
+      return howOften(played, m.bestOf, { ...outlook, setScores: outlook.setScores.map((s) => ({ ...s, chance })) });
+    };
+    expect(rare(0.012)).toBe("That happens once in 100.");
+    expect(rare(0.004)).toBe("That happens less than once in 100.");
   });
 
   it("gives a break that the winner never lost again", () => {
