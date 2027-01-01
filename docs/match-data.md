@@ -36,7 +36,7 @@ Once a result is official, the look-up drops `liveResult` and has only `result`,
 
 ### Backup for scores
 
-When a Daily Eight match should be over and the Tennis API failed, had no requests left for it, or still has no score 4 hours after the start (6 for best of five), `src/lib/matches/backup.ts` reads `https://tenisscore.com/api/directo`. That is at most one request an hour for all matches together, it stops 12 hours after the start, and it does not count towards the 50.
+When a Daily Eight match should be over (95 minutes after its start, or 150 for best of five) and still has no score after the Tennis API had its turn, `src/lib/matches/backup.ts` reads `https://tenisscore.com/api/directo`. That is at most one request an hour for all matches together, it stops 12 hours after the start, and it does not count towards the 50.
 
 - It only fills in a missing score. It never adds a match, moves a start or changes a result we have. If the results list later says something else, that wins.
 - Its ids are its own, so a match counts as the same when both players' names fit and the starts are within 12 hours. Names can be short, such as `Teichmann J.`.
