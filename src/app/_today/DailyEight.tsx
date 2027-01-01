@@ -104,6 +104,7 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
           <Icon name="next" />
         </button>
       </div>
+      <p className={styles.how}>Pick who wins. Underdogs earn more. Beat CourtTake.</p>
       <ol ref={deck} className={styles.deck} onScroll={onScroll}>
         {eight.map((m, i) => (
           <li key={m.id} tabIndex={-1} aria-label={`Match ${i + 1} of ${last}: ${m.a.short} against ${m.b.short}`} onClick={i === at ? undefined : () => go(i)}>

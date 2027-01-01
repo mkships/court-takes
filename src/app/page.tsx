@@ -10,6 +10,7 @@ import { eightOf, getToday } from "@/lib/today";
 import { Arguments } from "./_today/Arguments";
 import { DailyEight } from "./_today/DailyEight";
 import { DayPanel } from "./_today/DayPanel";
+import { inOrder } from "./_today/order";
 import { OtherMatches } from "./_today/OtherMatches";
 import { YourPlayers } from "./_today/YourPlayers";
 import styles from "./_today/today.module.css";
@@ -17,7 +18,7 @@ import styles from "./_today/today.module.css";
 export default async function Today() {
   const day = await getToday();
   const titles = await titlesInPlay(day.practice);
-  const eight = eightOf(day);
+  const eight = inOrder(eightOf(day));
   const rest = day.matches.filter((m) => !day.eight.includes(m.id));
   const { event, updatedAt } = day;
   // A day with several tournaments can have several surfaces, and then each match says its own.

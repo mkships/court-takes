@@ -30,6 +30,14 @@
   font-size: 26px;
 }
 
+/* The game in one line, for a fan who has never played. */
+.how {
+  margin: -6px 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
 .step {
   position: relative;
   display: flex;
@@ -508,6 +516,11 @@
 
   .bar h1 {
     grid-area: title;
+  }
+
+  .how {
+    margin: 0 0 6px;
+    text-align: center;
   }
 
   .step {
