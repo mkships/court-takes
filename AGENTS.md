@@ -77,6 +77,7 @@ Buttons and instructions can use plain words such as "pick".
 - **Blank, then everything.** The page has its full shape before a pick, with dashes, an empty chart and a blank ticket. The pick opens all of it at once, within about a second. MK: "Just show everything blank, let them pick a side and then boom show everything". Nothing moves when it opens, except that the explanation can get a line longer.
 - The match is on the left in the site's own look: court and match length, photos, names, picks, chances. Only the ticket on the right is vintage. MK turned down a page that was one big ticket ("too much AI slop") and one with the match in a boxed form.
 - The photos are lower than on other pages. MK: "Images are not our forte as of now".
+- `Faces` frames them there, because MK saw faces cut off at the eyes or the chin. Every face is about the same size and in the middle: a close-up is zoomed out and a far shot zoomed in. The space beside a close-up is the background of the same photo, out of focus, drawn in CSS. `src/data/faces.json` says where each face is.
 - The whole ticket is in the court's colour with one chalk white printed on it. MK turned down a coloured band over cream paper. Hard is Australian Open blue, clay Roland Garros terracotta and grass Wimbledon green. The type is Besley.
 - There is an empty box for every set the match could have, so nothing moves when the score is printed. The winner of a set has the filled box.
 - The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. The rest of the site has followed.
@@ -206,6 +207,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 
 - They come only from Wikimedia Commons, with the licence checked. Crop them and change nothing else: no retouching, no new background, no AI faces.
 - To add one, put `<player id>-small.jpg` (240 by 240) and `<player id>-large.jpg` (1200 by 960, or 600 by 480 if the original is small) in `public/players`, and its credit in `src/data/photos.json`. `/credits` reads that file. The page a photo is on carries no credit.
+- After adding or swapping a photo, run `python3 scripts/find-faces.py`, which finds the face for What If, and look at it there. A test fails for a photo without its face. If the script can't find it, write the three numbers into `src/data/faces.json` by hand.
 
 **Icons**
 

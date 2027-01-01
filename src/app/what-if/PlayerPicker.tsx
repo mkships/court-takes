@@ -60,7 +60,7 @@ export function PlayerPicker({ tour, onPick, onClose }: { tour: Tour; onPick: (p
             {result.players.map((p) => (
               <li key={p.id}>
                 <button type="button" onClick={() => onPick(p)}>
-                  <PlayerPhoto player={p} size={40} />
+                  <PlayerPhoto player={p} size={40} eager />
                   <strong>{p.name}</strong>
                   <span>{p.eras[0].label}</span>
                 </button>
