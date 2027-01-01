@@ -23,14 +23,17 @@ export function MatchCard({ match, state, preview, lead, children }: Props) {
     <article className={styles.card}>
       <div className={styles.strip}>
         <p className={styles.kind}>
-          <b>{tour}</b>, best of {bestOf}
-          {lead && ". Match of the day"}
+          {lead && <b>Match of the day</b>}
+          <span>
+            {lead ? tour : <b>{tour}</b>}
+          </span>
+          <span>Best of {bestOf} sets</span>
         </p>
         {match.real && event && (
           <p className={styles.place}>
             {surface && <Icon name={surface} size={18} />}
             <span>
-              {event}, {round.toLowerCase()}
+              {event} · {round}
             </span>
             <b>{when}</b>
           </p>

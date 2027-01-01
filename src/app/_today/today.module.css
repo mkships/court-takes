@@ -6,96 +6,90 @@
 
 .game {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 32px;
   padding-top: 24px;
 }
 
 /* One match at a time, and all of it on a laptop's screen */
 .eight {
+  position: relative;
   scroll-margin-top: 8px;
   min-width: 0;
 }
 
+/* The name and the game on the left, and where the fan is in the day on the right, just over the match. */
 .bar {
   display: flex;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  margin-bottom: 12px;
+  gap: 24px;
+  margin-bottom: 16px;
 }
 
-/* The game in one line, for a fan who has never played. */
+/* It shares its row with the balls, so it is smaller than a page's title elsewhere. */
+.bar h1 {
+  font-size: var(--text-figure);
+  line-height: 32px;
+}
+
+/* The game in one line. It is the first thing to read, so it is as dark as the title. */
 .how {
-  margin: -6px 0 12px;
-  color: var(--muted);
-  font-size: var(--text-label);
-  line-height: 20px;
-}
-
-.step {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 36px;
-  padding: 0 12px 0 8px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  background: none;
-  font-size: var(--text-label);
-  font-weight: 600;
-}
-
-.step ~ .step {
-  padding: 0 8px 0 12px;
-}
-
-.step::after {
-  position: absolute;
-  inset: -5px 0;
-  content: "";
-}
-
-.step svg {
-  color: var(--blue-text);
-}
-
-@media (hover: hover) {
-  .step:hover:not(:disabled) {
-    border-color: var(--ring);
-    background: var(--soft);
-  }
-}
-
-.step:disabled {
-  cursor: default;
-  opacity: 0.4;
+  margin: 2px 0 0;
+  font-size: var(--text-body);
+  line-height: 24px;
+  font-weight: 500;
 }
 
 .meter {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-inline: auto;
+  gap: 8px;
 }
 
 .meter p {
-  font-weight: 600;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+.pager,
 .balls {
   display: flex;
+  align-items: center;
+}
+
+/* Plain arrows: they are the smallest way to say there is a match before and after. */
+.step {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .step:hover:not(:disabled) {
+    color: var(--blue-text);
+  }
+}
+
+.step:disabled {
+  cursor: default;
+  color: var(--ring);
 }
 
 .balls button {
   position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 26px;
   height: 44px;
   padding: 0;
   border: 0;
@@ -106,10 +100,10 @@
 /* The match on the screen */
 .balls button[aria-current]::after {
   position: absolute;
-  bottom: 2px;
-  width: 22px;
-  height: 3px;
-  border-radius: 2px;
+  bottom: 6px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--ink);
   content: "";
 }
@@ -312,6 +306,95 @@
   line-height: 1.4;
 }
 
+/* What the points are for: two ways on, inside the same panel as the score. */
+.onward {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+
+.onward h3 {
+  margin-bottom: 4px;
+  font-size: var(--text-label);
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.onward a,
+.race {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.onward a {
+  min-height: 52px;
+  margin-inline: -8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.onward small {
+  margin: 0;
+}
+
+.onward a > span,
+.race > span:not(.cups) {
+  flex: 1;
+  min-width: 0;
+}
+
+.onward :is(b, small),
+.race :is(b, small) {
+  display: block;
+}
+
+.onward b,
+.race b {
+  font-size: var(--text-body);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.onward small,
+.race small {
+  color: var(--muted);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.onward a > svg:last-child,
+.race > svg:last-child {
+  color: var(--ring);
+}
+
+@media (hover: hover) {
+  .onward a:hover {
+    background: var(--softer);
+  }
+
+  .race:hover {
+    background: var(--soft);
+  }
+}
+
+/* From the day's matches to the whole tournament, as one block. */
+.race {
+  margin-top: 16px;
+  padding: 12px var(--card-side);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+}
+
+.cups {
+  flex: none;
+  display: flex;
+  align-items: end;
+  gap: 4px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -390,9 +473,6 @@
   line-height: 1.4;
 }
 
-.titles {
-  margin-top: 8px;
-}
 
 .others {
   margin-top: 48px;
@@ -491,12 +571,6 @@
   font-weight: 600;
 }
 
-@media (max-width: 860px) {
-  .meter p span {
-    display: none;
-  }
-}
-
 /* The points and the talking points go under the matches, side by side. */
 @media (max-width: 1120px) {
   .game {
@@ -511,7 +585,7 @@
     margin-top: 32px;
   }
 
-  .arguments:first-child {
+  .race {
     margin-top: 0;
   }
 }
@@ -538,66 +612,45 @@
     padding-top: 16px;
   }
 
+  /* The name and the count, the game, then the balls from one edge to the other. */
   .bar {
-    display: grid;
-    grid-template: "title title count" 36px "back meter next" 44px / auto minmax(0, 1fr) auto;
-    gap: 0;
-    margin-bottom: 4px;
-  }
-
-  .bar h1 {
-    grid-area: title;
+    display: block;
+    margin-bottom: 8px;
   }
 
   .how {
-    margin: 0 0 8px;
-    text-align: center;
+    margin-top: 0;
+    font-size: var(--text-label);
+    line-height: 20px;
   }
 
-  .step {
-    grid-area: next;
-    align-self: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-  }
-
-  .step::after {
-    inset: -3px;
-  }
-
-  .step,
-  .step ~ .step {
-    padding: 0;
-  }
-
-  .step:first-of-type {
-    grid-area: back;
-  }
-
-  .step span {
-    display: none;
-  }
-
-  /* The count goes up beside the title, so the balls and the two buttons are big enough for a thumb. */
   .meter {
-    display: contents;
+    display: block;
   }
 
   .meter p {
-    grid-area: count;
-    justify-self: end;
+    position: absolute;
+    top: 0;
+    right: 0;
+    line-height: 32px;
+  }
+
+  .pager {
+    margin: 4px -8px 0;
+  }
+
+  .step {
+    width: 44px;
   }
 
   .balls {
-    grid-area: meter;
-    min-width: 0;
+    flex: 1;
     justify-content: center;
-    padding-inline: 4px;
+    min-width: 0;
   }
 
   .balls button {
-    flex: 0 1 44px;
+    flex: 0 1 36px;
     min-width: 0;
   }
 

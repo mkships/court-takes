@@ -18,24 +18,35 @@ export interface TakeCall {
 const kindOf = (match: BoardMatch, pick: Side) =>
   match.chanceA === 50 ? ({ icon: "coinFlip", title: "Coin flip" } as const) : isHotTake(match, pick) ? ({ icon: "hotTake", title: "Hot Take" } as const) : ({ icon: "withModel", title: "With CourtTake" } as const);
 
-/** The same for the match on the screen, with the points on their own so they can be big. */
+/** The same for the match on the screen: what to do, or what the pick means, in a title and one sentence. `kind` is said again once the match is over. */
 export interface TakeFeedback {
   icon?: IconName;
   result?: TakeCall["result"];
   title: string;
-  points?: { amount: string; label: string; more?: string };
+  says: string;
+  kind?: string;
 }
 
+const MEANS = {
+  "Coin flip": "CourtTake can’t split them: 100 points either way.",
+  "Hot Take": "Against CourtTake’s favourite, so a win earns more.",
+  "With CourtTake": "CourtTake’s favourite too, so a win earns less.",
+};
+
+const WAS = { "Coin flip": "Your pick was a coin flip.", "Hot Take": "Your pick was a Hot Take.", "With CourtTake": "You were with CourtTake." };
+
 export function takeFeedback(match: BoardMatch, pick: Side | undefined, state: MatchState): TakeFeedback {
+  const ended = state === "over" ? `${resultText(match)} ${modelCall(match)}`.trim() : "";
   if (!pick) {
-    if (state !== "open") return { icon: "closed", title: state === "over" ? "You didn’t pick this one" : "Picks are closed" };
-    const even = match.chanceA === 50;
-    return { title: "Pick a side", points: { amount: even ? "100" : `${worth(match, "a")} or ${worth(match, "b")}`, label: "points", more: even ? "either way" : "if right" } };
+    if (state === "over") return { icon: "closed", title: "You didn’t pick this one", says: ended };
+    if (state !== "open") return { icon: "closed", title: "Picks are closed", says: "This match could have started, so it takes no more picks." };
+    return { title: "Pick who wins", says: `Tap a player on the court. ${match.chanceA === 50 ? "CourtTake can’t split them, so either one earns 100 points." : "The underdog earns more points."}` };
   }
   const kind = kindOf(match, pick);
-  if (state !== "over") return { ...kind, points: { amount: `${worth(match, pick)}`, label: worth(match, pick) === 1 ? "point" : "points", more: "if right" } };
+  if (state !== "over") return { ...kind, says: MEANS[kind.title] };
   const { result, points: earned } = settle(match, pick);
-  return { result, title: result === "void" ? "This one doesn’t count" : kind.title, points: result === "void" ? undefined : { amount: `${earned}`, label: earned === 1 ? "point for you" : "points for you" } };
+  const title = result === "void" ? "This one doesn’t count" : earned ? `${points(earned)} for you` : "No points this time";
+  return { result, title, says: ended, kind: result === "void" ? undefined : WAS[kind.title] };
 }
 
 /** Where a match stands for the fan: what it is worth, what kind of take their pick is, or what it earned. */

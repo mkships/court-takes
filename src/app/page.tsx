@@ -11,7 +11,9 @@ import { Arguments } from "./_today/Arguments";
 import { DailyEight } from "./_today/DailyEight";
 import { DayPanel } from "./_today/DayPanel";
 import { inOrder } from "./_today/order";
+import { Onward, Standing } from "./_today/Onward";
 import { OtherMatches } from "./_today/OtherMatches";
+import { TitleRace } from "./_today/TitleRace";
 import { YourPlayers } from "./_today/YourPlayers";
 import styles from "./_today/today.module.css";
 
@@ -57,12 +59,17 @@ export default async function Today() {
           <DailyEight day={which} eight={eight} surface={event.surface} />
           <aside className={styles.side} aria-label="Your points and talking points">
             <div>
-              <DayPanel day={which} eight={eight} />
+              <DayPanel day={which} eight={eight}>
+                <Suspense fallback={<Onward />}>
+                  <Standing />
+                </Suspense>
+              </DayPanel>
               <div>
+                {titles && <TitleRace titles={titles} />}
                 <Suspense>
                   <YourPlayers />
                 </Suspense>
-                <Arguments eight={eight} rest={rest} titles={titles} />
+                <Arguments eight={eight} rest={rest} />
               </div>
             </div>
           </aside>

@@ -22,8 +22,17 @@
   font-weight: 600;
 }
 
+/* As on an order of play: the tour, then the length, with a dot between. */
 .kind {
   flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.kind > * + *::before {
+  margin-inline: 8px;
+  color: var(--ring);
+  content: "·";
 }
 
 .place {
@@ -68,8 +77,11 @@
     overflow: hidden;
     font-size: var(--text-small);
     line-height: 44px;
-    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .kind > * + *::before {
+    margin-inline: 5px;
   }
 
   .strip .preview {
@@ -86,5 +98,21 @@
 
   .place b {
     margin-left: auto;
+  }
+}
+
+/* A phone has no room for all three, and the first match in the row is the match of the day anyway. */
+@media (max-width: 440px) {
+  .kind > b:first-child {
+    display: none;
+  }
+
+  .kind > b:first-child + *::before {
+    content: none;
+  }
+
+  .kind > b:first-child + * {
+    color: var(--ink);
+    font-weight: 600;
   }
 }

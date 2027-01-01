@@ -1,4 +1,3 @@
-import { PillLink } from "@/components/Pill";
 import { chanceOf, modelPick, otherSide, pointsFor } from "@/lib/scoring";
 import { startWith } from "@/lib/take-text";
 import type { BoardMatch } from "@/lib/types";
@@ -9,8 +8,8 @@ const favouriteChance = (m: BoardMatch) => chanceOf(m, modelPick(m));
 /** On a real day a finished match is no longer worth arguing about. A practice day keeps its results secret, so all of them stay. */
 const undecided = (m: BoardMatch) => !(m.real && m.outcome);
 
-/** Up to three takes on the day, each worked out from its numbers. `titles` is the tournament whose title chances to link to. */
-export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: BoardMatch[]; titles?: { key: string; name: string } }) {
+/** Up to three takes on the day, each worked out from its numbers. */
+export function Arguments(day: { eight: BoardMatch[]; rest: BoardMatch[] }) {
   const eight = day.eight.filter(undecided);
   const rest = day.rest.filter(undecided);
   if (!eight.length) return null;
@@ -44,17 +43,6 @@ export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: Board
           <p>
             {favouriteChance(safest)}% against {safest[otherSide(modelPick(safest))].short}. Is anyone brave enough to argue?
           </p>
-        </article>
-      )}
-      {titles && (
-        <article>
-          <h3>
-            Who wins {/Open|Cup|Finals|Olympics/.test(titles.name) ? "the " : ""}
-            {titles.name}?
-          </h3>
-          <PillLink small href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles} aria-label={`Title chances: ${titles.name}`}>
-            Title chances
-          </PillLink>
         </article>
       )}
     </section>

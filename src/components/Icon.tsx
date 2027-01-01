@@ -4,7 +4,7 @@ import type { Surface } from "@/lib/types";
 /*
  * One set, drawn for this site: a 24 grid, one line weight, round ends. An icon stands beside words and helps a fan find
  * them faster. It never stands alone, and one that adds nothing to the words doesn't belong here. Four things have a colour, because it says
- * something: a court, a right pick (in Mark), a Hot Take and points. The rest take the colour of their words.
+ * something: a surface, a right pick (in Mark), a Hot Take and points. The rest take the colour of their words.
  */
 const DRAWN = {
   // Pages
@@ -53,15 +53,12 @@ export type IconName = keyof typeof DRAWN | Surface;
 const isSurface = (name: IconName): name is Surface => name === "hard" || name === "clay" || name === "grass";
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  // The three courts are one drawing: the outline of any other icon, filled with the colour of the surface.
+  // A surface is its colour and nothing else, in the shape of a flag: hard-court blue, clay terracotta, grass green. MK found a drawn court too much.
   const court = isSurface(name);
   return (
     <svg aria-hidden="true" data-surface={court ? name : undefined} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}>
       {court ? (
-        <>
-          <rect x="2" y="4" width="20" height="16" rx="2" fill="var(--court)" />
-          <path d="M12 5v14M7 8.5h10v7H7zM7 12h10" stroke="#fff" strokeWidth="1.3" strokeLinecap="butt" />
-        </>
+        <rect x="3" y="6" width="18" height="12" rx="2.5" fill="var(--court)" stroke="none" />
       ) : (
         DRAWN[name]
       )}

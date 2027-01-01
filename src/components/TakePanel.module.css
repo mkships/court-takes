@@ -1,43 +1,25 @@
-/* The answer to a pick: what kind of take it is and its points on one line, then the fact and the fan's reason. */
+/* Under the court: words on the left, what a right pick earns on the right. */
 .panel {
-  padding: 16px var(--card-side) 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 224px;
+  gap: 0 24px;
+  padding: 16px var(--card-side) 8px;
 }
 
 .call {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 0;
   color: var(--muted);
 }
 
 .call > b {
   color: var(--ink);
   font-size: var(--text-title);
-  line-height: 32px;
+  line-height: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-.call > p {
-  flex: none;
-  margin: 0 0 0 auto;
-  white-space: nowrap;
-  font-size: var(--text-label);
-}
-
-.call > p b {
-  margin-right: 2px;
-  color: var(--ink);
-  font-size: 30px;
-  line-height: 32px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* A pick and its points belong to the fan. */
-.call[data-picked] > p b {
-  color: var(--blue-text);
 }
 
 /* As dark as the words beside it once there is a pick. */
@@ -45,48 +27,142 @@
   color: var(--ink);
 }
 
+.says,
 .fact {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: var(--text-body);
   line-height: 24px;
 }
 
+.says {
+  margin-top: 4px;
+}
+
+/* One line is kept for it, so a match that is over is as high as one that isn't. */
+.fact {
+  min-height: 24px;
+  color: var(--muted);
+}
+
 .reason {
+  display: flex;
+  align-items: center;
   min-height: 44px;
   color: var(--muted);
   font-size: var(--text-label);
-  line-height: 44px;
+  line-height: 20px;
 }
 
-.reason:not(:has(:not(:empty))) {
-  min-height: 10px;
+.worth {
+  align-self: start;
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+
+.worth > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+  line-height: 28px;
+}
+
+.worth ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.worth li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 36px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-body);
+}
+
+.worth li > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.worth li i {
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.worth li svg {
+  flex: none;
+}
+
+.worth li b {
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A pick and its points belong to the fan. */
+.worth li[data-picked] {
+  color: var(--blue-text);
+}
+
+.worth li[data-picked] > span {
+  font-weight: 700;
+}
+
+.worth li[data-lost] {
+  color: var(--muted);
 }
 
 @media (max-width: 720px) {
   .panel {
+    grid-template-columns: minmax(0, 1fr);
     padding-block: 12px 4px;
-  }
-
-  .call {
-    gap: 8px;
   }
 
   .call > b {
     font-size: var(--text-lead);
   }
 
-  .call > p {
-    font-size: var(--text-label);
+  /* What to do, then the two players side by side, then the reasons. */
+  .words {
+    display: contents;
   }
 
-  .call > p b {
-    font-size: var(--text-figure);
+  .worth {
+    margin-block: 12px;
+    padding: 0;
+    border: 0;
   }
-}
 
-/* The words and the points stay on one line on the smallest phones. */
-@media (max-width: 384px) {
-  .call > p span {
-    display: none;
+  .fact,
+  .reason {
+    order: 1;
+  }
+
+  .worth > p {
+    line-height: 24px;
+  }
+
+  .worth ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+
+  .worth li {
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .worth li > span {
+    gap: 6px;
   }
 }

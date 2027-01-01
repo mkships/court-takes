@@ -41,6 +41,16 @@
   margin-right: 3px;
 }
 
+/* A surface's colour needs an edge on the blue of the header, and hard-court blue a lighter tone, or it can't be seen there. */
+.row svg[data-surface] rect {
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+
+.row svg[data-surface="hard"] rect {
+  fill: var(--court-on-bar);
+}
+
 .row i {
   font-style: normal;
 }

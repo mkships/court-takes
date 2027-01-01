@@ -77,6 +77,8 @@
 [data-surface="hard"] {
   --court: #3a6cc9;
   --court-edge: #274b99;
+  /* The same blue in the light, for the small mark on the header, which is blue itself. */
+  --court-on-bar: #6ea8f2;
   /* What If tickets, the same in Day and Night: the court's colour, chalk to print on it, and the ink for words on chalk. */
   --ticket: #1c70ae;
   --ticket-ink: #0f3f66;
