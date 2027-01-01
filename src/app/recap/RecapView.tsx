@@ -274,7 +274,7 @@ function Week({ week, days, picks }: { week: string[]; days: EightDay[]; picks: 
       <p>
         {played && `${capital(gap === 0 ? "you are level this week" : `you ${gap > 0 ? "lead" : "trail"} by ${word(Math.abs(gap))} this week`)}.`}
       </p>
-      <PillLink href="/track-record">See the Track Record</PillLink>
+      <PillLink onward href="/track-record">See the Track Record</PillLink>
     </section>
   );
 }

@@ -74,7 +74,7 @@ export default async function Today() {
               <OtherMatches day={which} matches={rest} />
             </>
           )}
-          <PillLink href="/matches" className={styles.all}>
+          <PillLink onward href="/matches" className={styles.all}>
             All matches
           </PillLink>
           {updatedAt && (

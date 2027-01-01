@@ -27,7 +27,7 @@ export function DayActions({ day, eight }: { day: WhichDay; eight: BoardMatch[] 
       {over && (
         <Link href={`/recap/${day.practice ? "practice" : day.id}`} className={done ? button.main : button.quiet}>
           {done ? "See the full recap" : "See the recap so far"}
-          <Icon name="arrow" size={18} />
+          {done && <Icon name="arrow" size={18} />}
         </Link>
       )}
       {share && (

@@ -145,7 +145,7 @@ function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
       <section aria-labelledby="chance">
         <h2 id="chance">Who wins at their best?</h2>
         <p className={styles.text}>There is no win chance for today, because {a.now || b.now ? `${(a.now ? b : a).player.short} has` : "both have"} stopped playing. What If can still put their best years on one court.</p>
-        <PillLink className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-peak`, b: `${b.player.id}-peak`, surface: "hard", sets: "3" })}`}>Play it in What If</PillLink>
+        <PillLink onward className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-peak`, b: `${b.player.id}-peak`, surface: "hard", sets: "3" })}`}>Play it in What If</PillLink>
       </section>
     );
   }
@@ -164,7 +164,7 @@ function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
         ))}
       </ul>
       <p className={styles.note}>CourtTake’s chance over best of three sets, {a.player.short} on the left. It comes from the ratings, not from their meetings.</p>
-      <PillLink className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-now`, b: `${b.player.id}-now`, surface: "hard", sets: "3" })}`}>Play it in What If</PillLink>
+      <PillLink onward className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-now`, b: `${b.player.id}-now`, surface: "hard", sets: "3" })}`}>Play it in What If</PillLink>
     </section>
   );
 }

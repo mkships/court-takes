@@ -170,7 +170,8 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude tell", because it makes an action "look basic and easy to miss".
 
 - Underline a link only inside a sentence. Anything that stands on its own is a pill: `PillLink`, or `Pill.module.css` on a button. The big blue and outlined buttons (`Button.module.css`) have the same round shape and the same cues.
-- Each has one cue. An arrow opens a page or shows more, even if an icon could fit: right for a page, down for more in the same place, up and to the right for another site. An icon does something: share, save, close, follow. A simple reset or choice needs none. A dot is only for a status.
+- **An arrow to the right is an invitation, so most pills have none.** MK, 1 January 2027, after arrows had gone on every pill: "Preview here doesn't need arrow. People can see if they want but we don't need to force them". It stands only where the page leads (`onward` on `PillLink`): the rest of a list that was cut short ("See the top 100", "Older predictions", "All matches"), or the step the page asks for ("Make your pick", "Play it in What If", "Add a free account to join"), and on the main blue button when it opens a page. A side door has none: Preview on a match card, Recap beside a day, Title chances, "More on Alcaraz", a sister list, "Sign in" in the header, and the quiet button beside a main one.
+- The other cues say what a tap does, not where to go: a small arrow down for more in the same place, up and to the right for another site, and the `back` mark on the way up to a list. An icon does something: share, save, close, follow. A simple reset or choice needs none. A dot is only for a status.
 - A pill is as wide as its words and never stretched to fill a row. Signing in is the exception: there the button is as wide as the field.
 - A title stays plain and can be tapped, with a pill under it, as in "The case for Alcaraz" and "More on Alcaraz".
 - "3 more" opens the rest where it stands. It never sends the fan to another page.
@@ -222,7 +223,7 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 | `ScorePanel` | Two scores facing each other, the fan's in blue |
 | `ShareDialog` | The button that opens the share card |
 | `Button.module.css` | The main button, and the quiet one beside it |
-| `PillLink`, `PillOut`, `PillBack`, `Pill.module.css` | Any smaller action that stands on its own. `PillBack` is the way up from a page to its list, over the title |
+| `PillLink`, `PillOut`, `PillBack`, `Pill.module.css` | Any smaller action that stands on its own. `PillLink` has an arrow only with `onward`. `PillBack` is the way up from a page to its list, over the title |
 
 **Photos**
 

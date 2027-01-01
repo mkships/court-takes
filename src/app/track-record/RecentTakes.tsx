@@ -29,7 +29,7 @@ export function Streak({ fan, streak, from }: Recent) {
       <Calendar from={from} marks={streak.marks} />
       <p className={styles.rule}>A day counts once you make a pick, right or wrong. Days without matches never break it.</p>
       {fan.guest && (
-        <PillLink href="/sign-in" className={styles.keep}>
+        <PillLink onward href="/sign-in" className={styles.keep}>
           Add a free account to keep it
         </PillLink>
       )}

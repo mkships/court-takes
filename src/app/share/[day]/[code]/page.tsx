@@ -71,7 +71,6 @@ async function Shared({ params }: Pick<Props, "params">) {
         {final && isDay(day) && (
           <Link href={`/recap/${day}`} className={button.quiet}>
             See how the day went
-            <Icon name="arrow" size={18} />
           </Link>
         )}
       </div>

@@ -115,11 +115,11 @@ function YourPlace({ board, member, listed, named }: { board: Leaderboard; membe
       <Scoreline mine left={{ figure: you.rank.toLocaleString("en"), label: `of ${(board.fans + (listed ? 0 : 1)).toLocaleString("en")} fans` }} right={{ figure: you.points.toLocaleString("en"), label: plural(you.points, "point") }} />
       <p className={styles.go}>
         {!member ? (
-          <PillLink href="/sign-in">Add a free account to join</PillLink>
+          <PillLink onward href="/sign-in">Add a free account to join</PillLink>
         ) : !named ? (
-          <PillLink href="/welcome">Pick a fan name to join</PillLink>
+          <PillLink onward href="/welcome">Pick a fan name to join</PillLink>
         ) : !listed ? (
-          <PillLink href="/account">Show me on the leaderboard</PillLink>
+          <PillLink onward href="/account">Show me on the leaderboard</PillLink>
         ) : above && above.points > you.points ? (
           `${(above.points - you.points).toLocaleString("en")} ${plural(above.points - you.points, "point")} behind ${above.fanName}`
         ) : (

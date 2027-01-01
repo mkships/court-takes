@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { accountsReady } from "@/lib/account/auth";
 import { currentFan } from "@/lib/account/session";
-import { Icon } from "./Icon";
 import styles from "./AccountLink.module.css";
 
 /** Also stands there until we know who is visiting, so the header doesn't change for the many without an account. */
@@ -10,7 +9,6 @@ export function SignIn() {
   return (
     <Link href="/sign-in" className={styles.signIn}>
       Sign in
-      <Icon name="arrow" size={16} />
     </Link>
   );
 }

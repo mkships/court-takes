@@ -68,7 +68,7 @@ export function ModelView({ record, page, from }: { record: Record; page: { days
           <DayOfTakes key={d.day} day={d} tour={tour} show={show} open={i === 0} />
         ))}
         {page.older && (
-          <PillLink href={`/track-record?before=${page.older}`} className={styles.older}>
+          <PillLink onward href={`/track-record?before=${page.older}`} className={styles.older}>
             Older predictions
           </PillLink>
         )}

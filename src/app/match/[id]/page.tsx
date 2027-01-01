@@ -93,13 +93,13 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
             <section aria-labelledby="surfaces">
               <h2 id="surfaces">Chance by surface</h2>
               <SurfaceTable m={m} />
-              {!p.sample && <PillLink className={styles.more} href={whatIf(m)}>Play it on another court in What If</PillLink>}
+              {!p.sample && <PillLink onward className={styles.more} href={whatIf(m)}>Play it on another court in What If</PillLink>}
             </section>
 
             <section aria-labelledby="h2h">
               <h2 id="h2h">Head-to-head</h2>
               <HeadToHead m={m} />
-              {current && <PillLink className={styles.more} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</PillLink>}
+              {current && <PillLink onward className={styles.more} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</PillLink>}
             </section>
           </div>
         </div>
