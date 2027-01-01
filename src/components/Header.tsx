@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { NAV } from "@/lib/nav";
-import { AccountLink } from "./AccountLink";
+import { AccountLink, SignIn } from "./AccountLink";
 import { Ball } from "./Ball";
 import styles from "./Header.module.css";
 import { Icon } from "./Icon";
@@ -28,7 +28,7 @@ export function Header() {
         </nav>
         <div className={styles.tools}>
           <ThemeSwitch />
-          <Suspense>
+          <Suspense fallback={<SignIn />}>
             <AccountLink />
           </Suspense>
         </div>

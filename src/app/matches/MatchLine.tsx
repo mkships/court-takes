@@ -138,9 +138,9 @@ function PlayerNumbers({ of: { rank, h2h, form } }: { of: Numbers }) {
       <span className={styles.number} aria-hidden="true">{h2h}</span>
       <span className={styles.number} aria-hidden="true">{form ?? "–"}</span>
       <span className={styles.words}>
-        {rank !== undefined && <span>Ranking {rank}</span>}
-        <span>H2H {h2h}</span>
-        {form && <span>Last 10 {form}</span>}
+        {rank !== undefined && <span>Ranking <b>{rank}</b></span>}
+        <span>H2H <b>{h2h}</b></span>
+        {form && <span>Last 10 <b>{form}</b></span>}
       </span>
     </>
   );

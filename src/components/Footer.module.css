@@ -1,7 +1,7 @@
 .footer {
   padding-bottom: 28px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-label);
   line-height: 20px;
 }
 
@@ -34,7 +34,7 @@
 
 .footer small {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--text-small);
 }
 
 /* Fine print, so the link stays grey. The padding makes it easier to tap. */

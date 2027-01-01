@@ -164,7 +164,7 @@
   display: block;
   font-size: 24px;
   line-height: 27px;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -203,7 +203,7 @@
 .name b {
   font-size: 30px;
   line-height: 1.05;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -218,7 +218,7 @@
 .chance b {
   font-size: 42px;
   line-height: 1.05;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
@@ -246,6 +246,25 @@
   justify-self: end;
 }
 
+/* How it ended, where the ring was, for a side without a pick. */
+.mark b {
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+/* After the chance on both sides, so it never reads as "Won 56%". */
+.half[data-side="a"]:has(.mark b) .chance {
+  padding-left: 14px;
+}
+
+.half:has(.mark b) .mark {
+  justify-self: end;
+}
+
+.half[data-lost] .mark b {
+  font-weight: 500;
+}
+
 /* The same court, smaller, for a tablet. */
 @container (max-width: 680px) {
   .court {
@@ -271,7 +290,7 @@
     grid-auto-columns: auto;
     justify-content: space-evenly;
     padding-inline: 2px;
-    font-size: 13.5px;
+    font-size: 14px;
     translate: 0 59px;
   }
 

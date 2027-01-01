@@ -18,6 +18,7 @@ interface Props {
 /** One match with a clear edge: what it is on top, then the players and what the fan's take means. */
 export function MatchCard({ match, state, preview, lead, children }: Props) {
   const { tour, bestOf, event, round, surface, startsAt } = match;
+  const when = state === "over" ? "Finished" : state === "playing" ? "In play" : state === "locked" ? "Picks closed" : startsAt && <LocalTime iso={startsAt} show={event ? "day" : "full"} />;
   return (
     <article className={styles.card}>
       <div className={styles.strip}>
@@ -31,9 +32,10 @@ export function MatchCard({ match, state, preview, lead, children }: Props) {
             <span>
               {event}, {round.toLowerCase()}
             </span>
-            <b>{state === "over" ? "Finished" : state === "playing" ? "In play" : state === "locked" ? "Picks closed" : startsAt && <LocalTime iso={startsAt} show="day" />}</b>
+            <b>{when}</b>
           </p>
         )}
+        {match.real && !event && <b className={styles.when}>{when}</b>}
         {preview && (
           <PillLink small className={styles.preview} href={`/match/${match.id}`} aria-label={`Match preview: ${match.a.short} v ${match.b.short}`}>
             Preview

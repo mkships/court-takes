@@ -29,7 +29,7 @@ export default async function Today() {
     <>
       <SubHeader>
         <strong>{day.practice ? "Practice day" : longDay(day.id)}</strong>
-        <span>
+        <span data-long>
           {event.name}
           {day.practice && <i data-extra> {day.season}</i>}
         </span>
@@ -42,7 +42,7 @@ export default async function Today() {
           </span>
         )}
         {updatedAt && (
-          <span>
+          <span data-extra>
             Scores updated <LocalTime iso={updatedAt} show="clock" />
           </span>
         )}
@@ -77,6 +77,11 @@ export default async function Today() {
           <PillLink href="/matches" className={styles.all}>
             All matches
           </PillLink>
+          {updatedAt && (
+            <p className={styles.updated}>
+              Scores updated <LocalTime iso={updatedAt} show="clock" />
+            </p>
+          )}
         </section>
       </div>
     </>

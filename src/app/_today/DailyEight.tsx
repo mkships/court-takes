@@ -94,7 +94,7 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
     <section ref={section} id="daily-takes" className={styles.eight} aria-label="Pick the Daily Takes" onPointerDown={stay} onKeyDown={stay}>
       <div className={styles.bar}>
         <h1>The Daily Takes</h1>
-        <Meter eight={eight} picks={picks} at={at} onGo={go} />
+        <Meter eight={eight} picks={picks} state={state} at={at} onGo={go} />
         <button type="button" className={styles.step} disabled={!at} onClick={() => go(at - 1)}>
           <Icon name="back" />
           <span>Back</span>

@@ -90,12 +90,12 @@
 }
 
 .table .points {
-  font-weight: 680;
+  font-weight: 700;
 }
 
 .table .rank {
   color: var(--muted);
-  font-weight: 450;
+  font-weight: 400;
 }
 
 .table .best {
@@ -135,7 +135,7 @@
 
 .table .you th,
 .table .model th {
-  font-weight: 680;
+  font-weight: 700;
 }
 
 .around {

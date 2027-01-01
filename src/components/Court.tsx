@@ -38,13 +38,16 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
     const picked = pick === side;
     const [first, last] = splitName(player);
     const facts = factsOf(match, side);
+    const { outcome } = match;
+    // Nobody played a walkover. The line under the court says what happened.
+    const ended = state === "over" && outcome && outcome.kind !== "walkover" && (outcome.winner === side ? "Won" : "Lost");
     return (
       <button
         type="button"
         className={styles.half}
         data-side={side}
         data-lost={(state === "over" && match.outcome && match.outcome.winner !== side) || undefined}
-        aria-label={`${state === "open" ? "Pick " : ""}${player.name}, ${chance}%, ${points} points${facts.map(({ label, value }) => `, ${label} ${value}`).join("")}`}
+        aria-label={`${state === "open" ? "Pick " : ""}${player.name}, ${chance}%, ${points} points${facts.map(({ label, value }) => `, ${label} ${value}`).join("")}${ended ? `, ${ended.toLowerCase()}` : ""}`}
         aria-pressed={picked}
         disabled={state !== "open"}
         onClick={() => togglePick(match, side)}
@@ -80,7 +83,7 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
           <small>{points} points</small>
         </span>
         <span className={styles.mark}>
-          {picked ? state === "over" ? <Mark result={settle(match, side).result} size={38} /> : <Ball size={38} drop={wasJustPicked(match.id)} /> : <Ring size={38} hidden={state !== "open"} />}
+          {picked ? state === "over" ? <Mark result={settle(match, side).result} size={38} /> : <Ball size={38} drop={wasJustPicked(match.id)} /> : ended ? <b>{ended}</b> : <Ring size={38} hidden={state !== "open"} />}
         </span>
       </button>
     );

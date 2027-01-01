@@ -14,13 +14,13 @@
 .tours h3 { padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted); }
 
 .pairing { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 72px; padding-block: 8px; border-bottom: 1px solid var(--line); text-decoration: none; }
-.small { width: 44px; height: 44px; font-size: 14.5px; }
+.small { width: 44px; height: 44px; font-size: 14px; }
 .who { display: grid; gap: 5px; justify-items: start; min-width: 0; font-size: 16px; line-height: 1.2; }
-.who b { max-width: 100%; font-weight: 640; overflow-wrap: break-word; }
+.who b { max-width: 100%; font-weight: 600; overflow-wrap: break-word; }
 .wins ~ .who { justify-items: end; text-align: right; }
 .wins { min-width: 92px; text-align: center; font-size: 22px; line-height: 26px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .wins b, .score b { font-weight: 500; }
-.wins b[data-ahead="true"], .score b[data-ahead="true"] { font-weight: 720; color: var(--ink); }
+.wins b[data-ahead="true"], .score b[data-ahead="true"] { font-weight: 700; color: var(--ink); }
 .wins i, .score i { margin-inline: 0.22em; font-style: normal; font-weight: 400; }
 .wins small { display: block; font-size: 13px; line-height: 18px; }
 @media (hover: hover) { .pairing:hover .who b { text-decoration: underline; text-underline-offset: 3px; } }
@@ -32,7 +32,7 @@
 .name:last-child { flex-direction: row-reverse; text-align: right; }
 .name small { display: flex; align-items: center; gap: 9px; font-size: 16px; line-height: 24px; color: var(--muted); }
 .name:last-child small { flex-direction: row-reverse; }
-.name strong { display: block; font-size: clamp(20px, 2.9vw, 34px); line-height: 1.12; font-weight: 720; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.name strong { display: block; font-size: clamp(20px, 2.9vw, 34px); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .face { width: 128px; height: 128px; font-size: 40px; }
 .score { text-align: center; font-size: clamp(38px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.03em; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .score small { display: block; margin-top: 6px; font-size: 14px; line-height: 20px; letter-spacing: 0; }
@@ -70,5 +70,5 @@
   .small { width: 38px; height: 38px; }
   .who { font-size: 15px; }
   .wins { min-width: 76px; }
-  .wins small { font-size: 12.5px; }
+  .wins small { font-size: 13px; }
 }

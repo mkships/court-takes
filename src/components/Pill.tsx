@@ -13,6 +13,16 @@ export function PillLink({ small, className = "", children, ...link }: Component
   );
 }
 
+/** The way up from a page to the list it belongs to. It stands over the title. */
+export function PillBack({ children, ...link }: ComponentProps<typeof Link>) {
+  return (
+    <Link {...link} className={`${styles.pill} ${styles.small}`}>
+      <Icon name="back" size={16} />
+      <span>{children}</span>
+    </Link>
+  );
+}
+
 /** A link to another site, which opens in a new tab. */
 export function PillOut({ href, children }: { href: string; children: string }) {
   return (

@@ -47,6 +47,7 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Match previews
 
+- On the match's page the comparison (`Side by side`, form) comes right after the card on a phone and stands beside it on a laptop, so the order means the same at every size. The card's strip has the time or how the match stands, and the header has the tournament.
 - The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
 - The AI, the facts and the check all say "the model". `named` turns that into CourtTake where a page shows it.
 - Loosen the check only with a test for the sentence it wrongly refused.
@@ -162,7 +163,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 - Two rows on one blue gradient, on every page. `Header` draws the first: the name, five tabs, one small Day or Night button and the account. Keep it calm: MK took the pick count out, because it says nothing on other pages and made the header noisy. MK wants the gradient: it "gives it the look". It is the only one on the site.
 - The small "Beta" tag after the name is there because MK wants every visitor to see it, as on TennisMomentum. Take it off when MK says the beta is over.
 - `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the tour on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page. What If keeps its court and match length in the page, because they are part of the game.
-- Put `data-extra` on words a phone can do without.
+- Put `data-extra` on words a phone can do without. On a phone the second row is one line on every page, so each page starts at the same height: put `data-long` on a name that may be cut short, and say anything more in the page, as Today does with "Scores updated".
 
 **Links and actions**
 
@@ -189,13 +190,15 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 **Type and space**
 
 - Archivo is the only typeface, at its normal width. The What If ticket is the one exception. Weight and size show what matters, not capitals or colour.
+- **Type has a scale**, after the look-and-feel review of 1 January 2027. Sizes are the `--text-` names in `globals.css` (12, 13, 14, 16, 18, 20, 24, and 32 for a page title, 28 on a phone), never half pixels and never under 12. Weights are 400, 500, 600 and 700. The big names and numbers on a court and a What If ticket keep sizes of their own. `tests/type-scale.test.ts` fails for a half pixel or a fifth weight.
+- Space goes in steps of 4. Every part of a card starts on the same line: `--card-side`.
 - Names come first, and details are small and grey underneath.
 - Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
-- **Today shows one match at a time** (`DailyEight`), because MK found eight cards on one screen "too tightly done", and a page to scroll up and down bad UX. Each match is a court in a row that swipes. A new pick waits 2 seconds, which MK chose on 1 January 2027, so the fan can read what it means, then slides to the next match without a pick. Touching anything stops that, and a reason starts it again. The balls are the meter and go to any match, and the row ends with `Picks`, the list of all of them. The points and "Worth arguing about" stay beside the row.
+- **Today shows one match at a time** (`DailyEight`), because MK found eight cards on one screen "too tightly done", and a page to scroll up and down bad UX. Each match is a court in a row that swipes. A new pick waits 2 seconds, which MK chose on 1 January 2027, so the fan can read what it means, then slides to the next match without a pick. Touching anything stops that, and a reason starts it again. The balls are the meter and go to any match: a ring is open, a ball is picked, a dash closed without a pick, and the line under one is the match on the screen. The row ends with `Picks`, the list of all of them. The points and "Worth arguing about" stay beside the row.
 - One grey line over the row says what the game is ("Pick who wins. Underdogs earn more. Beat CourtTake."), and the matches after the match of the day come in the order they start (`inOrder`). MK said yes to both after the UX review. A match's place in `daily_eight` doesn't change, because share links count by it.
 - A whole match fits on a laptop's screen (1440 by 800). Measure it before you add a line, and keep the space above the match: MK found it "congested" when it was given up to fit more in.
 - The row of matches stays out of sight until it stands at the first match that needs a pick, so nobody sees a finished match and then a jump. On a phone a pick brings its answer into view above the bottom bar.
-- Never tell a fan they are behind before they have made a pick, and never say the takes are in while matches closed without one: `picksTitle` counts them. A finished court says who CourtTake had (`modelCall`).
+- Never tell a fan they are behind before they have made a pick, and never say the takes are in while matches closed without one: `picksTitle` counts them. A finished court says who CourtTake had (`modelCall`), and "Won" and "Lost" stand where the rings were, so a closed match never has an empty box.
 - **A match to pick is one card** (`MatchCard`): what it is on top, the court, then the answer to a pick (`TakePanel`): the kind of take on the left, its points big on the right, then one fact and the reason. Keep that space for the answer, and put facts about a player on the court. The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card.
 - Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.
@@ -219,7 +222,7 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 | `ScorePanel` | Two scores facing each other, the fan's in blue |
 | `ShareDialog` | The button that opens the share card |
 | `Button.module.css` | The main button, and the quiet one beside it |
-| `PillLink`, `PillOut`, `Pill.module.css` | Any smaller action that stands on its own |
+| `PillLink`, `PillOut`, `PillBack`, `Pill.module.css` | Any smaller action that stands on its own. `PillBack` is the way up from a page to its list, over the title |
 
 **Photos**
 
@@ -229,7 +232,7 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 
 **Icons**
 
-- One set, drawn for this site in `Icon.tsx`: a 24 grid, one line weight, round ends. Draw a new one the same way, and never mix in another set.
+- One set, drawn for this site in `Icon.tsx`: a 24 grid, one line weight, round ends. Draw a new one the same way, and never mix in another set. The moon and sun of the theme button are in it too. A tab's icon is a thing a fan knows, standing upright: the racket for Matches has a ball beside it, because a bare racket at 20px was read as a magnifying glass.
 - **Colour only where it says something**, agreed with MK on 31 December 2026: a small court in its surface's colour, a green tick, an orange flame for a Hot Take, ball yellow in the points cup, and gold and silver for slam trophies. Every other icon takes the colour of its words. "No need to overdo it."
 - Keep them small: 18 to 22px beside a line of text, with no circle behind. MK found 40px "too big".
 - An icon needs a job: a tab, a surface, the kind of take, the points, or a reason. It always stands beside its words. No emoji.

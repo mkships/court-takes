@@ -50,7 +50,7 @@
 .sets b {
   font-size: 24px;
   line-height: 30px;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -195,7 +195,7 @@
 
 /* The score this match had. */
 .bars [data-this] {
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .bars [data-this] .score {
@@ -232,13 +232,13 @@
   border-bottom: 2px solid var(--ink);
   font-size: 18px;
   line-height: 32px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .steps b {
   margin-left: auto;
   font-size: 28px;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
@@ -293,7 +293,7 @@
 .cases h3 {
   font-size: 18px;
   line-height: 25px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .cases p {

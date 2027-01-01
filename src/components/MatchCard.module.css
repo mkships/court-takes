@@ -9,17 +9,17 @@
   align-items: center;
   gap: 0 20px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 var(--card-side);
   border-bottom: 1px solid var(--line);
   border-radius: var(--round) var(--round) 0 0;
   background: var(--soft);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-label);
 }
 
 .strip b {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .kind {
@@ -41,8 +41,14 @@
 
 .place b {
   flex: none;
-  margin-left: 6px;
+  margin-left: 8px;
   font-variant-numeric: tabular-nums;
+}
+
+/* On the match's own page the header has the tournament, so only the time or how it stands is left to say. */
+.when {
+  flex: none;
+  margin-left: auto;
 }
 
 .strip .preview {
@@ -53,7 +59,6 @@
   .strip {
     flex-wrap: wrap;
     gap: 0;
-    padding: 0 16px;
   }
 
   /* Shares its line with the preview, so the longest one is cut short on a small phone instead of taking two lines. */
@@ -61,7 +66,7 @@
     flex: 1 1 0;
     min-width: 0;
     overflow: hidden;
-    font-size: 13px;
+    font-size: var(--text-small);
     line-height: 44px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -69,14 +74,14 @@
 
   .strip .preview {
     margin-left: 8px;
-    padding-inline: 10px;
+    padding-inline: 12px;
   }
 
   .place {
     order: 1;
     width: 100%;
     margin-top: -3px;
-    padding-bottom: 11px;
+    padding-bottom: 12px;
   }
 
   .place b {

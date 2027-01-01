@@ -35,7 +35,7 @@
 .half[data-ahead] .figure,
 .halves:not(:has([data-ahead])) .figure {
   color: var(--ink);
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .half[data-mine] .figure {
