@@ -1,6 +1,6 @@
 "use client";
 
-import { resultText, takeFeedback } from "@/lib/take-text";
+import { modelCall, resultText, takeFeedback } from "@/lib/take-text";
 import { useTakes } from "@/lib/takes";
 import type { BoardMatch, MatchState, Side } from "@/lib/types";
 import { Icon } from "./Icon";
@@ -26,7 +26,7 @@ export function TakePanel({ match, state }: { match: BoardMatch; state: MatchSta
           </p>
         )}
       </div>
-      <p className={styles.fact}>{state === "over" ? resultText(match) : match.why}</p>
+      <p className={styles.fact}>{state === "over" ? `${resultText(match)} ${modelCall(match)}` : match.why}</p>
       <div className={styles.reason}>
         {!pick && state === "open" && "Tap either side of the court"}
         <PickReason match={match} locked={state !== "open"} />

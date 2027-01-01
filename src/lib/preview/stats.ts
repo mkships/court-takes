@@ -77,12 +77,13 @@ export function buildStats(match: UpcomingMatch, ratings: Record<Side, PlayerRat
   };
 
   const meetings = played
-    .filter((x) => x.surface && involves(x, match.a.id) && involves(x, match.b.id))
+    // A meeting counts whether or not the source knows its court, so the count is the same as on the players' pages.
+    .filter((x) => involves(x, match.a.id) && involves(x, match.b.id))
     .reverse()
     .map((x): Meeting => ({
       year: Number(x.date.slice(0, 4)),
       event: eventName(x.event),
-      surface: x.surface!,
+      ...(x.surface && { surface: x.surface }),
       winner: x.winner === match.a.id ? "a" : "b",
       score: (x.score.match(/\d+-\d+/g) ?? []).join(" ").replaceAll("-", "–"),
       ...(/RET|DEF|ABD/i.test(x.score) && { retired: true }),

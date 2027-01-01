@@ -84,7 +84,7 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
           <h2>{day.practice ? "Fancy another go?" : over ? "Ready for the next eight?" : "The day isn’t over"}</h2>
           <p>{day.practice ? "Practice takes never count, so clear them and try again." : over ? "Anyone can pick, no account needed." : "Any match that hasn’t started is still open."}</p>
           <Link href="/" className={button.main}>
-            {day.practice ? "Back to the Daily Eight" : "Make my takes"}
+            {day.practice ? "Back to the Daily Takes" : "Make my takes"}
             <Icon name="arrow" size={18} />
           </Link>
         </section>

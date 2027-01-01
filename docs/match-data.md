@@ -18,17 +18,17 @@ Vercel calls `/api/cron/matches` once an hour (`vercel.json`). It needs `DATABAS
 | Request | When | Requests |
 | --- | --- | --- |
 | Schedule, both tours | Every 8 hours | 1 a page |
-| One match | For each Daily Eight match, from 95 minutes after its start (150 for best of five) until it has a score, for up to 6 hours | 1 |
+| One match | For each Daily Takes match, from 95 minutes after its start (150 for best of five) until it has a score, for up to 6 hours | 1 |
 | Results, for each tour | At most every 3 hours, while other matches on that tour have started and have no result | 1 a page |
 | Matches in play, both tours | When a match started in the last 5 hours and is not marked as in play yet. The first to be dropped when requests run low | 1 |
 
-Each run then makes predictions and chooses the Daily Eight (`src/lib/predict`), which costs no requests.
+Each run then makes predictions and chooses the Daily Takes (`src/lib/predict`), which costs no requests.
 
 Load the archive's players first. The API's players are matched to them by name, and nothing is saved for a tour that has no players. A player with no match in the archive is added without a rating.
 
 Both lists ask only for tour-level events. Without that filter, ITF and Challenger rows fill a page of 500 in two days.
 
-In a simulation, a United Cup day of five to eight matches takes 17 to 25 requests, and a week with 22 matches a day, or 64, takes 37 to 40. The Daily Eight get their scores within an hour of ending.
+In a simulation, a United Cup day of five to eight matches takes 17 to 25 requests, and a week with 22 matches a day, or 64, takes 37 to 40. The Daily Takes get their scores within an hour of ending.
 
 The look-up of one match reads the API's unofficial score. It has no tiebreak points, and a match that stopped early gets nothing from it, so those wait for the results list.
 
@@ -36,7 +36,7 @@ Once a result is official, the look-up drops `liveResult` and has only `result`,
 
 ### Backup for scores
 
-When a Daily Eight match should be over (95 minutes after its start, or 150 for best of five) and still has no score after the Tennis API had its turn, `src/lib/matches/backup.ts` reads `https://tenisscore.com/api/directo`. That is at most one request an hour for all matches together, it stops 12 hours after the start, and it does not count towards the 50.
+When a Daily Takes match should be over (95 minutes after its start, or 150 for best of five) and still has no score after the Tennis API had its turn, `src/lib/matches/backup.ts` reads `https://tenisscore.com/api/directo`. That is at most one request an hour for all matches together, it stops 12 hours after the start, and it does not count towards the 50.
 
 - It only fills in a missing score. It never adds a match, moves a start or changes a result we have. If the results list later says something else, that wins.
 - Its ids are its own, so a match counts as the same when both players' names fit and the starts are within 12 hours. Names can be short, such as `Teichmann J.`.

@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull, max, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { matches, matchFetches, matchPreviews, players, predictions, tournaments } from "@/db/schema";
+import { dailyEight, matches, matchFetches, matchPreviews, players, predictions, tournaments } from "@/db/schema";
 import { moreOf, reasonOf } from "@/lib/preview/line";
 import { numbersOf, type Board, type BoardRow } from "./board";
 
@@ -19,7 +19,7 @@ export async function loadBoard(): Promise<Board> {
   const b = alias(players, "b");
   const [rows, [scores]] = await Promise.all([
     db()
-      .select({ m: matches, t: tournaments, a, b, p: predictions, take: matchPreviews.take, source: matchPreviews.source, stats: matchPreviews.stats })
+      .select({ m: matches, t: tournaments, a, b, p: predictions, take: matchPreviews.take, source: matchPreviews.source, stats: matchPreviews.stats, eight: sql<boolean>`exists (select 1 from ${dailyEight} where ${dailyEight.matchId} = ${matches.id})` })
       .from(matches)
       .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
       .innerJoin(a, eq(a.id, matches.playerA))
@@ -43,7 +43,7 @@ export async function loadBoard(): Promise<Board> {
   return {
     updatedAt: scores?.at?.toISOString() ?? null,
     rows: rows.map(
-      ({ m, t, a, b, p, take, source, stats }): BoardRow => ({
+      ({ m, t, a, b, p, take, source, stats, eight }): BoardRow => ({
         id: m.id,
         tour: t.tour,
         event: { id: t.id, name: t.name, country: t.country ?? undefined, level: t.level, surface: t.surface },
@@ -58,6 +58,7 @@ export async function loadBoard(): Promise<Board> {
         why: reasonOf(take?.line.text, p?.why),
         ai: source === "ai",
         more: take && source === "ai" ? moreOf(take) : undefined,
+        eight,
         preview: take !== null,
         numbers: stats ? numbersOf(stats) : undefined,
       }),

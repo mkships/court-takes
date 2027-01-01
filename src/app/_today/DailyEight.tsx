@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FeaturedMatch } from "@/components/FeaturedMatch";
 import { Icon } from "@/components/Icon";
 import { useTakes, wasJustPicked } from "@/lib/takes";
@@ -14,7 +14,7 @@ import styles from "./today.module.css";
 export type WhichDay = Pick<Day, "id" | "practice">;
 
 /** Long enough to see the ball land and read what the pick means. */
-const LOOK = 1700;
+const LOOK = 2000;
 
 const never = () => () => {};
 
@@ -49,11 +49,14 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
   // Someone who comes back starts at the first match without a pick. The browser's picks are there from the second render.
   const ready = useSyncExternalStore(never, () => true, () => false);
   const first = nextToPick(eight, picks, state, 0);
+  // The row stays out of sight until it stands there, so nobody sees a finished match first and then a jump.
   const started = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ready || started.current) return;
     started.current = true;
     if (first) go(first, false);
+    // React doesn't set this one, so it stays.
+    deck.current!.dataset.placed = "";
   }, [ready, first, go]);
 
   // A new pick, or a reason for it, moves on. Changing a pick or taking it back doesn't.
@@ -62,14 +65,18 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
   const reason = id && reasons[id];
   const before = useRef({ id, pick, reason });
   const moveOn = useEffectEvent(() => go(nextToPick(eight, picks, state, at)));
-  // Only these three: saving a pick refreshes the matches, and that must not stop the clock.
+  // Only these, and the place changes with the match: saving a pick refreshes the matches, and that must not stop the clock.
   useEffect(() => {
     const was = before.current;
     before.current = { id, pick, reason };
     clearTimeout(timer.current);
     if (!id || was.id !== id || !wasJustPicked(id)) return;
-    if ((pick && !was.pick) || (reason && !was.reason)) timer.current = setTimeout(() => moveOn(), LOOK);
-  }, [id, pick, reason]);
+    if (!(pick && !was.pick) && !(reason && !was.reason)) return;
+    // On a phone the answer to a pick can be under the bottom bar.
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!was.pick) deck.current?.children[at]?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: calm ? "instant" : "smooth" });
+    timer.current = setTimeout(() => moveOn(), LOOK);
+  }, [id, pick, reason, at]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const onScroll = () => {
@@ -84,9 +91,9 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
   const stay = () => clearTimeout(timer.current);
 
   return (
-    <section ref={section} id="daily-eight" className={styles.eight} aria-label="Pick the Daily Eight" onPointerDown={stay} onKeyDown={stay}>
+    <section ref={section} id="daily-takes" className={styles.eight} aria-label="Pick the Daily Takes" onPointerDown={stay} onKeyDown={stay}>
       <div className={styles.bar}>
-        <h1>The Daily Eight</h1>
+        <h1>The Daily Takes</h1>
         <Meter eight={eight} picks={picks} at={at} onGo={go} />
         <button type="button" className={styles.step} disabled={!at} onClick={() => go(at - 1)}>
           <Icon name="back" />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SavedTakes } from "@/components/SavedTakes";
 import { SubHeader } from "@/components/SubHeader";
 import { accountsReady } from "@/lib/account/auth";
 import { myFollows } from "@/lib/follows/server";
@@ -27,7 +28,15 @@ async function Matches() {
   await connection();
   if (!process.env.DATABASE_URL) return <BoardView {...practiceBoard(new Date())} titles={[practiceTitles[0].key]} followed={[]} practice />;
   const [board, titles, followed] = await Promise.all([loadBoard(), loadTitles(), accountsReady() ? myFollows() : []]);
-  return <BoardView board={board} now={new Date().toISOString()} titles={titles.map((e) => e.key)} followed={followed.map((p) => p.id)} />;
+  return (
+    <>
+      {/* A pick made on another device shows here too. */}
+      <Suspense>
+        <SavedTakes matchIds={board.rows.filter((r) => r.chanceA !== null).map((r) => r.id)} />
+      </Suspense>
+      <BoardView board={board} now={new Date().toISOString()} titles={titles.map((e) => e.key)} followed={followed.map((p) => p.id)} />
+    </>
+  );
 }
 
 function Waiting({ children }: { children: string }) {

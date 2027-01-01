@@ -11,7 +11,7 @@ import styles from "./today.module.css";
 
 const MOST = 3;
 
-/** One line when a followed player is on court or plays within a day. The Daily Eight itself is the same for every fan. */
+/** One line when a followed player is on court or plays within a day. The Daily Takes themselves are the same for every fan. */
 export async function YourPlayers() {
   await connection();
   if (!accountsReady()) return null;

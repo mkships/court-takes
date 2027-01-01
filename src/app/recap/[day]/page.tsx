@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/recap/[day]">): P
   if (!found) return { title: "Daily recap" };
   const title = `Recap: ${longDay(day)}`;
   const upset = upsetOf(found.matches) && cardFor(found, UPSET);
-  const description = upset ? `${cardTitle(upset)}. See how CourtTake and the fans did on the Daily Eight.` : "How CourtTake and the fans did on the Daily Eight.";
+  const description = upset ? `${cardTitle(upset)}. See how CourtTake and the fans did on the Daily Takes.` : "How CourtTake and the fans did on the Daily Takes.";
   return {
     title,
     description,
@@ -51,7 +51,7 @@ async function Recap({ params }: Pick<PageProps<"/recap/[day]">, "params">) {
   if (!found)
     return (
       <>
-        <h1>No Daily Eight here</h1>
+        <h1>No Daily Takes here</h1>
         <p className={styles.sub}>{isDay(day) ? `There were no matches on ${longDay(day)}, or they haven’t been picked yet.` : "That isn’t a day we know."}</p>
       </>
     );

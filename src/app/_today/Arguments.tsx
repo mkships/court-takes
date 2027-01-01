@@ -47,9 +47,15 @@ export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: Board
         </article>
       )}
       {titles && (
-        <PillLink href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles} aria-label={`Who wins the title? ${titles.name}`}>
-          Who wins the title?
-        </PillLink>
+        <article>
+          <h3>
+            Who wins {/Open|Cup|Finals|Olympics/.test(titles.name) ? "the " : ""}
+            {titles.name}?
+          </h3>
+          <PillLink small href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles} aria-label={`Title chances: ${titles.name}`}>
+            Title chances
+          </PillLink>
+        </article>
       )}
     </section>
   );

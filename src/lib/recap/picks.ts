@@ -6,7 +6,7 @@ import { fanTakes, myDays, myPicks } from "@/lib/takes/server";
 /** The signed-in or guest fan's picks for these matches. */
 export const loadMyPicks = myPicks;
 
-/** Every Daily Eight pick this fan has made. */
+/** Every Daily Takes pick this fan has made. */
 export const loadMyDays = myDays;
 
 /** How fans split on matches whose picks are locked. */

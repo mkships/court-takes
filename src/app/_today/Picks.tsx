@@ -2,9 +2,9 @@
 
 import { Ball, Ring } from "@/components/Ball";
 import { Icon } from "@/components/Icon";
+import { LocalTime } from "@/components/LocalTime";
 import { Mark } from "@/components/Mark";
-import { word } from "@/lib/recap/day";
-import { resultText, takeCall } from "@/lib/take-text";
+import { picksTitle, resultText, startWith, takeCall } from "@/lib/take-text";
 import { useDay } from "@/lib/today-state";
 import type { BoardMatch } from "@/lib/types";
 import type { WhichDay } from "./DailyEight";
@@ -16,7 +16,9 @@ export function Picks({ day, eight, onGo }: { day: WhichDay; eight: BoardMatch[]
   const { picks, state, left } = useDay(day, eight);
   const picked = eight.filter((m) => picks[m.id]).length;
   const done = eight.every((m) => state(m) === "over");
-  const title = done ? "That’s how it went" : left ? `${left} still to pick` : !picked ? "Picks are closed" : picked === eight.length ? `All ${word(eight.length)} are in` : "Your takes are in";
+  const title = picksTitle({ total: eight.length, picked, left, done });
+  // The next result to wait for, once there is nothing left to pick.
+  const next = !left && picked > 0 && eight.filter((m) => m.real && m.startsAt && state(m) !== "over").sort((x, y) => x.startsAt!.localeCompare(y.startsAt!))[0];
   return (
     <section className={styles.picks}>
       <h2>{title}</h2>
@@ -32,8 +34,14 @@ export function Picks({ day, eight, onGo }: { day: WhichDay; eight: BoardMatch[]
                 {result ? <Mark result={result} /> : pick ? <Ball size={22} /> : <Ring size={22} hidden={now !== "open"} />}
                 <span>
                   <b>{pick ? m[pick].short : `${m.a.short} or ${m.b.short}`}</b>
-                  <small>{now === "over" ? resultText(m).replaceAll("–", "\u2060–\u2060") : pick ? `to beat ${other.short}` : now === "open" ? "No pick yet" : "No pick"}</small>
+                  <small>{now === "over" ? resultText(m).replaceAll("–", "\u2060–\u2060") : pick ? `to beat ${other.short}` : now === "open" ? "No pick yet" : "No result yet"}</small>
                 </span>
+                {!pick && now !== "open" && (
+                  <span>
+                    <b>No pick</b>
+                    <small>Picks closed</small>
+                  </span>
+                )}
                 {pick && (
                   <span>
                     <b>
@@ -48,6 +56,11 @@ export function Picks({ day, eight, onGo }: { day: WhichDay; eight: BoardMatch[]
           );
         })}
       </ul>
+      {next && (
+        <p className={styles.wait}>
+          {startWith(next.a.short)} against {next.b.short} {state(next) === "open" ? <>starts <LocalTime iso={next.startsAt!} show="day" /></> : state(next) === "playing" ? "is under way" : "is about to start"}. Its result will be here within an hour of the last point.
+        </p>
+      )}
       <DayActions day={day} eight={eight} />
     </section>
   );

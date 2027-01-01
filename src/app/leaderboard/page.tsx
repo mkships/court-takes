@@ -12,7 +12,7 @@ import { dayName, plural } from "@/lib/format";
 import { leaderboard, type Leaderboard, type Row } from "@/lib/leaderboard/board";
 import styles from "./leaderboard.module.css";
 
-export const metadata: Metadata = { title: "Leaderboard", description: "Who reads the Daily Eight best this week, and who is beating CourtTake." };
+export const metadata: Metadata = { title: "Leaderboard", description: "Who reads the Daily Takes best this week, and who is beating CourtTake." };
 
 export default function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   return (
@@ -43,7 +43,7 @@ async function Content({ searchParams }: Pick<PageProps<"/leaderboard">, "search
     return (
       <>
         <h1>Leaderboard</h1>
-        <p className={styles.when}>It opens with the first Daily Eight. Make your picks and you&apos;ll be on it.</p>
+        <p className={styles.when}>It opens with the first Daily Takes. Make your picks and you&apos;ll be on it.</p>
       </>
     );
   return (
@@ -67,14 +67,14 @@ async function Content({ searchParams }: Pick<PageProps<"/leaderboard">, "search
             </nav>
           )}
         </div>
-        {board.top.length ? <Table label="Top fans" rows={board.top} model={board.around.length ? undefined : board.model} /> : <p>No results yet. The first fans appear once a Daily Eight match ends.</p>}
+        {board.top.length ? <Table label="Top fans" rows={board.top} model={board.around.length ? undefined : board.model} /> : <p>No results yet. The first fans appear once a Daily Takes match ends.</p>}
         {board.around.length > 0 && (
           <>
             <h2 className={styles.around}>Around you</h2>
             <Table label="Fans around you, and CourtTake" rows={board.around} model={board.model} />
           </>
         )}
-        <p className={styles.note}>Only the Daily Eight counts here, so every fan plays the same matches.</p>
+        <p className={styles.note}>Only the Daily Takes count here, so every fan plays the same matches.</p>
       </div>
       <aside aria-label="Your place" className={styles.side}>
         <YourPlace board={board} member={Boolean(fan && !fan.guest)} listed={Boolean(fan?.onLeaderboard)} named={Boolean(fan?.fanName)} />

@@ -28,7 +28,7 @@ interface Started<M> {
 }
 
 /**
- * The Daily Eight: four from each tour. The best of them comes first, as match of the day,
+ * The Daily Takes: four from each tour. The best of them comes first, as match of the day,
  * and then the tours take turns. When one tour is short of matches, the other fills the gap.
  * For a day that already has some of its eight, this returns only the matches to add.
  */

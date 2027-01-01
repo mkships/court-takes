@@ -31,7 +31,7 @@ describe("the leaderboard", () => {
     }
   });
 
-  it("adds up settled Daily Eight picks only, and lists only fans who agreed to it", async () => {
+  it("adds up settled Daily Takes picks only, and lists only fans who agreed to it", async () => {
     const board = await leaderboard("week");
     expect(board).toMatchObject({ from: "2027-01-18", to: "2027-01-24", fans: 2, model: { right: 1, of: 2, points: 63 }, aheadOfModel: 50 });
     expect(board!.top).toEqual([
@@ -79,7 +79,7 @@ describe("the leaderboard", () => {
     expect(await leaderboard("week")).toMatchObject({ period: "week", slam: "Australian Open", top: [{ points: 100 }] });
   });
 
-  it("is missing before any Daily Eight has started", async () => {
+  it("is missing before any Daily Takes have started", async () => {
     await emptyTables();
     expect(await leaderboard("week")).toBeUndefined();
   });

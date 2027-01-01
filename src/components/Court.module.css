@@ -50,7 +50,7 @@
 /* Only the side that isn't picked answers the pointer. */
 @media (hover: hover) {
   .half:hover:enabled:not([aria-pressed="true"]) {
-    background: color-mix(in srgb, var(--court) 88%, #fff);
+    background: color-mix(in srgb, var(--court) 80%, var(--court-picked));
   }
 }
 
@@ -63,8 +63,9 @@
   outline-offset: -5px;
 }
 
+/* Still 4.5 to 1 against the court for the small words. */
 .half[data-lost] :is(.name, .chance, .facts) {
-  opacity: 0.7;
+  opacity: 0.92;
 }
 
 .half[data-lost] .photo {

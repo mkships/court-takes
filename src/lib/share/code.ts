@@ -2,7 +2,7 @@ import type { Picks } from "@/lib/recap/day";
 import type { Side } from "@/lib/types";
 
 /**
- * A shared link holds only the picks, one letter for each place in the Daily Eight:
+ * A shared link holds only the picks, one letter for each place in the Daily Takes:
  * "ab-abbab", with a dash where there is no pick. Names, chances and results are always
  * looked up, so a link can't change those. It is still the fan's own word, not proof.
  */
