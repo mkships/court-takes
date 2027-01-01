@@ -98,7 +98,7 @@ Buttons and instructions can use plain words such as "pick".
 
 ## My Draw
 
-- MK asked for it: fans predict an entire draw, for every slam and Masters. `/my-draw` has the page and `src/lib/draw` the rules. It is a test version on the Australian Open 2026, kept in the browser, until MK says yes to it.
+- MK asked for it: fans predict an entire draw, for every slam and Masters. `/my-draw` has the page and `src/lib/draw` the rules. MK, 1 January 2027: the Australian Open only to begin with. It stays on its branch and makes its debut when the real 2027 draw is out. Until then it is a test version on the 2026 draw, kept in the browser.
 - A part is 16 places that play down to one, and the last page is what is left. That keeps 127 calls on nine screens, and it works for a draw of 32, 64, 96 or 128.
 - A call is a **place** in the draw, not a player. A qualifier who gets a name, or a lucky loser who takes over from someone who pulls out, keeps the calls made for that place.
 - Every round is worth 640 points in a draw of 128: 10 for a match in round 1, and twice as much each round. This is not the Daily Eight's 50 divided by the chance, because then round 1 would outweigh the final.
