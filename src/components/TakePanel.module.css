@@ -38,16 +38,18 @@
   margin-top: 4px;
 }
 
-/* One line is kept for it, so a match that is over is as high as one that isn't. */
+/* As high as the question with its choices, so nothing moves when a pick asks it. */
+.answer {
+  min-height: 72px;
+}
+
 .fact {
-  min-height: 24px;
   color: var(--muted);
 }
 
 .reason {
   display: flex;
   align-items: center;
-  min-height: 44px;
   color: var(--muted);
   font-size: var(--text-label);
   line-height: 20px;
@@ -124,18 +126,24 @@
 /* With a mouse the last row needs less room, so a reason of two lines still fits a laptop's screen. */
 @media (min-width: 721px) {
   .panel {
-    padding-bottom: 4px;
+    padding-bottom: 8px;
   }
 
-  .reason {
-    min-height: 36px;
+  /* The title has said what kind of take it is, so the two reasons get this line too. */
+  .panel[data-answered] .says {
+    display: none;
+  }
+
+  .panel[data-answered] .answer {
+    min-height: 96px;
+    margin-top: 4px;
   }
 }
 
 @media (max-width: 720px) {
   .panel {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: 12px 4px;
+    padding-block: 12px;
   }
 
   .call > b {
@@ -153,9 +161,9 @@
     border: 0;
   }
 
-  .fact,
-  .reason {
+  .answer {
     order: 1;
+    min-height: 120px;
   }
 
   .worth > p {

@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import practice from "@/data/practice-day.json";
 import { withWins } from "./h2h/wins";
 import { MATCHES_TAG } from "./matches/read";
+import { withSays } from "./preview/with-says";
 import { dayToShow } from "./predict/days";
 import { addDays, type EightDay } from "./recap/day";
 import { loadDays, loadOthers } from "./recap/read";
@@ -22,7 +23,7 @@ export async function getToday(): Promise<Day> {
   const today = now.toISOString().slice(0, 10);
   const day = dayToShow(await loadDays(addDays(today, -1), addDays(today, 1)), now);
   if (!day) return PRACTICE_DAY;
-  const [eight, others] = await Promise.all([withWins(day.matches), loadOthers(day.day)]);
+  const [eight, others] = await Promise.all([withWins(day.matches).then(withSays), loadOthers(day.day)]);
   return toDay({ ...day, matches: eight }, others);
 }
 

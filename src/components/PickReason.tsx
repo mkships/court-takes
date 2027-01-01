@@ -1,78 +1,82 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { REASON_KEYS, REASONS } from "@/lib/takes/reasons";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { aiAnswer, inWords, REASON_KEYS, REASONS } from "@/lib/takes/reasons";
 import { setReason, useTakes } from "@/lib/takes";
-import type { BoardMatch } from "@/lib/types";
-import { Icon } from "./Icon";
+import type { BoardMatch, MatchState } from "@/lib/types";
 import pill from "./Pill.module.css";
 import styles from "./PickReason.module.css";
 
 /**
- * Lets a fan say why they made a pick. Shows nothing until there is one.
- * `locked` is for a match that no longer takes picks, and leaves only the words.
+ * Asks why a fan made a pick, with every answer one tap away, then sets the fan's reason beside CourtTake AI's.
+ * `children` is CourtTake AI's own sentence. It gives its place to the question and comes back as the answer to it,
+ * so the panel never has more in it than before.
  */
-export function PickReason({ match, locked = false }: { match: BoardMatch; locked?: boolean }) {
+export function PickReason({ match, state, children }: { match: BoardMatch; state: MatchState; children: ReactNode }) {
   const { picks, reasons } = useTakes();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
+  const [changing, setChanging] = useState(false);
+  const chosen = useRef<HTMLButtonElement>(null);
+  const moved = useRef(false);
   const pick = picks[match.id];
   const reason = reasons[match.id];
+  const open = state === "open";
+  const asking = open && !!pick && (!reason || changing);
 
+  // The button that was pressed is gone, so focus goes to what took its place.
   useEffect(() => {
-    if (!open) return;
-    const outside = (event: Event) => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("focusin", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("focusin", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open]);
+    if (moved.current) chosen.current?.focus({ preventScroll: true });
+    moved.current = false;
+  }, [asking]);
 
-  if (!pick || (locked && !reason)) return null;
-  if (locked)
+  if (asking)
     return (
-      <span className={styles.ask}>
-        Your reason: <Icon name={reason!} /> {REASONS[reason!]}
-      </span>
-    );
-  return (
-    <div ref={box} className={styles.ask}>
-      <span>Why {match[pick].short}?</span>
-      <button ref={button} type="button" className={`${pill.pill} ${pill.small}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name={reason ?? "add"} size={16} />
-        {reason ? REASONS[reason] : "Add a reason"}
-      </button>
-      {open && (
-        <div role="group" aria-label={`Why ${match[pick].short}?`} className={styles.list}>
-          {REASON_KEYS.map((key) => (
+      <div role="group" aria-label={`Why ${match[pick].short}?`} className={styles.ask} data-choosing>
+        <p>Why {match[pick].short}?</p>
+        <div className={styles.choices}>
+          {REASON_KEYS.map((key, i) => (
             <button
               key={key}
+              ref={(reason ? key === reason : !i) ? chosen : undefined}
               type="button"
+              className={`${pill.pill} ${pill.small}`}
               aria-pressed={key === reason}
               onClick={() => {
+                moved.current = true;
                 setReason(match, key === reason ? undefined : key);
-                setOpen(false);
-                button.current?.focus();
+                setChanging(false);
               }}
             >
-              <Icon name={key} size={22} />
-              {REASONS[key]}
+              {key === "history" ? "Meetings" : REASONS[key]}
             </button>
           ))}
         </div>
+      </div>
+    );
+  return (
+    <>
+      {pick && reason && (
+        <p className={styles.both} aria-live="polite">
+          {open ? "You say " : "You said "}
+          {open ? (
+            <button
+              ref={chosen}
+              type="button"
+              className={styles.mine}
+              aria-label={`${REASONS[reason]}, change your reason`}
+              onClick={() => {
+                moved.current = true;
+                setChanging(true);
+              }}
+            >
+              {inWords(reason)}
+            </button>
+          ) : (
+            inWords(reason)
+          )}
+          . {aiAnswer(match, pick, reason, !open)}
+        </p>
       )}
-    </div>
+      {children}
+    </>
   );
 }

@@ -3,13 +3,14 @@ import { eq, gte, sum } from "drizzle-orm";
 import { cache } from "react";
 import practicePreviews from "@/data/practice-previews.json";
 import { db } from "@/db";
-import { matches, matchPreviews } from "@/db/schema";
+import { matches, matchPreviews, predictions } from "@/db/schema";
 import { outcomeOf } from "@/lib/recap/day";
 import { PRACTICE_DAY } from "@/lib/today";
 import type { BoardMatch } from "@/lib/types";
 import type { Take } from "./check.ts";
 import type { MatchStats } from "./facts.ts";
-import { named } from "./line.ts";
+import { reasonOf } from "./line.ts";
+import { saysOf } from "./says.ts";
 import { SAMPLES } from "./samples.ts";
 
 export interface LoadedPreview {
@@ -26,10 +27,13 @@ export interface LoadedPreview {
   calledOff?: boolean;
 }
 
-const boardMatch = ({ matchId, tour, round, bestOf, startsAt, a, b, chance, surface, meetings }: MatchStats, take: Take): BoardMatch => ({
-  id: matchId, tour, round, bestOf, startsAt, a, b, chanceA: chance[surface], why: named(take.line.text), rankA: a.rank, rankB: b.rank,
-  winsA: meetings.filter((x) => x.winner === "a").length, winsB: meetings.filter((x) => x.winner === "b").length,
-});
+const boardMatch = (stats: MatchStats, take: Take, predicted: string | null = null): BoardMatch => {
+  const { matchId, tour, round, bestOf, startsAt, a, b, chance, surface, meetings } = stats;
+  return {
+    id: matchId, tour, round, bestOf, startsAt, a, b, chanceA: chance[surface], why: reasonOf(take.line.text, predicted)!, says: saysOf({ stats, take }, predicted), rankA: a.rank, rankB: b.rank,
+    winsA: meetings.filter((x) => x.winner === "a").length, winsB: meetings.filter((x) => x.winner === "b").length,
+  };
+};
 
 /** Sample matches open everywhere except on the public site. */
 export const loadPreview = cache(async (id: string): Promise<LoadedPreview | null> => {
@@ -42,12 +46,12 @@ export const loadPreview = cache(async (id: string): Promise<LoadedPreview | nul
   if (practice && played) return { ...practice, match: played, source: "plain", practiceDay: PRACTICE_DAY.id };
 
   if (!process.env.DATABASE_URL) return null;
-  const [row] = await db().select({ p: matchPreviews, m: matches }).from(matchPreviews).innerJoin(matches, eq(matches.id, matchPreviews.matchId)).where(eq(matchPreviews.matchId, id));
+  const [row] = await db().select({ p: matchPreviews, m: matches, why: predictions.why }).from(matchPreviews).innerJoin(matches, eq(matches.id, matchPreviews.matchId)).leftJoin(predictions, eq(predictions.matchId, matches.id)).where(eq(matchPreviews.matchId, id));
   if (!row) return null;
   // The start can move after the preview is written, and the result comes later still.
   const stats = { ...row.p.stats, startsAt: row.m.startsAt?.toISOString() };
   const { m, p } = row;
-  const match = { ...boardMatch(stats, p.take), real: true, outcome: outcomeOf(m), inPlay: m.status === "in_progress" };
+  const match = { ...boardMatch(stats, p.take, row.why), real: true, outcome: outcomeOf(m), inPlay: m.status === "in_progress" };
   return { match, stats, take: p.take, source: p.source, calledOff: m.status === "cancelled" };
 });
 

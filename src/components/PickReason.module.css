@@ -1,69 +1,67 @@
-.ask {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: var(--text-label);
-  line-height: 44px;
+.ask > p,
+.both {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 24px;
 }
 
-@media (min-width: 721px) {
-  .ask {
-    line-height: 36px;
-  }
-}
-
-.ask > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Six reasons, over the court above: a row of matches would cut them off below. */
-.list {
-  position: absolute;
-  bottom: 100%;
-  left: -8px;
-  z-index: 5;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  width: 316px;
-  max-width: calc(100% + 16px);
-  padding: 6px;
-  border: 1px solid var(--edge);
-  border-radius: var(--round-button);
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.list button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
+.ask > p {
   font-weight: 600;
-  line-height: 1.2;
-  text-align: left;
 }
 
-.list button svg {
-  color: var(--muted);
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 8px;
 }
 
-.list button[aria-pressed="true"],
-.list button[aria-pressed="true"] svg {
+/* All six on one line. */
+.choices button {
+  padding-inline: 11px;
+}
+
+.choices button[aria-pressed="true"] {
+  border-color: var(--picked);
   background: var(--picked);
-  color: var(--ink);
 }
 
-@media (hover: hover) {
-  .list button:hover:not([aria-pressed="true"]) {
-    background: var(--soft);
+/* The fan's own word in the sentence. It opens the choices again. */
+.mine {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.mine::after {
+  position: absolute;
+  inset: -10px -6px;
+  content: "";
+}
+
+@media (max-width: 720px) {
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .choices button {
+    justify-content: center;
+    width: auto;
+    min-height: 40px;
+    padding-inline: 6px;
+  }
+
+  /* Neighbours are 8px apart, so each gets half of that. */
+  .choices button::after {
+    inset: -4px 0;
   }
 }

@@ -33,11 +33,11 @@ export async function myReasons(matchIds: string[]): Promise<Record<string, Reas
 }
 
 /** The visitor's Daily Takes picks, oldest day first. */
-export async function myDays(): Promise<{ day: string; matchId: string; side: Side }[]> {
+export async function myDays(): Promise<{ day: string; matchId: string; side: Side; reason: Reason | null }[]> {
   const fan = await currentFan();
   if (!fan) return [];
   return db()
-    .select({ day: picks.day, matchId: picks.matchId, side: picks.side })
+    .select({ day: picks.day, matchId: picks.matchId, side: picks.side, reason: picks.reason })
     .from(picks)
     .innerJoin(dailyEight, and(eq(dailyEight.matchId, picks.matchId), eq(dailyEight.day, picks.day)))
     .where(eq(picks.userId, fan.id))

@@ -9,6 +9,7 @@ import { loadMyDays } from "@/lib/recap/picks";
 import { loadDays } from "@/lib/recap/read";
 import { myRecord } from "@/lib/record/mine";
 import { loadRecord, loadTakeDays } from "@/lib/record/read";
+import type { Reason } from "@/lib/takes/reasons";
 import { streakOf, takesSince } from "@/lib/takes/server";
 import { MineView } from "./MineView";
 import { ModelView } from "./ModelView";
@@ -49,7 +50,8 @@ async function loadMine() {
   if (list.length === 0) return null;
   const days = list.map((p) => p.day).sort();
   const picks: Picks = Object.fromEntries(list.map((p) => [p.matchId, p.side]));
-  return myRecord(await loadDays(days[0], days[days.length - 1]), picks);
+  const reasons: Record<string, Reason> = Object.fromEntries(list.flatMap((p) => (p.reason ? [[p.matchId, p.reason]] : [])));
+  return myRecord(await loadDays(days[0], days[days.length - 1]), picks, reasons);
 }
 
 async function loadRecent(): Promise<Recent | null> {

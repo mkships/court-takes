@@ -1,5 +1,7 @@
 /** Shapes shared by every feature. Change these with care: other pages read them. */
 
+import type { AiReason } from "./takes/reasons.ts";
+
 export type Tour = "ATP" | "WTA";
 export type Surface = "hard" | "clay" | "grass";
 export type BestOf = 3 | 5;
@@ -37,6 +39,8 @@ export interface BoardMatch {
   chanceA: number;
   /** One plain sentence, written only from stored numbers. */
   why: string;
+  /** What `why` rests on, to set beside a fan's own reason. Empty is the ratings alone. Missing where no page asks for it. */
+  says?: AiReason[];
   /** World rankings before the match. Missing for unranked players. */
   rankA?: number;
   rankB?: number;

@@ -1,5 +1,6 @@
 import type { EightDay, Picks } from "@/lib/recap/day";
 import { chanceOf, isHotTake, modelPick, otherSide, settle, type PickResult, type Tally } from "@/lib/scoring";
+import { REASON_KEYS, type Reason } from "@/lib/takes/reasons";
 import type { Tour } from "@/lib/types";
 
 /** One place in a day's eight. Undefined where the fan made no pick. */
@@ -29,6 +30,8 @@ export interface MyRecord {
   hotTakes: { right: number; of: number };
   best: BestCall | null;
   tours: Record<Tour, { right: number; of: number }>;
+  /** How the picks with each reason went. */
+  reasons: Partial<Record<Reason, { right: number; of: number }>>;
 }
 
 const nothing = (): Tally => ({ right: 0, of: 0, points: 0 });
@@ -40,8 +43,8 @@ function add(total: Tally, { result, points }: { result: PickResult; points: num
 }
 
 /** A fan's record beside the model's, on the matches the fan picked. Newest day first. */
-export function myRecord(days: EightDay[], picks: Picks): MyRecord {
-  const record: MyRecord = { mine: nothing(), model: nothing(), days: [], hotTakes: { right: 0, of: 0 }, best: null, tours: { ATP: { right: 0, of: 0 }, WTA: { right: 0, of: 0 } } };
+export function myRecord(days: EightDay[], picks: Picks, reasons: Record<string, Reason> = {}): MyRecord {
+  const record: MyRecord = { mine: nothing(), model: nothing(), days: [], hotTakes: { right: 0, of: 0 }, best: null, tours: { ATP: { right: 0, of: 0 }, WTA: { right: 0, of: 0 } }, reasons: {} };
   for (const d of days) {
     if (!d.matches.some((m) => picks[m.id])) continue;
     const row: MyDay = { day: d.day, mine: [], model: [], mineTotal: nothing(), modelTotal: nothing() };
@@ -62,6 +65,12 @@ export function myRecord(days: EightDay[], picks: Picks): MyRecord {
       const right = mine.result === "right" ? 1 : 0;
       record.tours[m.tour].of++;
       record.tours[m.tour].right += right;
+      const reason = reasons[m.id];
+      if (reason) {
+        const so = (record.reasons[reason] ??= { right: 0, of: 0 });
+        so.of++;
+        so.right += right;
+      }
       if (isHotTake(m, pick)) {
         record.hotTakes.of++;
         record.hotTakes.right += right;
@@ -84,3 +93,11 @@ export function betterTour({ tours }: MyRecord): Tour | null {
   const gap = ATP.right / ATP.of - WTA.right / WTA.of;
   return gap === 0 ? null : gap > 0 ? "ATP" : "WTA";
 }
+
+/** Fewer results than this say nothing about a reason. */
+const MIN_RESULTS = 5;
+
+/** The fan's reasons with enough results, the one that is right most often first. */
+export const provenReasons = ({ reasons }: Pick<MyRecord, "reasons">) =>
+  REASON_KEYS.flatMap((reason) => ((reasons[reason]?.of ?? 0) >= MIN_RESULTS ? [{ reason, ...reasons[reason]! }] : []))
+    .sort((x, y) => y.right / y.of - x.right / x.of || y.of - x.of);
