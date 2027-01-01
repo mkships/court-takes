@@ -10,6 +10,7 @@ import { Mark } from "@/components/Mark";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { Choice, SubHeader } from "@/components/SubHeader";
 import type { BestOf, Side, Surface, Tour } from "@/lib/types";
+import { saveCall } from "@/lib/what-if/actions";
 import {
   drawTicket,
   inSets,
@@ -48,6 +49,9 @@ const LENGTHS: BestOf[] = [3, 5];
 const STACKED = "(max-width: 1040px)";
 const flip = (side: Side): Side => (side === "a" ? "b" : "a");
 
+/** One question: who wins between these two on this court. The length doesn't make it another. */
+const question = ({ a, b, surface }: Matchup) => [a.era.id, b.era.id].sort().join() + surface;
+
 const longDate = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /** The fan's calls and CourtTake's on this visit. A coin flip gives CourtTake no call. */
@@ -72,6 +76,8 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
   const [mode, setMode] = useState<Mode>(tries.some((t) => t.a.era.id === start.a.era.id && t.b.era.id === start.b.era.id) ? "dream" : "any");
   const picks = useRef<HTMLDivElement>(null);
   const outcome = useRef<HTMLDivElement>(null);
+  /** Matches whose chances this visit has shown. A call on one of them is no longer the fan's own view, so it isn't saved. */
+  const shown = useRef(new Set(start.ticket === undefined ? [] : [question(start)]));
 
   const { a, b, surface, bestOf, ticket, take } = matchup;
   const facts = useFacts(a.player.id, b.player.id, { pair: `a=${start.a.player.id}&b=${start.b.player.id}`, facts: startFacts });
@@ -88,6 +94,7 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
 
   /** Keeps the address in step, so copying it always shares this very ticket. */
   function show(next: Matchup) {
+    if (next.ticket !== undefined) shown.current.add(question(next));
     setMatchup(next);
     setShared("");
     window.history.replaceState(null, "", `/what-if?${toQuery(next)}`);
@@ -111,6 +118,13 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
     show(drawn);
     // Where the ticket is under the match, the chances and the score are below the screen.
     if (window.matchMedia(STACKED).matches) outcome.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /** The fan's call, which plays the match. */
+  function call(side: Side) {
+    // Nothing waits for it, and a call that can't be saved changes nothing for the fan.
+    if (!shown.current.has(question(matchup))) void saveCall({ a: a.era.id, b: b.era.id, surface, bestOf, take: side }).catch(() => undefined);
+    play(side);
   }
 
   /** The same match, waiting for a new call. */
@@ -254,7 +268,7 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
             {SIDES.map((side) => {
               const picked = mine && take === side;
               return (
-                <button key={side} type="button" aria-pressed={picked} aria-disabled={locked || undefined} onClick={() => !locked && play(side)}>
+                <button key={side} type="button" aria-pressed={picked} aria-disabled={locked || undefined} onClick={() => !locked && call(side)}>
                   {picked ? <Ball size={24} drop /> : <Ring size={24} />}
                   {matchup[side].player.country && <Flag country={matchup[side].player.country} width={24} />}
                   <span>
