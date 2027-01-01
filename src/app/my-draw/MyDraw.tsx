@@ -31,11 +31,10 @@ export function MyDraw({ event }: { event: FanDrawEvent }) {
   return (
     <>
       <SubHeader>
-        <strong>{event.name}</strong>
-        <span data-extra>
+        <strong>
           <Icon name={event.surface} />
-          {event.surface[0].toUpperCase() + event.surface.slice(1)} court
-        </span>
+          {event.name}
+        </strong>
         <Choice label="Tour" options={TOURS} value={tour} onChange={setTour} />
       </SubHeader>
       <div className={`wrap ${styles.page}`}>

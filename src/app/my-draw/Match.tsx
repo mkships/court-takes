@@ -50,7 +50,8 @@ export function Match({ state, match, onCall, photos }: { state: DrawState; matc
             {photos && typeof who === "object" ? <PlayerPhoto player={who} size={30} /> : <Flag country={typeof who === "object" ? who.country : undefined} width={18} />}
             <span className={styles.name}>
               {shortName(who)}
-              {typeof who === "object" && who.seed && <small>({who.seed})</small>}
+              {/* A quarterfinal has no room for the flame and the seed beside a long name. */}
+              {typeof who === "object" && who.seed && !(photos && hot) && <small>({who.seed})</small>}
             </span>
             {hot && !played && <Icon name="hotTake" size={15} />}
             {played ? called && <Mark result={winner === place ? "right" : "wrong"} size={17} /> : share !== null && <span className={styles.share}>{share}%</span>}
