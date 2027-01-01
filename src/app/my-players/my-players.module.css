@@ -50,11 +50,7 @@
 }
 
 .turn a {
-  display: inline-block;
-  color: var(--blue-text);
-  font-weight: 500;
-  line-height: 32px;
-  text-underline-offset: 3px;
+  margin-top: 6px;
 }
 
 .page input {
@@ -165,6 +161,6 @@
   }
 
   .turn a {
-    line-height: 44px;
+    margin-block: 7px;
   }
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import button from "@/components/Button.module.css";
+import { Icon } from "@/components/Icon";
 import { SubHeader } from "@/components/SubHeader";
 import styles from "@/components/Form.module.css";
 import { ProfileForm } from "@/components/ProfileForm";
@@ -32,7 +34,8 @@ async function Content() {
       <p className={styles.lead}>Signed in as {fan.email}. Only you can see this address.</p>
       <ProfileForm fanName={fan.fanName} onLeaderboard={fan.fanName ? fan.onLeaderboard : true} />
       <form action={signOut} style={{ marginTop: 12 }}>
-        <button type="submit" className={styles.other}>
+        <button type="submit" className={button.quiet}>
+          <Icon name="leave" size={18} />
           Sign out
         </button>
       </form>

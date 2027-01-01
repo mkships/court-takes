@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { accountsReady } from "@/lib/account/auth";
 import { currentFan } from "@/lib/account/session";
+import { Icon } from "./Icon";
 import styles from "./AccountLink.module.css";
 
 export async function AccountLink() {
@@ -10,6 +11,7 @@ export async function AccountLink() {
     return (
       <Link href="/sign-in" className={styles.signIn}>
         Sign in
+        <Icon name="arrow" size={16} />
       </Link>
     );
   const name = fan.fanName ?? "?";

@@ -83,11 +83,8 @@
   border-top: 1px solid var(--line);
 }
 
-.more summary {
-  width: fit-content;
-  color: var(--blue-text);
-  line-height: 52px;
-  cursor: pointer;
+.more ol {
+  margin-top: 14px;
 }
 
 .more li {

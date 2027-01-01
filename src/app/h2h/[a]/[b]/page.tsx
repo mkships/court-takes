@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PillLink } from "@/components/Pill";
+import pill from "@/components/Pill.module.css";
 import { ArguingPoints } from "@/components/ArguingPoints";
 import { ChanceBar } from "@/components/ChanceBar";
 import { Compare, type CompareRow } from "@/components/Compare";
@@ -98,7 +100,7 @@ export default async function HeadToHeadPage({ params }: Props) {
                 <Results results={h.meetings.slice(0, SHOWN)} />
                 {h.meetings.length > SHOWN && (
                   <details className={styles.more}>
-                    <summary>Show {h.meetings.length - SHOWN} more</summary>
+                    <summary className={pill.pill}>Show {h.meetings.length - SHOWN} more <Icon name="down" size={16} /></summary>
                     <Results results={h.meetings.slice(SHOWN)} />
                   </details>
                 )}
@@ -143,7 +145,7 @@ function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
       <section aria-labelledby="chance">
         <h2 id="chance">Who wins at their best?</h2>
         <p className={styles.text}>There is no win chance for today, because {a.now || b.now ? `${(a.now ? b : a).player.short} has` : "both have"} stopped playing. What If can still put their best years on one court.</p>
-        <Link className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-peak`, b: `${b.player.id}-peak`, surface: "hard", sets: "3" })}`}>Play it in What If</Link>
+        <PillLink className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-peak`, b: `${b.player.id}-peak`, surface: "hard", sets: "3" })}`}>Play it in What If</PillLink>
       </section>
     );
   }
@@ -162,7 +164,7 @@ function Chances({ h: { a, b, chance } }: { h: HeadToHead }) {
         ))}
       </ul>
       <p className={styles.note}>CourtTake’s chance over best of three sets, {a.player.short} on the left. It comes from the ratings, not from their meetings.</p>
-      <Link className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-now`, b: `${b.player.id}-now`, surface: "hard", sets: "3" })}`}>Play it in What If</Link>
+      <PillLink className={styles.link} href={`/what-if?${new URLSearchParams({ a: `${a.player.id}-now`, b: `${b.player.id}-now`, surface: "hard", sets: "3" })}`}>Play it in What If</PillLink>
     </section>
   );
 }

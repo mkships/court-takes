@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Icon } from "@/components/Icon";
 import button from "@/components/Button.module.css";
 import { isDay } from "@/lib/recap/day";
 import { CARD_SIZES } from "@/lib/share/card";
@@ -52,6 +53,7 @@ async function Shared({ params }: Pick<Props, "params">) {
         <p className={styles.text}>It may have been cut short when it was copied.</p>
         <Link href="/" className={button.main}>
           See today’s matches
+          <Icon name="arrow" size={18} />
         </Link>
       </>
     );
@@ -64,10 +66,12 @@ async function Shared({ params }: Pick<Props, "params">) {
       <div className={styles.links}>
         <Link href="/" className={button.main}>
           Make my takes
+          <Icon name="arrow" size={18} />
         </Link>
         {final && isDay(day) && (
-          <Link href={`/recap/${day}`} className={styles.more}>
+          <Link href={`/recap/${day}`} className={button.quiet}>
             See how the day went
+            <Icon name="arrow" size={18} />
           </Link>
         )}
       </div>

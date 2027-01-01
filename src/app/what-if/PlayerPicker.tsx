@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
+import pill from "@/components/Pill.module.css";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import type { Tour } from "@/lib/types";
 import type { EraPlayer } from "@/lib/what-if/matchup";
@@ -49,7 +51,8 @@ export function PlayerPicker({ tour, onPick, onClose }: { tour: Tour; onPick: (p
       <div className={styles.inside}>
         <div className={styles.top}>
           <input type="search" autoFocus aria-label={`Search ${tour} players`} placeholder={`Search ${tour} players`} value={text} onChange={(e) => setText(e.target.value)} />
-          <button type="button" onClick={() => dialog.current?.close()}>
+          <button type="button" className={pill.pill} onClick={() => dialog.current?.close()}>
+            <Icon name="close" size={16} />
             Close
           </button>
         </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
+import pill from "@/components/Pill.module.css";
 import styles from "@/components/Form.module.css";
 
 /** Better Auth's own addresses are used here, not an action, because they come with a request limit. */
@@ -36,7 +38,8 @@ export function SignInForm({ google, email }: { google: boolean; email: boolean 
           We sent a sign-in link to <strong>{sentTo}</strong>. It works once, for the next 15 minutes. Your picks are saved, even if you open it in another browser.
         </p>
         <p className={styles.note}>Nothing after a minute? Look in spam.</p>
-        <button type="button" className={styles.link} onClick={() => setSentTo(undefined)}>
+        <button type="button" className={pill.pill} style={{ marginTop: 14 }} onClick={() => setSentTo(undefined)}>
+          <Icon name="again" size={16} />
           Send it again or change the address
         </button>
       </div>
@@ -76,6 +79,7 @@ export function SignInForm({ google, email }: { google: boolean; email: boolean 
             <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={styles.input} />
           </div>
           <button type="submit" className={styles.main} disabled={busy}>
+            <Icon name="mail" />
             {busy ? "Sending" : "Email me a sign-in link"}
           </button>
         </form>

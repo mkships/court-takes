@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { PillLink } from "@/components/Pill";
 import panel from "@/components/CourtPanel.module.css";
 import { SubHeader } from "@/components/SubHeader";
 import styles from "@/components/Form.module.css";
@@ -66,9 +66,9 @@ async function Content({ searchParams }: Pick<PageProps<"/sign-in">, "searchPara
       ) : (
         <p>Accounts open soon. Until then, your picks stay in this browser.</p>
       )}
-      <Link href="/" className={styles.link} style={{ display: "inline-block" }}>
+      <PillLink href="/" style={{ marginTop: 20 }}>
         Not now, keep picking
-      </Link>
+      </PillLink>
     </>
   );
 }

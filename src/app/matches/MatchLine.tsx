@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PillOut } from "@/components/Pill";
 import { Flag } from "@/components/Flag";
 import { Icon } from "@/components/Icon";
 import { Mark } from "@/components/Mark";
@@ -71,9 +72,7 @@ export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRo
           </>
         )}
         {live && (
-          <a href={OFFICIAL[row.tour]} target="_blank" rel="noreferrer">
-            Official live scores
-          </a>
+          <PillOut href={OFFICIAL[row.tour]}>Official live scores</PillOut>
         )}
       </div>
       {row.preview && (

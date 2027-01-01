@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { Icon } from "@/components/Icon";
 import button from "@/components/Button.module.css";
 import search from "@/components/PlayerSearch.module.css";
 import { usePlayerSearch, type Found } from "@/lib/players/search";
@@ -24,7 +25,7 @@ export function ComparePicker({ first = null }: { first?: Chosen | null }) {
     >
       <Field label="First player" chosen={a} other={b} onChoose={setA} />
       <Field label="Second player" chosen={b} other={a} onChoose={setB} />
-      <button type="submit" className={button.main} disabled={!a || !b}>Compare</button>
+      <button type="submit" className={button.main} disabled={!a || !b}>Compare <Icon name="arrow" size={18} /></button>
     </form>
   );
 }

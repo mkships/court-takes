@@ -9,7 +9,7 @@
 .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 24px 40px; margin-top: 14px; }
 .case { padding-top: 16px; border-top: 1px solid var(--line); }
 .case h3 { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 1.25; font-weight: 620; letter-spacing: -0.012em; }
-.case h3 a { color: var(--blue-text); text-underline-offset: 3px; }
+.case h3 a { text-decoration: none; }
 .case p { margin-top: 10px; text-wrap: pretty; }
 .case b { font-weight: 680; font-variant-numeric: tabular-nums; }
 .note { margin-top: 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
@@ -23,7 +23,7 @@
 .surfaces tbody td { font-size: 19px; color: var(--muted); }
 .surfaces td[data-favourite] { font-weight: 680; color: var(--ink); }
 .today { font-size: 14px; color: var(--muted); }
-.whatIf { display: inline-block; padding: 10px 0; color: var(--blue-text); text-underline-offset: 3px; }
+.more { margin-top: 14px; }
 
 .tally { display: flex; align-items: baseline; gap: 14px; margin-block: 8px 12px; font-weight: 600; }
 .tally b { font-size: 40px; line-height: 1; letter-spacing: -0.04em; }

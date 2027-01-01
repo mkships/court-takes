@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PillLink } from "@/components/Pill";
 import { Ball } from "@/components/Ball";
 import panel from "@/components/CourtPanel.module.css";
 import { Scoreline } from "@/components/Scoreline";
@@ -114,11 +115,11 @@ function YourPlace({ board, member, listed, named }: { board: Leaderboard; membe
       <Scoreline mine left={{ figure: you.rank.toLocaleString("en"), label: `of ${(board.fans + (listed ? 0 : 1)).toLocaleString("en")} fans` }} right={{ figure: you.points.toLocaleString("en"), label: plural(you.points, "point") }} />
       <p className={styles.go}>
         {!member ? (
-          <Link href="/sign-in">Add a free account to join</Link>
+          <PillLink href="/sign-in">Add a free account to join</PillLink>
         ) : !named ? (
-          <Link href="/welcome">Pick a fan name to join</Link>
+          <PillLink href="/welcome">Pick a fan name to join</PillLink>
         ) : !listed ? (
-          <Link href="/account">You&apos;re hidden. Show me on the leaderboard</Link>
+          <PillLink href="/account">Show me on the leaderboard</PillLink>
         ) : above && above.points > you.points ? (
           `${(above.points - you.points).toLocaleString("en")} ${plural(above.points - you.points, "point")} behind ${above.fanName}`
         ) : (

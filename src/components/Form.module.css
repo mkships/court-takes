@@ -29,6 +29,12 @@
   gap: 14px;
 }
 
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .label {
   display: block;
   margin-bottom: 6px;
@@ -48,6 +54,7 @@
   font-size: 16px;
 }
 
+/* Signing in only, where a button is as wide as the field. Everywhere else, use Button.module.css. */
 .main,
 .other {
   display: flex;
@@ -56,7 +63,7 @@
   gap: 10px;
   width: 100%;
   min-height: 52px;
-  border-radius: var(--round-button);
+  border-radius: 999px;
   text-decoration: none;
 }
 
@@ -79,17 +86,6 @@
 .other:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-.link {
-  color: var(--blue-text);
-  padding: 0;
-  border: 0;
-  background: none;
-  font-weight: 600;
-  line-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .check {

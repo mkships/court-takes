@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import type { BoardMatch, MatchState } from "@/lib/types";
 import { Icon } from "./Icon";
 import { LocalTime } from "./LocalTime";
+import { PillLink } from "./Pill";
 import styles from "./MatchCard.module.css";
 
 interface Props {
@@ -35,9 +35,9 @@ export function MatchCard({ match, state, preview, lead, children }: Props) {
           </p>
         )}
         {preview && (
-          <Link href={`/match/${match.id}`} aria-label={`Match preview: ${match.a.short} v ${match.b.short}`}>
+          <PillLink small className={styles.preview} href={`/match/${match.id}`} aria-label={`Match preview: ${match.a.short} v ${match.b.short}`}>
             Preview
-          </Link>
+          </PillLink>
         )}
       </div>
       <div>{children}</div>

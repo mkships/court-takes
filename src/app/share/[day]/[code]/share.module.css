@@ -22,7 +22,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 24px;
+  gap: 10px;
   margin-top: 18px;
 }
 
@@ -30,19 +30,8 @@
   margin-top: 18px;
 }
 
-.more {
-  color: var(--blue-text);
-  line-height: 44px;
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
 @media (max-width: 720px) {
   .page {
     padding-block: 24px 36px;
-  }
-
-  .links > a:first-child {
-    width: 100%;
   }
 }

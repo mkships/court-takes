@@ -298,14 +298,15 @@
 }
 
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
   margin-top: 16px;
 }
 
 .actions button {
-  padding-inline: 8px;
+  padding-inline: 14px;
 }
 
 .actions :disabled {
@@ -313,6 +314,7 @@
   background: none;
   color: var(--ring);
   cursor: default;
+  opacity: 1;
 }
 
 .more {

@@ -31,20 +31,43 @@
 }
 
 .step {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 44px;
-  padding: 0;
-  border: 0;
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
   background: none;
-  color: var(--blue-text);
+  font-size: 14px;
   font-weight: 600;
 }
 
+.step ~ .step {
+  padding: 0 8px 0 12px;
+}
+
+.step::after {
+  position: absolute;
+  inset: -5px 0;
+  content: "";
+}
+
+.step svg {
+  color: var(--blue-text);
+}
+
+@media (hover: hover) {
+  .step:hover:not(:disabled) {
+    border-color: var(--ring);
+    background: var(--soft);
+  }
+}
+
 .step:disabled {
-  color: var(--muted);
-  opacity: 0.5;
+  cursor: default;
+  opacity: 0.4;
 }
 
 .meter {
@@ -258,34 +281,16 @@
 }
 
 .actions > * {
-  flex: 1 1 auto;
-}
-
-.main,
-.quiet {
-  display: grid;
-  place-items: center;
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--blue);
-  border-radius: var(--round-button);
-  background: var(--blue);
-  color: var(--on-blue);
+  padding-inline: 16px;
   font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.quiet {
-  border-color: var(--edge);
-  background: none;
-  color: var(--ink);
 }
 
 .yours {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
+  align-items: center;
+  gap: 8px;
   margin-top: 20px;
   font-size: 14px;
 }
@@ -294,9 +299,24 @@
   width: 100%;
 }
 
-.yours a {
-  color: var(--blue-text);
-  text-underline-offset: 3px;
+/* The rest of them open here, on a line of their own. */
+.yours summary {
+  margin: 0;
+}
+
+.yours details[open] {
+  display: contents;
+}
+
+.yours details[open] > summary {
+  display: none;
+}
+
+.yours div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Worth arguing about */
@@ -328,13 +348,7 @@
 }
 
 .titles {
-  display: block;
-  padding: 11px 0;
-  border-top: 1px solid var(--line);
-  color: var(--blue-text);
-  font-size: 14px;
-  line-height: 22px;
-  text-underline-offset: 3px;
+  margin-top: 6px;
 }
 
 .others {
@@ -357,22 +371,50 @@
 
 .tables th,
 .tables td {
+  height: 44px;
   padding: 9px 0;
   border-top: 1px solid var(--line);
   font-weight: 400;
   text-align: left;
 }
 
+.tables tbody tr {
+  position: relative;
+}
+
 .tables th a {
+  text-decoration: none;
+}
+
+/* The whole line opens the preview. */
+.tables th a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.tables tr > td:last-child {
+  width: 24px;
+  padding-left: 8px;
+}
+
+.tables thead td {
+  border-top: 0;
+}
+
+.tables td > svg {
   display: block;
-  margin: -9px 0;
-  padding: 12px 0;
-  text-decoration-color: var(--edge);
-  text-underline-offset: 3px;
+  color: var(--ring);
+}
+
+@media (hover: hover) {
+  .tables tr:has(a):hover {
+    background: var(--soft);
+  }
 }
 
 .tables td,
-.tables thead th:last-child {
+.tables thead th + th {
   padding-left: 12px;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -441,8 +483,15 @@
 
   .step {
     grid-area: next;
+    align-self: center;
     justify-content: center;
     width: 32px;
+    height: 32px;
+  }
+
+  .step,
+  .step ~ .step {
+    padding: 0;
   }
 
   .step:first-of-type {
@@ -459,7 +508,7 @@
   }
 
   .balls button {
-    width: 30px;
+    width: 28px;
   }
 
   /* From one edge of the phone to the other, so a swipe starts anywhere. */

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import button from "@/components/Button.module.css";
+import { Icon } from "@/components/Icon";
 import { SubHeader } from "@/components/SubHeader";
 import styles from "@/components/Form.module.css";
 import { confirmLink } from "@/lib/account/actions";
@@ -30,8 +32,9 @@ async function ConfirmForm({ searchParams }: Pick<PageProps<"/sign-in/confirm">,
     <form action={confirmLink}>
       <input type="hidden" name="token" value={token} />
       {typeof guest === "string" && <input type="hidden" name="guest" value={guest} />}
-      <button type="submit" className={styles.main}>
+      <button type="submit" className={button.main}>
         Sign in
+        <Icon name="arrow" size={18} />
       </button>
     </form>
   );

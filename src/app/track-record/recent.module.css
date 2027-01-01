@@ -150,13 +150,10 @@
   line-height: 1.1;
 }
 
-/* The padding makes it easier to tap. */
 .dayHead a {
   margin-left: 14px;
-  padding-block: 12px;
 }
 
-.dayHead a,
-.rule a {
-  color: var(--blue-text);
+.keep {
+  margin-top: 14px;
 }

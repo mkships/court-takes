@@ -14,21 +14,6 @@
   white-space: nowrap;
 }
 
-.open {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--blue-text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* Six reasons, over the court above: a row of matches would cut them off below. */
 .list {
   position: absolute;

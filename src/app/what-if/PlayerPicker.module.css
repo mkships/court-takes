@@ -25,6 +25,7 @@
   position: sticky;
   top: 0;
   display: flex;
+  align-items: center;
   gap: 8px;
   padding-bottom: 8px;
   background: var(--surface);
@@ -42,14 +43,6 @@
   font: inherit;
   /* Below 16px, iPhones zoom the page when the box is tapped. */
   font-size: 16px;
-}
-
-.top button {
-  height: 44px;
-  padding: 0 12px;
-  border: 0;
-  background: none;
-  font-weight: 600;
 }
 
 .inside li {

@@ -68,11 +68,8 @@ export default function Credits() {
               <PlayerPhoto player={photo} />
               <strong>{photo.name}</strong>
               <span>
-                Photo by {photo.photographer}, <a href={photo.licenseUrl}>{photo.license}</a>
+                Photo by {photo.photographer}, <a href={photo.licenseUrl}>{photo.license}</a>. <a href={photo.source} aria-label={`Original photo of ${photo.name}`}>Original</a>.
               </span>
-              <a href={photo.source}>
-                See the original<span className="srOnly"> of {photo.name}</span>
-              </a>
             </li>
           ))}
         </ul>

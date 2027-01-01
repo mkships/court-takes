@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { PillLink } from "@/components/Pill";
 import { Flag } from "@/components/Flag";
 import { Icon } from "@/components/Icon";
 import { Choice, SubHeader } from "@/components/SubHeader";
@@ -90,7 +90,7 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
             </span>
           )}
           {/* Each tournament with a draw has its own link. Without one, the page still needs a way there. */}
-          {!events.some((g) => titles.includes(titleKey(g.name, g.surface))) && <Link href="/title-chances">Title chances</Link>}
+          {!events.some((g) => titles.includes(titleKey(g.name, g.surface))) && <PillLink small href="/title-chances">Title chances</PillLink>}
         </p>
       </div>
     </>
@@ -126,7 +126,7 @@ function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; w
                 {COURT[group.surface]}
               </span>
               {rounds.size === 1 && <span>{[...rounds][0]}</span>}
-              {titles.includes(title) && <Link href={`/title-chances?event=${encodeURIComponent(title)}`}>Title chances</Link>}
+              {titles.includes(title) && <PillLink small href={`/title-chances?event=${encodeURIComponent(title)}`}>Title chances</PillLink>}
             </p>
           </div>
         </div>
