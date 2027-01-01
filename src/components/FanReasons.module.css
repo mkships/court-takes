@@ -11,7 +11,7 @@
 
 .sides h3 {
   padding-bottom: 6px;
-  font-size: 15px;
+  font-size: var(--text-label);
   font-weight: 600;
 }
 
@@ -22,17 +22,17 @@
   gap: 8px;
   padding: 7px 0;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: var(--text-label);
 }
 
 .sides li b {
-  font-size: 17px;
+  font-size: var(--text-body);
 }
 
 .sides p,
 .note {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-label);
 }
 
 .note {

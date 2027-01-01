@@ -29,7 +29,7 @@ export function Streak({ fan, streak, from }: Recent) {
       <Calendar from={from} marks={streak.marks} />
       <p className={styles.rule}>A day counts once you make a pick, right or wrong. Days without matches never break it.</p>
       {fan.guest && (
-        <PillLink href="/sign-in" className={styles.keep}>
+        <PillLink onward href="/sign-in" className={styles.keep}>
           Add a free account to keep it
         </PillLink>
       )}
@@ -82,7 +82,7 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
       <div className={styles.dayHead}>
         <h2>{dayName(day)}</h2>
         <p>
-          {you.of ? `${you.right} of ${you.of} right, CourtTake ${model.right}` : `${takes.length} picked, no results yet`}
+          {you.of ? `${you.right} of ${you.of} right, CourtTake AI ${model.right}` : `${takes.length} picked, no results yet`}
           {you.of > 0 && (
             <PillLink small href={`/recap/${day}`} aria-label={`Recap of ${dayName(day)}`}>
               Recap

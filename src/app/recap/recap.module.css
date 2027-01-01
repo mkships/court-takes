@@ -47,7 +47,7 @@
 .story h3 {
   font-size: 24px;
   line-height: 1.25;
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -76,7 +76,7 @@
 .sets {
   display: flex;
   padding-right: 9px;
-  font-weight: 450;
+  font-weight: 400;
 }
 
 .sets > span {
@@ -88,14 +88,14 @@
 
 .sets > [data-won] {
   color: var(--ink);
-  font-weight: 680;
+  font-weight: 700;
 }
 
 .sets sup {
   position: absolute;
   top: -3px;
   left: 100%;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
 }
 
@@ -115,7 +115,7 @@
 
 .name {
   overflow-wrap: break-word;
-  font-weight: 560;
+  font-weight: 600;
 }
 
 .detail {
@@ -136,14 +136,14 @@
 
 .take[data-mine] :is(.name, .points) {
   color: var(--blue-text);
-  font-weight: 680;
+  font-weight: 700;
 }
 
 .note {
   grid-column: 1 / -1;
   padding-left: 62px;
   color: var(--muted);
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 .note a {
@@ -183,7 +183,7 @@
 }
 
 .week tbody th {
-  font-weight: 560;
+  font-weight: 600;
 }
 
 .week td {
@@ -194,7 +194,7 @@
 .week td[data-ahead],
 .week td:last-child {
   color: var(--ink);
-  font-weight: 680;
+  font-weight: 700;
 }
 
 .week td:last-child {
@@ -208,7 +208,7 @@
 .week p {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 .next p {

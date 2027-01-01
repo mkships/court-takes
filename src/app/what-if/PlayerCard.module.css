@@ -72,7 +72,7 @@
   overflow-wrap: break-word;
   font-size: 30px;
   line-height: 1.1;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -92,14 +92,14 @@
   display: block;
   font-size: 20px;
   line-height: 26px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .version small {
   color: var(--muted);
   font-size: 14px;
-  font-weight: 450;
+  font-weight: 400;
   letter-spacing: 0;
 }
 

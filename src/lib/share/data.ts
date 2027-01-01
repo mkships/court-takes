@@ -78,15 +78,15 @@ export function resultHeadline(picks: CardPick[]): string {
 
 /** The words that go with a card: the page's title and the text for screen readers. */
 export function cardTitle(data: CardData): string {
-  if (data.kind === "upset") return `${data.winner} beat ${data.loser}. CourtTake said ${data.chance}%`;
+  if (data.kind === "upset") return `${data.winner} beat ${data.loser}. CourtTake AI said ${data.chance}%`;
   if (data.kind === "draw") return `My Draw: ${data.champion.short} wins the ${data.event}`;
   if (data.kind === "picks") return `My takes for ${data.event}`;
-  return `My Takes ${data.right}, CourtTake ${data.modelRight}`;
+  return `My Takes ${data.right}, CourtTake AI ${data.modelRight}`;
 }
 
 export function cardText(data: CardData): string {
   if (data.kind === "upset") return `Upset of the day at ${data.event}, ${data.day}.`;
-  if (data.kind === "draw") return `${data.others[0].short} in the final, ${data.others[1].short} and ${data.others[2].short} in the semifinals.${data.bold ? ` ${data.bold.line}: CourtTake gives it ${data.bold.chance}.` : ""}`;
+  if (data.kind === "draw") return `${data.others[0].short} in the final, ${data.others[1].short} and ${data.others[2].short} in the semifinals.${data.bold ? ` ${data.bold.line}: CourtTake AI gives it ${data.bold.chance}.` : ""}`;
   if (data.kind === "result") return `${data.right} of ${data.of} right for ${data.points.toLocaleString("en-GB")} points. ${resultHeadline(data.picks)}`;
   return data.picks.map((p) => `${p.pick} over ${p.over}`).join(", ");
 }

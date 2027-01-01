@@ -1,9 +1,5 @@
 .page {
-  padding-block: 28px 56px;
-}
-
-.page h1 {
-  font-size: 30px;
+  padding-block: 24px 56px;
 }
 
 .practice,
@@ -27,8 +23,8 @@
   display: grid;
   grid-template-columns: var(--columns);
   align-items: end;
-  gap: 10px var(--gap);
-  padding: 16px var(--side) 10px;
+  gap: 12px var(--gap);
+  padding: 16px var(--side) 12px;
   background: var(--soft);
 }
 
@@ -36,16 +32,16 @@
   display: flex;
   grid-column: 1 / -1;
   align-items: flex-start;
-  gap: 14px;
+  gap: 16px;
 }
 
 /* Level with the top of the capitals beside it. */
 .title > :first-child:not(div) {
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
 .title h2 {
-  font-size: 22px;
+  font-size: var(--text-title);
   line-height: 1.2;
 }
 
@@ -55,19 +51,19 @@
   gap: 0 16px;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-label);
 }
 
 .title p span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .label,
 .numbers {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 
 .label {
@@ -87,10 +83,10 @@
 }
 
 .unset {
-  padding: 14px var(--side) 6px;
+  padding: 16px var(--side) 8px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-label);
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -109,7 +105,7 @@
   gap: 8px;
   min-height: 38px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 
 .pairs b {
@@ -119,7 +115,7 @@
 
 .tour {
   width: 40px;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 
 .fine {
@@ -129,13 +125,13 @@
   gap: 0 20px;
   margin-top: 20px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-label);
   line-height: 32px;
 }
 
 @media (max-width: 1040px) {
   .event {
-    --side: 16px;
+    --side: var(--card-side);
   }
 
   .head {
@@ -162,10 +158,6 @@
     padding-top: 20px;
   }
 
-  .page h1 {
-    font-size: 26px;
-  }
-
   .event {
     margin-top: 16px;
   }
@@ -175,7 +167,7 @@
   }
 
   .title h2 {
-    font-size: 20px;
+    font-size: var(--text-title);
   }
 
   .pairs {

@@ -16,8 +16,7 @@ Read this before you change anything. Add to it when a decision changes.
 | Daily Takes | The day's matches to pick, the same for every fan. Eight for now, four ATP and four WTA. It was called the Daily Eight until 1 January 2027, when MK asked for a name that isn't tied to a number, so a day can have more or fewer. The code still says `eight` |
 | My Takes | The fan's own picks |
 | Fan Takes | How fans split on a match |
-| CourtTake | The model's prediction. It was called Model's Take until MK chose the brand for it |
-| CourtTake AI | A text that AI wrote. Never a win chance, because those come from our ratings |
+| CourtTake AI | The one rival, everywhere: it picks a winner, gives the chance and explains why in the preview. MK, 2 January 2027: "To a casual user - everything behind the scenes is just AI. Model and AI writes are just words for them. It's AI - simple". So no page says "CourtTake AI" on its own or "the model". Before that, CourtTake AI was the model and CourtTake AI only the text that AI wrote. The chances still come from our ratings and only the previews are written by AI: `/credits#courttake-ai` says so in two sentences, and the footer links to it |
 | Hot Takes | Picks against the favourite |
 | What If | The simulator |
 | My Draw | The fan's call on every match of a whole tournament |
@@ -32,7 +31,7 @@ Buttons and instructions can use plain words such as "pick".
 - The model's prediction is written once and never changed. Picks lock at the earliest time a match could start.
 - A streak counts days with picks, not right picks. Days with no matches do not break it.
 - Anyone can pick without an account.
-- The leaderboard counts the Daily Takes only, by week or by slam. CourtTake is shown without a rank.
+- The leaderboard counts the Daily Takes only, by week or by slam. CourtTake AI is shown without a rank.
 - Other fans see a fan name, never a real name or an email.
 - A 50-50 match has no favourite, so neither side is a Hot Take.
 - A practice day replays a past round. Its picks stay in the browser and never count for points, streaks or the leaderboard.
@@ -48,8 +47,9 @@ Buttons and instructions can use plain words such as "pick".
 
 ## Match previews
 
+- On the match's page the comparison (`Side by side`, form) comes right after the card on a phone and stands beside it on a laptop, so the order means the same at every size. The card's strip has the time or how the match stands, and the header has the tournament.
 - The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
-- The AI, the facts and the check all say "the model". `named` turns that into CourtTake where a page shows it.
+- The AI, the facts and the check all say "the model". `named` turns that into CourtTake AI where a page shows it.
 - Loosen the check only with a test for the sentence it wrongly refused.
 - `writeUpcoming` in `src/lib/preview/upcoming.ts` runs every hour and is the only code that writes `match_previews`. It covers matches that start within 30 hours and have a prediction, the Daily Takes first, and uses the prediction's own chance.
 - A preview is written once per match and stored with its stats. Plain text that cost nothing, because there was no key, no money or no API, is replaced when AI is available again. The one other exception is a new ranking list before the match: every hour `writeUpcoming` puts the new rankings into the stored stats, and writes the text again only if it no longer passes `checkTake`. The cost of both versions is added up, and the limit still holds. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Sonnet 5.6 writes (MK's pick from `npm run previews:compare`), Claude Opus 5.6 steps in when Sonnet is down or declines, and plain text is used once the limit is reached. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
@@ -83,7 +83,7 @@ Buttons and instructions can use plain words such as "pick".
 - Every face in it is about the same size and in the middle: `src/data/faces.json` says where each one is.
 - The whole ticket is in the court's colour with one chalk white printed on it. MK turned down a coloured band over cream paper. Hard is Australian Open blue, clay Roland Garros terracotta and grass Wimbledon green. The type is Besley.
 - There is an empty box for every set the match could have, so nothing moves when the score is printed. The winner of a set has the filled box.
-- The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. The rest of the site has followed.
+- The ticket says "CourtTake AI" for the model's chance, as the rest of the site does.
 - Every line on the ticket says something about the match. MK called "Admits one argument" AI slop. "Simulated match, not a real result." stays, as fine print.
 - Under the result the ticket says how often that happens ("That happens 15 times in 100."), because people MK showed it to didn't believe a 56% favourite could win in three. MK: "this stat being in the ticket helps a lot". It is about this winner in this many sets, the same number as in "How often it ends like this".
 - `src/app/what-if/ticket/route.tsx` draws the share picture with next/og, so its colours are written out. Change them together with the `--ticket` colours in `globals.css`.
@@ -103,8 +103,8 @@ Buttons and instructions can use plain words such as "pick".
 - A part is 16 places that play down to one, and the last page is what is left. That keeps 127 calls on nine screens, and it works for a draw of 32, 64, 96 or 128.
 - A call is a **place** in the draw, not a player. A qualifier who gets a name, or a lucky loser who takes over from someone who pulls out, keeps the calls made for that place.
 - Every round is worth 640 points in a draw of 128: 10 for a match in round 1, and twice as much each round. This is not the Daily Takes' 50 divided by the chance, because then round 1 would outweigh the final.
-- A Hot Take in a draw is a winner that CourtTake's own draw doesn't have there. It earns half as much again. On 60 slams since 2018, a fan who backs close upsets then does as well as CourtTake on average, and beats it about four times in ten. Check that again before you change a number.
-- CourtTake's own draw is the favourite in every match, from the ratings before round 1.
+- A Hot Take in a draw is a winner that CourtTake AI's own draw doesn't have there. It earns half as much again. On 60 slams since 2018, a fan who backs close upsets then does as well as CourtTake AI on average, and beats it about four times in ten. Check that again before you change a number.
+- CourtTake AI's own draw is the favourite in every match, from the ratings before round 1.
 - Whoever goes through counts, by a walkover or a retirement too.
 - A shared link has one bit for each match, top or bottom. Never change the order of matches or places, or old links show other calls.
 - `scripts/build-practice-draw.ts` puts the best seed of each part on its outer side, because the results alone would put the champion on top.
@@ -129,12 +129,12 @@ Buttons and instructions can use plain words such as "pick".
 ## Matches
 
 - **It is a plain list, and it stays one.** MK: "this is simple stuff like a tennistack feature. Just list matches in a clean, nice way". The title is the date and nothing more. MK called a line such as "4 matches, the first at 07:30" and a panel of highlights beside the date AI slop.
-- One block for each tournament (`Event`), one line for each match (`MatchLine`): time, players with their numbers and chances or their score, then CourtTake's reason. The columns are set once, on the block. The whole line opens the preview.
-- The reason has its own column in dark text because MK found it "not even given the importance". It is headed "CourtTake AI" as soon as AI wrote one of the reasons, since MK wants to say so, and the others then say "From our ratings". After a match the column has who CourtTake had, with a tick or a cross.
+- One block for each tournament (`Event`), one line for each match (`MatchLine`): time, players with their numbers and chances or their score, then CourtTake AI's reason. The columns are set once, on the block. The whole line opens the preview.
+- The reason has its own column in dark text because MK found it "not even given the importance". It is headed "CourtTake AI", whoever wrote the reason. After a match the column has who CourtTake AI had, with a tick or a cross.
 - Under an AI reason stand one or two more sentences from the same stored preview (`moreOf`), because MK asked for more of CourtTake AI. They leave out what the columns beside them already say. On a phone the line keeps the one sentence, and a "More" pill opens the others over the page (`MoreTake`), as MK asked after the UX review.
 - Beside each player stand the ranking, head-to-head wins and the last ten matches, because MK asked for more insight in the free space. `numbersOf` reads them from the stats stored with the preview, so they cost no request and no AI, and a match without a preview has none yet. On a phone they are one small line under the name.
 - Say a thing once: a tour or round that every match shares stands in the heading, not on each line.
-- A tournament has the flag of the country it is played in, level with the top of its name, and the court icon stands beside "Hard", both as MK asked. `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
+- A tournament has the flag of the country it is played in, level with the top of its name, and a small mark in the court's colour stands beside "Hard". `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
 - Players have a flag and no photo here, because half of them would be initials.
 - Matches without a start time have no prediction, so they are short lines at the end of their tournament.
 - A match of the Daily Takes says so in small words under its time, and a ball stands after the player the fan picked. Those are the only signs of the game here: there are no pick buttons, because the line opens the preview and the pick is made there.
@@ -175,14 +175,15 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 - Two rows on one blue gradient, on every page. `Header` draws the first: the name, five tabs, one small Day or Night button and the account. Keep it calm: MK took the pick count out, because it says nothing on other pages and made the header noisy. MK wants the gradient: it "gives it the look". It is the only one on the site.
 - The small "Beta" tag after the name is there because MK wants every visitor to see it, as on TennisMomentum. Take it off when MK says the beta is over.
 - `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the tour on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page. What If keeps its court and match length in the page, because they are part of the game.
-- Put `data-extra` on words a phone can do without.
+- Put `data-extra` on words a phone can do without. On a phone the second row is one line on every page, so each page starts at the same height: put `data-long` on a name that may be cut short, and say anything more in the page, as Today does with "Scores updated".
 
 **Links and actions**
 
 MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude tell", because it makes an action "look basic and easy to miss".
 
 - Underline a link only inside a sentence. Anything that stands on its own is a pill: `PillLink`, or `Pill.module.css` on a button. The big blue and outlined buttons (`Button.module.css`) have the same round shape and the same cues.
-- Each has one cue. An arrow opens a page or shows more, even if an icon could fit: right for a page, down for more in the same place, up and to the right for another site. An icon does something: share, save, close, follow. A simple reset or choice needs none. A dot is only for a status.
+- **An arrow to the right is an invitation, so most pills have none.** MK, 1 January 2027, after arrows had gone on every pill: "Preview here doesn't need arrow. People can see if they want but we don't need to force them". It stands only where the page leads (`onward` on `PillLink`): the rest of a list that was cut short ("See the top 100", "Older predictions", "All matches"), or the step the page asks for ("Make your pick", "Play it in What If", "Add a free account to join"), and on the main blue button when it opens a page. A side door has none: Preview on a match card, Recap beside a day, Title chances, "More on Alcaraz", a sister list, "Sign in" in the header, and the quiet button beside a main one.
+- The other cues say what a tap does, not where to go: a small arrow down for more in the same place, up and to the right for another site, and the `back` mark on the way up to a list. An icon does something: share, save, close, follow. A simple reset or choice needs none. A dot is only for a status.
 - A pill is as wide as its words and never stretched to fill a row. Signing in is the exception: there the button is as wide as the field.
 - A title stays plain and can be tapped, with a pill under it, as in "The case for Alcaraz" and "More on Alcaraz".
 - "3 more" opens the rest where it stands. It never sends the fan to another page.
@@ -192,7 +193,7 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 
 - **One blue.** Under the header it means a link in a sentence, the cue on a pill, the main button, or something that belongs to the fan, such as their pick, their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
-- Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one. Share cards, the What If ticket and the courts in its explanation are the exceptions.
+- Court colours mark a surface: the court on the match of the day, or a small mark of plain colour beside the word. MK, 2 January 2027: no drawn court icon, "simple hardcourt blue, clay terra cotta and grass wherever you need to show court types. It is cleaner". `Icon` draws that mark for `hard`, `clay` and `grass`, in the shape of a flag. On the blue header it has a white edge, and hard is a lighter blue there (`--court-on-bar`), or it can't be seen. Never fill a panel with one. Share cards, the What If ticket and the courts in its explanation are the exceptions.
 - **The court** is the one loud thing on a page, so show one at a time. Each player's usual square photo, only bigger, is in the backcourt with the ranking and head-to-head wins under it, because MK wants fans to see those while they pick. The name is in one service box and the chance in the other. On a phone the two numbers are one line under the name. No cut-out players: MK said they looked badly added.
 - **A picked half of the court turns navy** (`--court-picked`), at once, and a ball drops there. Only the other side reacts to the pointer after that. In a list or a menu the chosen one is a soft blue (`--picked`): people MK showed the site to found rows of navy too strong.
 - **The ball** has the colours of a real one in daylight, `--ball` and the three after it. Only balls, the points cup and the marks in the header use them. Slam trophies have their own gold and silver. MK found the old neon lime "too much like AI".
@@ -202,13 +203,18 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 **Type and space**
 
 - Archivo is the only typeface, at its normal width. The What If ticket is the one exception. Weight and size show what matters, not capitals or colour.
+- **Type has a scale**, after the look-and-feel review of 1 January 2027. Sizes are the `--text-` names in `globals.css` (12, 13, 14, 16, 18, 20, 24, and 32 for a page title, 28 on a phone), never half pixels and never under 12. Weights are 400, 500, 600 and 700. The big names and numbers on a court and a What If ticket keep sizes of their own. `tests/type-scale.test.ts` fails for a half pixel or a fifth weight. Today's title is 24, because it shares its row with the balls and MK found 32 "a bit big" there.
+- Space goes in steps of 4. Every part of a card starts on the same line: `--card-side`.
 - Names come first, and details are small and grey underneath.
 - Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
-- **Today shows one match at a time** (`DailyEight`), because MK found eight cards on one screen "too tightly done", and a page to scroll up and down bad UX. Each match is a court in a row that swipes. A new pick waits 2 seconds, which MK chose on 1 January 2027, so the fan can read what it means, then slides to the next match without a pick. Touching anything stops that, and a reason starts it again. The balls are the meter and go to any match, and the row ends with `Picks`, the list of all of them. The points and "Worth arguing about" stay beside the row.
+- **Today shows one match at a time** (`DailyEight`), because MK found eight cards on one screen "too tightly done", and a page to scroll up and down bad UX. Each match is a court in a row that swipes. A new pick waits 2 seconds, which MK chose on 1 January 2027, so the fan can read what it means, then slides to the next match without a pick. Touching anything stops that, and a reason starts it again. The balls are the meter and go to any match: a ring is open, a ball is picked, a dash closed without a pick, and the line under one is the match on the screen. They are small (16px) and stand between two plain arrows, with the count before them: MK found big balls and "Back" and "Next" buttons too much, "simple left and right arrows would be enough". The row ends with `Picks`, the list of all of them. The points and "Worth arguing about" stay beside the row.
+- One line says what the game is ("Pick who wins. Underdogs earn more. Beat CourtTake AI."). MK asked for "CourtTake AI" there on 2 January 2027, because it "has the better marketing pitch", and then for the one name everywhere. It stands right under the title, as dark as the title, because MK found it in grey between the title and the match "caught between like an irrelevant tag line". The matches after the match of the day come in the order they start (`inOrder`). MK said yes to both after the UX review. A match's place in `daily_eight` doesn't change, because share links count by it.
 - A whole match fits on a laptop's screen (1440 by 800). Measure it before you add a line, and keep the space above the match: MK found it "congested" when it was given up to fit more in.
 - The row of matches stays out of sight until it stands at the first match that needs a pick, so nobody sees a finished match and then a jump. On a phone a pick brings its answer into view above the bottom bar.
-- Never tell a fan they are behind before they have made a pick, and never say the takes are in while matches closed without one: `picksTitle` counts them. A finished court says who CourtTake had (`modelCall`).
-- **A match to pick is one card** (`MatchCard`): what it is on top, the court, then the answer to a pick (`TakePanel`): the kind of take on the left, its points big on the right, then one fact and the reason. Keep that space for the answer, and put facts about a player on the court. The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card.
+- Never tell a fan they are behind before they have made a pick, and never say the takes are in while matches closed without one: `picksTitle` counts them. A finished court says who CourtTake AI had (`modelCall`), and "Won" and "Lost" stand where the rings were, so a closed match never has an empty box.
+- The strip on a card is written as on an order of play, with dots between: "ATP · Best of 5 sets", then the tournament and round on a real day. "Match of the day" comes first on the first card. MK asked for the wording tournament sheets use. "5 sets" alone would say how long the match was, so it is "Best of 5 sets".
+- **The side column says what the points are for.** MK: "Okay I get some points, so what?", and "we need to figure out how everything is connected and show it to user as well". Under the day's score, "Where your points go" (`Onward`) has two lines that are links: the week's leaderboard and the Track Record, with the fan's own week and streak once they have them (`Standing`). So the page reads from a pick, to what it earns, to the day's score, to the week. Title chances are one block of their own (`TitleRace`), with the two cups when the tournament is a slam, and never a line in "Worth arguing about": MK found it didn't fit there.
+- **A match to pick is one card** (`MatchCard`): what it is on top, the court, then `TakePanel`. MK, 2 January 2027: "Use left side for explanations, to tell users what to do. While the right side numbers can be written better", and "numbers are too big while rest is too small". So the left has a title and one sentence, which say what to do before a pick ("Pick who wins") and what the pick means after it, then CourtTake AI's reason, then the fan's own reason or when picks close. The right has what a right pick on each player earns, at 20px, and the fan's pick is marked there in blue. Keep that space for the answer, and put facts about a player on the court. The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card.
 - Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.
 
@@ -217,7 +223,8 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 | Part | Use it for |
 | --- | --- |
 | `PlayerRow` | One player in a match: photo, name, detail and number |
-| `MatchCard`, `TakePanel` | A match to pick, and what the take means: its kind, its points, one fact and why |
+| `MatchCard`, `TakePanel` | A match to pick, and under the court what to do or what the pick means, with what each side earns |
+| `Trophy` | A slam's cup, 28px at most, beside the slam's name |
 | `FeaturedMatch` | That card for one match. Show one at a time |
 | `Court` | The court itself, for `FeaturedMatch` and the final of My Draw. It stands upright when it has less than 520px |
 | `SubHeader`, `SubNav`, `Choice` | The second row of the header |
@@ -231,7 +238,7 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 | `ScorePanel` | Two scores facing each other, the fan's in blue |
 | `ShareDialog` | The button that opens the share card |
 | `Button.module.css` | The main button, and the quiet one beside it |
-| `PillLink`, `PillOut`, `Pill.module.css` | Any smaller action that stands on its own |
+| `PillLink`, `PillOut`, `PillBack`, `Pill.module.css` | Any smaller action that stands on its own. `PillLink` has an arrow only with `onward`. `PillBack` is the way up from a page to its list, over the title |
 
 **Photos**
 
@@ -241,8 +248,8 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 
 **Icons**
 
-- One set, drawn for this site in `Icon.tsx`: a 24 grid, one line weight, round ends. Draw a new one the same way, and never mix in another set.
-- **Colour only where it says something**, agreed with MK on 31 December 2026: a small court in its surface's colour, a green tick, an orange flame for a Hot Take, ball yellow in the points cup, and gold and silver for slam trophies. Every other icon takes the colour of its words. "No need to overdo it."
+- One set, drawn for this site in `Icon.tsx`: a 24 grid, one line weight, round ends. Draw a new one the same way, and never mix in another set. The moon and sun of the theme button are in it too. A tab's icon is a thing a fan knows, standing upright: the racket for Matches has a ball beside it, because a bare racket at 20px was read as a magnifying glass.
+- **Colour only where it says something**, agreed with MK on 31 December 2026: a surface's own colour, a green tick, an orange flame for a Hot Take, ball yellow in the points cup, and gold and silver for slam trophies. Every other icon takes the colour of its words. "No need to overdo it."
 - Keep them small: 18 to 22px beside a line of text, with no circle behind. MK found 40px "too big".
 - An icon needs a job: a tab, a surface, the kind of take, the points, or a reason. It always stands beside its words. No emoji.
 

@@ -10,7 +10,7 @@ import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type B
 import { useTakes } from "@/lib/takes";
 import { titleKey } from "@/lib/titles/view";
 import type { Side, Surface, Tour } from "@/lib/types";
-import { byAi, clock, hasNumbers, MatchLine } from "./MatchLine";
+import { clock, hasNumbers, MatchLine } from "./MatchLine";
 import styles from "./matches.module.css";
 
 const never = () => () => {};
@@ -74,7 +74,7 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
             </header>
             <ul>
               {mine.map((r) => (
-                <MatchLine key={r.id} row={r} pick={picks[r.id]} timeZone={timeZone} now={now} mixed={mine.some(byAi)} numbers={mine.some(hasNumbers)} showTour showEvent showRound />
+                <MatchLine key={r.id} row={r} pick={picks[r.id]} timeZone={timeZone} now={now} numbers={mine.some(hasNumbers)} showTour showEvent showRound />
               ))}
             </ul>
           </section>
@@ -92,7 +92,7 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
               {clock(board.updatedAt, timeZone)}
             </span>
           )}
-          {shown.some((r) => r.eight) && <PillLink small href="/">Pick the Daily Takes</PillLink>}
+          {shown.some((r) => r.eight) && <PillLink small onward href="/">Pick the Daily Takes</PillLink>}
           {/* Each tournament with a draw has its own link. Without one, the page still needs a way there. */}
           {!events.some((g) => titles.includes(titleKey(g.name, g.surface))) && <PillLink small href="/title-chances">Title chances</PillLink>}
         </p>
@@ -138,7 +138,7 @@ function Event({ group, picks, waiting, timeZone, now, titles }: { group: BoardG
       </header>
       <ul>
         {group.rows.map((r) => (
-          <MatchLine key={r.id} row={r} pick={picks[r.id]} timeZone={timeZone} now={now} mixed={group.rows.some(byAi)} numbers={group.rows.some(hasNumbers)} showTour={tours.size > 1} showRound={rounds.size > 1} />
+          <MatchLine key={r.id} row={r} pick={picks[r.id]} timeZone={timeZone} now={now} numbers={group.rows.some(hasNumbers)} showTour={tours.size > 1} showRound={rounds.size > 1} />
         ))}
       </ul>
       {waiting.length > 0 && (
@@ -155,7 +155,7 @@ function Event({ group, picks, waiting, timeZone, now, titles }: { group: BoardG
   );
 }
 
-/** Heads the columns: a player's numbers and the reasons. Every line says its numbers in words for a screen reader. Where AI wrote one it says so, and `MatchLine` marks the ones it didn't write. */
+/** Heads the columns: a player's numbers and the reasons. Every line says its numbers in words for a screen reader. The reasons are CourtTake AI's, whoever wrote them. */
 function Labels({ rows }: { rows: BoardRow[] }) {
   if (rows.every((r) => r.chanceA === null)) return null;
   return (
@@ -168,7 +168,7 @@ function Labels({ rows }: { rows: BoardRow[] }) {
           <span>Chance</span>
         </p>
       )}
-      <span className={styles.label}>{rows.some(byAi) ? "CourtTake AI" : "CourtTake"}</span>
+      <span className={styles.label}>CourtTake AI</span>
     </>
   );
 }

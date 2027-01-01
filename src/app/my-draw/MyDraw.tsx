@@ -145,20 +145,18 @@ function TheDraw({ event, draw }: { event: FanDrawEvent; draw: FanDraw }) {
       <section ref={section} className={styles.main} aria-label="Call the draw">
         <div className={styles.bar}>
           <h1>My Draw</h1>
+          <button type="button" className={styles.step} aria-label="Previous part" disabled={!at} onClick={() => go(at - 1)}>
+            <Icon name="back" size={20} />
+          </button>
           <div className={styles.meter}>
             {parts.map((p, i) => (
               <button key={i} type="button" aria-current={i === at || undefined} aria-label={`${i === last ? "The last eight" : `Part ${i + 1}, ${names[i]}`}${partDone[i] ? ", finished" : ""}`} onClick={() => go(i)}>
-                {partDone[i] ? <Ball size={i === last ? 26 : 22} drop={fresh !== undefined && p.flat().includes(fresh)} /> : <Ring size={i === last ? 26 : 22} />}
+                {partDone[i] ? <Ball size={i === last ? 20 : 16} drop={fresh !== undefined && p.flat().includes(fresh)} /> : <Ring size={i === last ? 20 : 16} />}
               </button>
             ))}
           </div>
-          <button type="button" className={`${pill.pill} ${styles.step}`} disabled={!at} onClick={() => go(at - 1)}>
-            <Icon name="back" size={18} />
-            <span>Back</span>
-          </button>
-          <button type="button" className={`${pill.pill} ${styles.step}`} disabled={at === last} onClick={() => go(at + 1)}>
-            <span>{at === last - 1 ? "Last eight" : "Next"}</span>
-            <Icon name="next" size={18} />
+          <button type="button" className={styles.step} aria-label={at === last - 1 ? "The last eight" : "Next part"} disabled={at === last} onClick={() => go(at + 1)}>
+            <Icon name="next" size={20} />
           </button>
         </div>
         {at === last ? (

@@ -31,7 +31,7 @@ export function Picks({ day, eight, onGo }: { day: WhichDay; eight: BoardMatch[]
           return (
             <li key={m.id}>
               <button type="button" onClick={() => onGo(i)}>
-                {result ? <Mark result={result} /> : pick ? <Ball size={22} /> : <Ring size={22} hidden={now !== "open"} />}
+                {result ? <Mark result={result} /> : pick ? <Ball size={22} /> : now === "open" ? <Ring size={22} /> : <Mark result={undefined} />}
                 <span>
                   <b>{pick ? m[pick].short : `${m.a.short} or ${m.b.short}`}</b>
                   <small>{now === "over" ? resultText(m).replaceAll("–", "\u2060–\u2060") : pick ? `to beat ${other.short}` : now === "open" ? "No pick yet" : "No result yet"}</small>

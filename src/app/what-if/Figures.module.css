@@ -18,7 +18,7 @@
 
 .versus > div:first-child {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .versus > div > span:first-child {
@@ -122,7 +122,7 @@
 
 .facing thead th {
   padding: 8px 0 6px;
-  font-weight: 650;
+  font-weight: 600;
   text-align: left;
 }
 
@@ -135,7 +135,7 @@
   width: 36%;
   height: 46px;
   padding: 0;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .facing td:last-child {
@@ -238,7 +238,7 @@
   margin-top: 12px;
   font-size: 18px;
   line-height: 26px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .courts small {

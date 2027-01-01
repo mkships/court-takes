@@ -51,7 +51,7 @@ function Turn({ item: { next }, pick, inEight, now }: { item: News; pick?: Side;
   return (
     <p className={styles.turn}>
       <b>{next.status === "in_progress" ? "In progress" : next.startsAt ? <LocalTime iso={next.startsAt} show="day" /> : "Time not set"}</b>
-      {href && <PillLink small href={href}>{pick ? `You picked ${next[pick].short}` : open ? "Make your pick" : "See the match"}</PillLink>}
+      {href && <PillLink small onward={open && !pick} href={href}>{pick ? `You picked ${next[pick].short}` : open ? "Make your pick" : "See the match"}</PillLink>}
     </p>
   );
 }

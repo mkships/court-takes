@@ -56,9 +56,12 @@ function Final({ state, match, onCall, fresh }: { state: DrawState; match: numbe
   const winner = results[match];
   const place = { a, b };
   const side = calls[match] === a ? "a" : calls[match] === b ? "b" : undefined;
+  // "Won" and "Lost" stand on the court only when both of the fan's finalists got there.
+  const [realA, realB] = sidesOf(places, results, match);
+  const outcome = winner !== null && realA === a && realB === b ? ({ winner: winner === a ? "a" : "b", kind: "completed", score: "" } as const) : undefined;
   const shown = {
     id: `final-${draw.tour}`, tour: draw.tour, round: "Final", bestOf: bestOfIn(draw.tour, draw.slam), why: "",
-    a: asPlayer(draw.places[a], a), b: asPlayer(draw.places[b], b), chanceA: asPercent(beats(a, b)),
+    a: asPlayer(draw.places[a], a), b: asPlayer(draw.places[b], b), chanceA: asPercent(beats(a, b)), outcome,
   };
   return (
     <>

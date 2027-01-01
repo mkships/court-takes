@@ -81,7 +81,7 @@ export default async function PlayerPage({ params }: Props) {
               <Suspense>
                 <Follow id={player.id} name={player.name} />
               </Suspense>
-              <Link className={button.quiet} href={`/h2h?first=${player.id}`}>Compare <Icon name="arrow" size={18} /></Link>
+              <Link className={button.quiet} href={`/h2h?first=${player.id}`}>Compare</Link>
             </div>
             <dl className={styles.facts}>
               {now?.rank && <Fact label="Official ranking" value={place(now.rank)} />}

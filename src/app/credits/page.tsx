@@ -53,6 +53,12 @@ export default function Credits() {
           </li>
         </ul>
 
+        <h2 id="courttake-ai">How CourtTake AI works</h2>
+        <p className={styles.lead}>
+          CourtTake AI is the rival you pick against. Its win chances come from our own ratings, which are built from every tour match since 1968, and a prediction is never
+          changed once it is made. Its match previews are written by AI from those same numbers, and checked against them before they go on a page.
+        </p>
+
         <h2>Flags</h2>
         <p className={styles.lead}>
           The flags come from <a href="https://github.com/lipis/flag-icons">flag-icons</a> by Panayiotis Lipiridis, under the MIT licence.

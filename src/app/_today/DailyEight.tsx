@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FeaturedMatch } from "@/components/FeaturedMatch";
-import { Icon } from "@/components/Icon";
 import { useTakes, wasJustPicked } from "@/lib/takes";
 import { useDay } from "@/lib/today-state";
 import type { BoardMatch, Day, Surface } from "@/lib/types";
@@ -93,16 +92,11 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
   return (
     <section ref={section} id="daily-takes" className={styles.eight} aria-label="Pick the Daily Takes" onPointerDown={stay} onKeyDown={stay}>
       <div className={styles.bar}>
-        <h1>The Daily Takes</h1>
-        <Meter eight={eight} picks={picks} at={at} onGo={go} />
-        <button type="button" className={styles.step} disabled={!at} onClick={() => go(at - 1)}>
-          <Icon name="back" />
-          <span>Back</span>
-        </button>
-        <button type="button" className={styles.step} disabled={at === last} onClick={() => go(at + 1)}>
-          <span>{at === last - 1 ? "My picks" : "Next"}</span>
-          <Icon name="next" />
-        </button>
+        <div>
+          <h1>The Daily Takes</h1>
+          <p className={styles.how}>Pick who wins. Underdogs earn more. Beat CourtTake AI.</p>
+        </div>
+        <Meter eight={eight} picks={picks} state={state} at={at} onGo={go} />
       </div>
       <ol ref={deck} className={styles.deck} onScroll={onScroll}>
         {eight.map((m, i) => (

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/recap/[day]">): P
   if (!found) return { title: "Daily recap" };
   const title = `Recap: ${longDay(day)}`;
   const upset = upsetOf(found.matches) && cardFor(found, UPSET);
-  const description = upset ? `${cardTitle(upset)}. See how CourtTake and the fans did on the Daily Takes.` : "How CourtTake and the fans did on the Daily Takes.";
+  const description = upset ? `${cardTitle(upset)}. See how CourtTake AI and the fans did on the Daily Takes.` : "How CourtTake AI and the fans did on the Daily Takes.";
   return {
     title,
     description,

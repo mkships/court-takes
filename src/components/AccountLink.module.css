@@ -7,8 +7,8 @@
   padding-inline: 14px;
   border: 1px solid rgb(255 255 255 / 0.5);
   border-radius: 999px;
-  font-size: 15px;
-  font-weight: 550;
+  font-size: var(--text-label);
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -34,6 +34,6 @@
   border-radius: 50%;
   background: rgb(255 255 255 / 0.18);
   color: #fff;
-  font-size: 18px;
+  font-size: var(--text-lead);
   text-decoration: none;
 }

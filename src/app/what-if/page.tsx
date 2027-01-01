@@ -26,7 +26,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     const { winner, sets } = playedFor(matchup);
     const chance = percentFor(matchup);
     const ours = chance === 50 ? "a coin flip" : chance > 50 ? `${a} ${chance}%` : `${b} ${100 - chance}%`;
-    description = `This simulated match went to ${sideName(matchup, winner)} ${inSets(sets.length)}. CourtTake: ${ours}. What's yours?`;
+    description = `This simulated match went to ${sideName(matchup, winner)} ${inSets(sets.length)}. CourtTake AI: ${ours}. What's yours?`;
   }
   const image = { url: `/what-if/ticket?${toQuery(matchup)}`, width: 1200, height: 630, alt: `A match ticket for ${a} v ${b}` };
   return {

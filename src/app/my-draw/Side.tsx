@@ -21,7 +21,7 @@ import styles from "./my-draw.module.css";
 const SLAMS: Slam[] = ["Australian Open", "Roland Garros", "Wimbledon", "US Open"];
 const number = (n: number) => n.toLocaleString("en-GB");
 
-/** Beside the draw: how far the fan is, who wins it all, and where they and CourtTake disagree. Then the score. */
+/** Beside the draw: how far the fan is, who wins it all, and where they and CourtTake AI disagree. Then the score. */
 export function Side({ state, onFill, onPlay, onAgain, onGo }: { state: DrawState; onFill: () => void; onPlay: (rounds: number) => void; onAgain: () => void; onGo: (match: number) => void }) {
   const { event, draw, slots, calls, model, results, places, count, complete, closed, over, rounds, out, reach } = state;
   const champion = calls.at(-1);
@@ -40,7 +40,7 @@ export function Side({ state, onFill, onPlay, onAgain, onGo }: { state: DrawStat
       <section className={styles.panel}>
         {closed ? (
           <>
-            <h2>You against CourtTake</h2>
+            <h2>You against CourtTake AI</h2>
             <dl>
               <div data-mine>
                 <dt>
@@ -50,15 +50,15 @@ export function Side({ state, onFill, onPlay, onAgain, onGo }: { state: DrawStat
               </div>
               <div>
                 <dt>
-                  CourtTake <small>{theirs.right} right</small>
+                  CourtTake AI <small>{theirs.right} right</small>
                 </dt>
                 <dd>{number(theirs.points)}</dd>
               </div>
             </dl>
             <p aria-live="polite">
               {over
-                ? gap > 0 ? `You beat CourtTake by ${number(gap)} points.` : gap < 0 ? `CourtTake won by ${number(-gap)} points.` : "You and CourtTake finished level."
-                : `After ${roundWords(places, rounds - 1)}, out of ${mine.played} matches. You can still reach ${number(mine.most)}, and CourtTake ${number(theirs.most)}.`}
+                ? gap > 0 ? `You beat CourtTake AI by ${number(gap)} points.` : gap < 0 ? `CourtTake AI won by ${number(-gap)} points.` : "You and CourtTake AI finished level."
+                : `After ${roundWords(places, rounds - 1)}, out of ${mine.played} matches. You can still reach ${number(mine.most)}, and CourtTake AI ${number(theirs.most)}.`}
             </p>
           </>
         ) : (
@@ -69,7 +69,7 @@ export function Side({ state, onFill, onPlay, onAgain, onGo }: { state: DrawStat
             </p>
             <p>
               {complete
-                ? hot ? `${hot} ${plural(hot, "Hot Take")}. ${hot === 1 ? "That one decides" : "Those decide"} whether you beat CourtTake.` : "It’s the same as CourtTake’s, so you can only draw level. Change a call or two."
+                ? hot ? `${hot} ${plural(hot, "Hot Take")}. ${hot === 1 ? "That one decides" : "Those decide"} whether you beat CourtTake AI.` : "It’s the same as CourtTake AI’s, so you can only draw level. Change a call or two."
                 : "Tap who wins, all the way to the champion. A right Hot Take is worth half as much again."}
             </p>
           </>
@@ -83,7 +83,7 @@ export function Side({ state, onFill, onPlay, onAgain, onGo }: { state: DrawStat
                 Your champion
               </small>
               <b>{shortName(who)}</b>
-              <small>{out.has(champion!) ? "Out" : over ? "Won the title" : `CourtTake says ${chanceText(reach[champion!].at(-1)!)}`}</small>
+              <small>{out.has(champion!) ? "Out" : over ? "Won the title" : `CourtTake AI says ${chanceText(reach[champion!].at(-1)!)}`}</small>
             </div>
           </div>
         )}
@@ -91,7 +91,6 @@ export function Side({ state, onFill, onPlay, onAgain, onGo }: { state: DrawStat
           {complete && !over && event.practice && (
             <button type="button" className={button.main} onClick={() => onPlay(rounds + 1)}>
               Play {roundWords(places, rounds)}
-              <Icon name="arrow" size={18} />
             </button>
           )}
           {complete && code && (
@@ -131,7 +130,7 @@ export function Side({ state, onFill, onPlay, onAgain, onGo }: { state: DrawStat
                     <b data-out={lost || undefined}>
                       {name} {reaches(places, match)}
                     </b>
-                    <small>{results[match] === place ? `It happened. ${number(points)} points.` : lost ? `Out in ${roundWords(places, lostIn(state, place))}.` : `CourtTake gives it ${chanceText(chance)}. Worth ${number(points)} points.`}</small>
+                    <small>{results[match] === place ? `It happened. ${number(points)} points.` : lost ? `Out in ${roundWords(places, lostIn(state, place))}.` : `CourtTake AI gives it ${chanceText(chance)}. Worth ${number(points)} points.`}</small>
                   </button>
                 </li>
               );

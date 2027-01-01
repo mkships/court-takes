@@ -17,25 +17,24 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: 12px;
   min-height: 44px;
 }
 
 .bar h1 {
-  font-size: 26px;
+  margin-right: auto;
+  font-size: var(--text-figure);
 }
 
 /* One ball for each part of the draw, and a bigger one for the last eight. */
 .meter {
   display: flex;
-  margin-inline: auto;
 }
 
 .meter button {
   position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 26px;
   height: 44px;
   padding: 0;
   border: 0;
@@ -43,22 +42,40 @@
 }
 
 .meter button:last-child {
-  width: 42px;
+  width: 30px;
 }
 
 .meter button[aria-current]::after {
   position: absolute;
-  bottom: 1px;
-  width: 22px;
-  height: 3px;
-  border-radius: 2px;
+  bottom: 6px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--ink);
   content: "";
 }
 
+/* Plain arrows, as on Today */
+.step {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .step:hover:enabled {
+    color: var(--blue-text);
+  }
+}
+
 .step:disabled {
   cursor: default;
-  opacity: 0.4;
+  color: var(--ring);
 }
 
 .head {
@@ -82,14 +99,14 @@
   gap: 8px;
   padding-block: 4px 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   white-space: nowrap;
 }
 
 .round b {
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-label);
+  font-weight: 600;
 }
 
 /* The bracket: every match stands halfway between the two that lead to it. */
@@ -170,7 +187,7 @@
   border: 0;
   border-radius: 7px 7px 0 0;
   background: none;
-  font-size: 14px;
+  font-size: var(--text-label);
   text-align: left;
 }
 
@@ -190,7 +207,7 @@
 
 .match > button[aria-pressed="true"] {
   background: var(--picked);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 @media (hover: hover) {
@@ -215,19 +232,19 @@
 .name small {
   margin-left: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-fine);
   font-weight: 400;
 }
 
 .share {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--text-fine);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .match > button[data-won] {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .match > button[data-gone] {
@@ -240,7 +257,7 @@
 
 .actual {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 18px;
 }
 
@@ -254,7 +271,7 @@
 .match[data-photos] > .empty {
   height: 38px;
   padding-inline: 5px 10px;
-  font-size: 15px;
+  font-size: var(--text-label);
 }
 
 /* The last eight: two rows that lead down to the court. */
@@ -306,14 +323,14 @@
   place-items: center;
   border: 2px solid rgb(255 255 255 / 0.7);
   background: linear-gradient(#fff, #fff) center / 4px 100% no-repeat var(--court);
-  font-size: 17px;
-  font-weight: 620;
+  font-size: var(--text-body);
+  font-weight: 600;
   text-align: center;
 }
 
 .final .actual {
   margin-top: 8px;
-  font-size: 15px;
+  font-size: var(--text-label);
 }
 
 /* Beside the draw */
@@ -326,20 +343,20 @@
 .panel p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-small);
   line-height: 1.4;
 }
 
 .panel .count {
   margin-top: 2px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--text-label);
 }
 
 .count b {
-  font-size: 40px;
+  font-size: var(--text-page);
   line-height: 48px;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
@@ -356,22 +373,22 @@
 }
 
 .panel dt {
-  font-size: 15px;
+  font-size: var(--text-label);
   font-weight: 600;
 }
 
 .panel dt small {
   margin-left: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 
 .panel dd {
   margin: 0;
-  font-size: 26px;
+  font-size: var(--text-figure);
   line-height: 32px;
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -395,7 +412,7 @@
 }
 
 .champion b {
-  font-size: 20px;
+  font-size: var(--text-title);
   line-height: 25px;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -406,7 +423,7 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 20px;
 }
 
@@ -427,7 +444,7 @@
 
 .bold h2 {
   margin-bottom: 8px;
-  font-size: 18px;
+  font-size: var(--text-lead);
 }
 
 .bold button {
@@ -453,8 +470,8 @@
 }
 
 .bold b {
-  font-size: 15px;
-  font-weight: 620;
+  font-size: var(--text-label);
+  font-weight: 600;
 }
 
 .bold b[data-out] {
@@ -464,13 +481,13 @@
 
 .bold small {
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-small);
 }
 
 .practice {
   margin-top: 18px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.4;
 }
 
@@ -502,16 +519,18 @@
 
   .bar {
     display: grid;
-    grid-template: "title title title" 32px "back meter next" 44px / 32px 1fr 32px;
-    gap: 0;
+    grid-template: "title title title" 32px "back meter next" 44px / 44px 1fr 44px;
+    margin-inline: -8px;
   }
 
   .bar h1 {
     grid-area: title;
+    margin-left: 8px;
   }
 
   .meter {
     grid-area: meter;
+    justify-content: center;
   }
 
   .meter button {
@@ -524,18 +543,13 @@
 
   .step {
     grid-area: next;
-    justify-content: center;
-    align-self: center;
-    width: 32px;
-    min-height: 32px;
-    padding: 0;
+    width: 44px;
   }
 
   .step:first-of-type {
     grid-area: back;
   }
 
-  .step span,
   .head h2 span,
   .round b {
     display: none;
@@ -555,19 +569,19 @@
     border: 0;
     background: none;
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--text-label);
     line-height: 1.25;
   }
 
   .tabs button[aria-pressed="true"] {
     color: var(--ink);
-    font-weight: 650;
+    font-weight: 600;
     box-shadow: inset 0 -3px var(--ink);
   }
 
   .tabs small {
     display: block;
-    font-size: 12px;
+    font-size: var(--text-fine);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
@@ -601,13 +615,13 @@
   .match > .empty {
     height: 44px;
     padding-inline: 12px;
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 
   .match[data-photos] > button,
   .match[data-photos] > .empty {
     height: 52px;
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 
   .match > .actual {
@@ -617,6 +631,6 @@
   }
 
   .share {
-    font-size: 14px;
+    font-size: var(--text-label);
   }
 }

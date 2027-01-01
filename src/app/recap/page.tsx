@@ -6,7 +6,7 @@ import { latestDay } from "@/lib/recap/read";
 import { DayTabs } from "@/components/DayTabs";
 import styles from "./recap.module.css";
 
-export const metadata: Metadata = { title: "Daily recap", description: "How your takes and CourtTake's did on the Daily Takes." };
+export const metadata: Metadata = { title: "Daily recap", description: "How your takes and CourtTake AI's did on the Daily Takes." };
 
 /** /recap always leads to the newest day with a result. */
 export default function RecapIndex() {

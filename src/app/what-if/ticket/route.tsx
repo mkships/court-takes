@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 40, lineHeight: 1.1, fontWeight: 900 }}>{played ? `${sideName(matchup, played.winner)} ${inSets(sets.length)}` : "Who wins?"}</div>
             {played ? <div style={{ display: "flex", fontSize: 22, lineHeight: 1.25, marginTop: 8 }}>{howOften(played, bestOf, outlookFor(matchup))}</div> : null}
-            {played ? fact("CourtTake", favourite ? `${stubName(matchup, favourite)} ${Math.max(chance, 100 - chance)}%` : "Too close to call") : null}
+            {played ? fact("CourtTake AI", favourite ? `${stubName(matchup, favourite)} ${Math.max(chance, 100 - chance)}%` : "Too close to call") : null}
             {played ? fact("My take", take ? stubName(matchup, take) : "No pick") : null}
           </div>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 18, lineHeight: 1.4 }}>

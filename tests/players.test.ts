@@ -98,7 +98,7 @@ describe("head-to-head", () => {
 
   it("sets history against the model only when the model is clear", () => {
     const meetings = many(3, "a", "b");
-    expect(claims(two, meetings, { hard: 40, clay: 45, grass: 38 })[0]).toBe("History says Ana. CourtTake says Bea.");
+    expect(claims(two, meetings, { hard: 40, clay: 45, grass: 38 })[0]).toBe("History says Ana. CourtTake AI says Bea.");
     expect(claims(two, meetings, { hard: 49, clay: 48, grass: 38 })).toEqual(["Bea is still looking for a first win."]);
   });
 

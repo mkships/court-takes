@@ -4,7 +4,7 @@ import { MyDraw } from "./MyDraw";
 
 export const metadata: Metadata = {
   title: "My Draw",
-  description: "Call every match of the tournament, from round 1 to the champion, and see if your draw beats CourtTake’s.",
+  description: "Call every match of the tournament, from round 1 to the champion, and see if your draw beats CourtTake AI’s.",
 };
 
 export default function MyDrawPage() {

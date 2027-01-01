@@ -37,7 +37,7 @@
   border: 1px solid var(--edge);
   border-radius: 20px;
   background: none;
-  font-weight: 550;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -83,7 +83,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-weight: 620;
+  font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -136,7 +136,7 @@
 
 .settings [aria-pressed="true"] {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
   box-shadow: inset 0 -3px var(--ink);
 }
 
@@ -170,7 +170,7 @@
   background: none;
   font-size: 18px;
   line-height: 1.2;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .picks button > span {
@@ -234,7 +234,7 @@
 }
 
 .chance[data-favourite] {
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .verdict {
@@ -399,7 +399,7 @@
   .settings {
     gap: 8px;
     margin-bottom: 12px;
-    font-size: 14.5px;
+    font-size: 14px;
   }
 
   .settings > div {

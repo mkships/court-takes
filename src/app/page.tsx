@@ -10,14 +10,17 @@ import { eightOf, getToday } from "@/lib/today";
 import { Arguments } from "./_today/Arguments";
 import { DailyEight } from "./_today/DailyEight";
 import { DayPanel } from "./_today/DayPanel";
+import { inOrder } from "./_today/order";
+import { Onward, Standing } from "./_today/Onward";
 import { OtherMatches } from "./_today/OtherMatches";
+import { TitleRace } from "./_today/TitleRace";
 import { YourPlayers } from "./_today/YourPlayers";
 import styles from "./_today/today.module.css";
 
 export default async function Today() {
   const day = await getToday();
   const titles = await titlesInPlay(day.practice);
-  const eight = eightOf(day);
+  const eight = inOrder(eightOf(day));
   const rest = day.matches.filter((m) => !day.eight.includes(m.id));
   const { event, updatedAt } = day;
   // A day with several tournaments can have several surfaces, and then each match says its own.
@@ -28,7 +31,7 @@ export default async function Today() {
     <>
       <SubHeader>
         <strong>{day.practice ? "Practice day" : longDay(day.id)}</strong>
-        <span>
+        <span data-long>
           {event.name}
           {day.practice && <i data-extra> {day.season}</i>}
         </span>
@@ -41,7 +44,7 @@ export default async function Today() {
           </span>
         )}
         {updatedAt && (
-          <span>
+          <span data-extra>
             Scores updated <LocalTime iso={updatedAt} show="clock" />
           </span>
         )}
@@ -56,12 +59,22 @@ export default async function Today() {
           <DailyEight day={which} eight={eight} surface={event.surface} />
           <aside className={styles.side} aria-label="Your points and talking points">
             <div>
-              <DayPanel day={which} eight={eight} />
+              <DayPanel day={which} eight={eight}>
+                <Suspense fallback={<Onward />}>
+                  <Standing />
+                </Suspense>
+              </DayPanel>
               <div>
+                {titles && <TitleRace titles={titles} />}
                 <Suspense>
                   <YourPlayers />
                 </Suspense>
-                <Arguments eight={eight} rest={rest} titles={titles} draw={day.practice} />
+                <Arguments eight={eight} rest={rest} />
+                {day.practice && (
+                  <PillLink href="/my-draw" className={styles.toDraw}>
+                    Call the whole draw
+                  </PillLink>
+                )}
               </div>
             </div>
           </aside>
@@ -73,9 +86,14 @@ export default async function Today() {
               <OtherMatches day={which} matches={rest} />
             </>
           )}
-          <PillLink href="/matches" className={styles.all}>
+          <PillLink onward href="/matches" className={styles.all}>
             All matches
           </PillLink>
+          {updatedAt && (
+            <p className={styles.updated}>
+              Scores updated <LocalTime iso={updatedAt} show="clock" />
+            </p>
+          )}
         </section>
       </div>
     </>

@@ -248,7 +248,7 @@ function Result({ data, tall, photos }: Props<"result">) {
       title={
         <div style={row({ gap: tall ? 90 : 44 })}>
           <Stat n={String(right)} label="My Takes" size={size} small={small} />
-          <Stat n={String(modelRight)} label="CourtTake" size={size} small={small} />
+          <Stat n={String(modelRight)} label="CourtTake AI" size={size} small={small} />
         </div>
       }
       sheet={<PickSheet picks={picks} photos={photos} tall={tall} result />}
@@ -317,7 +317,7 @@ function Upset({ data, tall, photos }: Props<"upset">) {
           </div>
         </Sheet>
       }
-      foot={<Stat n={`${chance}%`} label="was CourtTake’s chance" size={tall ? 92 : 72} small={tall ? 28 : 22} />}
+      foot={<Stat n={`${chance}%`} label="was CourtTake AI’s chance" size={tall ? 92 : 72} small={tall ? 28 : 22} />}
       ask="Did you see it coming?"
       credit={some(photos)}
     />
@@ -348,7 +348,7 @@ function WholeDraw({ data, tall, photos }: Props<"draw">) {
                 My champion
               </Labelled>
               <div style={big(fit(champion.short, tall ? 92 : 64, space), { margin: tall ? "18px 0 20px" : "12px 0 14px" })}>{champion.short}</div>
-              <div style={text(tall ? 28 : 21, { color: MUTED })}>{`CourtTake gives it ${champion.chance}`}</div>
+              <div style={text(tall ? 28 : 21, { color: MUTED })}>{`CourtTake AI gives it ${champion.chance}`}</div>
             </div>
           </div>
           <div style={row({ gap, padding: `${tall ? 30 : 18}px 0`, margin: `0 ${x}px`, borderTop: `2px solid ${LINE}`, alignItems: "flex-start" })}>
@@ -374,7 +374,7 @@ function WholeDraw({ data, tall, photos }: Props<"draw">) {
                 Boldest Hot Take
               </Labelled>
               <div style={big(fit(bold.line, tall ? 48 : 34, inner), { margin: tall ? "14px 0 10px" : "9px 0 6px", lineHeight: 1.1 })}>{bold.line}</div>
-              <div style={text(tall ? 26 : 19, { color: MUTED })}>{`CourtTake gives it ${bold.chance}`}</div>
+              <div style={text(tall ? 26 : 19, { color: MUTED })}>{`CourtTake AI gives it ${bold.chance}`}</div>
             </div>
           )}
         </Sheet>
