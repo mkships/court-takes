@@ -55,7 +55,7 @@ Buttons and instructions can use plain words such as "pick".
 - Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form: the fact gives the month they run to. Past 75 days they are left out.
 - The board's one-line reason is `take.line.text`.
 - `past_results` holds every tour-level singles match since 1968. `updateResults` in `src/lib/results/update.ts` fills it from the archive and TennisMyLife every eight hours, and may replace any row, so never store a row's id. Sort by `played_on`, then `position`. No preview is written until every season is in, because head-to-heads would be wrong.
-- `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
+- `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. A meeting counts even where the source has no court for it, as for some team ties, so the count is the same as on the players' pages. Then the facts say nothing about the courts they met on. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
 
 ## What If
 
@@ -123,6 +123,7 @@ Buttons and instructions can use plain words such as "pick".
 - A tournament has the flag of the country it is played in, level with the top of its name, and the court icon stands beside "Hard", both as MK asked. `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
 - Players have a flag and no photo here, because half of them would be initials.
 - Matches without a start time have no prediction, so they are short lines at the end of their tournament.
+- A match of the Daily Eight says so in small words under its time, and a ball stands after the player the fan picked. Those are the only signs of the game here: there are no pick buttons, because the line opens the preview and the pick is made there.
 - `reasonOf` in `src/lib/preview/line.ts` uses the prediction's reason where the preview's line is only "The model leans Kym.", which the chances already say.
 
 ## Player and head-to-head pages
@@ -191,6 +192,8 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 - Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
 - **Today shows one match at a time** (`DailyEight`), because MK found eight cards on one screen "too tightly done", and a page to scroll up and down bad UX. Each match is a court in a row that swipes. A new pick waits 1.7 seconds, so the fan can read what it means, then slides to the next match without a pick. Touching anything stops that, and a reason starts it again. The balls are the meter and go to any match, and the row ends with `Picks`, the list of all of them. The points and "Worth arguing about" stay beside the row.
 - A whole match fits on a laptop's screen (1440 by 800). Measure it before you add a line, and keep the space above the match: MK found it "congested" when it was given up to fit more in.
+- The row of matches stays out of sight until it stands at the first match that needs a pick, so nobody sees a finished match and then a jump. On a phone a pick brings its answer into view above the bottom bar.
+- Never tell a fan they are behind before they have made a pick, and never say the takes are in while matches closed without one: `picksTitle` counts them. A finished court says who CourtTake had (`modelCall`).
 - **A match to pick is one card** (`MatchCard`): what it is on top, the court, then the answer to a pick (`TakePanel`): the kind of take on the left, its points big on the right, then one fact and the reason. Keep that space for the answer, and put facts about a player on the court. The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card.
 - Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.

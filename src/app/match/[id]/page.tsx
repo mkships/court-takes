@@ -168,7 +168,7 @@ function HeadToHead({ m }: { m: MatchStats }) {
             <tr key={`${x.year} ${x.event} ${x.score}`}>
               <td>{x.year}</td>
               <td>{x.event}</td>
-              <td className={styles.court3}><Square surface={x.surface} /> {SURFACE[x.surface]}</td>
+              <td className={styles.court3}>{x.surface ? <><Square surface={x.surface} /> {SURFACE[x.surface]}</> : "–"}</td>
               <th scope="row">{m[x.winner].short}</th>
               <td>{x.score}{x.retired && <abbr title="Opponent retired"> ret.</abbr>}</td>
             </tr>

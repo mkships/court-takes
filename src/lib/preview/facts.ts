@@ -16,7 +16,8 @@ export interface PreviewPlayer extends MatchPlayer {
 export interface Meeting {
   year: number;
   event: string;
-  surface: Surface;
+  /** Missing where the source doesn't say, as for some team ties. */
+  surface?: Surface;
   winner: Side;
   /** From the winner's side, such as "6–3 6–2". */
   score: string;
@@ -137,7 +138,10 @@ export function buildFacts(m: MatchStats): Fact[] {
     };
     h2h("h2h", m.meetings, "");
     const same = m.meetings.filter((x) => x.surface === m.surface);
-    if (same.length === m.meetings.length) {
+    // One meeting on a court we don't know, and nothing can be said about the courts.
+    if (m.meetings.some((x) => !x.surface)) {
+      // No fact.
+    } else if (same.length === m.meetings.length) {
       if (same.length > 1) {
         facts.push({ id: "h2h_surface", topic: "h2h", text: `All ${same.length} of their meetings were on ${onSurface(m.surface)}.`, edge: null, big: false, nums: [{ v: `${same.length}`, of: "both" }] });
       }
@@ -149,7 +153,7 @@ export function buildFacts(m: MatchStats): Fact[] {
     const last = m.meetings[0]!;
     facts.push({
       id: "last_meeting", topic: "h2h",
-      text: `${m[last.winner].short} won their latest meeting, at ${/Open|Cup|Finals|Olympics/.test(last.event) ? "the " : ""}${last.event} in ${last.year} on ${onSurface(last.surface)}, ${last.score}${last.retired ? " when the opponent retired" : ""}.`,
+      text: `${m[last.winner].short} won their latest meeting, at ${/Open|Cup|Finals|Olympics/.test(last.event) ? "the " : ""}${last.event} in ${last.year}${last.surface ? ` on ${onSurface(last.surface)}` : ""}, ${last.score}${last.retired ? " when the opponent retired" : ""}.`,
       edge: last.winner, big: false,
       nums: [
         { v: `${last.year}`, of: "both" },

@@ -7,8 +7,9 @@ import { Icon } from "@/components/Icon";
 import { Choice, SubHeader } from "@/components/SubHeader";
 import { takeOut } from "@/lib/follows/board";
 import { boardFor, dayIn, shiftDay, untimed, type Board, type BoardGroup, type BoardRow } from "@/lib/matches/board";
+import { useTakes } from "@/lib/takes";
 import { titleKey } from "@/lib/titles/view";
-import type { Surface, Tour } from "@/lib/types";
+import type { Side, Surface, Tour } from "@/lib/types";
 import { byAi, clock, hasNumbers, MatchLine } from "./MatchLine";
 import styles from "./matches.module.css";
 
@@ -41,6 +42,7 @@ const TOURS = [
 export function BoardView({ board, now, titles, followed, practice }: { board: Board; now: string; titles: string[]; followed: string[]; practice?: boolean }) {
   const timeZone = useTimeZone();
   const locale = useLocale();
+  const { picks } = useTakes();
   const [by, setBy] = useState(0);
   const [which, setWhich] = useState<Tour | "both">("both");
   const tour = which === "both" ? undefined : which;
@@ -49,6 +51,7 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
   // Matches without a time stand under their own tournament.
   const waiting = by === 1 ? untimed(board.rows, tour) : [];
   const events = [...groups, ...waiting.filter((w) => !groups.some((g) => g.key === w.key)).map((w) => ({ ...w, rows: [] }))];
+  const shown = [...mine, ...groups.flatMap((g) => g.rows)];
   const updated = board.updatedAt && dayIn(timeZone, board.updatedAt);
 
   return (
@@ -71,13 +74,13 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
             </header>
             <ul>
               {mine.map((r) => (
-                <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={mine.some(byAi)} numbers={mine.some(hasNumbers)} showTour showEvent showRound />
+                <MatchLine key={r.id} row={r} pick={picks[r.id]} timeZone={timeZone} now={now} mixed={mine.some(byAi)} numbers={mine.some(hasNumbers)} showTour showEvent showRound />
               ))}
             </ul>
           </section>
         )}
         {events.map((g) => (
-          <Event key={g.key} group={g} waiting={waiting.find((w) => w.key === g.key)?.rows ?? []} timeZone={timeZone} now={now} titles={titles} />
+          <Event key={g.key} group={g} picks={picks} waiting={waiting.find((w) => w.key === g.key)?.rows ?? []} timeZone={timeZone} now={now} titles={titles} />
         ))}
         {mine.length + events.length === 0 && <p className={styles.empty}>{empty(tour, by)}</p>}
 
@@ -89,6 +92,7 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
               {clock(board.updatedAt, timeZone)}
             </span>
           )}
+          {shown.some((r) => r.eight) && <PillLink small href="/">Pick the Daily Eight</PillLink>}
           {/* Each tournament with a draw has its own link. Without one, the page still needs a way there. */}
           {!events.some((g) => titles.includes(titleKey(g.name, g.surface))) && <PillLink small href="/title-chances">Title chances</PillLink>}
         </p>
@@ -107,7 +111,7 @@ function empty(tour: Tour | undefined, by: number) {
 const COURT: Record<Surface, string> = { hard: "Hard", clay: "Clay", grass: "Grass" };
 
 /** One tournament: its name once, then a line for each match. */
-function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; waiting: BoardRow[]; timeZone: string; now: string; titles: string[] }) {
+function Event({ group, picks, waiting, timeZone, now, titles }: { group: BoardGroup; picks: Record<string, Side>; waiting: BoardRow[]; timeZone: string; now: string; titles: string[] }) {
   const title = titleKey(group.name, group.surface);
   // A round or tour that all matches share is said once, in the heading.
   const rounds = new Set([...group.rows, ...waiting].map((r) => r.round));
@@ -134,7 +138,7 @@ function Event({ group, waiting, timeZone, now, titles }: { group: BoardGroup; w
       </header>
       <ul>
         {group.rows.map((r) => (
-          <MatchLine key={r.id} row={r} timeZone={timeZone} now={now} mixed={group.rows.some(byAi)} numbers={group.rows.some(hasNumbers)} showTour={tours.size > 1} showRound={rounds.size > 1} />
+          <MatchLine key={r.id} row={r} pick={picks[r.id]} timeZone={timeZone} now={now} mixed={group.rows.some(byAi)} numbers={group.rows.some(hasNumbers)} showTour={tours.size > 1} showRound={rounds.size > 1} />
         ))}
       </ul>
       {waiting.length > 0 && (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { takeFeedback } from "@/lib/take-text";
+import { modelCall, picksTitle, takeFeedback } from "@/lib/take-text";
 import type { BoardMatch } from "@/lib/types";
 
 const match = (chanceA: number, outcome?: BoardMatch["outcome"]) => ({ id: "m", chanceA, outcome }) as BoardMatch;
@@ -24,5 +24,26 @@ describe("the answer to a pick", () => {
 
   it("offers no points once picks are closed without one", () => {
     expect(takeFeedback(match(56), undefined, "locked").points).toBeUndefined();
+  });
+});
+
+describe("the list of picks", () => {
+  it("never says the takes are in while a match still needs one", () => {
+    expect(picksTitle({ total: 5, picked: 0, left: 1, done: false })).toBe("1 still to pick");
+  });
+
+  it("says how many takes are in when other matches closed without one", () => {
+    expect(picksTitle({ total: 5, picked: 1, left: 0, done: false })).toBe("Your one take is in");
+    expect(picksTitle({ total: 5, picked: 3, left: 0, done: false })).toBe("Your three takes are in");
+    expect(picksTitle({ total: 8, picked: 8, left: 0, done: false })).toBe("All eight are in");
+    expect(picksTitle({ total: 5, picked: 0, left: 0, done: false })).toBe("Picks are closed");
+  });
+});
+
+describe("who the model had", () => {
+  const players = { a: { short: "Chwalinska" }, b: { short: "Bencic" } } as BoardMatch;
+  it("names the favourite and the chance", () => {
+    expect(modelCall({ ...players, chanceA: 47 })).toBe("CourtTake had Bencic at 53%.");
+    expect(modelCall({ ...players, chanceA: 50 })).toBe("CourtTake had it at 50–50.");
   });
 });
