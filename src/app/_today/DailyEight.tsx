@@ -14,7 +14,7 @@ import styles from "./today.module.css";
 export type WhichDay = Pick<Day, "id" | "practice">;
 
 /** Long enough to see the ball land and read what the pick means. */
-const LOOK = 1700;
+const LOOK = 2000;
 
 const never = () => () => {};
 

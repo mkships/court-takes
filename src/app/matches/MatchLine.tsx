@@ -9,6 +9,7 @@ import { isDone } from "@/lib/matches/types";
 import { modelWasRight } from "@/lib/matches/verdict";
 import { chanceOf, modelPick } from "@/lib/scoring";
 import type { Side, Tour } from "@/lib/types";
+import { MoreTake } from "./MoreTake";
 import styles from "./MatchLine.module.css";
 
 const OFFICIAL: Record<Tour, string> = {
@@ -72,6 +73,7 @@ export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRo
             <span className={styles.source}>{byAi(row) ? "CourtTake AI" : "CourtTake"}</span>
             <p>{row.why}</p>
             {row.more?.map((text) => <p key={text} className={styles.more}>{text}</p>)}
+            {!!row.more?.length && <MoreTake row={row} />}
             {mixed && !byAi(row) && <span className={styles.plain}>From our ratings</span>}
           </>
         )}

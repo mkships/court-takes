@@ -259,3 +259,10 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* A phone keeps the one sentence. `MoreTake` opens the others. */
+@media (max-width: 720px) {
+  .take .more {
+    display: none;
+  }
+}
