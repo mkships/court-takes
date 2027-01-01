@@ -4,11 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Ball, Ring } from "@/components/Ball";
 import button from "@/components/Button.module.css";
 import { ChanceBar } from "@/components/ChanceBar";
+import { Flag } from "@/components/Flag";
 import { Icon } from "@/components/Icon";
 import { Mark } from "@/components/Mark";
-import { PhotoPair, PlayerPhoto } from "@/components/PlayerPhoto";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { Choice, SubHeader } from "@/components/SubHeader";
-import { splitName } from "@/lib/format";
 import type { BestOf, Side, Surface, Tour } from "@/lib/types";
 import {
   drawTicket,
@@ -26,6 +26,7 @@ import {
 import type { Facts } from "@/lib/what-if/why";
 import { Career } from "./Career";
 import { Explained } from "./Explained";
+import { PlayerCard } from "./PlayerCard";
 import { PlayerPicker } from "./PlayerPicker";
 import { Ticket } from "./Ticket";
 import styles from "./WhatIf.module.css";
@@ -177,7 +178,7 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
       <div className={`wrap ${styles.page}`}>
         <div className={styles.top}>
           <h1>What if they played?</h1>
-          {mode === "dream" ? (
+          {mode === "dream" && (
           <div className={styles.try}>
                 <span>Try</span>
                 <ul>
@@ -197,19 +198,19 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
                   })}
                 </ul>
               </div>
-          ) : (
-            <div className={styles.sides} role="group" aria-label="The two players">
-              {SIDES.map((side) => (
-                <button key={side} type="button" aria-haspopup="dialog" onClick={() => setPicking(side)}>
-                  <PlayerPhoto player={matchup[side].player} size={32} />
-                  <strong>{matchup[side].player.name}</strong>
-                  <span>
-                    Change<span className="srOnly"> player</span>
-                  </span>
-                </button>
-              ))}
-            </div>
           )}
+          {/* Always there, so the faces are loaded by the time the tab opens. */}
+          <div hidden={mode === "dream"} className={styles.sides} role="group" aria-label="The two players">
+            {SIDES.map((side) => (
+              <button key={side} type="button" aria-haspopup="dialog" onClick={() => setPicking(side)}>
+                <PlayerPhoto player={matchup[side].player} size={32} eager />
+                <strong>{matchup[side].player.name}</strong>
+                <span>
+                  Change<span className="srOnly"> player</span>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <section className={styles.matchup} aria-label="The match">
@@ -230,30 +231,24 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
               ))}
             </div>
           </div>
-          <div className={styles.photos}>
-            <PhotoPair players={[a.player, b.player]} />
+          <div className={styles.cards}>
+            <div className={styles.players}>
+              {SIDES.map((side) => (
+                <PlayerCard key={side} pick={matchup[side]} end={side === "b"} />
+              ))}
+            </div>
           </div>
-          <div className={styles.names}>
-            {SIDES.map((side) => {
-              const [first, last] = splitName(matchup[side].player);
-              return (
-                <Career
-                  key={side}
-                  pick={matchup[side]}
-                  surface={surface}
-                  end={side === "b"}
-                  taken={matchup[flip(side)].era.id}
-                  onChange={(era) => change({ [side]: { ...matchup[side], era } })}
-                >
-                  <p>
-                    <span className={styles.first}>{first}</span>{" "}
-                    <span className={styles.last} data-long={last.length > 11 || undefined}>
-                      {last}
-                    </span>
-                  </p>
-                </Career>
-              );
-            })}
+          <div className={styles.careers}>
+            {SIDES.map((side) => (
+              <Career
+                key={side}
+                pick={matchup[side]}
+                surface={surface}
+                end={side === "b"}
+                taken={matchup[flip(side)].era.id}
+                onChange={(era) => change({ [side]: { ...matchup[side], era } })}
+              />
+            ))}
           </div>
           <div ref={picks} className={styles.picks} role="group" aria-label="Your pick" tabIndex={-1} data-locked={locked || undefined}>
             {SIDES.map((side) => {
@@ -261,6 +256,7 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
               return (
                 <button key={side} type="button" aria-pressed={picked} aria-disabled={locked || undefined} onClick={() => !locked && play(side)}>
                   {picked ? <Ball size={24} drop /> : <Ring size={24} />}
+                  {matchup[side].player.country && <Flag country={matchup[side].player.country} width={24} />}
                   <span>
                     {picked ? "Picked" : "Pick"} {name(side)}
                   </span>

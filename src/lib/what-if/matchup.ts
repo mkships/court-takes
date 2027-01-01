@@ -24,6 +24,8 @@ export interface EraPlayer {
   tour: Tour;
   name: string;
   short: string;
+  /** Three letters, such as "SUI". Missing for players who compete as neutrals. */
+  country?: string;
   /** Never empty. The first is the one to start with. */
   eras: Era[];
 }
@@ -106,7 +108,7 @@ export function stubName(sides: Sides, side: Side) {
 }
 
 /** How much a long name has to shrink to fit the ticket. */
-export const nameSize = (name: string) => (name.length > 14 ? "small" : name.length > 9 ? "medium" : undefined);
+export const nameSize = (name: string) => (name.length > 11 ? "small" : name.length > 9 ? "medium" : undefined);
 
 const WORDS: Record<number, string> = { 2: "two", 3: "three", 4: "four", 5: "five" };
 export const inSets = (sets: number) => `in ${WORDS[sets]}`;

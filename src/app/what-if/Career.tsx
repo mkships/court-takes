@@ -1,6 +1,6 @@
 "use client";
 
-import type { PointerEvent, ReactNode } from "react";
+import type { PointerEvent } from "react";
 import type { Surface } from "@/lib/types";
 import { careerYears } from "@/lib/what-if/eras";
 import type { Era, Pick } from "@/lib/what-if/matchup";
@@ -8,15 +8,14 @@ import styles from "./Career.module.css";
 
 /**
  * Which version of a player to play with. Every year of the career is a bar, as high as the player was good on this
- * court, and a tap or a drag along the bars picks the year. Peak and Now have a button each. The name goes in as children.
+ * court, and a tap or a drag along the bars picks the year. Peak and Now have a button each.
  */
-export function Career({ pick, surface, end, taken, onChange, children }: { pick: Pick; surface: Surface; end?: boolean; taken: string; onChange: (era: Era) => void; children: ReactNode }) {
+export function Career({ pick, surface, end, taken, onChange }: { pick: Pick; surface: Surface; end?: boolean; taken: string; onChange: (era: Era) => void }) {
   const { player, era } = pick;
   const years = careerYears(player.eras, surface);
   const special = player.eras.filter((e) => e.label.startsWith("Peak") || e.label === "Now");
   const seasons = years.flatMap((y) => y.era ?? []);
   const on = era.years ? years.filter((y) => y.era && y.year >= era.years!.from && y.year <= era.years!.to).map((y) => y.year) : [];
-  const [kind, label] = era.label.startsWith("Peak, ") ? ["Peak", era.label.slice(6)] : ["", era.label];
 
   const choose = (next?: Era) => next && next.id !== era.id && next.id !== taken && onChange(next);
 
@@ -30,11 +29,6 @@ export function Career({ pick, surface, end, taken, onChange, children }: { pick
 
   return (
     <div className={styles.career} data-end={end || undefined}>
-      {children}
-      <p className={styles.version}>
-        <strong>{label}</strong>
-        <span>{era.record ? `${era.record.wins} wins, ${era.record.losses} ${era.record.losses === 1 ? "loss" : "losses"}` : "Playing today"}</span>
-      </p>
       <div className={styles.special} role="group" aria-label={`${player.name}’s version`}>
         {special.map((e) => (
           <button key={e.id} type="button" aria-pressed={e.id === era.id} disabled={e.id === taken} onClick={() => choose(e)}>
@@ -57,7 +51,7 @@ export function Career({ pick, surface, end, taken, onChange, children }: { pick
             type="range"
             className="srOnly"
             aria-label={`${player.name}’s season`}
-            aria-valuetext={kind ? era.label : label}
+            aria-valuetext={era.label}
             min={0}
             max={seasons.length - 1}
             value={Math.max(0, seasons.findIndex((e) => e.id === era.id || e.years!.from === era.years?.to))}
