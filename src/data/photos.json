@@ -978,10 +978,10 @@
   {
     "id": "wta-202499",
     "name": "Donna Vekic",
-    "photographer": "Goran.S2",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Donnavekic.jpg"
+    "photographer": "Keith Allison from Hanover, MD, USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Donna_Vekic_(43876453581).jpg"
   },
   {
     "id": "wta-201709",
@@ -994,10 +994,10 @@
   {
     "id": "atp-208843",
     "name": "Jerome Kym",
-    "photographer": "Peter Arnold",
+    "photographer": "si.robi",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:J%C3%A9r%C3%B4me_Kym_at_the_Swiss_Indoors_Basel_2026_media_conference._DSC01208_portt.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Kym_WMQ26_(11)_(55467385850).jpg"
   },
   {
     "id": "wta-220348",
@@ -1042,10 +1042,10 @@
   {
     "id": "atp-126774",
     "name": "Stefanos Tsitsipas",
-    "photographer": "https://www.flickr.com/people/27003603@N00 Keith Allison",
+    "photographer": "si.robi",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Stefanos_Tsitsipas_-_Washington_Open_2018.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Tsitsipas_WM17_(16)_(35379193973).jpg"
   },
   {
     "id": "wta-221012",
@@ -1101,7 +1101,7 @@
     "photographer": "Hameltion",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Alex_Michelsen_(2023_US_Open)_25_(cropped).jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Alex_Michelsen_(2023_US_Open)_05.jpg"
   },
   {
     "id": "wta-220548",
@@ -1130,10 +1130,10 @@
   {
     "id": "atp-200005",
     "name": "Ugo Humbert",
-    "photographer": "Skyscraper2010",
+    "photographer": "Hameltion",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Ugo_Humbert,_Swiss_Indoors_Basel_(cropped).jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Ugo_Humbert_(2023_DC_Open)_03.jpg"
   },
   {
     "id": "wta-216133",
@@ -1165,7 +1165,7 @@
     "photographer": "Hameltion",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Liudmila_Samsonova_(2023_DC_Open)_01.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Liudmila_Samsonova_(2023_DC_Open)_05.jpg"
   },
   {
     "id": "atp-132686",
@@ -1202,10 +1202,10 @@
   {
     "id": "wta-202663",
     "name": "Magda Linette",
-    "photographer": "Krzysztof Straszak",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Magdalin.JPG"
+    "photographer": "Hameltion",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Magda_Linette_(2025_DC_Open)_02_(cropped2).jpg"
   },
   {
     "id": "atp-200267",
@@ -1226,10 +1226,10 @@
   {
     "id": "wta-211701",
     "name": "Kateřina Siniaková",
-    "photographer": "Pulv",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:2023-06_Kate%C5%99ina_Siniakov%C3%A1_autograph_(cropped).jpg"
+    "photographer": "si.robi",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Siniakova_WM19_(8)_(48521752006).jpg"
   },
   {
     "id": "wta-214040",
@@ -1306,10 +1306,10 @@
   {
     "id": "atp-133430",
     "name": "Denis Shapovalov",
-    "photographer": "Peter Arnold",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Denis_Shapovalov,_Swiss_Indoors_Basel_2025_(cropped).jpg"
+    "photographer": "si.robi",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Shapovalov_WM19_(26)_(48521748796).jpg"
   },
   {
     "id": "wta-222661",
@@ -1333,7 +1333,7 @@
     "photographer": "Hameltion",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Karol%C3%ADna_Pl%C3%AD%C5%A1kov%C3%A1_(2024_DC_Open)_07_(cropped).jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Karol%C3%ADna_Pl%C3%AD%C5%A1kov%C3%A1_(2023_DC_Open)_03_(cropped).jpg"
   },
   {
     "id": "atp-202104",
@@ -1429,7 +1429,7 @@
     "photographer": "Hameltion",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Daniel_Vallejo_(2023_Cary)_01.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Daniel_Vallejo_(2023_Cary)_02.jpg"
   },
   {
     "id": "wta-220309",
@@ -1466,18 +1466,18 @@
   {
     "id": "atp-200175",
     "name": "Miomir Kecmanovic",
-    "photographer": "Hameltion",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Miomir_Kecmanovi%C4%87_(2024_DC_Open)_02.jpg"
+    "photographer": "si.robi",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kecmanovic_RG21_(11)_(51377164760).jpg"
   },
   {
     "id": "wta-216083",
     "name": "Caty Mcnally",
-    "photographer": "Nuță Lucian from Cluj-Napoca, Romania",
+    "photographer": "si.robi",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Caty_McNally_trophy_Transylvania_Open_2024_(cropped).jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:McNally_RGQ22_(13)_(52128520717)_(cropped).jpg"
   },
   {
     "id": "atp-208014",
@@ -1677,7 +1677,7 @@
     "photographer": "Hameltion",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Zach_Svajda_(2023_DC_Open)_03.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Zach_Svajda_(2023_Cary_2)_06.jpg"
   },
   {
     "id": "wta-252499",
@@ -1746,10 +1746,10 @@
   {
     "id": "wta-211713",
     "name": "Jaqueline Cristian",
-    "photographer": "Nuță Lucian from Cluj-Napoca, Romania",
+    "photographer": "Hameltion",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Main_draw_ceremony_Transylvania_Open_2026_(55078287648)_(cropped).jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Jaqueline_Cristian_(2023_US_Open)_04_(cropped).jpg"
   },
   {
     "id": "atp-105932",
@@ -1842,10 +1842,10 @@
   {
     "id": "wta-221236",
     "name": "Polina Kudermetova",
-    "photographer": "Министерство спорта Республики Татарстан derivative work: Kacir",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Polina_Kudermetova_(cropped3).jpg"
+    "photographer": "Hameltion",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Polina_Kudermetova_(2025_DC_Open)_01.jpg"
   },
   {
     "id": "wta-205925",
