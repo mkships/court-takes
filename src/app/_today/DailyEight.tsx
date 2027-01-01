@@ -94,7 +94,7 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
       <div className={styles.bar}>
         <div>
           <h1>The Daily Takes</h1>
-          <p className={styles.how}>Pick who wins. Underdogs earn more. Beat CourtTake.</p>
+          <p className={styles.how}>Pick who wins. Underdogs earn more. Beat CourtTake AI.</p>
         </div>
         <Meter eight={eight} picks={picks} state={state} at={at} onGo={go} />
       </div>
