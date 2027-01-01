@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PillLink } from "@/components/Pill";
 import { ChanceBar } from "@/components/ChanceBar";
 import { Compare, type CompareRow } from "@/components/Compare";
 import { FanReasons } from "@/components/FanReasons";
@@ -77,13 +78,13 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
             <section aria-labelledby="surfaces">
               <h2 id="surfaces">Chance by surface</h2>
               <SurfaceTable m={m} />
-              {!p.sample && <Link className={styles.whatIf} href={whatIf(m)}>Play it on another court in What If</Link>}
+              {!p.sample && <PillLink className={styles.more} href={whatIf(m)}>Play it on another court in What If</PillLink>}
             </section>
 
             <section aria-labelledby="h2h">
               <h2 id="h2h">Head-to-head</h2>
               <HeadToHead m={m} />
-              {current && <Link className={styles.whatIf} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</Link>}
+              {current && <PillLink className={styles.more} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</PillLink>}
             </section>
           </div>
 
@@ -114,6 +115,7 @@ function Case({ player, linked, hotTake, sentences }: { player: PreviewPlayer; l
       {sentences.map((s) => (
         <p key={s.text}>{withNumbers(named(s.text))}</p>
       ))}
+      {linked && <PillLink className={styles.more} href={`/player/${player.id}`} prefetch={false}>More on {player.short}</PillLink>}
     </div>
   );
 }

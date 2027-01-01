@@ -178,10 +178,6 @@
   margin-top: 14px;
 }
 
-.go a {
-  color: var(--blue-text);
-}
-
 @media (max-width: 720px) {
   .side {
     order: -1;

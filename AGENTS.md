@@ -65,8 +65,8 @@ Buttons and instructions can use plain words such as "pick".
 - An address with `no` is a played ticket, and one without is a match still to play. `toQuery` and `fromQuery` in `src/lib/what-if/matchup.ts` keep to that, and so do the page's description and the share picture.
 - A pick that came with a link stays on the ticket but is not the visitor's: no ball, no "You called it".
 - The chance is `winChance` and nothing else. The count of right calls lasts for the visit and is never saved.
-- The second row of the header has "Dream matches", with the examples as pills, and "Any two players", with a search for each side. The names in the match are plain text: MK wants no second way to change a player there. That is the only row of pills on the site.
-- `Career` shows the versions of a player: every season is a bar, as high as the player was good on the chosen court, and a tap or a drag picks one. Bars are measured against the player's own career, so they say nothing about the match.
+- The second row of the header has "Dream matches", with the examples as pills, and "Any two players", with a search for each side. The names in the match are plain text: MK wants no second way to change a player there. That is the only row of examples on the site.
+- `Career` shows the versions of a player: Peak and Now are small pills, and every season is a bar, as high as the player was good on the chosen court, and a tap or a drag picks one. Bars are measured against the player's own career, so they say nothing about the match.
 - `Explained` has two halves, in this order. **Why the favourite wins it that often** comes first, because MK missed it: "why would Federer win 60% of time in this rivalry and on this surface". It has a case for each player, the two versions in numbers, and how the chance builds up from 50%. Then comes how this one match went, set by set, with its numbers and how usual the score is.
 - `src/lib/what-if/why.ts` writes the cases from real results of those exact years (`facts.ts` reads them), and serve and return are measured against the tour of the time. They are the reasons behind the ratings, not a second model: the chance stays `winChance`. A claim needs enough matches and a clear gap, and a player without one gets what is level.
 - **The explanation is drawn, and every picture has numbers in it.** MK called the information perfect and asked for "some visual pop and flair". `ChanceCourt` draws the chance on a court as wide as 100%: the net is 50%, and the ball lies on the chance. It has that one number only, because MK asked what the steps in between were when they lay on the court too. They are under "How it adds up", each with the chance before and after. `Figures.tsx` has the rest: a trophy for every slam, a bar for each player, numbers that face each other, and the three courts in the ticket's colours. The words beside a picture say the same, so nothing is only drawn.
@@ -162,9 +162,20 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 - `SubHeader` is the second. It changes with the tab and says where the fan is: the tournament, round and surface on Today, the day and tour on Matches, the tour on What If. Every page starts with one, before its `wrap`. The main choice on a page goes there (`SubNav` for links, `Choice` for buttons), not in the page. What If keeps its court and match length in the page, because they are part of the game.
 - Put `data-extra` on words a phone can do without.
 
+**Links and actions**
+
+MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude tell", because it makes an action "look basic and easy to miss".
+
+- Underline a link only inside a sentence. Anything that stands on its own is a pill: `PillLink`, or `Pill.module.css` on a button. The big blue and outlined buttons (`Button.module.css`) have the same round shape and the same cues.
+- Each has one cue. An arrow opens a page or shows more, even if an icon could fit: right for a page, down for more in the same place, up and to the right for another site. An icon does something: share, save, close, follow. A simple reset or choice needs none. A dot is only for a status.
+- A pill is as wide as its words and never stretched to fill a row. Signing in is the exception: there the button is as wide as the field.
+- A title stays plain and can be tapped, with a pill under it, as in "The case for Alcaraz" and "More on Alcaraz".
+- "3 more" opens the rest where it stands. It never sends the fan to another page.
+- Not pills: the tabs in the header and on a page, names and lines in a list (the whole line is the link, with the small `next` mark at its end where it opens a match), the pages in the footer, and the credits page, where the links are references.
+
 **Colour**
 
-- **One blue.** Under the header it means a link, the main button, or something that belongs to the fan, such as their pick, their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
+- **One blue.** Under the header it means a link in a sentence, the cue on a pill, the main button, or something that belongs to the fan, such as their pick, their score or their row. Nothing else is blue, except a hard court. The model and the players are navy and grey.
 - Use the colours in `src/app/globals.css`, never a raw hex. `--blue` fills a button, and `--blue-text` is for text and thin lines. The names under "Older names" are only there until every page has moved.
 - Court colours mark a surface: the court on the match of the day, its small icon, or a small square in a table. Never fill a panel with one. Share cards, the What If ticket and the courts in its explanation are the exceptions.
 - **The court** is the one loud thing on a page, so show one at a time. Each player's usual square photo, only bigger, is in the backcourt with the ranking and head-to-head wins under it, because MK wants fans to see those while they pick. The name is in one service box and the chance in the other. On a phone the two numbers are one line under the name. No cut-out players: MK said they looked badly added.
@@ -203,6 +214,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 | `ScorePanel` | Two scores facing each other, the fan's in blue |
 | `ShareDialog` | The button that opens the share card |
 | `Button.module.css` | The main button, and the quiet one beside it |
+| `PillLink`, `PillOut`, `Pill.module.css` | Any smaller action that stands on its own |
 
 **Photos**
 
@@ -221,7 +233,7 @@ MK approved the calm white page with real photos on 31 December 2026, then asked
 
 - Talking points are takes, in a full sentence, not a big number with a label.
 - A right pick gets a green tick and a wrong one a grey cross. No red: a column of it reads as a telling-off.
-- Never: hero banners, rows of pills or badges, sparkle icons, decoration without a job.
+- Never: hero banners, badges, rows of pills that only label things, sparkle icons, decoration without a job.
 
 ## Working in the repo
 

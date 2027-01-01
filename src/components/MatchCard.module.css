@@ -45,30 +45,37 @@
   font-variant-numeric: tabular-nums;
 }
 
-.strip a {
-  flex: none;
+.strip .preview {
   margin-left: auto;
-  color: var(--blue-text);
-  font-weight: 550;
-  line-height: 44px;
-  text-underline-offset: 3px;
 }
 
 @media (max-width: 720px) {
   .strip {
     flex-wrap: wrap;
-    justify-content: space-between;
+    gap: 0;
     padding: 0 16px;
   }
 
+  /* Shares its line with the preview, so the longest one is cut short on a small phone instead of taking two lines. */
   .kind {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
     line-height: 44px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .strip .preview {
+    margin-left: 8px;
+    padding-inline: 10px;
   }
 
   .place {
     order: 1;
     width: 100%;
-    margin-top: -8px;
+    margin-top: -3px;
     padding-bottom: 11px;
   }
 

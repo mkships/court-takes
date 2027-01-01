@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/Icon";
+import pill from "@/components/Pill.module.css";
 import { Ball, Ring } from "@/components/Ball";
 import form from "@/components/Form.module.css";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
@@ -70,13 +72,14 @@ export function PlayerPicker({ followed, top }: { followed: PlayerChoice[]; top:
       {changed && (
         <button
           type="button"
-          className={form.link}
+          className={pill.pill}
           onClick={() => {
             setChanged(false);
             router.refresh();
             window.scrollTo({ top: 0 });
           }}
         >
+          <Icon name="up" size={16} />
           Show their matches
         </button>
       )}

@@ -155,12 +155,8 @@
 
 /* Above the link that covers the line. */
 .take a {
-  position: relative;
   z-index: 1;
-  color: var(--blue-text);
-  font-size: 14px;
-  line-height: 32px;
-  text-underline-offset: 3px;
+  margin-block: 6px;
 }
 
 .open {

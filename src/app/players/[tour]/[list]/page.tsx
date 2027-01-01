@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PillLink } from "@/components/Pill";
 import { PlayersTabs } from "@/components/PlayersTabs";
 import { dayName } from "@/lib/format";
 import { loadLists, type EloRow, type OfficialRow } from "@/lib/rankings/lists";
@@ -55,8 +55,8 @@ export default async function FullList({ params }: Props) {
               : `Points won in the last 52 weeks. List of ${dayName(asOf!, { day: "numeric", month: "long", year: "numeric" })}.`}
         </p>
         <p className={styles.other}>
-          <Link href={tour === "ATP" ? "/players" : "/players/wta"}>Both top tens</Link>
-          <Link href={`/players/${tour.toLowerCase()}/${list === "elo" ? "ranking" : "elo"}`}>{list === "elo" ? "Official ranking" : "Our Elo"}</Link>
+          <PillLink href={tour === "ATP" ? "/players" : "/players/wta"}>Both top tens</PillLink>
+          <PillLink href={`/players/${tour.toLowerCase()}/${list === "elo" ? "ranking" : "elo"}`}>{list === "elo" ? "Official ranking" : "Our Elo"}</PillLink>
         </p>
         {rows.length > 0 && (list === "elo" ? <Elo rows={elo} /> : <Official rows={official} />)}
         {list === "elo" && rows.length > 0 && <p className={styles.note}>Players with fewer than ten matches in the last 52 weeks are left out. ATP and WTA numbers are separate scales, so they don’t compare.</p>}

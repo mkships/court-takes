@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PillLink } from "@/components/Pill";
 import { Flag } from "@/components/Flag";
 import { PlayerSearch } from "@/components/PlayerSearch";
 import { PlayersTabs } from "@/components/PlayersTabs";
@@ -51,7 +52,7 @@ async function Lists({ tour }: { tour: Tour }) {
           {official.length > 0 && (
             <>
               <TopTen unit="Points" rows={official.slice(0, TOP).map((p) => ({ ...p, figure: p.points }))} />
-              <Link className={styles.all} href={`${path}/ranking`}>See the top 100</Link>
+              <PillLink className={styles.all} href={`${path}/ranking`}>See the top 100</PillLink>
             </>
           )}
         </section>
@@ -61,7 +62,7 @@ async function Lists({ tour }: { tour: Tour }) {
           {elo.length > 0 && (
             <>
               <TopTen unit="Elo" rows={elo.slice(0, TOP).map((p) => ({ ...p, figure: p.rating }))} />
-              <Link className={styles.all} href={`${path}/elo`}>See the top 100, with every surface</Link>
+              <PillLink className={styles.all} href={`${path}/elo`}>See the top 100, with every surface</PillLink>
             </>
           )}
         </section>

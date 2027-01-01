@@ -22,6 +22,20 @@ const DRAWN = {
   // One match on, one match back
   back: <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />,
   next: <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />,
+  // What a pill or a button does
+  arrow: <path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5" />,
+  down: <path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5" />,
+  up: <path d="M12 19.5v-15M5.5 11 12 4.5l6.5 6.5" />,
+  out: <path d="M7 17 17.5 6.5M8.5 6.5h9v9" />,
+  add: <path d="M12 5v14M5 12h14" />,
+  tick: <path d="m4.5 12.5 5 5L19.5 7" />,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
+  share: <path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
+  save: <path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5M4.5 20.5h15" />,
+  again: <path d="M19.8 8.5A8.6 8.6 0 1 0 20.6 12.5M20 3.8v4.9h-4.9" />,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 6 8-6" /></>,
+  leave: <path d="M13.5 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6.5M10.5 12H21M17 8l4 4-4 4" />,
+  bin: <path d="M4 6.5h16M9 6.5V4h6v2.5M6.5 6.5 7.5 20h9l1-13.5M10.2 10.5v5.5M13.8 10.5v5.5" />,
   // Why a fan picked
   surface: <><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M12 4v16M7 8.5h10v7H7zM7 12h10" strokeWidth="1.3" /></>,
   form: <path d="m3 17.5 5.5-6 4 3.5L21 6M15.5 5.5H21V11" />,

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PillLink } from "@/components/Pill";
 import { chanceOf, modelPick, otherSide, pointsFor } from "@/lib/scoring";
 import { startWith } from "@/lib/take-text";
 import type { BoardMatch } from "@/lib/types";
@@ -47,9 +47,9 @@ export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: Board
         </article>
       )}
       {titles && (
-        <Link href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles}>
-          {titles.name}: who wins the title?
-        </Link>
+        <PillLink href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles} aria-label={`Who wins the title? ${titles.name}`}>
+          Who wins the title?
+        </PillLink>
       )}
     </section>
   );

@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { PillLink } from "@/components/Pill";
 import { Mark } from "@/components/Mark";
 import { ScorePanel } from "@/components/ScorePanel";
 import { longDay } from "@/lib/recap/day";
 import { favouriteOf, isHit, percent, TOUR_CHOICES, type Stats, type Take, type TakeDay, type TourChoice } from "@/lib/record/model";
 import type { Record } from "@/lib/record/read";
 import { Switch } from "./Switch";
+import { Toggle } from "./Toggle";
 import styles from "./record.module.css";
 
 const TOURS = TOUR_CHOICES.map((value) => ({ value, label: value === "Both" ? "Both tours" : value }));
@@ -56,15 +57,20 @@ export function ModelView({ record, page, from }: { record: Record; page: { days
           <Switch label="Hits or misses" options={SHOW} value={show} onChange={setShow} />
         </div>
         <p className={styles.muted}>
-          Grouped by the day a match started, in UTC. {waiting} {from && <Link href="/track-record">Back to the newest</Link>}
+          Grouped by the day a match started, in UTC. {waiting}
         </p>
+        {from && (
+          <PillLink href="/track-record" className={styles.older}>
+            Back to the newest
+          </PillLink>
+        )}
         {page.days.map((d, i) => (
           <DayOfTakes key={d.day} day={d} tour={tour} show={show} open={i === 0} />
         ))}
         {page.older && (
-          <Link href={`/track-record?before=${page.older}`} className={styles.older}>
+          <PillLink href={`/track-record?before=${page.older}`} className={styles.older}>
             Older predictions
-          </Link>
+          </PillLink>
         )}
       </section>
     </>
@@ -151,6 +157,7 @@ function DayOfTakes({ day, tour, show, open }: { day: TakeDay; tour: TourChoice;
         <span>
           {hits} of {takes.length - voids} right{voids > 0 && `, ${voids} void`}
         </span>
+        <Toggle />
       </summary>
       {rows.length === 0 ? <p className={styles.muted}>No {show.toLowerCase()} this day.</p> : null}
       <ul>

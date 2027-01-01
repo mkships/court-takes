@@ -4,8 +4,8 @@
 
 .special {
   display: flex;
-  gap: 18px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-block: 4px 12px;
 }
 
 .career[data-end] .special {
@@ -13,16 +13,24 @@
 }
 
 .special button {
-  min-width: 32px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
+  position: relative;
+  min-height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
   background: none;
-  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
 }
 
-.special button:hover:not(:disabled) {
-  color: var(--ink);
+.special button::after {
+  position: absolute;
+  inset: -6px 0;
+  content: "";
+}
+
+.special button:hover:not(:disabled, [aria-pressed="true"]) {
+  border-color: var(--ring);
 }
 
 .special button:disabled {
@@ -31,10 +39,8 @@
 }
 
 .special [aria-pressed="true"] {
-  color: var(--ink);
-  font-weight: 650;
-  text-decoration: underline 3px;
-  text-underline-offset: 7px;
+  border-color: var(--picked);
+  background: var(--picked);
 }
 
 .years {
@@ -94,12 +100,6 @@
   font-size: 12px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
-}
-
-@media (hover: hover) and (min-width: 721px) {
-  .special button {
-    min-height: 36px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

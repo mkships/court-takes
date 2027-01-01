@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { CARD_SIZES } from "@/lib/share/card";
 import { imagePath, sharePath } from "@/lib/share/code";
 import button from "./Button.module.css";
+import { Icon } from "./Icon";
+import pill from "./Pill.module.css";
 import { ShareButton } from "./ShareButton";
 import styles from "./ShareDialog.module.css";
 
@@ -23,6 +25,7 @@ export function ShareDialog({ className, ...card }: Card & { className?: string 
   return (
     <>
       <button type="button" className={className} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Icon name="share" size={18} />
         {card.label}
       </button>
       {open && <CardDialog {...card} onClose={() => setOpen(false)} />}
@@ -42,7 +45,8 @@ function CardDialog({ day, code, title, label, alt, onClose }: Card & { onClose:
       <div className={styles.inside}>
         <div className={styles.top}>
           <h2>{label}</h2>
-          <button type="button" onClick={() => dialog.current?.close()}>
+          <button type="button" className={`${pill.pill} ${pill.small}`} onClick={() => dialog.current?.close()}>
+            <Icon name="close" size={15} />
             Close
           </button>
         </div>
@@ -52,6 +56,7 @@ function CardDialog({ day, code, title, label, alt, onClose }: Card & { onClose:
             Share link
           </ShareButton>
           <a href={imagePath(day, code, "tall")} download={`courttakes-${day}.jpg`} className={button.quiet}>
+            <Icon name="save" size={18} />
             Save image
           </a>
         </div>

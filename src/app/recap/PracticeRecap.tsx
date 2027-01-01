@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import button from "@/components/Button.module.css";
 import type { EightDay } from "@/lib/recap/day";
 import { useTakes } from "@/lib/takes";
@@ -17,6 +18,7 @@ export function PracticeRecap({ dayId, day }: { dayId: string; day: EightDay }) 
         <p className={styles.sub}>Pick the Daily Eight first. The results are waiting behind it.</p>
         <Link href="/" className={button.main}>
           Make my takes
+          <Icon name="arrow" size={18} />
         </Link>
       </>
     );

@@ -11,13 +11,6 @@
   color: var(--muted);
 }
 
-.muted a,
-.older,
-.dayList a {
-  color: var(--blue-text);
-  text-underline-offset: 3px;
-}
-
 .switch {
   display: flex;
   gap: 22px;
@@ -189,18 +182,24 @@
   display: none;
 }
 
-.day summary::after {
-  content: "Show";
+.day summary > :last-child {
   margin-left: auto;
-  color: var(--blue-text);
-  font-weight: 500;
 }
 
-.day[open] summary::after {
-  content: "Hide";
+.toggle {
+  font-style: normal;
 }
 
-.day summary span {
+.day[open] .toggle svg {
+  rotate: 180deg;
+}
+
+.day[open] .toggle > :first-child,
+.day:not([open]) .toggle > :nth-child(2) {
+  display: none;
+}
+
+.day summary > span {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -230,11 +229,7 @@
 }
 
 .older {
-  display: inline-block;
-  margin-top: 8px;
-  line-height: 44px;
-  font-weight: 600;
-  text-underline-offset: 3px;
+  margin-block: 14px;
 }
 
 /* The fan's own view. On a phone the parts follow each other in this order. */
@@ -273,14 +268,9 @@
 .dayList p {
   display: flex;
   align-items: center;
+  min-height: 44px;
   justify-content: space-between;
   font-size: 16px;
-}
-
-.dayList a {
-  font-size: 14px;
-  line-height: 44px;
-  text-underline-offset: 3px;
 }
 
 .line {
@@ -396,7 +386,7 @@
     white-space: nowrap;
   }
 
-  .day summary span {
+  .day summary > span {
     font-size: 14px;
     line-height: 18px;
   }

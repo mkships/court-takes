@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PillLink } from "@/components/Pill";
 import { Ball } from "@/components/Ball";
 import panel from "@/components/CourtPanel.module.css";
 import { Mark } from "@/components/Mark";
@@ -29,9 +29,9 @@ export function Streak({ fan, streak, from }: Recent) {
       <Calendar from={from} marks={streak.marks} />
       <p className={styles.rule}>A day counts once you make a pick, right or wrong. Days without matches never break it.</p>
       {fan.guest && (
-        <p className={styles.rule}>
-          <Link href="/sign-in">Add a free account to keep it</Link>
-        </p>
+        <PillLink href="/sign-in" className={styles.keep}>
+          Add a free account to keep it
+        </PillLink>
       )}
     </section>
   );
@@ -84,9 +84,9 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
         <p>
           {you.of ? `${you.right} of ${you.of} right, CourtTake ${model.right}` : `${takes.length} picked, no results yet`}
           {you.of > 0 && (
-            <Link href={`/recap/${day}`} aria-label={`Recap of ${dayName(day)}`}>
+            <PillLink small href={`/recap/${day}`} aria-label={`Recap of ${dayName(day)}`}>
               Recap
-            </Link>
+            </PillLink>
           )}
         </p>
       </div>

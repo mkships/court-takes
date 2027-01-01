@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
+import { PillLink } from "@/components/Pill";
 import button from "@/components/Button.module.css";
 import { Mark } from "@/components/Mark";
 import { ScorePanel } from "@/components/ScorePanel";
@@ -7,6 +9,7 @@ import { betterTour, type MyDay, type MyRecord, type Slot } from "@/lib/record/m
 import { percent } from "@/lib/record/model";
 import type { Tally } from "@/lib/scoring";
 import { RecentTakes, Streak, type Recent } from "./RecentTakes";
+import { Toggle } from "./Toggle";
 import styles from "./record.module.css";
 
 const NEWEST = 14;
@@ -22,6 +25,7 @@ export function MineView({ record, recent }: { record: MyRecord | null; recent: 
         <p>Pick a match and your record starts, right beside CourtTake’s. You don’t need an account. Practice picks don’t count.</p>
         <Link href="/" className={button.main}>
           Make my takes
+          <Icon name="arrow" size={18} />
         </Link>
       </div>
     );
@@ -43,6 +47,7 @@ export function MineView({ record, recent }: { record: MyRecord | null; recent: 
                 <summary>
                   <strong>Older days</strong>
                   <span>{older.length}</span>
+                  <Toggle />
                 </summary>
                 <DayList days={older} />
               </details>
@@ -76,9 +81,9 @@ function DayList({ days }: { days: MyDay[] }) {
         <li key={d.day}>
           <p>
             <strong>{longDay(d.day)}</strong>
-            <Link href={`/recap/${d.day}`} aria-label={`Recap of ${longDay(d.day)}`}>
+            <PillLink small href={`/recap/${d.day}`} aria-label={`Recap of ${longDay(d.day)}`}>
               Recap
-            </Link>
+            </PillLink>
           </p>
           <Line mine label="My Takes" slots={d.mine} total={d.mineTotal} ahead={d.mineTotal.right > d.modelTotal.right} />
           <Line label="CourtTake" slots={d.model} total={d.modelTotal} ahead={d.modelTotal.right > d.mineTotal.right} />

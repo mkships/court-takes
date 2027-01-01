@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { modelPick } from "@/lib/scoring";
 import { useDay } from "@/lib/today-state";
 import type { BoardMatch, Side } from "@/lib/types";
@@ -29,11 +30,13 @@ export function OtherMatches({ day, matches }: { day: WhichDay; matches: BoardMa
               <tr>
                 <th scope="col">{tour}</th>
                 <th scope="col">{heading}</th>
+                <td />
               </tr>
             </thead>
             <tbody>
               {mine.map((m) => {
                 const shown = state(m) === "over" ? m : { ...m, outcome: undefined };
+                const opens = !m.real || m.preview;
                 const strong = shown.outcome?.winner ?? modelPick(m);
                 const name = (side: Side) => (strong === side ? <b>{m[side].short}</b> : m[side].short);
                 const names = (
@@ -44,9 +47,10 @@ export function OtherMatches({ day, matches }: { day: WhichDay; matches: BoardMa
                 return (
                   <tr key={m.id}>
                     <th scope="row">
-                      {!m.real || m.preview ? <Link href={`/match/${m.id}`}>{names}</Link> : names}
+                      {opens ? <Link href={`/match/${m.id}`}>{names}</Link> : names}
                     </th>
                     <td>{scoreOf(shown)}</td>
+                    <td>{opens && <Icon name="next" size={16} />}</td>
                   </tr>
                 );
               })}

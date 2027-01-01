@@ -11,12 +11,11 @@
 .table tr > :nth-child(2) { text-align: left; }
 .table tbody tr > :first-child, .table [data-main] { font-weight: 600; color: var(--ink); }
 .name { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; line-height: 1.2; color: var(--ink); text-decoration: none; }
-.all { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; color: var(--blue-text); text-underline-offset: 3px; }
+.all { margin-top: 16px; }
 .note { margin-top: 20px; font-size: 13px; line-height: 19px; color: var(--muted); text-wrap: pretty; }
 
 .full { max-width: 864px; }
-.other { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
-.other a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--blue-text); text-underline-offset: 3px; }
+.other { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
 @media (hover: hover) { a.name:hover span:last-child { text-decoration: underline; text-underline-offset: 3px; } }
 @media (max-width: 860px) {

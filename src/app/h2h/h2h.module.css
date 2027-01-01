@@ -47,10 +47,8 @@
 .chances b[data-ahead="true"] { font-weight: 700; color: var(--ink); }
 
 .text { margin-top: 8px; font-size: 16px; line-height: 24px; text-wrap: pretty; }
-.link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--blue-text); text-underline-offset: 3px; }
-.more summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--blue-text); cursor: pointer; list-style: none; }
+.link { margin-top: 14px; }
 .more ul { margin-top: 0; border-top: 0; }
-.more summary::-webkit-details-marker { display: none; }
 .more[open] summary { display: none; }
 .note { margin-top: 12px; font-size: 13px; line-height: 19px; color: var(--muted); text-wrap: pretty; }
 

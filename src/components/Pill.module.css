@@ -1,0 +1,66 @@
+/* An action that stands on its own: as wide as its words, with one cue that says what it does. */
+.pill {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Fingers get 44px, without a taller pill. */
+.pill::after {
+  position: absolute;
+  inset: -5px 0;
+  content: "";
+}
+
+/* For a line of small print or the top of a card. */
+.small {
+  min-height: 30px;
+  padding: 2px 12px;
+  font-size: 13px;
+}
+
+.small::after {
+  inset-block: -8px;
+}
+
+.pill > svg {
+  color: var(--blue-text);
+}
+
+
+.pill::-webkit-details-marker {
+  display: none;
+}
+
+/* "Show 12 more" opens the rest in place. */
+details > .pill {
+  margin-top: 14px;
+}
+
+details[open] > .pill > svg {
+  rotate: 180deg;
+}
+
+@media (hover: hover) {
+  .pill:hover {
+    border-color: var(--ring);
+    background: var(--soft);
+  }
+}

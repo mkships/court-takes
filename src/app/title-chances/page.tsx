@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import pill from "@/components/Pill.module.css";
 import { Icon } from "@/components/Icon";
 import { PlayerRow, playerDetail } from "@/components/PlayerRow";
 import { SubHeader, SubNav } from "@/components/SubHeader";
@@ -119,7 +120,7 @@ function Draw({ draw }: { draw: TitleDraw }) {
       </ol>
       {rest.length > 0 && (
         <details className={styles.more}>
-          <summary>Show the other {rest.length}</summary>
+          <summary className={pill.pill}>Show the other {rest.length} <Icon name="down" size={16} /></summary>
           <ol start={TOP + 1}>
             {rest.map((r) => (
               <li key={r.player.id} data-out={r.out || undefined}>

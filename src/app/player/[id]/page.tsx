@@ -3,6 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import button from "@/components/Button.module.css";
+import { Icon } from "@/components/Icon";
+import { PillLink } from "@/components/Pill";
+import pill from "@/components/Pill.module.css";
 import { ArguingPoints } from "@/components/ArguingPoints";
 import { LocalTime } from "@/components/LocalTime";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
@@ -77,7 +81,7 @@ export default async function PlayerPage({ params }: Props) {
               <Suspense>
                 <Follow id={player.id} name={player.name} />
               </Suspense>
-              <Link className={styles.other} href={`/h2h?first=${player.id}`}>Compare</Link>
+              <Link className={button.quiet} href={`/h2h?first=${player.id}`}>Compare <Icon name="arrow" size={18} /></Link>
             </div>
             <dl className={styles.facts}>
               {now?.rank && <Fact label="Official ranking" value={place(now.rank)} />}
@@ -103,7 +107,7 @@ export default async function PlayerPage({ params }: Props) {
               <Results results={c.latest.slice(0, LATEST)} player={player.id} />
               {c.latest.length > LATEST && (
                 <details className={styles.more}>
-                  <summary>Show {c.latest.length - LATEST} more</summary>
+                  <summary className={pill.pill}>Show {c.latest.length - LATEST} more <Icon name="down" size={16} /></summary>
                   <Results results={c.latest.slice(LATEST)} player={player.id} />
                 </details>
               )}
@@ -114,7 +118,7 @@ export default async function PlayerPage({ params }: Props) {
                 <Slams years={c.slams.slice(0, SLAM_YEARS)} />
                 {c.slams.length > SLAM_YEARS && (
                   <details className={styles.more}>
-                    <summary>Show {c.slams.length - SLAM_YEARS} earlier {c.slams.length - SLAM_YEARS === 1 ? "season" : "seasons"}</summary>
+                    <summary className={pill.pill}>Show {c.slams.length - SLAM_YEARS} earlier {c.slams.length - SLAM_YEARS === 1 ? "season" : "seasons"} <Icon name="down" size={16} /></summary>
                     <Slams years={c.slams.slice(SLAM_YEARS)} />
                   </details>
                 )}
@@ -181,7 +185,7 @@ async function Next({ id }: { id: string }) {
         <b>Next:</b> <Link href={`/h2h/${id}/${m.opponent.id}`}>{m.opponent.name}</Link>, {m.event}, {m.round.toLowerCase()}
       </span>
       <span>{m.startsAt ? <LocalTime iso={m.startsAt} /> : "Time to be set"}</span>
-      {m.hasPreview && <Link href={`/match/${m.id}`}>Read the preview</Link>}
+      {m.hasPreview && <PillLink href={`/match/${m.id}`}>Read the preview</PillLink>}
     </p>
   );
 }

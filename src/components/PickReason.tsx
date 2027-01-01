@@ -5,6 +5,7 @@ import { REASON_KEYS, REASONS } from "@/lib/takes/reasons";
 import { setReason, useTakes } from "@/lib/takes";
 import type { BoardMatch } from "@/lib/types";
 import { Icon } from "./Icon";
+import pill from "./Pill.module.css";
 import styles from "./PickReason.module.css";
 
 /**
@@ -49,8 +50,8 @@ export function PickReason({ match, locked = false }: { match: BoardMatch; locke
   return (
     <div ref={box} className={styles.ask}>
       <span>Why {match[pick].short}?</span>
-      <button ref={button} type="button" className={styles.open} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {reason && <Icon name={reason} />}
+      <button ref={button} type="button" className={`${pill.pill} ${pill.small}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name={reason ?? "add"} size={16} />
         {reason ? REASONS[reason] : "Add a reason"}
       </button>
       {open && (

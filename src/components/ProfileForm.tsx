@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import button from "./Button.module.css";
+import { Icon } from "./Icon";
 import { updateProfile, type ProfileState } from "@/lib/account/actions";
 import { FAN_NAME_RULE, fanNameProblem } from "@/lib/account/fan-name";
 import styles from "./Form.module.css";
@@ -42,8 +44,9 @@ export function ProfileForm({ fanName = "", onLeaderboard = true, first = false 
         Show me on the leaderboard
       </label>
       {first && <input type="hidden" name="next" value="leaderboard" />}
-      <button type="submit" className={styles.main} disabled={busy}>
+      <button type="submit" className={button.main} disabled={busy}>
         {busy ? "Saving" : first ? "Save and see the leaderboard" : "Save"}
+        {first && <Icon name="arrow" size={18} />}
       </button>
       <p role="status" className={styles.note}>
         {state.saved && !busy ? "Saved." : ""}

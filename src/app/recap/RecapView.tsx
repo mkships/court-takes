@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PillLink, PillOut } from "@/components/Pill";
 import button from "@/components/Button.module.css";
 import { Icon } from "@/components/Icon";
 import { Mark } from "@/components/Mark";
@@ -84,6 +85,7 @@ export function RecapView({ day, week, days = [], picks, fans }: Props) {
           <p>{day.practice ? "Practice takes never count, so clear them and try again." : over ? "Anyone can pick, no account needed." : "Any match that hasn’t started is still open."}</p>
           <Link href="/" className={button.main}>
             {day.practice ? "Back to the Daily Eight" : "Make my takes"}
+            <Icon name="arrow" size={18} />
           </Link>
         </section>
       </div>
@@ -211,10 +213,7 @@ function Note({ m, fans }: { m: DayMatch; fans: FanTakes }) {
       <p className={styles.note}>
         {m.inPlay ? (
           <>
-            In progress.{" "}
-            <a href={OFFICIAL[m.tour]} target="_blank" rel="noreferrer">
-              Official live scores
-            </a>
+            In progress. <PillOut href={OFFICIAL[m.tour]}>Official live scores</PillOut>
           </>
         ) : m.startsAt ? (
           <>
@@ -273,9 +272,9 @@ function Week({ week, days, picks }: { week: string[]; days: EightDay[]; picks: 
         </tbody>
       </table>
       <p>
-        {played && `${capital(gap === 0 ? "you are level this week" : `you ${gap > 0 ? "lead" : "trail"} by ${word(Math.abs(gap))} this week`)}. `}
-        <Link href="/track-record">See the Track Record</Link>
+        {played && `${capital(gap === 0 ? "you are level this week" : `you ${gap > 0 ? "lead" : "trail"} by ${word(Math.abs(gap))} this week`)}.`}
       </p>
+      <PillLink href="/track-record">See the Track Record</PillLink>
     </section>
   );
 }

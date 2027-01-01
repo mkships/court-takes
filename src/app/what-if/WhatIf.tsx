@@ -292,9 +292,11 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
           <Ticket matchup={matchup} played={played} chance={chance} outlook={outlook} />
           <div className={styles.actions}>
             <button type="button" className={button.main} disabled={!played} onClick={again}>
+              <Icon name="again" size={18} />
               Simulate again
             </button>
             <button type="button" className={button.quiet} disabled={!played} onClick={share}>
+              <Icon name="share" size={18} />
               Share this ticket
             </button>
           </div>
