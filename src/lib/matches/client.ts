@@ -11,6 +11,8 @@ export interface Fetched {
   live: string[];
   /** The final score of the one match a look-up asked for, once it has one. */
   score: FetchedScore | null;
+  /** The look-up says the official result is out, so the results list should have it. */
+  official: boolean;
   requests: number;
   /** What the provider says is left today, or null if it did not say. */
   remaining: number | null;
@@ -41,7 +43,7 @@ function pathFor(call: Call, page: number): string {
 }
 
 export async function run(call: Call, key: string, budget: number, fetcher: typeof fetch = fetch): Promise<Fetched> {
-  const out: Fetched = { matches: [], live: [], score: null, requests: 0, remaining: null, complete: false, skipped: 0 };
+  const out: Fetched = { matches: [], live: [], score: null, official: false, requests: 0, remaining: null, complete: false, skipped: 0 };
   const now = new Date().toISOString();
   for (let page = 1; page <= MAX_PAGES && out.requests < budget; page++) {
     const path = pathFor(call, page);
@@ -63,7 +65,7 @@ export async function run(call: Call, key: string, budget: number, fetcher: type
     }
     if (call.kind === "match") {
       const seen = parseMatch(body, call.bestOf, now);
-      return { ...out, complete: true, live: seen === "in_progress" ? [call.id] : [], score: typeof seen === "object" ? seen : null };
+      return { ...out, complete: true, live: seen === "in_progress" ? [call.id] : [], score: typeof seen === "object" ? seen : null, official: seen === "official" };
     }
     const rows = call.kind === "schedule" ? body.matches : body.data;
     if (!Array.isArray(rows)) throw new Error(`Tennis API ${call.kind} list is missing`);

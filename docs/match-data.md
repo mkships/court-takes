@@ -32,9 +32,11 @@ In a simulation, a United Cup day of five to eight matches takes 17 to 25 reques
 
 The look-up of one match reads the API's unofficial score. It has no tiebreak points, and a match that stopped early gets nothing from it, so those wait for the results list.
 
+Once a result is official, the look-up drops `liveResult` and has only `result`, such as `4-6 6-3 6-4`, with no winner. The API's lists write scores from the winner's side, so we don't guess from it: if the backup has no score either, the same run asks the results list, which puts the winner first. Seen on 1 January 2027, 100 minutes after the first real match ended.
+
 ### Backup for scores
 
-When a Daily Eight match should be over and the Tennis API failed, had no requests left for it, or still has no score 4 hours after the start (6 for best of five), `src/lib/matches/backup.ts` reads `https://tenisscore.com/api/directo`. That is at most one request an hour for all matches together, it stops 12 hours after the start, and it does not count towards the 50.
+When a Daily Eight match should be over (95 minutes after its start, or 150 for best of five) and still has no score after the Tennis API had its turn, `src/lib/matches/backup.ts` reads `https://tenisscore.com/api/directo`. That is at most one request an hour for all matches together, it stops 12 hours after the start, and it does not count towards the 50.
 
 - It only fills in a missing score. It never adds a match, moves a start or changes a result we have. If the results list later says something else, that wins.
 - Its ids are its own, so a match counts as the same when both players' names fit and the starts are within 12 hours. Names can be short, such as `Teichmann J.`.

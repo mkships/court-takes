@@ -13,8 +13,6 @@ import { isDone, type FetchedMatch } from "./types";
 const URL = "https://tenisscore.com/api/directo";
 
 const HOUR = 3_600_000;
-/** By now the Tennis API should have had the score, even if it answered. */
-const LATE = { 3: 4 * HOUR, 5: 6 * HOUR };
 /** After this only the results list can help: the match stopped early or was put off. */
 const STOP = 12 * HOUR;
 /** How far apart the two sources' start times can be. */
@@ -22,12 +20,12 @@ const SAME_START = 12 * HOUR;
 
 type Wanted = Pick<FetchedMatch, "id" | "tour" | "startsAt" | "status" | "bestOf" | "a" | "b">;
 
-/** The Daily Eight matches to ask about. `answered` holds those the Tennis API was asked about on this run without an error. */
-export function needBackup<M extends Wanted>(eight: M[], answered: Set<string>, now: Date): M[] {
+/** The Daily Eight matches that should be over and still have no score, once the Tennis API has had its turn. */
+export function needBackup<M extends Wanted>(eight: M[], now: Date): M[] {
   return eight.filter((m) => {
     if (isDone(m) || !m.startsAt) return false;
     const age = now.getTime() - Date.parse(m.startsAt);
-    return age >= LIKELY_OVER[m.bestOf] && age <= STOP && (!answered.has(m.id) || age >= LATE[m.bestOf]);
+    return age >= LIKELY_OVER[m.bestOf] && age <= STOP;
   });
 }
 

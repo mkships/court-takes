@@ -46,15 +46,13 @@ describe("the backup for scores", () => {
     expect(sameName("Jil Teichmann", "J.")).toBe(false);
   });
 
-  it("asks only when the Tennis API failed or is late", () => {
-    const at = (hours: number, answered: string[] = [], over = {}) => needBackup([match(over)], new Set(answered), new Date(Date.parse(START) + hours * 3_600_000)).length;
+  it("asks once a match should be over and has no score", () => {
+    const at = (hours: number, over = {}) => needBackup([match(over)], new Date(Date.parse(START) + hours * 3_600_000)).length;
     expect(at(1)).toBe(0);
     expect(at(2)).toBe(1);
-    expect(at(2, ["m"])).toBe(0);
-    expect(at(4, ["m"])).toBe(1);
-    expect(at(4, ["m"], { bestOf: 5 })).toBe(0);
+    expect(at(2, { bestOf: 5 })).toBe(0);
     expect(at(13)).toBe(0);
-    expect(at(4, [], { status: "finished" })).toBe(0);
+    expect(at(4, { status: "finished" })).toBe(0);
   });
 });
 
@@ -73,11 +71,11 @@ describe("a run that needs the backup", () => {
     await matchStore.record({ kind: "results", requests: 1, ok: true, at: now });
   });
 
-  const sync = async (backup: () => Response) => {
+  const sync = async (backup: () => Response, api = () => new Response("", { status: 503 })) => {
     const asked: string[] = [];
     const report = await syncMatches(matchStore, "key", now, async (url) => {
       asked.push(new URL(String(url)).host);
-      return String(url).startsWith("https://tenisscore.com/") ? backup() : new Response("", { status: 503 });
+      return String(url).startsWith("https://tenisscore.com/") ? backup() : String(url).includes("/live") ? Response.json({ results: [] }) : api();
     });
     const [m] = await testDb.select().from(matches).where(eq(matches.id, ID));
     return { asked: asked.filter((h) => h === "tenisscore.com").length, looked: asked.length, report, m };
@@ -91,11 +89,17 @@ describe("a run that needs the backup", () => {
     expect(m).toMatchObject({ status: "finished", winner: "a", sets: [{ a: 6, b: 7, tiebreak: 4 }, { a: 6, b: 3 }, { a: 7, b: 6, tiebreak: 5 }] });
   });
 
+  it("uses it when the Tennis API answers without a score", async () => {
+    const backup = () => Response.json({ terminados: [theirs()] });
+    const api = (liveResult: object) => () => Response.json({ liveResult, player1: { id: 10, name: "Ana Example" }, player2: { id: 20, name: "Bea Sample" } });
+    expect((await sync(backup, api({ status: "InPlay", score: "6-7 6-3 7-6" }))).report).toMatchObject({ saved: 1, backup: 1, problems: [] });
+  });
+
   it("carries on when the backup is down or has changed", async () => {
     for (const reply of [() => new Response("", { status: 403 }), () => new Response("<html>"), () => Response.json({ other: [] })]) {
       const { report, m } = await sync(reply);
       expect(report).toMatchObject({ saved: 0, backup: 0 });
-      expect(report.problems.length).toBeGreaterThan(2);
+      expect(report.problems).toHaveLength(2); // the look-up and the backup
       expect(m).toMatchObject({ status: "scheduled", winner: null });
     }
   });
