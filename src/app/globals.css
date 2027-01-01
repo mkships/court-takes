@@ -25,6 +25,19 @@
   --round-button: 12px;
   --round-small: 10px;
   --wrap: 1136px;
+
+  /* Type. Weights are 400, 500, 600 and 700. The big names and numbers on a court have sizes of their own. */
+  --text-fine: 12px;
+  --text-small: 13px;
+  --text-label: 14px;
+  --text-body: 16px;
+  --text-lead: 18px;
+  --text-title: 20px;
+  --text-figure: 24px;
+  --text-page: 32px;
+
+  /* Space around and between things goes in steps of 4. This is the edge of a card: every part of it starts on this line. */
+  --card-side: 20px;
   color-scheme: light;
 
   /* Older names, for pages that haven't moved to the ones above yet. Don't use them in new work. */
@@ -64,6 +77,8 @@
 [data-surface="hard"] {
   --court: #3a6cc9;
   --court-edge: #274b99;
+  /* The same blue in the light, for the small mark on the header, which is blue itself. */
+  --court-on-bar: #6ea8f2;
   /* What If tickets, the same in Day and Night: the court's colour, chalk to print on it, and the ink for words on chalk. */
   --ticket: #1c70ae;
   --ticket-ink: #0f3f66;
@@ -133,17 +148,17 @@ ol {
 }
 
 h1 {
-  font-size: 40px;
+  font-size: var(--text-page);
   line-height: 1.1;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 h2 {
-  font-size: 20px;
+  font-size: var(--text-title);
   line-height: 1.25;
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -203,8 +218,9 @@ button {
     padding-inline: 20px;
   }
 
-  h1 {
-    font-size: 32px;
+  :root {
+    --text-page: 28px;
+    --card-side: 16px;
   }
 }
 

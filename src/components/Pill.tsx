@@ -3,12 +3,25 @@ import type { ComponentProps } from "react";
 import { Icon } from "./Icon";
 import styles from "./Pill.module.css";
 
-/** A link that stands on its own. It opens a page, so it always has the arrow. A link inside a sentence stays underlined text. */
-export function PillLink({ small, className = "", children, ...link }: ComponentProps<typeof Link> & { small?: boolean }) {
+/**
+ * A link that stands on its own. A link inside a sentence stays underlined text. Most are side doors, which a fan can take or leave, and have no arrow.
+ * `onward` adds it, for where the page leads: the rest of a list that was cut short, or the step the page asks for.
+ */
+export function PillLink({ small, onward, className = "", children, ...link }: ComponentProps<typeof Link> & { small?: boolean; onward?: boolean }) {
   return (
     <Link {...link} className={`${styles.pill} ${small ? styles.small : ""} ${className}`}>
       <span>{children}</span>
-      <Icon name="arrow" size={16} />
+      {onward && <Icon name="arrow" size={16} />}
+    </Link>
+  );
+}
+
+/** The way up from a page to the list it belongs to. It stands over the title. */
+export function PillBack({ children, ...link }: ComponentProps<typeof Link>) {
+  return (
+    <Link {...link} className={`${styles.pill} ${styles.small}`}>
+      <Icon name="back" size={16} />
+      <span>{children}</span>
     </Link>
   );
 }

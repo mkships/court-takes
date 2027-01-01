@@ -28,9 +28,6 @@ const STATUS: Partial<Record<BoardRow["status"], string>> = {
 export const clock = (at: string, timeZone: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(at));
 
-/** Shows a reason that AI wrote. Once a match is over the result stands there instead. */
-export const byAi = (row: BoardRow) => !!row.ai && !!row.why && !isDone(row);
-
 /** After a match its score stands where the numbers were. */
 export const hasNumbers = (row: BoardRow) => !!row.numbers && !isDone(row);
 
@@ -38,8 +35,6 @@ interface Props {
   row: BoardRow;
   timeZone: string;
   now: string;
-  /** The column above is headed "CourtTake AI", so a reason that isn't from AI says where it comes from. */
-  mixed?: boolean;
   /** The block has columns for the players' numbers. */
   numbers?: boolean;
   /** Leave out what the heading above the list already says. */
@@ -51,7 +46,7 @@ interface Props {
 }
 
 /** One match in a list: when, who with the chance or the score, and the model's reason. The whole line opens the preview. */
-export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRound, showEvent, pick }: Props) {
+export function MatchLine({ row, timeZone, now, numbers, showTour, showRound, showEvent, pick }: Props) {
   const done = isDone(row);
   const live = row.status === "in_progress" || (row.status === "scheduled" && row.startsAt !== null && row.startsAt <= now);
   return (
@@ -70,11 +65,10 @@ export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRo
       <div className={styles.take}>
         {done ? <Verdict row={row} /> : row.why && (
           <>
-            <span className={styles.source}>{byAi(row) ? "CourtTake AI" : "CourtTake"}</span>
+            <span className={styles.source}>CourtTake AI</span>
             <p>{row.why}</p>
             {row.more?.map((text) => <p key={text} className={styles.more}>{text}</p>)}
             {!!row.more?.length && <MoreTake row={row} />}
-            {mixed && !byAi(row) && <span className={styles.plain}>From our ratings</span>}
           </>
         )}
         {live && (
@@ -99,7 +93,7 @@ function Verdict({ row }: { row: BoardRow }) {
   return (
     <p className={styles.verdict}>
       {right !== undefined && <Mark result={right ? "right" : "wrong"} size={20} />}
-      CourtTake had {row[side].short} at {chanceOf(match, side)}%
+      CourtTake AI had {row[side].short} at {chanceOf(match, side)}%
     </p>
   );
 }
@@ -138,9 +132,9 @@ function PlayerNumbers({ of: { rank, h2h, form } }: { of: Numbers }) {
       <span className={styles.number} aria-hidden="true">{h2h}</span>
       <span className={styles.number} aria-hidden="true">{form ?? "–"}</span>
       <span className={styles.words}>
-        {rank !== undefined && <span>Ranking {rank}</span>}
-        <span>H2H {h2h}</span>
-        {form && <span>Last 10 {form}</span>}
+        {rank !== undefined && <span>Ranking <b>{rank}</b></span>}
+        <span>H2H <b>{h2h}</b></span>
+        {form && <span>Last 10 <b>{form}</b></span>}
       </span>
     </>
   );

@@ -17,14 +17,14 @@
 
 .when {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.4;
 }
 
 .when b {
   display: block;
   color: var(--ink);
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -38,7 +38,7 @@
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  font-size: 17px;
+  font-size: var(--text-body);
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
@@ -50,21 +50,21 @@
 }
 
 .name small {
-  margin-left: 6px;
+  margin-left: 8px;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 450;
+  font-size: var(--text-small);
+  font-weight: 400;
 }
 
 /* The fan's pick */
 .mine svg {
   display: inline;
-  margin-left: 7px;
+  margin-left: 8px;
   vertical-align: -1px;
 }
 
 .player[data-strong] {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .chance {
@@ -79,8 +79,8 @@
 .number {
   width: 52px;
   color: var(--ink);
-  font-size: 16px;
-  font-weight: 450;
+  font-size: var(--text-body);
+  font-weight: 400;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -102,7 +102,7 @@
 
 .sets {
   display: flex;
-  font-weight: 450;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -115,7 +115,7 @@
 
 .sets > span[data-won] {
   color: var(--ink);
-  font-weight: 680;
+  font-weight: 700;
 }
 
 /* Hangs off the figure, so the sets stay in line. */
@@ -123,11 +123,11 @@
   position: absolute;
   top: -5px;
   left: 100%;
-  font-size: 11px;
+  font-size: var(--text-fine);
 }
 
 .take p {
-  font-size: 17px;
+  font-size: var(--text-body);
   line-height: 1.4;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -137,8 +137,8 @@
 .take .more {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 15px;
-  font-weight: 450;
+  font-size: var(--text-label);
+  font-weight: 400;
   letter-spacing: 0;
 }
 
@@ -152,18 +152,13 @@
 .source {
   display: none;
   color: var(--muted);
-  font-size: 13px;
-}
-
-.plain {
-  color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 
 /* Above the link that covers the line. */
 .take a {
   z-index: 1;
-  margin-block: 6px;
+  margin-block: 8px;
 }
 
 .open {
@@ -189,7 +184,7 @@
 @media (max-width: 1040px) {
   .line {
     grid-template-columns: minmax(0, 1fr) auto;
-    padding-block: 14px;
+    padding-block: 16px;
   }
 
   .when {
@@ -212,23 +207,19 @@
   }
 
   .take {
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .take p {
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 
   .take .more {
-    font-size: 15px;
+    font-size: var(--text-label);
   }
 
   .source {
     display: block;
-  }
-
-  .plain {
-    display: none;
   }
 }
 
@@ -247,16 +238,23 @@
     position: static;
     display: flex;
     order: 1;
-    gap: 14px;
+    gap: 16px;
     width: 100%;
     height: auto;
     padding-left: 36px;
     clip-path: none;
     color: var(--muted);
-    font-size: 13px;
-    font-weight: 450;
+    font-size: var(--text-fine);
+    font-weight: 400;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* The numbers lead, and the words say what they are. */
+  .words b {
+    color: var(--ink);
+    font-size: var(--text-small);
+    font-weight: 600;
   }
 }
 

@@ -45,7 +45,7 @@ function Take({ row, onClose }: { row: BoardRow; onClose: () => void }) {
         </div>
         {row.chanceA !== null && (
           <p className={styles.chance}>
-            CourtTake has it at {row.chanceA}–{chanceOf({ chanceA: row.chanceA }, "b")}.
+            CourtTake AI has it at {row.chanceA}–{chanceOf({ chanceA: row.chanceA }, "b")}.
           </p>
         )}
         <h3>CourtTake AI</h3>

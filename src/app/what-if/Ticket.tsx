@@ -15,7 +15,7 @@ const COURTS: Record<Surface, string> = { hard: "Hard court", clay: "Clay court"
 const turn = (i: number) => ({ "--i": i }) as CSSProperties;
 
 /**
- * The Vintage Match Ticket: one simulated match, CourtTake's chance and the fan's pick, all in the court's colour.
+ * The Vintage Match Ticket: one simulated match, CourtTake AI's chance and the fan's pick, all in the court's colour.
  * Without `played` it is blank and gives nothing away.
  */
 export function Ticket({ matchup, played, chance, outlook }: { matchup: Matchup; played?: PlayedMatch; chance: number; outlook: MatchOutlook }) {
@@ -70,7 +70,7 @@ export function Ticket({ matchup, played, chance, outlook }: { matchup: Matchup;
         </p>
         <dl>
           <div>
-            <dt>CourtTake</dt>
+            <dt>CourtTake AI</dt>
             <dd>{!played ? "–" : favourite ? `${stubName(matchup, favourite)} ${Math.max(chance, 100 - chance)}%` : "Too close to call"}</dd>
           </div>
           <div>

@@ -6,113 +6,106 @@
 
 .game {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 32px;
-  padding-top: 26px;
+  padding-top: 24px;
 }
 
 /* One match at a time, and all of it on a laptop's screen */
 .eight {
+  position: relative;
   scroll-margin-top: 8px;
   min-width: 0;
 }
 
+/* The name and the game on the left, and where the fan is in the day on the right, just over the match. */
 .bar {
   display: flex;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  margin-bottom: 10px;
+  gap: 16px;
+  margin-bottom: 12px;
 }
 
+/* It shares its row with the balls, so it is smaller than a page's title elsewhere. */
 .bar h1 {
-  font-size: 26px;
+  font-size: var(--text-figure);
+  line-height: 32px;
 }
 
-/* The game in one line, for a fan who has never played. */
+/* The game in one line. It is the first thing to read, so it is as dark as the title. */
 .how {
-  margin: -6px 0 10px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 20px;
+  margin: 2px 0 0;
+  font-size: var(--text-body);
+  line-height: 24px;
+  font-weight: 500;
 }
 
-.step {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 36px;
-  padding: 0 12px 0 8px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  background: none;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.step ~ .step {
-  padding: 0 8px 0 12px;
-}
-
-.step::after {
-  position: absolute;
-  inset: -5px 0;
-  content: "";
-}
-
-.step svg {
-  color: var(--blue-text);
-}
-
-@media (hover: hover) {
-  .step:hover:not(:disabled) {
-    border-color: var(--ring);
-    background: var(--soft);
-  }
-}
-
-.step:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-
+/* It never gives way: the game's one line has the rest of the row. */
 .meter {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 10px;
-  margin-inline: auto;
+  gap: 8px;
 }
 
 .meter p {
-  font-weight: 620;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+.pager,
 .balls {
   display: flex;
+  align-items: center;
 }
 
-.balls button {
-  position: relative;
+/* Plain arrows: they are the smallest way to say there is a match before and after. */
+.step {
   display: grid;
   place-items: center;
   width: 36px;
   height: 44px;
   padding: 0;
   border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .step:hover:not(:disabled) {
+    color: var(--blue-text);
+  }
+}
+
+.step:disabled {
+  cursor: default;
+  color: var(--ring);
+}
+
+.balls button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
   background: none;
 }
 
 /* The match on the screen */
 .balls button[aria-current]::after {
   position: absolute;
-  bottom: 2px;
-  width: 22px;
-  height: 3px;
-  border-radius: 2px;
+  bottom: 6px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--ink);
   content: "";
 }
@@ -166,6 +159,7 @@
 }
 
 .deck > li > div {
+  container-type: inline-size;
   height: 100%;
   transition: opacity 0.25s;
 }
@@ -177,9 +171,21 @@
 /* Every pick, at the end of the row */
 .picks {
   height: 100%;
-  padding: 16px 20px 18px;
+  padding: 16px var(--card-side) 20px;
   border: 1px solid var(--line);
   border-radius: var(--round);
+}
+
+/* Two columns where there is room, so the list is no taller than the matches before it. */
+@container (min-width: 680px) {
+  .picks ul {
+    columns: 2;
+    column-gap: 40px;
+  }
+
+  .picks li {
+    break-inside: avoid;
+  }
 }
 
 .picks ul {
@@ -195,10 +201,10 @@
 .picks li button {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
   min-height: 56px;
-  padding: 6px 0;
+  padding: 8px 0;
   border: 0;
   background: none;
   text-align: left;
@@ -221,23 +227,23 @@
 }
 
 .picks b {
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .picks b svg {
-  margin-right: 6px;
+  margin-right: 8px;
   vertical-align: -3px;
 }
 
 .picks small {
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-label);
 }
 
 .wait {
   margin-top: 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-label);
   line-height: 1.4;
 }
 
@@ -249,7 +255,7 @@
 
 /* The fan's day against the model */
 .board {
-  padding: 14px 18px 16px;
+  padding: 16px var(--card-side);
   border-radius: var(--round);
   background: var(--soft);
 }
@@ -259,7 +265,7 @@
 }
 
 .board dl {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
 }
 
 .board dl > div {
@@ -271,22 +277,22 @@
 }
 
 .board dt {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 600;
 }
 
 .board small {
   margin-left: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 
 .board dd {
   margin: 0;
-  font-size: 26px;
+  font-size: var(--text-figure);
   line-height: 32px;
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -298,8 +304,97 @@
 .board > p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-label);
   line-height: 1.4;
+}
+
+/* What the points are for: two ways on, inside the same panel as the score. */
+.onward {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+
+.onward h3 {
+  margin-bottom: 4px;
+  font-size: var(--text-label);
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.onward a,
+.race {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.onward a {
+  min-height: 52px;
+  margin-inline: -8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.onward small {
+  margin: 0;
+}
+
+.onward a > span,
+.race > span:not(.cups) {
+  flex: 1;
+  min-width: 0;
+}
+
+.onward :is(b, small),
+.race :is(b, small) {
+  display: block;
+}
+
+.onward b,
+.race b {
+  font-size: var(--text-body);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.onward small,
+.race small {
+  color: var(--muted);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.onward a > svg:last-child,
+.race > svg:last-child {
+  color: var(--ring);
+}
+
+@media (hover: hover) {
+  .onward a:hover {
+    background: var(--softer);
+  }
+
+  .race:hover {
+    background: var(--soft);
+  }
+}
+
+/* From the day's matches to the whole tournament, as one block. */
+.race {
+  margin-top: 16px;
+  padding: 12px var(--card-side);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+}
+
+.cups {
+  flex: none;
+  display: flex;
+  align-items: end;
+  gap: 4px;
 }
 
 .actions {
@@ -316,7 +411,7 @@
 .actions > * {
   min-height: 44px;
   padding-inline: 16px;
-  font-size: 15px;
+  font-size: var(--text-label);
 }
 
 .yours {
@@ -325,7 +420,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 20px;
-  font-size: 14px;
+  font-size: var(--text-label);
 }
 
 .yours b {
@@ -362,34 +457,44 @@
 }
 
 .arguments article {
-  padding: 11px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
 }
 
 .arguments h3 {
-  font-size: 15px;
+  font-size: var(--text-body);
   line-height: 1.3;
-  font-weight: 620;
+  font-weight: 600;
   letter-spacing: -0.012em;
 }
 
 .arguments p {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-label);
   line-height: 1.4;
 }
 
-.titles {
-  margin-top: 6px;
-}
 
 .others {
   margin-top: 48px;
 }
 
 .all {
-  margin-top: 18px;
+  margin-top: 20px;
+}
+
+/* Nothing but the way to all matches, so no gap as if a list came first. */
+.others:not(:has(h2)) {
+  margin-top: 4px;
+}
+
+/* The header says when the scores were updated. On a phone it has one line, so it is said here. */
+.updated {
+  display: none;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: var(--text-label);
 }
 
 /* The rest of the round: one line for each match. */
@@ -398,18 +503,18 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 24px 64px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .tables table {
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 
 .tables th,
 .tables td {
   height: 44px;
-  padding: 9px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
   font-weight: 400;
   text-align: left;
@@ -461,17 +566,11 @@
 .tables thead th {
   border-top: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-label);
 }
 
 .tables b {
-  font-weight: 620;
-}
-
-@media (max-width: 860px) {
-  .meter p span {
-    display: none;
-  }
+  font-weight: 600;
 }
 
 /* The points and the talking points go under the matches, side by side. */
@@ -488,14 +587,14 @@
     margin-top: 32px;
   }
 
-  .arguments:first-child {
+  .race {
     margin-top: 0;
   }
 }
 
 @media (max-width: 720px) {
   .page {
-    padding-bottom: 36px;
+    padding-bottom: 32px;
   }
 
   .tables,
@@ -503,59 +602,63 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .others:not(:has(h2)) {
+    margin-top: 24px;
+  }
+
+  .updated {
+    display: block;
+  }
+
   .game {
-    padding-top: 14px;
+    padding-top: 16px;
   }
 
+  /* The name and the count, the game, then the balls from one edge to the other. */
   .bar {
-    display: grid;
-    grid-template: "title title title" 32px "back meter next" 44px / auto 1fr auto;
-    gap: 0;
-    margin-bottom: 4px;
-  }
-
-  .bar h1 {
-    grid-area: title;
+    display: block;
+    margin-bottom: 8px;
   }
 
   .how {
-    margin: 0 0 6px;
-    text-align: center;
-  }
-
-  .step {
-    grid-area: next;
-    align-self: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-  }
-
-  .step,
-  .step ~ .step {
-    padding: 0;
-  }
-
-  .step:first-of-type {
-    grid-area: back;
-  }
-
-  .step span {
-    display: none;
+    margin-top: 0;
+    font-size: var(--text-label);
+    line-height: 20px;
   }
 
   .meter {
-    grid-area: meter;
-    gap: 4px;
+    display: block;
+  }
+
+  .meter p {
+    position: absolute;
+    top: 0;
+    right: 0;
+    line-height: 32px;
+  }
+
+  .pager {
+    margin: 4px -8px 0;
+  }
+
+  .step {
+    width: 44px;
+  }
+
+  .balls {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
   }
 
   .balls button {
-    width: 28px;
+    flex: 0 1 36px;
+    min-width: 0;
   }
 
   /* From one edge of the phone to the other, so a swipe starts anywhere. */
   .deck {
-    gap: 10px;
+    gap: 12px;
     margin-inline: -20px;
     padding-inline: 20px;
     scroll-padding-inline: 20px;
@@ -563,15 +666,5 @@
 
   .deck > li {
     width: calc(100% - 14px);
-  }
-
-  .picks {
-    padding-inline: 16px;
-  }
-}
-
-@media (max-width: 384px) {
-  .balls button {
-    width: 26px;
   }
 }

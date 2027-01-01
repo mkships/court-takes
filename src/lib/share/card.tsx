@@ -248,7 +248,7 @@ function Result({ data, tall, photos }: Props<"result">) {
       title={
         <div style={row({ gap: tall ? 90 : 44 })}>
           <Stat n={String(right)} label="My Takes" size={size} small={small} />
-          <Stat n={String(modelRight)} label="CourtTake" size={size} small={small} />
+          <Stat n={String(modelRight)} label="CourtTake AI" size={size} small={small} />
         </div>
       }
       sheet={<PickSheet picks={picks} photos={photos} tall={tall} result />}
@@ -317,7 +317,7 @@ function Upset({ data, tall, photos }: Props<"upset">) {
           </div>
         </Sheet>
       }
-      foot={<Stat n={`${chance}%`} label="was CourtTake’s chance" size={tall ? 92 : 72} small={tall ? 28 : 22} />}
+      foot={<Stat n={`${chance}%`} label="was CourtTake AI’s chance" size={tall ? 92 : 72} small={tall ? 28 : 22} />}
       ask="Did you see it coming?"
       credit={some(photos)}
     />

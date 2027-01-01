@@ -26,7 +26,7 @@
 .who a {
   font-size: 17px;
   line-height: 1.25;
-  font-weight: 620;
+  font-weight: 600;
   letter-spacing: -0.012em;
   text-decoration: none;
 }
@@ -105,7 +105,7 @@
 .who b {
   font-size: 17px;
   line-height: 1.25;
-  font-weight: 560;
+  font-weight: 600;
   letter-spacing: -0.012em;
 }
 
@@ -117,7 +117,7 @@
 
 .player[aria-pressed="true"] b {
   color: var(--blue-text);
-  font-weight: 680;
+  font-weight: 700;
 }
 
 @media (min-width: 860px) {

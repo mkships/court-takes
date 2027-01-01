@@ -1,7 +1,7 @@
 .problem {
   display: block;
   color: var(--ink);
-  font-size: 14.5px;
+  font-size: var(--text-label);
   font-weight: 600;
 }
 

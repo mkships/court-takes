@@ -7,8 +7,8 @@ const BARE = /^(The model leans .+|Nearly even)\.$/;
 export const reasonOf = (line: string | null | undefined, why: string | null | undefined) =>
   named(line && !(why && BARE.test(line)) ? line : (why ?? null));
 
-/** Previews are written about "the model". Fans know it as CourtTake. */
-export const named = <T extends string | null>(text: T) => (text?.replace(/\bthe model\b/gi, "CourtTake") ?? null) as T;
+/** Previews are written about "the model". Fans know it as CourtTake AI. */
+export const named = <T extends string | null>(text: T) => (text?.replace(/\bthe model\b/gi, "CourtTake AI") ?? null) as T;
 
 /** The list has these beside each player, so a sentence about nothing else would say them twice. */
 const IN_COLUMNS = /^(chance|h2h|form|last_results|(rank|seed)_[ab])$/;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PillLink } from "@/components/Pill";
+import { PillBack, PillLink } from "@/components/Pill";
 import { ChanceBar } from "@/components/ChanceBar";
 import { Compare, type CompareRow } from "@/components/Compare";
 import { FanReasons } from "@/components/FanReasons";
@@ -48,23 +48,38 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
   return (
     <>
       <SubHeader>
-        <strong>{m.event}</strong>
+        <strong data-long>{m.event}</strong>
         <span>{m.round}</span>
         <span><Icon name={m.surface} /> {SURFACE[m.surface]} <i data-extra>court</i></span>
-        {m.startsAt ? <span><LocalTime iso={m.startsAt} /></span> : <span data-extra>{p.practiceDay ? "Practice day" : "Time to be set"}</span>}
+        {/* The card has the time of a real match, or how it stands. */}
+        {!p.match.real && <span data-extra>{p.practiceDay ? "Practice day" : m.startsAt ? <LocalTime iso={m.startsAt} /> : "Time to be set"}</span>}
       </SubHeader>
       <div className={`wrap ${styles.page}`}>
         <header className={styles.head}>
+          <PillBack href="/matches">All matches</PillBack>
           <h1>{m.a.short} v {m.b.short}</h1>
         </header>
 
         <div className={styles.columns}>
-          <div className={styles.main}>
+          <div>
             <YourTake match={p.match} surface={m.surface} practiceDay={p.practiceDay} calledOff={p.calledOff} />
             {p.match.real && <Suspense><SavedTakes matchIds={[p.match.id]} /></Suspense>}
+          </div>
 
+          {/* Right after the card, so a phone has the comparison beside the pick too. */}
+          <aside className={styles.side} aria-label="Side by side">
+            <SideBySide m={m} />
+            {p.fansA !== undefined && <FanTakes m={m} fansA={p.fansA} />}
+            {!p.sample && !p.practiceDay && process.env.DATABASE_URL && (
+              <Suspense>
+                <FanReasons match={{ id: m.matchId, a: m.a, b: m.b }} />
+              </Suspense>
+            )}
+          </aside>
+
+          <div className={styles.main}>
             <section aria-labelledby="take">
-              <h2 id="take">{p.source === "ai" ? "CourtTake AI" : "CourtTake"}</h2>
+              <h2 id="take">CourtTake AI</h2>
               <div className={styles.cases}>
                 {SIDES.map((s) => (
                   <Case key={s} player={m[s]} linked={current} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
@@ -78,25 +93,15 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
             <section aria-labelledby="surfaces">
               <h2 id="surfaces">Chance by surface</h2>
               <SurfaceTable m={m} />
-              {!p.sample && <PillLink className={styles.more} href={whatIf(m)}>Play it on another court in What If</PillLink>}
+              {!p.sample && <PillLink onward className={styles.more} href={whatIf(m)}>Play it on another court in What If</PillLink>}
             </section>
 
             <section aria-labelledby="h2h">
               <h2 id="h2h">Head-to-head</h2>
               <HeadToHead m={m} />
-              {current && <PillLink className={styles.more} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</PillLink>}
+              {current && <PillLink onward className={styles.more} href={`/h2h/${m.a.id}/${m.b.id}`} prefetch={false}>Every meeting, side by side</PillLink>}
             </section>
           </div>
-
-          <aside className={styles.side} aria-label="Side by side">
-            <SideBySide m={m} />
-            {p.fansA !== undefined && <FanTakes m={m} fansA={p.fansA} />}
-            {!p.sample && !p.practiceDay && process.env.DATABASE_URL && (
-              <Suspense>
-                <FanReasons match={{ id: m.matchId, a: m.a, b: m.b }} />
-              </Suspense>
-            )}
-          </aside>
         </div>
         {p.practiceDay && <p className={styles.sample}>This match was played in {MONTH.format(new Date(m.day!))}. The preview uses only what was known before it.</p>}
         {p.sample && <p className={styles.sample}>Sample match. The win chances, form, serve and return numbers are made up.</p>}
@@ -194,7 +199,7 @@ function SideBySide({ m }: { m: MatchStats }) {
       <h2>Side by side</h2>
       <p className={styles.names} aria-hidden="true"><span>{m.a.short}</span><span>{m.b.short}</span></p>
       <Compare a={m.a.short} b={m.b.short} rows={rows} />
-      <p className={styles.note}>Serve and return are on {onSurface(m.surface)} over the last 52 weeks.{few.map((s) => ` ${m[s].short} has only ${m[s].serve!.matches} matches there, so CourtTake’s reasons leave those numbers out.`)}</p>
+      <p className={styles.note}>Serve and return are on {onSurface(m.surface)} over the last 52 weeks.{few.map((s) => ` ${m[s].short} has only ${m[s].serve!.matches} matches there, so CourtTake AI’s reasons leave those numbers out.`)}</p>
 
       <h2 className={styles.formTitle}>{isFresh(m) ? "Recent form" : "Last results we have"}</h2>
       {SIDES.map((s) => m[s].recent && (
@@ -225,7 +230,7 @@ function FanTakes({ m, fansA }: { m: MatchStats; fansA: number }) {
       <h2>Fan Takes</h2>
       <p>
         <b className={styles.share}>{share}%</b>
-        of fans say {m[s].short}. {s === fav ? `CourtTake agrees, at ${chanceHere(m, s)}%.` : `CourtTake gives ${m[fav].short} ${chanceHere(m, fav)}%.`}
+        of fans say {m[s].short}. {s === fav ? `CourtTake AI agrees, at ${chanceHere(m, s)}%.` : `CourtTake AI gives ${m[fav].short} ${chanceHere(m, fav)}%.`}
       </p>
     </section>
   );

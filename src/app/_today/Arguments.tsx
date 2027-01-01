@@ -1,4 +1,3 @@
-import { PillLink } from "@/components/Pill";
 import { chanceOf, modelPick, otherSide, pointsFor } from "@/lib/scoring";
 import { startWith } from "@/lib/take-text";
 import type { BoardMatch } from "@/lib/types";
@@ -9,8 +8,8 @@ const favouriteChance = (m: BoardMatch) => chanceOf(m, modelPick(m));
 /** On a real day a finished match is no longer worth arguing about. A practice day keeps its results secret, so all of them stay. */
 const undecided = (m: BoardMatch) => !(m.real && m.outcome);
 
-/** Up to three takes on the day, each worked out from its numbers. `titles` is the tournament whose title chances to link to. */
-export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: BoardMatch[]; titles?: { key: string; name: string } }) {
+/** Up to three takes on the day, each worked out from its numbers. */
+export function Arguments(day: { eight: BoardMatch[]; rest: BoardMatch[] }) {
   const eight = day.eight.filter(undecided);
   const rest = day.rest.filter(undecided);
   if (!eight.length) return null;
@@ -28,14 +27,14 @@ export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: Board
       <h2>Worth arguing about</h2>
       <article>
         <h3>{level ? `${startWith(a.short)} against ${b.short} is a coin flip.` : `Nothing is closer than ${a.short} against ${b.short}.`}</h3>
-        <p>{level ? closest.why : `CourtTake has it at ${closest.chanceA}–${100 - closest.chanceA}.`}</p>
+        <p>{level ? closest.why : `CourtTake AI has it at ${closest.chanceA}–${100 - closest.chanceA}.`}</p>
       </article>
       {boldest !== closest && (
         <article>
           <h3>
             {startWith(outsider.short)} beating {favourite.short} is worth {pointsFor(outsiderChance)} points.
           </h3>
-          <p>It’s the biggest Hot Take of the day. CourtTake gives it {outsiderChance}%.</p>
+          <p>It’s the biggest Hot Take of the day. CourtTake AI gives it {outsiderChance}%.</p>
         </article>
       )}
       {safest && favouriteChance(safest) >= favouriteChance(boldest) && (
@@ -44,17 +43,6 @@ export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: Board
           <p>
             {favouriteChance(safest)}% against {safest[otherSide(modelPick(safest))].short}. Is anyone brave enough to argue?
           </p>
-        </article>
-      )}
-      {titles && (
-        <article>
-          <h3>
-            Who wins {/Open|Cup|Finals|Olympics/.test(titles.name) ? "the " : ""}
-            {titles.name}?
-          </h3>
-          <PillLink small href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles} aria-label={`Title chances: ${titles.name}`}>
-            Title chances
-          </PillLink>
         </article>
       )}
     </section>

@@ -52,7 +52,7 @@ async function Lists({ tour }: { tour: Tour }) {
           {official.length > 0 && (
             <>
               <TopTen unit="Points" rows={official.slice(0, TOP).map((p) => ({ ...p, figure: p.points }))} />
-              <PillLink className={styles.all} href={`${path}/ranking`}>See the top 100</PillLink>
+              <PillLink onward className={styles.all} href={`${path}/ranking`}>See the top 100</PillLink>
             </>
           )}
         </section>
@@ -62,7 +62,7 @@ async function Lists({ tour }: { tour: Tour }) {
           {elo.length > 0 && (
             <>
               <TopTen unit="Elo" rows={elo.slice(0, TOP).map((p) => ({ ...p, figure: p.rating }))} />
-              <PillLink className={styles.all} href={`${path}/elo`}>See the top 100, with every surface</PillLink>
+              <PillLink onward className={styles.all} href={`${path}/elo`}>See the top 100, with every surface</PillLink>
             </>
           )}
         </section>

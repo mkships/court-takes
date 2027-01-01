@@ -67,9 +67,9 @@ export function resultHeadline(picks: CardPick[]): string {
 
 /** The words that go with a card: the page's title and the text for screen readers. */
 export function cardTitle(data: CardData): string {
-  if (data.kind === "upset") return `${data.winner} beat ${data.loser}. CourtTake said ${data.chance}%`;
+  if (data.kind === "upset") return `${data.winner} beat ${data.loser}. CourtTake AI said ${data.chance}%`;
   if (data.kind === "picks") return `My takes for ${data.event}`;
-  return `My Takes ${data.right}, CourtTake ${data.modelRight}`;
+  return `My Takes ${data.right}, CourtTake AI ${data.modelRight}`;
 }
 
 export function cardText(data: CardData): string {
