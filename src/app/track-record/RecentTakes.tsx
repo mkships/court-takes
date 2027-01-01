@@ -82,7 +82,7 @@ function Day({ day, takes }: { day: string; takes: Take[] }) {
       <div className={styles.dayHead}>
         <h2>{dayName(day)}</h2>
         <p>
-          {you.of ? `${you.right} of ${you.of} right, CourtTake ${model.right}` : `${takes.length} picked, no results yet`}
+          {you.of ? `${you.right} of ${you.of} right, CourtTake AI ${model.right}` : `${takes.length} picked, no results yet`}
           {you.of > 0 && (
             <PillLink small href={`/recap/${day}`} aria-label={`Recap of ${dayName(day)}`}>
               Recap

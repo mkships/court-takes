@@ -121,6 +121,17 @@
   color: var(--muted);
 }
 
+/* With a mouse the last row needs less room, so a reason of two lines still fits a laptop's screen. */
+@media (min-width: 721px) {
+  .panel {
+    padding-bottom: 4px;
+  }
+
+  .reason {
+    min-height: 36px;
+  }
+}
+
 @media (max-width: 720px) {
   .panel {
     grid-template-columns: minmax(0, 1fr);

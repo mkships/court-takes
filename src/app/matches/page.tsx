@@ -13,7 +13,7 @@ import styles from "./matches.module.css";
 
 export const metadata: Metadata = {
   title: "All matches",
-  description: "Every ATP and WTA match of the day in your own timezone, with CourtTake's call on each.",
+  description: "Every ATP and WTA match of the day in your own timezone, with CourtTake AI's call on each.",
 };
 
 export default function MatchesPage() {

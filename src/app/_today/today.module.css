@@ -23,8 +23,8 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 12px;
 }
 
 /* It shares its row with the balls, so it is smaller than a page's title elsewhere. */
@@ -41,8 +41,10 @@
   font-weight: 500;
 }
 
+/* It never gives way: the game's one line has the rest of the row. */
 .meter {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
 }
@@ -89,7 +91,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 26px;
+  width: 24px;
   height: 44px;
   padding: 0;
   border: 0;

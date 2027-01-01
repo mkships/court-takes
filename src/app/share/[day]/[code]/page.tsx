@@ -62,7 +62,7 @@ async function Shared({ params }: Pick<Props, "params">) {
     <>
       <h1>{HEADINGS[card.kind]}</h1>
       <Image className={styles.card} src={imagePath(day, code, "wide")} alt={`${cardTitle(card)}. ${cardText(card)}`} {...CARD_SIZES.wide} unoptimized priority />
-      <p className={styles.text}>The day’s best matches, ATP and WTA. Pick your winners and see if you beat CourtTake. It’s free, and you don’t need an account.</p>
+      <p className={styles.text}>The day’s best matches, ATP and WTA. Pick your winners and see if you beat CourtTake AI. It’s free, and you don’t need an account.</p>
       <div className={styles.links}>
         <Link href="/" className={button.main}>
           Make my takes

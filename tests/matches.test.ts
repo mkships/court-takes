@@ -174,7 +174,7 @@ describe("more from CourtTake AI", () => {
       line: says("Putintseva returns better.", "return"),
       favourite: [says("Return.", "return"), says("The model likes the serve.", "serve"), says("Form.", "form")],
       underdog: [says("Rank.", "rank_a", "rank_b"), says("Last meeting.", "last_meeting")],
-    })).toEqual(["CourtTake likes the serve.", "Last meeting."]);
+    })).toEqual(["CourtTake AI likes the serve.", "Last meeting."]);
     expect(moreOf({ line: says("Level.", "h2h"), favourite: [says("Level at 4–4.", "h2h")], underdog: [] })).toEqual([]);
   });
 });
@@ -311,7 +311,7 @@ describe("the model after a match", () => {
 describe("the line under a match", () => {
   it("uses the prediction's reason when the preview only repeats the chances", () => {
     expect(reasonOf("The model leans Kym.", "Kym rates higher.")).toBe("Kym rates higher.");
-    expect(reasonOf("The model leans Kym.", null)).toBe("CourtTake leans Kym.");
+    expect(reasonOf("The model leans Kym.", null)).toBe("CourtTake AI leans Kym.");
     expect(reasonOf("Kym serves better.", "Kym rates higher.")).toBe("Kym serves better.");
     expect(reasonOf(null, undefined)).toBeNull();
   });

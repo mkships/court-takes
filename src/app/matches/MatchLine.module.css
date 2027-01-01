@@ -155,11 +155,6 @@
   font-size: var(--text-small);
 }
 
-.plain {
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-
 /* Above the link that covers the line. */
 .take a {
   z-index: 1;
@@ -225,10 +220,6 @@
 
   .source {
     display: block;
-  }
-
-  .plain {
-    display: none;
   }
 }
 

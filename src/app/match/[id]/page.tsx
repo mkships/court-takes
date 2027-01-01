@@ -79,7 +79,7 @@ export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
 
           <div className={styles.main}>
             <section aria-labelledby="take">
-              <h2 id="take">{p.source === "ai" ? "CourtTake AI" : "CourtTake"}</h2>
+              <h2 id="take">CourtTake AI</h2>
               <div className={styles.cases}>
                 {SIDES.map((s) => (
                   <Case key={s} player={m[s]} linked={current} hotTake={chanceHere(m, s) < 50} sentences={s === fav ? take.favourite : take.underdog} />
@@ -199,7 +199,7 @@ function SideBySide({ m }: { m: MatchStats }) {
       <h2>Side by side</h2>
       <p className={styles.names} aria-hidden="true"><span>{m.a.short}</span><span>{m.b.short}</span></p>
       <Compare a={m.a.short} b={m.b.short} rows={rows} />
-      <p className={styles.note}>Serve and return are on {onSurface(m.surface)} over the last 52 weeks.{few.map((s) => ` ${m[s].short} has only ${m[s].serve!.matches} matches there, so CourtTake’s reasons leave those numbers out.`)}</p>
+      <p className={styles.note}>Serve and return are on {onSurface(m.surface)} over the last 52 weeks.{few.map((s) => ` ${m[s].short} has only ${m[s].serve!.matches} matches there, so CourtTake AI’s reasons leave those numbers out.`)}</p>
 
       <h2 className={styles.formTitle}>{isFresh(m) ? "Recent form" : "Last results we have"}</h2>
       {SIDES.map((s) => m[s].recent && (
@@ -230,7 +230,7 @@ function FanTakes({ m, fansA }: { m: MatchStats; fansA: number }) {
       <h2>Fan Takes</h2>
       <p>
         <b className={styles.share}>{share}%</b>
-        of fans say {m[s].short}. {s === fav ? `CourtTake agrees, at ${chanceHere(m, s)}%.` : `CourtTake gives ${m[fav].short} ${chanceHere(m, fav)}%.`}
+        of fans say {m[s].short}. {s === fav ? `CourtTake AI agrees, at ${chanceHere(m, s)}%.` : `CourtTake AI gives ${m[fav].short} ${chanceHere(m, fav)}%.`}
       </p>
     </section>
   );

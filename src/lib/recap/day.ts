@@ -123,16 +123,16 @@ export function summarise({ matches }: EightDay, picks: Picks): Summary {
 /** The line under the scoreboard, about right picks. */
 export function verdict({ mine, model, left }: Summary): string {
   const toPlay = left ? `, with ${word(left)} to play` : "";
-  if (!mine) return left ? `CourtTake has ${model.right} of ${model.of}${toPlay}.` : `CourtTake got ${model.right} of ${model.of}.`;
+  if (!mine) return left ? `CourtTake AI has ${model.right} of ${model.of}${toPlay}.` : `CourtTake AI got ${model.right} of ${model.of}.`;
   const gap = mine.right - model.right;
   if (gap === 0 && left) return `Level${toPlay}.`;
   if (gap === 0) {
     const points = mine.points - model.points;
-    return points ? `Level on right picks, and ${Math.abs(points)} points ${points > 0 ? "ahead" : "behind"}.` : "You finished level with CourtTake.";
+    return points ? `Level on right picks, and ${Math.abs(points)} points ${points > 0 ? "ahead" : "behind"}.` : "You finished level with CourtTake AI.";
   }
   if (left) return `You ${gap > 0 ? "lead" : "trail"} by ${word(Math.abs(gap))}${toPlay}.`;
   // More right picks can still mean fewer points, so this doesn't name a winner.
-  return gap > 0 ? `You got ${word(gap)} more right than CourtTake.` : `CourtTake got ${word(-gap)} more right than you.`;
+  return gap > 0 ? `You got ${word(gap)} more right than CourtTake AI.` : `CourtTake AI got ${word(-gap)} more right than you.`;
 }
 
 /** Below this many picks, a split says more about who turned up than about what fans think. */

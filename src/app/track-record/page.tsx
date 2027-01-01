@@ -18,7 +18,7 @@ import styles from "./record.module.css";
 
 export const metadata: Metadata = {
   title: "Track Record",
-  description: "Every prediction CourtTake has made, right and wrong, with your own takes beside it.",
+  description: "Every prediction CourtTake AI has made, right and wrong, with your own takes beside it.",
 };
 
 export default function TrackRecordPage({ searchParams }: PageProps<"/track-record">) {

@@ -11,6 +11,7 @@
 .page h2 {
   margin-top: 36px;
   font-size: 20px;
+  scroll-margin-top: 24px;
 }
 
 .data {

@@ -11,20 +11,20 @@ describe("the answer to a pick", () => {
   });
 
   it("names the kind of take and what it means", () => {
-    expect(takeFeedback(match(56), "a", "open")).toMatchObject({ title: "With CourtTake", says: "CourtTake’s favourite too, so a win earns less." });
-    expect(takeFeedback(match(56), "b", "playing")).toMatchObject({ title: "Hot Take", says: "Against CourtTake’s favourite, so a win earns more." });
+    expect(takeFeedback(match(56), "a", "open")).toMatchObject({ title: "With CourtTake AI", says: "CourtTake AI’s favourite too, so a win earns less." });
+    expect(takeFeedback(match(56), "b", "playing")).toMatchObject({ title: "Hot Take", says: "Against CourtTake AI’s favourite, so a win earns more." });
     expect(takeFeedback(match(50), "a", "locked").title).toBe("Coin flip");
   });
 
   it("gives the points earned once the match is over, and none for a void one", () => {
-    expect(takeFeedback(match(56, { winner: "b", kind: "completed", score: "6–4 6–4" }), "b", "over")).toMatchObject({ result: "right", title: "114 points for you", says: "Macháč won 6–4 6–4. CourtTake had Musetti at 56%.", kind: "Your pick was a Hot Take." });
+    expect(takeFeedback(match(56, { winner: "b", kind: "completed", score: "6–4 6–4" }), "b", "over")).toMatchObject({ result: "right", title: "114 points for you", says: "Macháč won 6–4 6–4. CourtTake AI had Musetti at 56%.", kind: "Your pick was a Hot Take." });
     expect(takeFeedback(match(56, { winner: "b", kind: "completed", score: "6–4 6–4" }), "a", "over").title).toBe("No points this time");
     expect(takeFeedback(match(56, { winner: "b", kind: "walkover" }), "a", "over")).toMatchObject({ result: "void", title: "This one doesn’t count", kind: undefined });
   });
 
   it("says so once picks are closed without one", () => {
     expect(takeFeedback(match(56), undefined, "locked").title).toBe("Picks are closed");
-    expect(takeFeedback(match(56, { winner: "a", kind: "completed", score: "6–4 6–4" }), undefined, "over")).toMatchObject({ title: "You didn’t pick this one", says: "Musetti won 6–4 6–4. CourtTake had Musetti at 56%." });
+    expect(takeFeedback(match(56, { winner: "a", kind: "completed", score: "6–4 6–4" }), undefined, "over")).toMatchObject({ title: "You didn’t pick this one", says: "Musetti won 6–4 6–4. CourtTake AI had Musetti at 56%." });
   });
 });
 
@@ -44,7 +44,7 @@ describe("the list of picks", () => {
 describe("who the model had", () => {
   const players = { a: { short: "Chwalinska" }, b: { short: "Bencic" } } as BoardMatch;
   it("names the favourite and the chance", () => {
-    expect(modelCall({ ...players, chanceA: 47 })).toBe("CourtTake had Bencic at 53%.");
-    expect(modelCall({ ...players, chanceA: 50 })).toBe("CourtTake had it at 50–50.");
+    expect(modelCall({ ...players, chanceA: 47 })).toBe("CourtTake AI had Bencic at 53%.");
+    expect(modelCall({ ...players, chanceA: 50 })).toBe("CourtTake AI had it at 50–50.");
   });
 });

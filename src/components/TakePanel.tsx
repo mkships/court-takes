@@ -13,7 +13,7 @@ import { PickReason } from "./PickReason";
 import styles from "./TakePanel.module.css";
 
 /**
- * Under the court. The left says what to do and then what the pick means, with CourtTake's reason and the fan's own. The right has what a right pick
+ * Under the court. The left says what to do and then what the pick means, with CourtTake AI's reason and the fan's own. The right has what a right pick
  * on each player earns, and the fan's pick is marked there. It has the same height before and after a pick, so nothing moves on a tap.
  */
 export function TakePanel({ match, state }: { match: BoardMatch; state: MatchState }) {

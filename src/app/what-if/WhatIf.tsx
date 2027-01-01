@@ -54,7 +54,7 @@ const question = ({ a, b, surface }: Matchup) => [a.era.id, b.era.id].sort().joi
 
 const longDate = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-/** The fan's calls and CourtTake's on this visit. A coin flip gives CourtTake no call. */
+/** The fan's calls and CourtTake AI's on this visit. A coin flip gives CourtTake AI no call. */
 interface Score {
   played: number;
   right: number;
@@ -175,12 +175,12 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
   const verdict = !played
     ? { title: "Who wins?", line: "Pick a player and the match gets played." }
     : !take || !mine
-      ? { title: `${name(played.winner)} ${inSets(played.sets.length)}`, line: favourite ? `CourtTake had ${ours}.` : "CourtTake had it as a coin flip." }
+      ? { title: `${name(played.winner)} ${inSets(played.sets.length)}`, line: favourite ? `CourtTake AI had ${ours}.` : "CourtTake AI had it as a coin flip." }
       : {
           mark: played.winner === take ? ("right" as const) : ("wrong" as const),
           title: played.winner === take ? "You called it" : "Not this time",
           hot: favourite !== undefined && take !== favourite,
-          line: !favourite ? "CourtTake had it as a coin flip." : take === favourite ? `CourtTake agreed, with ${ours}.` : `Hot Take. CourtTake had ${ours}.`,
+          line: !favourite ? "CourtTake AI had it as a coin flip." : take === favourite ? `CourtTake AI agreed, with ${ours}.` : `Hot Take. CourtTake AI had ${ours}.`,
         };
 
   return (
@@ -315,7 +315,7 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
             </button>
           </div>
           <p className={styles.note} role="status">
-            {shared || (score.played > 0 && `You’ve called ${score.right} of ${score.played}. CourtTake has called ${score.ours}.`)}
+            {shared || (score.played > 0 && `You’ve called ${score.right} of ${score.played}. CourtTake AI has called ${score.ours}.`)}
           </p>
         </aside>
 
@@ -325,7 +325,7 @@ export function WhatIf({ start, tries, asOf, startFacts }: { start: Matchup; tri
             <div>
               <h2>How the match is played</h2>
               <p>
-                CourtTake works out each player’s chance from our Elo ratings, which are built from every match they played. The records, serves and returns above
+                CourtTake AI works out each player’s chance from our Elo ratings, which are built from every match they played. The records, serves and returns above
                 are what those matches looked like, and they don’t change the chance a second time. The match is then drawn point by point to fit that chance, with serves as strong
                 as they usually are on this court. So the points of the simulated match don’t measure either player’s real serve.
               </p>
