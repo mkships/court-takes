@@ -41,6 +41,7 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
     changed.add(m.id);
   };
 
+  const answered = new Set<string>();
   /** Matches whose official result is out, though the look-up can't say who won. */
   const official = new Set<string>();
   const make = async (call: Call) => {
@@ -57,6 +58,7 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
       await store.record({ kind: call.kind, requests: spent, ok: false, at: now });
       return;
     }
+    if (call.kind === "match") answered.add(call.id);
     if (got.official && call.kind === "match") official.add(call.id);
     report.requests += got.requests;
     report.skipped += got.skipped;
@@ -87,7 +89,7 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
   const calls = planCalls({ now, matches: held, ...state, remaining });
   for (const call of calls) await make(call);
 
-  const late = needBackup(held.flatMap((m) => (m.eight ? [all.get(m.id)!] : [])), now);
+  const late = needBackup(held.flatMap((m) => (m.eight ? [all.get(m.id)!] : [])), answered, now);
   if (late.length > 0) {
     try {
       const rows = await fetchBackup(fetcher);
