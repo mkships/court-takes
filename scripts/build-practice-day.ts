@@ -12,6 +12,7 @@ import { checkTake } from "../src/lib/preview/check.ts";
 import { buildFacts } from "../src/lib/preview/facts.ts";
 import { plainTake } from "../src/lib/preview/plain.ts";
 import { buildStats } from "../src/lib/preview/stats.ts";
+import type { AiReason } from "../src/lib/takes/reasons.ts";
 import type { PlayerRow } from "../src/lib/ratings.ts";
 import type { BestOf, MatchPlayer, Outcome, Side, Surface, Tour } from "../src/lib/types.ts";
 import type { ArchiveMatch, ArchivePlayer } from "../src/lib/results/archive.ts";
@@ -52,8 +53,9 @@ function outcome(m: ArchiveMatch, winner: Side): Outcome {
 /** The strongest true sentence about a match. The kinds already used count against a repeat. */
 function reason(m: ArchiveMatch, past: ArchiveMatch[], a: MatchPlayer, b: MatchPlayer, ra: PlayerRatings, rb: PlayerRatings, ranks: Candidate["ranks"], chanceA: number, used: Map<string, number>) {
   const surface = m.surface!;
-  const options: { kind: string; weight: number; text: string }[] = [];
-  const add = (kind: string, weight: number, text: string) => options.push({ kind, weight: weight - (used.get(kind) ?? 0) * 1.5, text });
+  const options: { kind: string; weight: number; text: string; says: AiReason[] }[] = [];
+  // `says` is what the sentence gives for the favourite. Without one it is the ratings alone.
+  const add = (kind: string, weight: number, text: string, says?: AiReason | false) => options.push({ kind, weight: weight - (used.get(kind) ?? 0) * 1.5, text, says: says ? [says] : [] });
   const [fav, dog, favRank, dogRank, chance] = chanceA >= 50 ? [a, b, ranks[0], ranks[1], chanceA] : [b, a, ranks[1], ranks[0], 100 - chanceA];
   const played = (id: string) => past.filter((x) => !x.walkover && (x.winner.id === id || x.loser.id === id));
   const winsOf = (list: ArchiveMatch[], id: string) => list.filter((x) => x.winner.id === id).length;
@@ -63,27 +65,27 @@ function reason(m: ArchiveMatch, past: ArchiveMatch[], a: MatchPlayer, b: MatchP
   const dogWins = meetings.length - favWins;
   if (meetings.length >= 2) {
     const [ahead, behind, w, l] = favWins >= dogWins ? [fav, dog, favWins, dogWins] : [dog, fav, dogWins, favWins];
-    if (!l) add("meetings", w >= 3 ? 9 : 7, `${ahead.short} has won ${w === 2 ? "both" : `all ${word(w)}`} of their meetings${ahead === dog ? `, but ${fav.short} has the better rating` : ""}.`);
-    else if (w - l >= 2) add("meetings", 7, `${ahead.short} leads ${behind.short} ${w}–${l} in their meetings.`);
-    else add("meetings", 4, w === l ? `Their meetings stand at ${w}–${l}.` : `${ahead.short} has a narrow ${w}–${l} lead in their meetings.`);
+    if (!l) add("meetings", w >= 3 ? 9 : 7, `${ahead.short} has won ${w === 2 ? "both" : `all ${word(w)}`} of their meetings${ahead === dog ? `, but ${fav.short} has the better rating` : ""}.`, ahead === fav && "history");
+    else if (w - l >= 2) add("meetings", 7, `${ahead.short} leads ${behind.short} ${w}–${l} in their meetings.`, ahead === fav && "history");
+    else add("meetings", 4, w === l ? `Their meetings stand at ${w}–${l}.` : `${ahead.short} has a narrow ${w}–${l} lead in their meetings.`, ahead === fav && w > l && "history");
   } else if (meetings.length === 1 && dogWins) add("upset", 5, `${dog.short} won their only meeting. CourtTake AI still prefers ${fav.short}.`);
-  else if (meetings.length === 1) add("met", 3, `${fav.short} won their only meeting.`);
+  else if (meetings.length === 1) add("met", 3, `${fav.short} won their only meeting.`, "history");
 
   if (favRank && dogRank && favRank > dogRank + 2) add("ranking", 7, `${fav.short} is ranked ${favRank} to ${dog.short}’s ${dogRank}, ${chance <= 51 ? "yet their ratings are level" : "but has the better rating"}.`);
 
   for (const [p, isFav] of [[fav, true], [dog, false]] as const) {
     const here = played(p.id).filter((x) => x.tournament === TOURNAMENT && x.season >= SEASON - 5 && x.season < SEASON);
     const w = winsOf(here, p.id);
-    if (here.length >= 12 && w / here.length >= 0.75) add("event", isFav ? 8 : 6, `${p.short} won ${w} of ${here.length} matches here in the last five years.`);
+    if (here.length >= 12 && w / here.length >= 0.75) add("event", isFav ? 8 : 6, `${p.short} won ${w} of ${here.length} matches here in the last five years.`, isFav && "record");
   }
 
   const last = (id: string) => winsOf(played(id).slice(-10), id);
   const [favForm, dogForm] = [last(fav.id), last(dog.id)];
-  if (favForm - dogForm >= 3) add("form", 6, `${fav.short} has won ${favForm === 10 ? "all" : word(favForm)} of the last ten, ${dog.short} ${word(dogForm)}.`);
+  if (favForm - dogForm >= 3) add("form", 6, `${fav.short} has won ${favForm === 10 ? "all" : word(favForm)} of the last ten, ${dog.short} ${word(dogForm)}.`, "form");
   if (dogForm - favForm >= 3) add("form", 6, `${dog.short} is in better form, with ${word(dogForm)} wins in the last ten to ${fav.short}’s ${word(favForm)}.`);
 
   const gap = (k: "overall" | Surface) => (fav === a ? ra[k].elo - rb[k].elo : rb[k].elo - ra[k].elo);
-  if (gap(surface) - gap("overall") > 60) add("surface", 5, `${fav.short}’s lead is bigger on ${surface} courts than overall.`);
+  if (gap(surface) - gap("overall") > 60) add("surface", 5, `${fav.short}’s lead is bigger on ${surface} courts than overall.`, "surface");
   if (gap("overall") - gap(surface) > 60) add("surface", 5, `${dog.short} is closer on ${surface} courts than overall.`);
 
   if (chance <= 54) add("close", 6, `Almost level on rating, so this could go either way.`);
@@ -92,7 +94,7 @@ function reason(m: ArchiveMatch, past: ArchiveMatch[], a: MatchPlayer, b: MatchP
 
   const best = options.sort((x, y) => y.weight - x.weight)[0];
   used.set(best.kind, (used.get(best.kind) ?? 0) + 1);
-  return best.text[0].toUpperCase() + best.text.slice(1);
+  return { why: best.text[0].toUpperCase() + best.text.slice(1), says: best.says };
 }
 
 const candidates: (Candidate & { source: ArchiveMatch; before: [PlayerRatings, PlayerRatings]; past: ArchiveMatch[] })[] = [];
@@ -130,7 +132,7 @@ for (const p of drawn) if (drawn.filter((q) => surname(q.short) === surname(p.sh
 const eight = chooseEight(candidates);
 const used = new Map<string, number>();
 const inOrder = [...eight.map((e) => candidates.find((c) => c.match === e)!), ...candidates.filter((c) => !eight.includes(c.match))];
-for (const c of inOrder) c.match.why = reason(c.source, c.past, c.match.a, c.match.b, ...c.before, c.ranks, c.match.chanceA, used);
+for (const c of inOrder) Object.assign(c.match, reason(c.source, c.past, c.match.a, c.match.b, ...c.before, c.ranks, c.match.chanceA, used));
 
 const [{ source }] = candidates;
 const day = {

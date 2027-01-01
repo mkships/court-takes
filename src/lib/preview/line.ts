@@ -3,9 +3,12 @@ import type { Take } from "./check.ts";
 /** Plain text for a match where the stats favour nobody. Beside the win chances it says nothing new. */
 const BARE = /^(The model leans .+|Nearly even)\.$/;
 
+/** False when the preview's line only repeats the chances and the prediction has a real reason. */
+export const usesLine = (line: string | null | undefined, why: string | null | undefined): line is string => !!line && !(why && BARE.test(line));
+
 /** The one line under a match: the preview's, unless that only repeats the chances and the prediction has a real reason. */
 export const reasonOf = (line: string | null | undefined, why: string | null | undefined) =>
-  named(line && !(why && BARE.test(line)) ? line : (why ?? null));
+  named(usesLine(line, why) ? line : (why ?? null));
 
 /** Previews are written about "the model". Fans know it as CourtTake AI. */
 export const named = <T extends string | null>(text: T) => (text?.replace(/\bthe model\b/gi, "CourtTake AI") ?? null) as T;

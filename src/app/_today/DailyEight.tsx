@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type PointerEvent, useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FeaturedMatch } from "@/components/FeaturedMatch";
 import { useTakes, wasJustPicked } from "@/lib/takes";
 import { useDay } from "@/lib/today-state";
@@ -88,9 +88,11 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
     setAt(list.scrollLeft + list.clientWidth >= list.scrollWidth - 2 ? last : nearest);
   };
   const stay = () => clearTimeout(timer.current);
+  // A mouse on its way to a reason is an answer coming. A finger says so only when it lands.
+  const choosing = (event: PointerEvent) => event.pointerType === "mouse" && (event.target as Element).closest("[data-choosing]") && stay();
 
   return (
-    <section ref={section} id="daily-takes" className={styles.eight} aria-label="Pick the Daily Takes" onPointerDown={stay} onKeyDown={stay}>
+    <section ref={section} id="daily-takes" className={styles.eight} aria-label="Pick the Daily Takes" onPointerDown={stay} onPointerOver={choosing} onKeyDown={stay}>
       <div className={styles.bar}>
         <div>
           <h1>The Daily Takes</h1>

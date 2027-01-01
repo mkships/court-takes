@@ -5,7 +5,8 @@ import button from "@/components/Button.module.css";
 import { Mark } from "@/components/Mark";
 import { ScorePanel } from "@/components/ScorePanel";
 import { longDay, word } from "@/lib/recap/day";
-import { betterTour, type MyDay, type MyRecord, type Slot } from "@/lib/record/mine";
+import { REASONS, TRUSTING } from "@/lib/takes/reasons";
+import { betterTour, provenReasons, type MyDay, type MyRecord, type Slot } from "@/lib/record/mine";
 import { percent } from "@/lib/record/model";
 import type { Tally } from "@/lib/scoring";
 import { RecentTakes, Streak, type Recent } from "./RecentTakes";
@@ -111,7 +112,8 @@ function Line({ label, slots, total, ahead, mine }: { mine?: boolean; label: str
 function Highlights({ record }: { record: MyRecord }) {
   const { hotTakes, best, tours } = record;
   const better = betterTour(record);
-  if (!hotTakes.of && !best && !better) return null;
+  const [trusted, ...others] = provenReasons(record);
+  if (!hotTakes.of && !best && !better && !trusted) return null;
   const other = better === "ATP" ? "WTA" : "ATP";
   return (
     <section aria-labelledby="standout" className={styles.highlights}>
@@ -130,6 +132,14 @@ function Highlights({ record }: { record: MyRecord }) {
           <p>
             CourtTake AI gave {best.winner} {best.chance}% on {longDay(best.day)}.
           </p>
+        </article>
+      )}
+      {trusted && (
+        <article>
+          <h3>
+            You’re {trusted.right} of {trusted.of} when you {TRUSTING[trusted.reason]}.
+          </h3>
+          <p>{others.length ? `${others.map(({ reason, right, of }) => `${REASONS[reason]}: ${right} of ${of}`).join(". ")}.` : "Your other reasons show here after five results each."}</p>
         </article>
       )}
       {better && (
