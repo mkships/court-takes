@@ -47,7 +47,7 @@ const said = ({ won, opponent, score, event, round }: LastResult) =>
 function Turn({ item: { next }, pick, inEight, now }: { item: News; pick?: Side; inEight: boolean; now: number }) {
   if (!next) return <p className={styles.turn}>Last result</p>;
   const open = next.status === "scheduled" && next.chanceA !== null && !!next.startsAt && Date.parse(next.startsAt) > now;
-  const href = next.preview ? `/match/${next.id}` : inEight ? "/#daily-eight" : undefined;
+  const href = next.preview ? `/match/${next.id}` : inEight ? "/#daily-takes" : undefined;
   return (
     <p className={styles.turn}>
       <b>{next.status === "in_progress" ? "In progress" : next.startsAt ? <LocalTime iso={next.startsAt} show="day" /> : "Time not set"}</b>

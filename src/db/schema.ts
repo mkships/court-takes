@@ -364,7 +364,7 @@ export const picks = pgTable(
     side: side("side").notNull(),
     /** Why the fan picked that side. Changing the side clears it. */
     reason: text("reason", { enum: REASON_KEYS }),
-    /** The Daily Eight day the match belongs to, which the streak counts. */
+    /** The Daily Takes day the match belongs to, which the streak counts. */
     day: date("day").notNull(),
     createdAt: utc("created_at").notNull().defaultNow(),
     updatedAt: utc("updated_at").notNull().defaultNow(),

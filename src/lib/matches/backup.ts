@@ -6,7 +6,7 @@ import { LIKELY_OVER } from "./plan";
 import { isDone, type FetchedMatch } from "./types";
 
 /*
- * TenisScore's list of today's matches, for a Daily Eight score the Tennis API
+ * TenisScore's list of today's matches, for a Daily Takes score the Tennis API
  * can't give us. One request covers every match. It has its own ids, so a match
  * is found by both players' names and its start. See docs/match-data.md.
  */
@@ -20,7 +20,7 @@ const SAME_START = 12 * HOUR;
 
 type Wanted = Pick<FetchedMatch, "id" | "tour" | "startsAt" | "status" | "bestOf" | "a" | "b">;
 
-/** The Daily Eight matches that should be over and still have no score, once the Tennis API has had its turn. */
+/** The Daily Takes matches that should be over and still have no score, once the Tennis API has had its turn. */
 export function needBackup<M extends Wanted>(eight: M[], now: Date): M[] {
   return eight.filter((m) => {
     if (isDone(m) || !m.startsAt) return false;

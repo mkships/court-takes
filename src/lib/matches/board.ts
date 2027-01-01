@@ -21,7 +21,7 @@ export interface BoardRow {
   ai?: boolean;
   /** Up to two more sentences by AI. */
   more?: string[];
-  /** One of a day's Daily Eight. */
+  /** One of a day's Daily Takes. */
   eight?: boolean;
   /** Whether it has a page at /match/<id>. */
   preview: boolean;

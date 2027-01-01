@@ -75,7 +75,7 @@ h4 { margin: 16px 0 0 } p { margin: 4px 0 } .line { font-size: 18px; font-weight
 details { margin-top: 12px; color: #5b6880; font-size: 14px }
 </style>
 <h1>Match previews compared</h1>
-<p>The Daily Eight from the practice day. Every model got the same facts and instructions.</p>
+<p>The Daily Takes from the practice day. Every model got the same facts and instructions.</p>
 <table><tr><th>Model<th>Passed the check<th>First time<th>Cost a match</tr>${rows}</table>
 ${sections}</html>`,
 );

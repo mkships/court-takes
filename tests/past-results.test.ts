@@ -142,7 +142,7 @@ describe("writeUpcoming", () => {
     expect(stats.meetings.map((x) => x.winner)).toEqual(["b", "b", "a"]);
   });
 
-  it("writes the Daily Eight first and stops at the monthly limit", async () => {
+  it("writes the Daily Takes first and stops at the monthly limit", async () => {
     await everySeason();
     await ready("early", { inHours: 2 });
     await ready("chosen", { inHours: 9, day: "2027-01-20" });

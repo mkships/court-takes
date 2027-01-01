@@ -36,7 +36,7 @@ export interface Leaderboard {
 
 const TOP = 10;
 
-/** The latest Daily Eight that has started. The next one opens the evening before, and must not empty the board. */
+/** The latest day of Daily Takes that has started. The next one opens the evening before, and must not empty the board. */
 async function latestDay() {
   const [row] = await db()
     .select({ day: max(dailyEight.day) })
@@ -77,7 +77,7 @@ async function eightsIn(where: SQL | undefined) {
 type Total = { rank: number; user_id: string; fan_name: string | null; listed: boolean; right: number; of: number; points: number; best_match: string | null; best_side: Side | null; fans: number; ahead: number };
 
 /**
- * Only the Daily Eight counts, so every fan plays the same matches. Most points first, then
+ * Only the Daily Takes count, so every fan plays the same matches. Most points first, then
  * most right picks; fans level on both share a rank.
  */
 export async function leaderboard(wanted: PeriodKey, userId?: string): Promise<Leaderboard | undefined> {

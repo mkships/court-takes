@@ -15,7 +15,7 @@ export function PracticeRecap({ dayId, day }: { dayId: string; day: EightDay }) 
     return (
       <>
         <h1>Practice day recap</h1>
-        <p className={styles.sub}>Pick the Daily Eight first. The results are waiting behind it.</p>
+        <p className={styles.sub}>Pick the Daily Takes first. The results are waiting behind them.</p>
         <Link href="/" className={button.main}>
           Make my takes
           <Icon name="arrow" size={18} />

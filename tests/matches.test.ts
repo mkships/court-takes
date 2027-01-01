@@ -134,7 +134,7 @@ describe("asking for one match", () => {
   const at = (minutes: number) => new Date(Date.parse(sched().startsAt!) + minutes * 60_000);
   const plan = (minutes: number, over: Partial<Match>, lastResultsAt: Date | null = null) =>
     planCalls({ now: at(minutes), matches: [{ ...sched(), ...over }], lastScheduleAt: at(minutes), lastResultsAt, remaining: 50 }).map((c) => c.kind);
-  it("asks about a Daily Eight match once it is likely over, and leaves the rest to the results list", () => {
+  it("asks about a Daily Takes match once it is likely over, and leaves the rest to the results list", () => {
     expect(plan(80, { eight: true, status: "in_progress" })).toEqual([]);
     expect(plan(100, { eight: true, status: "in_progress" })).toEqual(["match"]);
     expect(plan(100, { eight: true, status: "in_progress", bestOf: 5 })).toEqual([]);
@@ -262,7 +262,7 @@ describe("sync", () => {
     expect(db.used()).toBe(report.requests);
   });
 
-  it("settles a Daily Eight match from a look-up, on the sides we hold", async () => {
+  it("settles a Daily Takes match from a look-up, on the sides we hold", async () => {
     // We hold player 20 as side a, and the API lists player 10 first.
     const db = memory([{ ...sched(), eight: true }]);
     const asked: string[] = [];

@@ -34,7 +34,7 @@ export function DayActions({ day, eight }: { day: WhichDay; eight: BoardMatch[] 
         <ShareDialog
           {...share}
           className={over || day.practice ? button.quiet : button.main}
-          title="My takes on the Daily Eight"
+          title="My Daily Takes"
           label={done ? "Share my result" : "Share my takes"}
           alt={`Share card with my takes: ${picked.map((m) => m[picks[m.id]].short).join(", ")}`}
         />

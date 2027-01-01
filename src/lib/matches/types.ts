@@ -28,7 +28,7 @@ export interface FetchedMatch {
   winner: Side | null;
   sets: SetScore[];
   updatedAt: string;
-  /** In a Daily Eight. Set only on matches read from the database. */
+  /** In a day's Daily Takes. Set only on matches read from the database. */
   eight?: boolean;
 }
 

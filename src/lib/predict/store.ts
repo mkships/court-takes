@@ -24,13 +24,13 @@ const asRatings = (r: typeof ratings.$inferSelect): PlayerRatings => ({
 
 export interface PredictReport {
   predicted: number;
-  /** Matches added to a Daily Eight. */
+  /** Matches added to a day's Daily Takes. */
   chosen: number;
 }
 
 /**
  * Makes the model's predictions for matches with a start time, then opens or tops up the Daily
- * Eight for today and tomorrow. Runs after every match fetch, and is safe to run again.
+ * Takes for today and tomorrow. Runs after every match fetch, and is safe to run again.
  */
 export async function predictAndChoose(now = new Date()): Promise<PredictReport> {
   return db().transaction(async (tx) => {

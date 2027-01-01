@@ -61,7 +61,7 @@ export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRo
         {showTour && <span>{row.tour}</span>}
         {showEvent && <span>{row.event.name}</span>}
         {showRound && <span>{row.round}</span>}
-        {row.eight && <span>Daily Eight</span>}
+        {row.eight && <span>Daily Takes</span>}
       </div>
       <div className={styles.players} data-numbers={numbers || undefined}>
         <Player row={row} side="a" done={done} picked={pick === "a"} />

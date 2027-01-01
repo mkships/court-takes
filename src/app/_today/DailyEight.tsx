@@ -91,9 +91,9 @@ export function DailyEight({ day, eight, surface }: { day: WhichDay; eight: Boar
   const stay = () => clearTimeout(timer.current);
 
   return (
-    <section ref={section} id="daily-eight" className={styles.eight} aria-label="Pick the Daily Eight" onPointerDown={stay} onKeyDown={stay}>
+    <section ref={section} id="daily-takes" className={styles.eight} aria-label="Pick the Daily Takes" onPointerDown={stay} onKeyDown={stay}>
       <div className={styles.bar}>
-        <h1>The Daily Eight</h1>
+        <h1>The Daily Takes</h1>
         <Meter eight={eight} picks={picks} at={at} onGo={go} />
         <button type="button" className={styles.step} disabled={!at} onClick={() => go(at - 1)}>
           <Icon name="back" />

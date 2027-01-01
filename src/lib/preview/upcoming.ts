@@ -67,7 +67,7 @@ export async function writeUpcoming({ now = new Date(), until = Infinity, client
       gt(matches.startsAt, now),
       lt(matches.startsAt, new Date(now.getTime() + AHEAD)),
     ))
-    // The Daily Eight get the money first.
+    // The Daily Takes get the money first.
     .orderBy(sql`${dailyEight.position} is null`, asc(matches.startsAt));
   // A match that moved to another day can be in two days' eights.
   const queue = rows

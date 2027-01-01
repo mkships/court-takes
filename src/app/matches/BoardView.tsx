@@ -92,7 +92,7 @@ export function BoardView({ board, now, titles, followed, practice }: { board: B
               {clock(board.updatedAt, timeZone)}
             </span>
           )}
-          {shown.some((r) => r.eight) && <PillLink small href="/">Pick the Daily Eight</PillLink>}
+          {shown.some((r) => r.eight) && <PillLink small href="/">Pick the Daily Takes</PillLink>}
           {/* Each tournament with a draw has its own link. Without one, the page still needs a way there. */}
           {!events.some((g) => titles.includes(titleKey(g.name, g.surface))) && <PillLink small href="/title-chances">Title chances</PillLink>}
         </p>

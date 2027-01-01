@@ -53,7 +53,7 @@ export interface BoardMatch {
   real?: boolean;
   /** Set on a real match once its preview is written. Every practice match has one. */
   preview?: boolean;
-  /** Its place in the Daily Eight. A real day can have gaps, after a match was called off. */
+  /** Its place in the Daily Takes. A real day can have gaps, after a match was called off. */
   position?: number;
   /** Under way when the scores were last updated. */
   inPlay?: boolean;

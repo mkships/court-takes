@@ -1,7 +1,7 @@
 import { chanceOf, counts, modelPick, otherSide, pointsFor, settle, tally, type Tally } from "@/lib/scoring";
 import type { BoardMatch, Day, Event, Outcome, Side } from "@/lib/types";
 
-/** A match of the Daily Eight, with its place in the eight and its tournament. */
+/** A match of the Daily Takes, with its place in the eight and its tournament. */
 export interface DayMatch extends BoardMatch {
   /** 1 to 8. Position 1 is the match of the day. */
   position: number;
