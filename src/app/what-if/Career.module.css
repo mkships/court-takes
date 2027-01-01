@@ -5,6 +5,7 @@
 .special {
   display: flex;
   gap: 18px;
+  margin-bottom: 8px;
 }
 
 .career[data-end] .special {
