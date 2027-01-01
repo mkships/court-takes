@@ -76,8 +76,9 @@ Buttons and instructions can use plain words such as "pick".
 - `playMatch` counts more than the score. A change to it must not draw random numbers in another order, or every shared ticket gets a new result.
 - **Blank, then everything.** The page has its full shape before a pick, with dashes, an empty chart and a blank ticket. The pick opens all of it at once, within about a second. MK: "Just show everything blank, let them pick a side and then boom show everything". Nothing moves when it opens, except that the explanation can get a line longer.
 - The match is on the left in the site's own look: court and match length, photos, names, picks, chances. Only the ticket on the right is vintage. MK turned down a page that was one big ticket ("too much AI slop") and one with the match in a boxed form.
-- The photos are lower than on other pages. MK: "Images are not our forte as of now".
-- `Faces` frames them there, because MK saw faces cut off at the eyes or the chin. Every face is about the same size and in the middle: a close-up is zoomed out and a far shot zoomed in. The space beside a close-up is the background of the same photo, out of focus, drawn in CSS. `src/data/faces.json` says where each face is.
+- The photos are smaller than on other pages. MK: "Images are not our forte as of now".
+- **Each player is one card** (`PlayerCard`), as MK asked: a square photo, the flag, the name and the chosen years. MK: "our images look best at certain square-ish dimensions", and "now everything is just information. Your only action starts at picking". So nothing in it can be pressed: the career bars are under it. The flag is on the pick button too, except for a neutral player. MK turned down blurred backgrounds beside the photos.
+- Every face in it is about the same size and in the middle: `src/data/faces.json` says where each one is.
 - The whole ticket is in the court's colour with one chalk white printed on it. MK turned down a coloured band over cream paper. Hard is Australian Open blue, clay Roland Garros terracotta and grass Wimbledon green. The type is Besley.
 - There is an empty box for every set the match could have, so nothing moves when the score is printed. The winner of a set has the filled box.
 - The ticket says "CourtTake" for the model's chance, which MK chose as the brand and our take in one. The rest of the site has followed.

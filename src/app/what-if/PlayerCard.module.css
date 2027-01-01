@@ -1,0 +1,144 @@
+/* The photo is square and runs to the edge of the card, on the outside. The words face the other player. */
+.card {
+  display: grid;
+  grid-template: "photo about" 160px / 160px minmax(0, 1fr);
+  overflow: hidden;
+  min-width: 0;
+  border-radius: var(--round);
+  background: var(--soft);
+}
+
+.card[data-end] {
+  grid-template: "about photo" 160px / minmax(0, 1fr) 160px;
+  text-align: right;
+}
+
+.photo {
+  grid-area: photo;
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  background: var(--softer);
+}
+
+.photo > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+/*
+ * Every face is about the same size and in the middle, however close the photo was taken. --x, --top and --chin say
+ * where it is, from 0 to 1. The photos are five wide and four high, so they always fill the square.
+ */
+.photo img {
+  --h: max(100cqh, 54cqh / (var(--chin) - var(--top)));
+  --w: calc(var(--h) * 1.25);
+  position: absolute;
+  /* Hair needs more room than a chin. */
+  top: clamp(100cqh - var(--h), 55cqh - (var(--top) + var(--chin)) / 2 * var(--h), 0px);
+  left: clamp(100cqw - var(--w), 50cqw - var(--x) * var(--w), 0px);
+  width: var(--w);
+  max-width: none;
+  height: var(--h);
+}
+
+.about {
+  grid-area: about;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.first {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.card[data-end] .first {
+  flex-direction: row-reverse;
+}
+
+.last {
+  display: block;
+  overflow-wrap: break-word;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+}
+
+.last[data-size="medium"] {
+  font-size: 22px;
+}
+
+.last[data-size="small"] {
+  font-size: 18px;
+}
+
+.version {
+  font-variant-numeric: tabular-nums;
+}
+
+.version strong {
+  display: block;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.version small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+.version span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Two narrow cards beside each other, so the photo goes on top. The page measures the row they stand in. */
+@container (max-width: 719px) {
+  .card,
+  .card[data-end] {
+    grid-template: "photo" 156px "about" 1fr / minmax(0, 1fr);
+  }
+
+  .about {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .last {
+    font-size: 24px;
+  }
+
+  .last[data-size="medium"] {
+    font-size: 19px;
+  }
+
+  .last[data-size="small"] {
+    font-size: 17px;
+  }
+
+  .version strong {
+    font-size: 18px;
+    line-height: 22px;
+  }
+
+  .version span {
+    font-size: 13px;
+  }
+}

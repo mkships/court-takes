@@ -18,7 +18,7 @@ async function load(ids: string[]): Promise<EraPlayer[]> {
   return ids.flatMap((id) => {
     const person = people.find((p) => p.id === id);
     const career = careerEras(id, eras.filter((e) => e.playerId === id), current.find((r) => r.playerId === id));
-    return person && career.length ? [{ id, tour: person.tour, name: person.name, short: person.short, eras: career }] : [];
+    return person && career.length ? [{ id, tour: person.tour, name: person.name, short: person.short, country: person.country ?? undefined, eras: career }] : [];
   });
 }
 
