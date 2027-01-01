@@ -1,12 +1,14 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fanProfiles, follows, picks, users } from "@/db/schema";
+import { fanProfiles, follows, picks, sessions, users, whatIfPicks } from "@/db/schema";
 import { readClaim, signClaim } from "@/lib/account/claim";
+import { expireGuests } from "@/lib/account/expire";
 import { fanNameProblem } from "@/lib/account/fan-name";
 import { moveGuest } from "@/lib/account/merge";
 import { saveProfile } from "@/lib/account/profile";
 import { findPlayers, writeFollow } from "@/lib/follows/server";
 import { writePick } from "@/lib/takes/save";
+import { writeCall } from "@/lib/what-if/save";
 import { players } from "@/db/schema";
 import { addFan, addMatch, addPick, emptyTables, testDb } from "./helpers/db";
 
@@ -102,6 +104,49 @@ describe("signing in with picks made as a guest", () => {
     await addFan("other");
     await moveGuest("account", "other");
     expect(await picksOf("other")).toEqual({});
+  });
+});
+
+describe("What If calls", () => {
+  const side = (id: string, era: string, short = id) => ({
+    player: { id, tour: "ATP" as const, name: short, short, eras: [] },
+    era: { id: `${id}-${era}`, label: era, ratings: { overall: 2000, hard: 2000, clay: 2000, grass: 2000 } },
+  });
+  const [borg, nadal] = [side("atp-1", "peak"), side("atp-2", "2013")];
+  const calls = () => testDb.select().from(whatIfPicks);
+
+  beforeEach(async () => {
+    await addFan("guest", { guest: true });
+    await addFan("account");
+    await testDb.insert(players).values(["atp-1", "atp-2"].map((id) => ({ id, tour: "ATP" as const, name: id, short: id })));
+  });
+
+  it("keeps the first call on a match, whichever way round and however long it is", async () => {
+    await writeCall("guest", { a: nadal, b: borg, surface: "clay", bestOf: 5, take: "a" });
+    await writeCall("guest", { a: borg, b: nadal, surface: "clay", bestOf: 3, take: "a" });
+    await writeCall("guest", { a: borg, b: nadal, surface: "grass", bestOf: 5, take: "a" });
+    expect(await calls()).toMatchObject([
+      { playerA: "atp-1", eraA: "peak", playerB: "atp-2", eraB: "2013", surface: "clay", bestOf: 5, side: "b" },
+      { surface: "grass", side: "a" },
+    ]);
+  });
+
+  it("move with a guest who signs in, and never count twice", async () => {
+    await writeCall("account", { a: borg, b: nadal, surface: "clay", bestOf: 5, take: "a" });
+    await writeCall("guest", { a: borg, b: nadal, surface: "clay", bestOf: 5, take: "b" });
+    await writeCall("guest", { a: borg, b: nadal, surface: "hard", bestOf: 5, take: "b" });
+    await moveGuest("guest", "account");
+    expect(await calls()).toMatchObject([{ userId: "account", surface: "clay", side: "a" }, { userId: "account", surface: "hard", side: "b" }]);
+  });
+
+  it("outlive a guest without saying who it was, and go with a deleted account", async () => {
+    await addFan("active", { guest: true });
+    await testDb.insert(sessions).values({ id: "s", userId: "active", token: "t", expiresAt: new Date(Date.now() + 60_000) });
+    for (const fan of ["guest", "active", "account"]) await writeCall(fan, { a: borg, b: nadal, surface: "clay", bestOf: 5, take: "a" });
+    expect(await expireGuests()).toBe(1);
+    expect((await calls()).map((c) => c.userId).sort()).toEqual(["account", "active", null]);
+    await testDb.delete(users).where(eq(users.id, "account"));
+    expect(await calls()).toHaveLength(2);
   });
 });
 

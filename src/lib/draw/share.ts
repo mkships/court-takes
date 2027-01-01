@@ -1,6 +1,6 @@
 import type { Tour } from "../types.ts";
 
-/** Where a share link has the day for the Daily Eight, a draw has its event and tour: "draw-practice-atp". */
+/** Where a share link has the day for the Daily Takes, a draw has its event and tour: "draw-practice-atp". */
 export const shareDay = (event: string, tour: Tour) => `draw-${event}-${tour.toLowerCase()}`;
 
 export function fromShareDay(day: string): { event: string; tour: Tour } | null {

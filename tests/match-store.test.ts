@@ -12,7 +12,7 @@ const reply = (body: unknown) => new Response(JSON.stringify(body));
 
 beforeEach(emptyTables);
 
-it("scores a Daily Eight match from a look-up, and counts the request", async () => {
+it("scores a Daily Takes match from a look-up, and counts the request", async () => {
   await addMatch(ID, { inHours: -2, day: "2027-01-01" });
   await addMatch("wta-900-8-30-40", { inHours: -2 });
   // Side a is player 20, and the API lists player 10 first.

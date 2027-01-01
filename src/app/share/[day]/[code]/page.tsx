@@ -63,7 +63,7 @@ async function Shared({ params }: Pick<Props, "params">) {
       <h1>{HEADINGS[card.kind]}</h1>
       <Image className={styles.card} src={imagePath(day, code, "wide")} alt={`${cardTitle(card)}. ${cardText(card)}`} {...CARD_SIZES.wide} unoptimized priority />
       <p className={styles.text}>
-        {card.kind === "draw" ? "Call every match of the tournament, from round 1 to the champion, and see if your draw beats CourtTake’s." : "Eight matches a day, ATP and WTA. Pick your winners and see if you beat CourtTake."} It’s free, and you don’t need an account.
+        {card.kind === "draw" ? "Call every match of the tournament, from round 1 to the champion, and see if your draw beats CourtTake’s." : "The day’s best matches, ATP and WTA. Pick your winners and see if you beat CourtTake."} It’s free, and you don’t need an account.
       </p>
       <div className={styles.links}>
         <Link href={card.kind === "draw" ? "/my-draw" : "/"} className={button.main}>

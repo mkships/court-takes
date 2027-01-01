@@ -12,7 +12,7 @@ import styles from "./today.module.css";
  * each side stands to win, and after it what each side has won.
  */
 export function DayPanel({ day, eight }: { day: WhichDay; eight: BoardMatch[] }) {
-  const { picks, state } = useDay(day, eight);
+  const { picks, state, left } = useDay(day, eight);
   const over = eight.filter((m) => state(m) === "over");
   const toPlay = eight.length - over.length;
   const done = !toPlay;
@@ -31,7 +31,11 @@ export function DayPanel({ day, eight }: { day: WhichDay; eight: BoardMatch[] })
   const gap = you.points - model.points;
   const lead = Math.abs(gap);
   let verdict = `Points if every pick is right. ${day.practice ? "This is a real round from January, so practice picks don’t count." : "Every fan gets the same matches, and each one takes picks until it could start."}`;
-  if (toPlay && over.length) verdict = `${gap ? `You’re ${lead} ${plural(lead, "point")} ${gap > 0 ? "ahead" : "behind"}` : "You’re level"}, with ${toPlay} to play.`;
+  // Nobody is behind before they have played.
+  const played = eight.some((m) => picks[m.id]);
+  if (toPlay && over.length && !played) verdict = `CourtTake has ${model.points} ${plural(model.points, "point")} so far.${left ? " Make a pick to take it on." : ""}`;
+  else if (toPlay && over.length) verdict = `${gap ? `You’re ${lead} ${plural(lead, "point")} ${gap > 0 ? "ahead" : "behind"}` : "You’re level"}, with ${toPlay} to play.`;
+  else if (done && !played) verdict = `CourtTake finished on ${model.points}. You didn’t pick this time.`;
   else if (done) verdict = gap > 0 ? `You beat CourtTake by ${lead} ${plural(lead, "point")}.` : gap < 0 ? `CourtTake won by ${lead} ${plural(lead, "point")}.` : "You and CourtTake finished level.";
 
   return (

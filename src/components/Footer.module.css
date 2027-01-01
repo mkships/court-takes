@@ -49,3 +49,14 @@
     column-gap: 16px;
   }
 }
+
+/* The bottom bar has the same five pages. */
+@media (max-width: 960px) {
+  .top nav {
+    display: none;
+  }
+
+  .top p {
+    line-height: 44px;
+  }
+}

@@ -32,7 +32,7 @@ export async function myReasons(matchIds: string[]): Promise<Record<string, Reas
   return Object.fromEntries(rows.flatMap(({ matchId, reason }) => (reason ? [[matchId, reason]] : [])));
 }
 
-/** The visitor's Daily Eight picks, oldest day first. */
+/** The visitor's Daily Takes picks, oldest day first. */
 export async function myDays(): Promise<{ day: string; matchId: string; side: Side }[]> {
   const fan = await currentFan();
   if (!fan) return [];

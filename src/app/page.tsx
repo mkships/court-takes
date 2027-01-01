@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { LocalTime } from "@/components/LocalTime";
+import { PillLink } from "@/components/Pill";
 import { SavedTakes } from "@/components/SavedTakes";
 import { SubHeader } from "@/components/SubHeader";
 import { longDay } from "@/lib/recap/day";
@@ -41,7 +42,7 @@ export default async function Today() {
         )}
         {updatedAt && (
           <span>
-            Scores from <LocalTime iso={updatedAt} show="clock" />
+            Scores updated <LocalTime iso={updatedAt} show="clock" />
           </span>
         )}
       </SubHeader>
@@ -65,12 +66,17 @@ export default async function Today() {
             </div>
           </aside>
         </div>
-        {rest.length > 0 && (
-          <section className={styles.others}>
-            <h2>{day.practice ? `Other matches in ${event.round.toLowerCase()}` : "Other matches"}</h2>
-            <OtherMatches day={which} matches={rest} />
-          </section>
-        )}
+        <section className={styles.others}>
+          {rest.length > 0 && (
+            <>
+              <h2>{day.practice ? `Other matches in ${event.round.toLowerCase()}` : "Other matches"}</h2>
+              <OtherMatches day={which} matches={rest} />
+            </>
+          )}
+          <PillLink href="/matches" className={styles.all}>
+            All matches
+          </PillLink>
+        </section>
       </div>
     </>
   );

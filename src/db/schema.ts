@@ -364,7 +364,7 @@ export const picks = pgTable(
     side: side("side").notNull(),
     /** Why the fan picked that side. Changing the side clears it. */
     reason: text("reason", { enum: REASON_KEYS }),
-    /** The Daily Eight day the match belongs to, which the streak counts. */
+    /** The Daily Takes day the match belongs to, which the streak counts. */
     day: date("day").notNull(),
     createdAt: utc("created_at").notNull().defaultNow(),
     updatedAt: utc("updated_at").notNull().defaultNow(),
@@ -380,4 +380,32 @@ export const follows = pgTable(
     createdAt: utc("created_at").notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.playerId] }), index().on(t.playerId)],
+);
+
+/**
+ * A fan's first call on a What If match, made before the page showed anything about it. Only the
+ * facts of the pick, and nothing from the ratings. The two sides are stored in the order of their
+ * era ids, so a match is the same whichever way round it was set up.
+ */
+export const whatIfPicks = pgTable(
+  "what_if_picks",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    /** Null once a guest has expired. Their pick stays, without them. */
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    playerA: text("player_a").notNull().references(() => players.id),
+    /** Which stretch of the career: `peak`, `now` or a season such as `2017`. */
+    eraA: text("era_a").notNull(),
+    playerB: text("player_b").notNull().references(() => players.id),
+    eraB: text("era_b").notNull(),
+    surface: surface("surface").notNull(),
+    bestOf: smallint("best_of").notNull(),
+    side: side("side").notNull(),
+    createdAt: utc("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    // The length is left out: it is the same question on the same court.
+    uniqueIndex("what_if_picks_once_per_fan").on(t.userId, t.playerA, t.eraA, t.playerB, t.eraB, t.surface),
+    index().on(t.playerA, t.playerB, t.surface),
+  ],
 );

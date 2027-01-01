@@ -123,6 +123,17 @@
   list-style: none;
 }
 
+/* Until the row stands at the match to pick. Without scripts it shows after a moment anyway. */
+.deck:not([data-placed]) {
+  animation: late 0s 4s both;
+}
+
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+}
+
 .deck > li {
   flex: none;
   width: calc(100% - 44px);
@@ -133,6 +144,13 @@
 
 .deck > li:last-child {
   scroll-snap-align: end;
+}
+
+/* Room for the phone's bottom bar when a pick brings its answer into view. */
+@media (max-width: 960px) {
+  .deck > li {
+    scroll-margin-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
 }
 
 .deck > li:has(> [inert]) {
@@ -206,6 +224,13 @@
 .picks small {
   color: var(--muted);
   font-size: 13.5px;
+}
+
+.wait {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 @media (hover: hover) {
@@ -353,6 +378,10 @@
 
 .others {
   margin-top: 48px;
+}
+
+.all {
+  margin-top: 18px;
 }
 
 /* The rest of the round: one line for each match. */

@@ -71,6 +71,13 @@
       "when": 1798748113025,
       "tag": "0009_tournament_country",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798824127557,
+      "tag": "0010_what_if_picks",
+      "breakpoints": true
     }
   ]
 }

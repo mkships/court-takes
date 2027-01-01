@@ -39,7 +39,7 @@ export function Streak({ fan, streak, from }: Recent) {
 
 export function RecentTakes({ takes }: Recent) {
   const days = [...new Set(takes.map((take) => take.day))];
-  if (!days.length) return <p>No picks in the last two weeks. The next Daily Eight is a good place to start.</p>;
+  if (!days.length) return <p>No picks in the last two weeks. The next Daily Takes are a good place to start.</p>;
   return (
     <div className={styles.days}>
       {days.map((day) => (

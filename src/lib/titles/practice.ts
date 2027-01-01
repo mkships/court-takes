@@ -37,6 +37,7 @@ export function practiceBoard(at: Date): { board: Board; now: string } {
     (m, i, all): BoardRow => ({
       ...base, id: m.id, tour: m.tour, round: m.round, a: m.a, b: m.b, chanceA: m.chanceA, why: m.why, preview: true,
       startsAt: time(today, i, all.length), status: "scheduled", winner: null, sets: [],
+      eight: practiceDay.eight.includes(m.id),
       numbers: stats.has(m.id) ? numbersOf(stats.get(m.id)!) : undefined,
     }),
   );

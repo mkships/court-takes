@@ -13,7 +13,7 @@ Read this before you change anything. Add to it when a decision changes.
 
 | Name | What it means |
 | --- | --- |
-| Daily Eight | The day's eight matches, the same for every fan: four ATP and four WTA |
+| Daily Takes | The day's matches to pick, the same for every fan. Eight for now, four ATP and four WTA. It was called the Daily Eight until 1 January 2027, when MK asked for a name that isn't tied to a number, so a day can have more or fewer. The code still says `eight` |
 | My Takes | The fan's own picks |
 | Fan Takes | How fans split on a match |
 | CourtTake | The model's prediction. It was called Model's Take until MK chose the brand for it |
@@ -32,7 +32,7 @@ Buttons and instructions can use plain words such as "pick".
 - The model's prediction is written once and never changed. Picks lock at the earliest time a match could start.
 - A streak counts days with picks, not right picks. Days with no matches do not break it.
 - Anyone can pick without an account.
-- The leaderboard counts the Daily Eight only, by week or by slam. CourtTake is shown without a rank.
+- The leaderboard counts the Daily Takes only, by week or by slam. CourtTake is shown without a rank.
 - Other fans see a fan name, never a real name or an email.
 - A 50-50 match has no favourite, so neither side is a Hot Take.
 - A practice day replays a past round. Its picks stay in the browser and never count for points, streaks or the leaderboard.
@@ -41,7 +41,7 @@ Buttons and instructions can use plain words such as "pick".
 
 - `predictAndChoose` in `src/lib/predict` runs after every match fetch. It is the only code that writes `predictions` and `daily_eight`.
 - A match gets its prediction once it has a start time within 48 hours. No start time, or a player without a rating, means no prediction, so it can't be picked.
-- A Daily Eight day is a UTC day. Its eight opens 12 hours before the first match.
+- A day of Daily Takes is a UTC day. Its eight opens 12 hours before the first match.
 - A chosen match is never swapped out, because fans have picked it. If it is called off, another match takes the next number. If it moves to the next day, it stays in the first one.
 - A tour whose start times are still to come keeps its four places until the last moment. Then the other tour fills them.
 - `predictions.why` is a plain sentence from the ratings, stored with the prediction. Pages show the preview's line instead once there is one.
@@ -51,12 +51,12 @@ Buttons and instructions can use plain words such as "pick".
 - The AI gets only the facts from `buildFacts`. `checkTake` then rejects any number, name, topic or comparison the facts do not back. After two rejections the page uses plain sentences built from the stats.
 - The AI, the facts and the check all say "the model". `named` turns that into CourtTake where a page shows it.
 - Loosen the check only with a test for the sentence it wrongly refused.
-- `writeUpcoming` in `src/lib/preview/upcoming.ts` runs every hour and is the only code that writes `match_previews`. It covers matches that start within 30 hours and have a prediction, the Daily Eight first, and uses the prediction's own chance.
+- `writeUpcoming` in `src/lib/preview/upcoming.ts` runs every hour and is the only code that writes `match_previews`. It covers matches that start within 30 hours and have a prediction, the Daily Takes first, and uses the prediction's own chance.
 - A preview is written once per match and stored with its stats. Plain text that cost nothing, because there was no key, no money or no API, is replaced when AI is available again. The one other exception is a new ranking list before the match: every hour `writeUpcoming` puts the new rankings into the stored stats, and writes the text again only if it no longer passes `checkTake`. The cost of both versions is added up, and the limit still holds. MK's limit is $20 a month for AI (`MONTHLY_LIMIT_USD`). Claude Sonnet 5.6 writes (MK's pick from `npm run previews:compare`), Claude Opus 5.6 steps in when Sonnet is down or declines, and plain text is used once the limit is reached. Pass `spentThisMonth()` and the limit to `writePreview` on every call.
 - Set `statsTo` to the date of the newest result. Past 21 days old, the results are not called form: the fact gives the month they run to. Past 75 days they are left out.
 - The board's one-line reason is `take.line.text`.
 - `past_results` holds every tour-level singles match since 1968. `updateResults` in `src/lib/results/update.ts` fills it from the archive and TennisMyLife every eight hours, and may replace any row, so never store a row's id. Sort by `played_on`, then `position`. No preview is written until every season is in, because head-to-heads would be wrong.
-- `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
+- `buildStats` in `src/lib/preview/stats.ts` works out form, meetings and serve numbers from past results. A meeting counts even where the source has no court for it, as for some team ties, so the count is the same as on the players' pages. Then the facts say nothing about the courts they met on. The practice day's previews are in `src/data/practice-previews.json`: run `npm run practice` again after changing `winChance`, `buildFacts` or `plainTake`.
 
 ## What If
 
@@ -66,6 +66,7 @@ Buttons and instructions can use plain words such as "pick".
 - An address with `no` is a played ticket, and one without is a match still to play. `toQuery` and `fromQuery` in `src/lib/what-if/matchup.ts` keep to that, and so do the page's description and the share picture.
 - A pick that came with a link stays on the ticket but is not the visitor's: no ball, no "You called it".
 - The chance is `winChance` and nothing else. The count of right calls lasts for the visit and is never saved.
+- **The fan's first call on a match is saved** in `what_if_picks` (`saveCall`), from 1 January 2027, because MK wants our own record of what fans believe. It is saved only if this visit has not shown the chances for those two on that court, so it is the fan's own view. Nothing on the page says so or waits for it. It holds the pick and nothing from the ratings, so our record stays apart from licensed data. When a guest expires, the call stays without them, and when an account is deleted, its calls go too.
 - The second row of the header has "Dream matches", with the examples as pills, and "Any two players", with a search for each side. The names in the match are plain text: MK wants no second way to change a player there. That is the only row of examples on the site.
 - `Career` shows the versions of a player: Peak and Now are small pills, and every season is a bar, as high as the player was good on the chosen court, and a tap or a drag picks one. Bars are measured against the player's own career, so they say nothing about the match.
 - `Explained` has two halves, in this order. **Why the favourite wins it that often** comes first, because MK missed it: "why would Federer win 60% of time in this rivalry and on this surface". It has a case for each player, the two versions in numbers, and how the chance builds up from 50%. Then comes how this one match went, set by set, with its numbers and how usual the score is.
@@ -101,7 +102,7 @@ Buttons and instructions can use plain words such as "pick".
 - MK asked for it: fans predict an entire draw, for every slam and Masters. `/my-draw` has the page and `src/lib/draw` the rules. MK, 1 January 2027: the Australian Open only to begin with. It stays on its branch and makes its debut when the real 2027 draw is out. Until then it is a test version on the 2026 draw, kept in the browser.
 - A part is 16 places that play down to one, and the last page is what is left. That keeps 127 calls on nine screens, and it works for a draw of 32, 64, 96 or 128.
 - A call is a **place** in the draw, not a player. A qualifier who gets a name, or a lucky loser who takes over from someone who pulls out, keeps the calls made for that place.
-- Every round is worth 640 points in a draw of 128: 10 for a match in round 1, and twice as much each round. This is not the Daily Eight's 50 divided by the chance, because then round 1 would outweigh the final.
+- Every round is worth 640 points in a draw of 128: 10 for a match in round 1, and twice as much each round. This is not the Daily Takes' 50 divided by the chance, because then round 1 would outweigh the final.
 - A Hot Take in a draw is a winner that CourtTake's own draw doesn't have there. It earns half as much again. On 60 slams since 2018, a fan who backs close upsets then does as well as CourtTake on average, and beats it about four times in ten. Check that again before you change a number.
 - CourtTake's own draw is the favourite in every match, from the ratings before round 1.
 - Whoever goes through counts, by a walkover or a retirement too.
@@ -115,7 +116,7 @@ Buttons and instructions can use plain words such as "pick".
 - A link to practice picks must never show the practice results. `practice` and `practice-results` are separate addresses for that reason.
 - `src/lib/share/card.tsx` is drawn by next/og, which can't read CSS variables, so its colours are written out. Change them together with `globals.css`. A card looks the same in Day and Night.
 - A card is a poster, not a piece of a page: MK found the white version "bland and like a screenshot". It lies on the corner of a court in the surface's colour, with a ball on the line, and the players are on a white sheet. No line passes behind words. This is the one place where a court colour fills the background.
-- The card never lies in a page: MK found that "weird". `ShareDialog` is a button that opens it in a pop-up, with Share link and Save image. It stands where the picks or the score are summed up: the list at the end of the Daily Eight, and the score panel of the recap.
+- The card never lies in a page: MK found that "weird". `ShareDialog` is a button that opens it in a pop-up, with Share link and Save image. It stands where the picks or the score are summed up: the list at the end of the Daily Takes, and the score panel of the recap.
 - Give the words above and below the sheet room: one title, then a number with its label under it. MK found them "too tightly maintained".
 - Cards use the site's icons through `CardIcon` in the same file, which draws `Icon.tsx` and fills in the colours: the flame before a Hot Take and the cup before a total. Not on every row's points, and MK's "no need to overdo it" counts here too.
 - A card travels without the footer, so one line of fine print points to the credits page. That is enough for photos under CC0, public domain or version 4.0 of the CC licences. Older versions ask for the photographer's name with every copy, so those players get initials on a card (`creditByLink`).
@@ -130,12 +131,13 @@ Buttons and instructions can use plain words such as "pick".
 - **It is a plain list, and it stays one.** MK: "this is simple stuff like a tennistack feature. Just list matches in a clean, nice way". The title is the date and nothing more. MK called a line such as "4 matches, the first at 07:30" and a panel of highlights beside the date AI slop.
 - One block for each tournament (`Event`), one line for each match (`MatchLine`): time, players with their numbers and chances or their score, then CourtTake's reason. The columns are set once, on the block. The whole line opens the preview.
 - The reason has its own column in dark text because MK found it "not even given the importance". It is headed "CourtTake AI" as soon as AI wrote one of the reasons, since MK wants to say so, and the others then say "From our ratings". After a match the column has who CourtTake had, with a tick or a cross.
-- Under an AI reason stand one or two more sentences from the same stored preview (`moreOf`), because MK asked for more of CourtTake AI. They leave out what the columns beside them already say.
+- Under an AI reason stand one or two more sentences from the same stored preview (`moreOf`), because MK asked for more of CourtTake AI. They leave out what the columns beside them already say. On a phone the line keeps the one sentence, and a "More" pill opens the others over the page (`MoreTake`), as MK asked after the UX review.
 - Beside each player stand the ranking, head-to-head wins and the last ten matches, because MK asked for more insight in the free space. `numbersOf` reads them from the stats stored with the preview, so they cost no request and no AI, and a match without a preview has none yet. On a phone they are one small line under the name.
 - Say a thing once: a tour or round that every match shares stands in the heading, not on each line.
 - A tournament has the flag of the country it is played in, level with the top of its name, and the court icon stands beside "Hard", both as MK asked. `tournaments.country` comes from the Tennis API with the schedule. Without one there is no flag.
 - Players have a flag and no photo here, because half of them would be initials.
 - Matches without a start time have no prediction, so they are short lines at the end of their tournament.
+- A match of the Daily Takes says so in small words under its time, and a ball stands after the player the fan picked. Those are the only signs of the game here: there are no pick buttons, because the line opens the preview and the pick is made there.
 - `reasonOf` in `src/lib/preview/line.ts` uses the prediction's reason where the preview's line is only "The model leans Kym.", which the chances already say.
 
 ## Player and head-to-head pages
@@ -160,7 +162,7 @@ Buttons and instructions can use plain words such as "pick".
 - Results and ratings come from Jeff Sackmann (CC BY-NC-SA 4.0) and TennisMyLife. Both allow non-commercial use only.
 - ATP and WTA ratings are separate scales. Never compare one with the other.
 - Player ids are ours: tour and Sackmann number, such as `wta-216347`. Someone who is not in Sackmann's list gets the number of the source that brought them: `atp-tml-D0Q0` from TennisMyLife or `wta-api-216` from the Tennis API. Other sources' ids go in `player_ids`.
-- TenisScore is only for Daily Eight scores (`src/lib/matches/backup.ts`). The Tennis API is asked first, and TenisScore as soon as a match should be over and still has no score. MK chose this on 1 January 2027, and handles the permission. Never use it for the schedule or for anything else.
+- TenisScore is only for Daily Takes scores (`src/lib/matches/backup.ts`). The Tennis API is asked first, and TenisScore as soon as a match should be over and still has no score. MK chose this on 1 January 2027, and handles the permission. Never use it for the schedule or for anything else.
 - Times are UTC. Convert them to the fan's timezone in the browser.
 - Scores refresh every 45 to 60 minutes, so say when they were updated and never call them live.
 
@@ -202,8 +204,10 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 - Archivo is the only typeface, at its normal width. The What If ticket is the one exception. Weight and size show what matters, not capitals or colour.
 - Names come first, and details are small and grey underneath.
 - Thin lines separate rows. A panel (`CourtPanel.module.css`) is for the one thing on a page that isn't a list. Never put a card inside a card.
-- **Today shows one match at a time** (`DailyEight`), because MK found eight cards on one screen "too tightly done", and a page to scroll up and down bad UX. Each match is a court in a row that swipes. A new pick waits 1.7 seconds, so the fan can read what it means, then slides to the next match without a pick. Touching anything stops that, and a reason starts it again. The balls are the meter and go to any match, and the row ends with `Picks`, the list of all of them. The points and "Worth arguing about" stay beside the row.
+- **Today shows one match at a time** (`DailyEight`), because MK found eight cards on one screen "too tightly done", and a page to scroll up and down bad UX. Each match is a court in a row that swipes. A new pick waits 2 seconds, which MK chose on 1 January 2027, so the fan can read what it means, then slides to the next match without a pick. Touching anything stops that, and a reason starts it again. The balls are the meter and go to any match, and the row ends with `Picks`, the list of all of them. The points and "Worth arguing about" stay beside the row.
 - A whole match fits on a laptop's screen (1440 by 800). Measure it before you add a line, and keep the space above the match: MK found it "congested" when it was given up to fit more in.
+- The row of matches stays out of sight until it stands at the first match that needs a pick, so nobody sees a finished match and then a jump. On a phone a pick brings its answer into view above the bottom bar.
+- Never tell a fan they are behind before they have made a pick, and never say the takes are in while matches closed without one: `picksTitle` counts them. A finished court says who CourtTake had (`modelCall`).
 - **A match to pick is one card** (`MatchCard`): what it is on top, the court, then the answer to a pick (`TakePanel`): the kind of take on the left, its points big on the right, then one fact and the reason. Keep that space for the answer, and put facts about a player on the court. The panel is there before a pick too, at the same height, so nothing moves on a tap. Nothing about a match goes outside its card.
 - Lists are calm: two players stacked, each with a photo, and the number on the right. Use tight single lines, as in "Other matches", only where a fan compares many rows, such as rankings.
 - Design for a 390px phone first. Tap targets are at least 44px.
@@ -255,8 +259,8 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `Court` draws them.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
 - A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `PickReason` asks for it, and `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.
-- `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick or follow, and `moveGuest` moves them into an account.
-- Following puts a player's matches first, and never changes the Daily Eight. `src/lib/follows/board.ts` picks their matches out of `loadBoard`, for My players, Matches and the line on Today. It reads stored matches only.
+- `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick, What If call or follow, and `moveGuest` moves them into an account.
+- Following puts a player's matches first, and never changes the Daily Takes. `src/lib/follows/board.ts` picks their matches out of `loadBoard`, for My players, Matches and the line on Today. It reads stored matches only.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches. It gives a real day when there is one, however short, and the practice day otherwise. `withWins` adds the head-to-head wins from before each match, and leaves them out until every season of `past_results` is in.
 - `useDay` in `src/lib/today-state.ts` says whether a match is open, locked, under way or over. A match with `real` set saves its picks on the server. Without it they stay in the browser.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Ball } from "@/components/Ball";
 import { PillOut } from "@/components/Pill";
 import { Flag } from "@/components/Flag";
 import { Icon } from "@/components/Icon";
@@ -8,6 +9,7 @@ import { isDone } from "@/lib/matches/types";
 import { modelWasRight } from "@/lib/matches/verdict";
 import { chanceOf, modelPick } from "@/lib/scoring";
 import type { Side, Tour } from "@/lib/types";
+import { MoreTake } from "./MoreTake";
 import styles from "./MatchLine.module.css";
 
 const OFFICIAL: Record<Tour, string> = {
@@ -44,10 +46,12 @@ interface Props {
   showTour?: boolean;
   showRound?: boolean;
   showEvent?: boolean;
+  /** The side the fan picked. */
+  pick?: Side;
 }
 
 /** One match in a list: when, who with the chance or the score, and the model's reason. The whole line opens the preview. */
-export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRound, showEvent }: Props) {
+export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRound, showEvent, pick }: Props) {
   const done = isDone(row);
   const live = row.status === "in_progress" || (row.status === "scheduled" && row.startsAt !== null && row.startsAt <= now);
   return (
@@ -57,10 +61,11 @@ export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRo
         {showTour && <span>{row.tour}</span>}
         {showEvent && <span>{row.event.name}</span>}
         {showRound && <span>{row.round}</span>}
+        {row.eight && <span>Daily Takes</span>}
       </div>
       <div className={styles.players} data-numbers={numbers || undefined}>
-        <Player row={row} side="a" done={done} />
-        <Player row={row} side="b" done={done} />
+        <Player row={row} side="a" done={done} picked={pick === "a"} />
+        <Player row={row} side="b" done={done} picked={pick === "b"} />
       </div>
       <div className={styles.take}>
         {done ? <Verdict row={row} /> : row.why && (
@@ -68,6 +73,7 @@ export function MatchLine({ row, timeZone, now, mixed, numbers, showTour, showRo
             <span className={styles.source}>{byAi(row) ? "CourtTake AI" : "CourtTake"}</span>
             <p>{row.why}</p>
             {row.more?.map((text) => <p key={text} className={styles.more}>{text}</p>)}
+            {!!row.more?.length && <MoreTake row={row} />}
             {mixed && !byAi(row) && <span className={styles.plain}>From our ratings</span>}
           </>
         )}
@@ -98,7 +104,7 @@ function Verdict({ row }: { row: BoardRow }) {
   );
 }
 
-function Player({ row, side, done }: { row: BoardRow; side: Side; done: boolean }) {
+function Player({ row, side, done, picked }: { row: BoardRow; side: Side; done: boolean; picked: boolean }) {
   const player = row[side];
   const won = row.winner === side;
   const chance = row.chanceA === null ? undefined : chanceOf({ chanceA: row.chanceA }, side);
@@ -110,6 +116,12 @@ function Player({ row, side, done }: { row: BoardRow; side: Side; done: boolean 
         {player.name}
         {player.country && <span className="srOnly">, {player.country}</span>}
         {player.seed && <small>{player.seed}</small>}
+        {picked && (
+          <span className={styles.mine}>
+            <Ball size={14} />
+            <span className="srOnly">, your pick</span>
+          </span>
+        )}
       </span>
       {won && <span className="srOnly">won</span>}
       {!done && row.numbers && <PlayerNumbers of={row.numbers[side]} />}

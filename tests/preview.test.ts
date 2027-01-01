@@ -189,6 +189,20 @@ test("stats come from earlier results, newest first", () => {
   assert.equal(s.chance.hard, 50);
   assert.ok(s.chance.clay > 50);
 });
+test("a meeting on a court nobody recorded still counts, and nothing is said about the courts", () => {
+  const rating = { elo: 1800, matches: 50 };
+  const level = { overall: rating, hard: rating, clay: rating, grass: rating };
+  const s = buildStats(
+    { matchId: "x", tour: "WTA", event: "United Cup", round: "Round robin", surface: "hard", bestOf: 3, a: { id: "a", name: "A A", short: "A" }, b: { id: "b", name: "B B", short: "B" } },
+    { a: level, b: level },
+    [{ ...past("2024-11-11", "b", "a", "4-6 6-1 7-6(1)"), event: "BJK Cup Finals", surface: null }, { ...past("2026-05-18", "a", "b", "6-4 7-6(4)"), surface: "clay" }],
+    "2026-12-20",
+  );
+  assert.deepEqual(s.meetings.map((x) => [x.winner, x.surface]), [["a", "clay"], ["b", undefined]]);
+  const told = buildFacts(s);
+  assert.match(told.find((f) => f.id === "h2h")!.text, /1–1/);
+  assert.equal(told.find((f) => f.id === "h2h_surface"), undefined);
+});
 test("every practice match has a preview that agrees with the board", () => {
   assert.equal(practicePreviews.length, practiceDay.matches.length);
   for (const p of practicePreviews as unknown as { stats: MatchStats }[]) {

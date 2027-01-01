@@ -56,7 +56,7 @@ export function planCalls(input: {
 
   const age = (m: (typeof started)[number]) => now - Date.parse(m.startsAt!);
 
-  // The Daily Eight come first: fans have picks on them. Asking match by match is too dear for the rest.
+  // The Daily Takes come first: fans have picks on them. Asking match by match is too dear for the rest.
   const looking = (m: (typeof started)[number]) => Boolean(m.eight) && age(m) <= LOOK_UNTIL;
   for (const m of started) {
     if (!looking(m) || age(m) < LIKELY_OVER[m.bestOf] || left <= RESERVE) continue;

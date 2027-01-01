@@ -57,7 +57,7 @@ const toMatch = ({ m, t, a, b, chanceA, line, reason, preview, rankA, rankB }: M
   real: true,
 });
 
-/** The Daily Eight for every day in a range, both ends included. Days without one are left out. */
+/** The Daily Takes for every day in a range, both ends included. Days without any are left out. */
 export async function loadDays(from: string, to: string): Promise<EightDay[]> {
   "use cache";
   cacheTag(MATCHES_TAG);
