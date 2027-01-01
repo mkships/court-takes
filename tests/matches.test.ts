@@ -162,6 +162,8 @@ describe("asking for one match", () => {
     expect(parseMatch(looked("6-2 6-3", 20), 3, NOW)).toBeNull();
     expect(parseMatch(looked("6-2 6-3", 99), 3, NOW)).toBeNull();
     expect(parseMatch({ ...looked("", 10), liveResult: null }, 3, NOW)).toBeNull();
+    // An official result: no live score any more, and no word on who won.
+    expect(parseMatch({ ...looked("", 10), liveResult: undefined, result: "4-6 6-3 6-4" }, 3, NOW)).toBe("official");
   });
 });
 

@@ -1,7 +1,7 @@
 import { fetchBackup, needBackup, readBackup } from "./backup";
 import { ApiError, run, type Fetched } from "./client";
 import { merge } from "./parse";
-import { planCalls, type Call } from "./plan";
+import { planCalls, RESERVE, utcDay, type Call } from "./plan";
 import { isDone, type FetchedMatch } from "./types";
 
 /** What the sync needs from the database. */
@@ -35,15 +35,17 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
   const all = new Map(held.map((m) => [m.id, m]));
   const changed = new Set<string>();
   const report: SyncReport = { requests: 0, saved: 0, skipped: 0, backup: 0, problems: [] };
-  const answered = new Set<string>();
   let remaining = Math.max(0, DAILY_LIMIT - state.usedLastDay);
   const put = (m: FetchedMatch) => {
     all.set(m.id, m);
     changed.add(m.id);
   };
 
-  for (const call of planCalls({ now, matches: held, ...state, remaining })) {
-    if (remaining <= 0) break;
+  const answered = new Set<string>();
+  /** Matches whose official result is out, though the look-up can't say who won. */
+  const official = new Set<string>();
+  const make = async (call: Call) => {
+    if (remaining <= 0) return;
     let got: Fetched;
     try {
       got = await run(call, key, remaining, fetcher);
@@ -54,9 +56,10 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
       report.problems.push(message(e));
       remaining -= spent;
       await store.record({ kind: call.kind, requests: spent, ok: false, at: now });
-      continue;
+      return;
     }
     if (call.kind === "match") answered.add(call.id);
+    if (got.official && call.kind === "match") official.add(call.id);
     report.requests += got.requests;
     report.skipped += got.skipped;
     // Trust whichever count is lower: ours or the provider's.
@@ -81,7 +84,10 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
       const m = all.get(id);
       if (m && !isDone(m) && m.status !== "in_progress") put({ ...m, status: "in_progress", updatedAt: now.toISOString() });
     }
-  }
+  };
+
+  const calls = planCalls({ now, matches: held, ...state, remaining });
+  for (const call of calls) await make(call);
 
   const late = needBackup(held.flatMap((m) => (m.eight ? [all.get(m.id)!] : [])), answered, now);
   if (late.length > 0) {
@@ -97,6 +103,16 @@ export async function syncMatches(store: MatchStore, key: string, now = new Date
     } catch (e) {
       report.problems.push(message(e));
     }
+  }
+
+  // Still nothing: ask the results list now, without waiting for its usual turn.
+  for (const tour of ["ATP", "WTA"] as const) {
+    const starts = [...official].flatMap((id) => {
+      const m = all.get(id);
+      return m?.tour === tour && !isDone(m) && m.startsAt ? [Date.parse(m.startsAt)] : [];
+    });
+    if (starts.length === 0 || remaining <= RESERVE || calls.some((c) => c.kind === "results" && c.tour === tour)) continue;
+    await make({ kind: "results", tour, from: utcDay(Math.min(...starts)), to: utcDay(now.getTime()) });
   }
 
   const save = [...changed].map((id) => all.get(id)!);

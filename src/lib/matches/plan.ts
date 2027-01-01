@@ -27,7 +27,7 @@ const LIVE_UNTIL = 5 * HOUR;
 /** After this a missing result is not coming from a normal day's play. */
 const GIVE_UP = 48 * HOUR;
 /** Kept back so tomorrow's schedule can always be fetched. */
-const RESERVE = 4;
+export const RESERVE = 4;
 
 export const utcDay = (t: number) => new Date(t).toISOString().slice(0, 10);
 

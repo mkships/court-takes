@@ -174,8 +174,11 @@ export function parseLive(row: unknown): string | null {
  * It has no tiebreak points, and is marked unofficial. A match that stopped early has too few sets, and
  * nothing says why, so that one waits for the results list.
  */
-export function parseMatch(row: unknown, bestOf: 3 | 5, now: string): FetchedScore | "in_progress" | null {
+export function parseMatch(row: unknown, bestOf: 3 | 5, now: string): FetchedScore | "in_progress" | "official" | null {
   const r = obj(row);
+  // Once a result is official the live score is gone. `result` doesn't say who won, and the API's lists write
+  // it from the winner's side, so reading it here could pick the wrong winner. The results list names them.
+  if (!r.liveResult && str(r.result)) return "official";
   const live = obj(r.liveResult);
   const status = str(live.status)?.toLowerCase();
   if (status === "inplay") return "in_progress";
