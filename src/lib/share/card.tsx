@@ -131,7 +131,7 @@ function Ground({ surface, size }: { surface: Surface; size: CardSize }) {
 
 /** Whose card it is and which day, always first and always quiet. */
 function Masthead({ data, tall }: { data: CardData; tall: boolean }) {
-  const when = tall ? `${data.event}, ${data.day.replace("Practice", "practice")}` : data.event;
+  const when = tall ? `${data.event}, ${data.day.replace(/^(Practice|Men|Women)/, (w) => w.toLowerCase())}` : data.event;
   return (
     <div style={col()}>
       <div style={big(tall ? 44 : 34)}>CourtTakes</div>
@@ -324,12 +324,74 @@ function Upset({ data, tall, photos }: Props<"upset">) {
   );
 }
 
+/** Who wins it, as big as it gets, then the other three of the last four and the call people will argue with. */
+function WholeDraw({ data, tall, photos }: Props<"draw">) {
+  const { champion, others, bold, hot } = data;
+  const width = SHEET[tall ? "tall" : "wide"];
+  const x = tall ? 40 : 28;
+  const inner = width - 2 * x;
+  const face = tall ? 330 : 196;
+  const gap = tall ? 24 : 16;
+  const third = Math.floor((inner - 2 * gap) / 3);
+  const space = inner - face - (tall ? 36 : 26);
+  return (
+    <Layout
+      data={data}
+      tall={tall}
+      title={<div style={big(tall ? 128 : 82)}>My Draw</div>}
+      sheet={
+        <Sheet tall={tall}>
+          <div style={row({ gap: tall ? 36 : 26, padding: `${tall ? 40 : 28}px ${x}px ${tall ? 32 : 20}px` })}>
+            <Face player={champion} photos={photos} w={face} radius={tall ? 28 : 20} />
+            <div style={col()}>
+              <Labelled icon="points" size={tall ? 30 : 22} style={{ color: MUTED }}>
+                My champion
+              </Labelled>
+              <div style={big(fit(champion.short, tall ? 92 : 64, space), { margin: tall ? "18px 0 20px" : "12px 0 14px" })}>{champion.short}</div>
+              <div style={text(tall ? 28 : 21, { color: MUTED })}>{`CourtTake gives it ${champion.chance}`}</div>
+            </div>
+          </div>
+          <div style={row({ gap, padding: `${tall ? 30 : 18}px 0`, margin: `0 ${x}px`, borderTop: `2px solid ${LINE}`, alignItems: "flex-start" })}>
+            {others.map((o) => {
+              const f = tall ? 84 : 56;
+              const w = third - f - (tall ? 16 : 11);
+              return (
+                <div key={o.player.id} style={row({ width: third, gap: tall ? 16 : 11 })}>
+                  <Face player={o.player} photos={photos} w={f} />
+                  <div style={col()}>
+                    <div style={big(fit(o.short, tall ? 34 : 24, w), { lineHeight: 1.2 })}>{o.short}</div>
+                    <Labelled icon={o.hot ? "hotTake" : undefined} size={tall ? 23 : 17} style={{ color: MUTED }}>
+                      {o.where}
+                    </Labelled>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {bold && (
+            <div style={col({ padding: `${tall ? 28 : 18}px 0 ${tall ? 36 : 24}px`, margin: `0 ${x}px`, borderTop: `2px solid ${LINE}` })}>
+              <Labelled icon="hotTake" size={tall ? 26 : 19} style={{ color: MUTED }}>
+                Boldest Hot Take
+              </Labelled>
+              <div style={big(fit(bold.line, tall ? 48 : 34, inner), { margin: tall ? "14px 0 10px" : "9px 0 6px", lineHeight: 1.1 })}>{bold.line}</div>
+              <div style={text(tall ? 26 : 19, { color: MUTED })}>{`CourtTake gives it ${bold.chance}`}</div>
+            </div>
+          )}
+        </Sheet>
+      }
+      foot={<Stat n={String(hot)} label={hot === 1 ? "Hot Take" : "Hot Takes"} size={tall ? 92 : 64} small={tall ? 28 : 22} />}
+      ask="Think I’m wrong?"
+      credit={some(photos)}
+    />
+  );
+}
+
 export function ShareCard({ data, size, photos }: { data: CardData; size: CardSize; photos: Photos }) {
   const tall = size === "tall";
   return (
     <div style={col({ width: "100%", height: "100%", position: "relative", padding: tall ? `${PAD.tall}px ${PAD.tall}px 56px` : `${PAD.wide}px ${PAD.wide}px 34px`, color: PAGE, fontFamily: "Archivo", fontWeight: 500 })}>
       <Ground surface={data.surface} size={size} />
-      {data.kind === "result" ? <Result data={data} tall={tall} photos={photos} /> : data.kind === "picks" ? <Picks data={data} tall={tall} photos={photos} /> : <Upset data={data} tall={tall} photos={photos} />}
+      {data.kind === "result" ? <Result data={data} tall={tall} photos={photos} /> : data.kind === "draw" ? <WholeDraw data={data} tall={tall} photos={photos} /> : data.kind === "picks" ? <Picks data={data} tall={tall} photos={photos} /> : <Upset data={data} tall={tall} photos={photos} />}
     </div>
   );
 }

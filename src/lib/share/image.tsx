@@ -13,7 +13,8 @@ const [medium, bold] = await Promise.all([font("archivo-500.ttf"), font("archivo
 
 /** The photos a card may show, by player id. Every other player gets initials. */
 async function photosFor(data: CardData): Promise<Record<string, string>> {
-  const [faces, size] = data.kind === "upset" ? [data.faces, "large"] : [data.picks.map((p) => p.player), "small"];
+  const [faces, size] =
+    data.kind === "upset" ? [data.faces, "large"] : data.kind === "draw" ? [[data.champion, ...data.others.map((o) => o.player)], "large"] : [data.picks.map((p) => p.player), "small"];
   const found = await Promise.all(
     faces
       .filter((f) => {

@@ -20,6 +20,7 @@ Read this before you change anything. Add to it when a decision changes.
 | CourtTake AI | A text that AI wrote. Never a win chance, because those come from our ratings |
 | Hot Takes | Picks against the favourite |
 | What If | The simulator |
+| My Draw | The fan's call on every match of a whole tournament |
 | Track Record | Past predictions, the fan's and the model's |
 
 Buttons and instructions can use plain words such as "pick".
@@ -94,6 +95,18 @@ Buttons and instructions can use plain words such as "pick".
 - Never show a draw with a gap: `parseDraw` turns it down instead of guessing.
 - A test version has no database, so Matches shows the practice draw with made-up start times and says so. The live site never does.
 - After a change to `winChance`, run `npm run practice:titles` and `npm run titles:check`.
+
+## My Draw
+
+- MK asked for it: fans predict an entire draw, for every slam and Masters. `/my-draw` has the page and `src/lib/draw` the rules. It is a test version on the Australian Open 2026, kept in the browser, until MK says yes to it.
+- A part is 16 places that play down to one, and the last page is what is left. That keeps 127 calls on nine screens, and it works for a draw of 32, 64, 96 or 128.
+- A call is a **place** in the draw, not a player. A qualifier who gets a name, or a lucky loser who takes over from someone who pulls out, keeps the calls made for that place.
+- Every round is worth 640 points in a draw of 128: 10 for a match in round 1, and twice as much each round. This is not the Daily Eight's 50 divided by the chance, because then round 1 would outweigh the final.
+- A Hot Take in a draw is a winner that CourtTake's own draw doesn't have there. It earns half as much again. On 60 slams since 2018, a fan who backs close upsets then does as well as CourtTake on average, and beats it about four times in ten. Check that again before you change a number.
+- CourtTake's own draw is the favourite in every match, from the ratings before round 1.
+- Whoever goes through counts, by a walkover or a retirement too.
+- A shared link has one bit for each match, top or bottom. Never change the order of matches or places, or old links show other calls.
+- `scripts/build-practice-draw.ts` puts the best seed of each part on its outer side, because the results alone would put the champion on top.
 
 ## Recap, share cards and Track Record
 
@@ -202,7 +215,7 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 | `PlayerRow` | One player in a match: photo, name, detail and number |
 | `MatchCard`, `TakePanel` | A match to pick, and what the take means: its kind, its points, one fact and why |
 | `FeaturedMatch` | That card for one match. Show one at a time |
-| `Court` | The court itself, for `FeaturedMatch`. It stands upright when it has less than 520px |
+| `Court` | The court itself, for `FeaturedMatch` and the final of My Draw. It stands upright when it has less than 520px |
 | `SubHeader`, `SubNav`, `Choice` | The second row of the header |
 | `Icon` | The site's own icons |
 | `Flag` | A player's flag. Plain for players who compete as neutrals. Say the country in words nearby |

@@ -4,7 +4,7 @@ import type { BestOf, Side, Surface, Tour } from "@/lib/types";
 import { percentFor, SURFACES, type Matchup } from "@/lib/what-if/matchup";
 import { SLAMS, type Figure, type Slam } from "@/lib/what-if/why";
 import styles from "./Figures.module.css";
-import { Trophy } from "./Trophy";
+import { Trophy } from "@/components/Trophy";
 
 const width = (share: number) => ({ "--share": Math.max(0, Math.min(1, share)) }) as CSSProperties;
 

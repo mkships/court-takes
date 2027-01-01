@@ -60,7 +60,7 @@ export default async function Today() {
                 <Suspense>
                   <YourPlayers />
                 </Suspense>
-                <Arguments eight={eight} rest={rest} titles={titles} />
+                <Arguments eight={eight} rest={rest} titles={titles} draw={day.practice} />
               </div>
             </div>
           </aside>

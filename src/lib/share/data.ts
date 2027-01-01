@@ -19,6 +19,16 @@ export interface CardPick {
   right: boolean | null;
 }
 
+/** A fan's whole draw: who wins it, who else goes far, and the boldest call. */
+export interface DrawCard {
+  kind: "draw";
+  champion: CardFace & { short: string; chance: string };
+  /** The other finalist, then the two who lose in the semifinals. */
+  others: { player: CardFace; short: string; where: string; hot: boolean }[];
+  bold?: { line: string; chance: string };
+  hot: number;
+}
+
 interface Base {
   /** "Friday 22 January", or "Practice day" */
   day: string;
@@ -30,6 +40,7 @@ export type CardData = Base &
   (
     | { kind: "picks"; picks: CardPick[] }
     | { kind: "result"; picks: CardPick[]; right: number; of: number; points: number; modelRight: number }
+    | DrawCard
     | { kind: "upset"; faces: [CardFace, CardFace]; winner: string; loser: string; chance: number; score: string[]; fansCalled: number | null }
   );
 
@@ -68,12 +79,14 @@ export function resultHeadline(picks: CardPick[]): string {
 /** The words that go with a card: the page's title and the text for screen readers. */
 export function cardTitle(data: CardData): string {
   if (data.kind === "upset") return `${data.winner} beat ${data.loser}. CourtTake said ${data.chance}%`;
+  if (data.kind === "draw") return `My Draw: ${data.champion.short} wins the ${data.event}`;
   if (data.kind === "picks") return `My takes for ${data.event}`;
   return `My Takes ${data.right}, CourtTake ${data.modelRight}`;
 }
 
 export function cardText(data: CardData): string {
   if (data.kind === "upset") return `Upset of the day at ${data.event}, ${data.day}.`;
+  if (data.kind === "draw") return `${data.others[0].short} in the final, ${data.others[1].short} and ${data.others[2].short} in the semifinals.${data.bold ? ` ${data.bold.line}: CourtTake gives it ${data.bold.chance}.` : ""}`;
   if (data.kind === "result") return `${data.right} of ${data.of} right for ${data.points.toLocaleString("en-GB")} points. ${resultHeadline(data.picks)}`;
   return data.picks.map((p) => `${p.pick} over ${p.over}`).join(", ");
 }

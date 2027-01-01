@@ -9,8 +9,8 @@ const favouriteChance = (m: BoardMatch) => chanceOf(m, modelPick(m));
 /** On a real day a finished match is no longer worth arguing about. A practice day keeps its results secret, so all of them stay. */
 const undecided = (m: BoardMatch) => !(m.real && m.outcome);
 
-/** Up to three takes on the day, each worked out from its numbers. `titles` is the tournament whose title chances to link to. */
-export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: BoardMatch[]; titles?: { key: string; name: string } }) {
+/** Up to three takes on the day, each worked out from its numbers. `titles` is the tournament whose title chances to link to, and `draw` links to My Draw. */
+export function Arguments({ titles, draw, ...day }: { eight: BoardMatch[]; rest: BoardMatch[]; titles?: { key: string; name: string }; draw?: boolean }) {
   const eight = day.eight.filter(undecided);
   const rest = day.rest.filter(undecided);
   if (!eight.length) return null;
@@ -49,6 +49,11 @@ export function Arguments({ titles, ...day }: { eight: BoardMatch[]; rest: Board
       {titles && (
         <PillLink href={`/title-chances?event=${encodeURIComponent(titles.key)}`} className={styles.titles} aria-label={`Who wins the title? ${titles.name}`}>
           Who wins the title?
+        </PillLink>
+      )}
+      {draw && (
+        <PillLink href="/my-draw" className={styles.titles}>
+          Call the whole draw
         </PillLink>
       )}
     </section>
