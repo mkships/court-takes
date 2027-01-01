@@ -218,7 +218,7 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 | `Icon` | The site's own icons |
 | `Flag` | A player's flag. Plain for players who compete as neutrals. Say the country in words nearby |
 | `PlayerPhoto`, `PhotoPair` | A small face, or two big photos. Initials stand in where we have no photo |
-| `PickReason`, `PickProblem` | In `TakePanel`: why the fan picked, and why a pick was undone |
+| `PickReason`, `PickProblem` | In `TakePanel`: why the fan picked beside CourtTake AI's reason, and why a pick was undone |
 | `ChanceBar` | Two win chances as one line |
 | `Compare` | Two players' numbers facing each other |
 | `Ball`, `Ring`, `Mark` | Picked, not picked, and right or wrong |
@@ -252,7 +252,10 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 - Add a page to `src/lib/nav.ts` when it exists, not before. There are five and the phone's bottom bar has no room for a sixth, so anything else goes in the second row of one of them. My Takes and the leaderboard are under Track Record, and the followed players under Players.
 - Pick buttons read and change picks only through `src/lib/takes.ts`, so every page shows the same picks. `Court` draws them.
 - Save a pick with `savePick` and read them with `src/lib/takes/server.ts`. Never store results or points: `settle` in `src/lib/scoring.ts` works them out.
-- A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `PickReason` asks for it, and `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.
+- A fan can give a reason for a pick, chosen from `REASONS` in `src/lib/takes/reasons.ts`. There is no free text, so there is nothing to moderate. Changing the side clears it. `FanReasons` shows each side's reasons once picks lock and 20 fans gave one.
+- **A reason pays off at once.** MK, 1 January 2027: "add a reason - does this have any relevance?" So `PickReason` shows all six as pills after a pick, one tap each, in the place of CourtTake AI's sentence. The tap brings that sentence back, with the two reasons side by side over it: "You say serve. CourtTake AI says form, for Mboko." A mouse over the choices stops the slide to the next match.
+- CourtTake AI's side of that comes from `saysOf` in `src/lib/preview/says.ts`: the stored facts behind the line on the page that favour its pick. When there are none it "goes by the ratings". Never guess a reason. A new sentence in `whyOf` that is about the court needs its pattern there.
+- Track Record says how often a fan is right with each reason (`provenReasons`), from five results each. Like the rest of that page it counts the Daily Takes only.
 - `currentFan` in `src/lib/account/session.ts` says who is visiting. A guest is a user made at the first pick, What If call or follow, and `moveGuest` moves them into an account.
 - Following puts a player's matches first, and never changes the Daily Takes. `src/lib/follows/board.ts` picks their matches out of `loadBoard`, for My players, Matches and the line on Today. It reads stored matches only.
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches. It gives a real day when there is one, however short, and the practice day otherwise. `withWins` adds the head-to-head wins from before each match, and leaves them out until every season of `past_results` is in.

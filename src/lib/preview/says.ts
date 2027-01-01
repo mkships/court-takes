@@ -10,6 +10,7 @@ const TOPICS: Partial<Record<Fact["topic"], AiReason>> = { form: "form", serve: 
 
 /** What the preview's line gives for the favourite. Empty when that is only the ratings, rankings or a point for the other player. */
 function saysOfLine(stats: MatchStats, line: Take["line"]): AiReason[] {
+  if (!line.facts.length) return [];
   const fav = favourite(stats);
   const facts = buildFacts(stats);
   const says = line.facts.flatMap((id): AiReason[] => {

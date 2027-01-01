@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DayMatch, EightDay } from "@/lib/recap/day";
-import { betterTour, myRecord } from "@/lib/record/mine";
+import { betterTour, myRecord, provenReasons } from "@/lib/record/mine";
 import { byDay, isHit, statsOf, type Take } from "@/lib/record/model";
 import type { Outcome, Side, Tour } from "@/lib/types";
 
@@ -51,5 +51,15 @@ describe("the fan's record", () => {
     expect(record.hotTakes).toEqual({ right: 1, of: 2 });
     expect(record.best).toMatchObject({ winner: "B", chance: 20, points: 250 });
     expect(betterTour(record)).toBeNull();
+  });
+
+  it("counts each reason once it has five results, the surest first", () => {
+    // Six on form with four right, five on gut with one right, four on serve. A walkover and a match to come don't count.
+    const list = [..."aaaabb"].map((w, i) => ["form", `f${i}`, won(w as Side)] as const)
+      .concat([..."abbbb"].map((w, i) => ["gut", `g${i}`, won(w as Side)] as never), [..."aaaa"].map((w, i) => ["serve", `s${i}`, won(w as Side)] as never))
+      .concat([["serve", "void", { kind: "walkover", winner: "a" }] as never, ["serve", "later", undefined] as never]);
+    const record = myRecord([day("2027-01-22", list.map(([, id, outcome]) => match(id, 60, outcome)))], Object.fromEntries(list.map(([, id]) => [id, "a"])), Object.fromEntries(list.map(([reason, id]) => [id, reason])));
+    expect(record.reasons.serve).toEqual({ right: 4, of: 4 });
+    expect(provenReasons(record)).toEqual([{ reason: "form", right: 4, of: 6 }, { reason: "gut", right: 1, of: 5 }]);
   });
 });
