@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "CourtTakes: debate tennis takes", template: "%s | CourtTakes" },
   description: "The day's best matches to pick, honest win chances with a reason for each, and your takes against CourtTake AI's. Free, for ATP and WTA fans.",
-  // Not ready for visitors yet. Remove this at launch.
-  robots: { index: false, follow: false },
+  // Each page's own address without its query, so search engines count every version of it as one. Pages that set `alternates` replace this.
+  alternates: { canonical: "./" },
 };
 
 export const viewport: Viewport = { themeColor: "#1b3879" };

@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/match/[id]">): Pr
   const p = await loadPreview((await params).id);
   if (!p) return {};
   const { a, b } = p.stats;
-  return { title: `${a.short} v ${b.short}`, description: `${p.stats.event}. ${p.match.why}`, robots: p.sample ? { index: false } : undefined };
+  return { title: `${a.short} v ${b.short}`, description: `${p.stats.event}. ${p.match.why}`, robots: p.sample || p.practiceDay ? { index: false } : undefined };
 }
 
 export default async function MatchPage({ params }: PageProps<"/match/[id]">) {
