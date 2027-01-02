@@ -390,6 +390,10 @@
   border-radius: var(--round);
 }
 
+.toDraw {
+  margin-top: 16px;
+}
+
 .cups {
   flex: none;
   display: flex;

@@ -1,0 +1,636 @@
+.page {
+  padding-bottom: 56px;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 32px;
+  padding-top: 22px;
+}
+
+.main {
+  min-width: 0;
+  scroll-margin-top: 8px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.bar h1 {
+  margin-right: auto;
+  font-size: var(--text-figure);
+}
+
+/* One ball for each part of the draw, and a bigger one for the last eight. */
+.meter {
+  display: flex;
+}
+
+.meter button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.meter button:last-child {
+  width: 30px;
+}
+
+.meter button[aria-current]::after {
+  position: absolute;
+  bottom: 6px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  content: "";
+}
+
+/* Plain arrows, as on Today */
+.step {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .step:hover:enabled {
+    color: var(--blue-text);
+  }
+}
+
+.step:disabled {
+  cursor: default;
+  color: var(--ring);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  margin-top: 2px;
+}
+
+/* Only a phone needs these. */
+.tabs {
+  display: none;
+}
+
+.round {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px 6px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.round b {
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+/* The bracket: every match stands halfway between the two that lead to it. */
+.bracket {
+  --gap: 22px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.column > ol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.bracket li {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 3px;
+}
+
+/* The lines from two matches to the next one. */
+.bracket .column:not(:last-child) li::after,
+.bracket .column:not(:first-child) li::before {
+  position: absolute;
+  width: calc(var(--gap) / 2);
+  border: 0 solid var(--edge);
+  content: "";
+}
+
+.bracket .column:not(:last-child) li::after {
+  right: calc(var(--gap) / -2);
+  height: 50%;
+  border-right-width: 1px;
+}
+
+.bracket li:nth-child(odd)::after {
+  top: 50%;
+  border-top-width: 1px !important;
+}
+
+.bracket li:nth-child(even)::after {
+  bottom: 50%;
+  border-bottom-width: 1px !important;
+}
+
+.bracket .column:not(:first-child) li::before {
+  top: 50%;
+  left: calc(var(--gap) / -2);
+  border-top-width: 1px;
+}
+
+.match {
+  position: relative;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.match > button,
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px 7px 0 0;
+  background: none;
+  font-size: var(--text-label);
+  text-align: left;
+}
+
+.match > :nth-child(2) {
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 7px 7px;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.match > button:disabled {
+  color: inherit;
+  cursor: default;
+}
+
+.match > button[aria-pressed="true"] {
+  background: var(--picked);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .match > button:hover:enabled:not([aria-pressed="true"]) {
+    background: var(--soft);
+  }
+}
+
+.match > button:focus-visible {
+  z-index: 1;
+  outline-offset: -2px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name small {
+  margin-left: 5px;
+  color: var(--muted);
+  font-size: var(--text-fine);
+  font-weight: 400;
+}
+
+.share {
+  color: var(--muted);
+  font-size: var(--text-fine);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.match > button[data-won] {
+  font-weight: 600;
+}
+
+.match > button[data-gone] {
+  color: var(--muted);
+}
+
+.match > button[data-gone] .name {
+  text-decoration: line-through;
+}
+
+.actual {
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 18px;
+}
+
+.match > .actual {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 8px;
+}
+
+.match[data-photos] > button,
+.match[data-photos] > .empty {
+  height: 38px;
+  padding-inline: 5px 10px;
+  font-size: var(--text-label);
+}
+
+/* The last eight: two rows that lead down to the court. */
+.funnel {
+  display: grid;
+  gap: 8px;
+}
+
+.funnel .column:not(.final) > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.funnel .column:nth-child(2) > ol {
+  padding-inline: 13%;
+  column-gap: 28%;
+}
+
+/* Room for who really won, under a wrong call. */
+.funnel[data-closed] .column:not(.final) {
+  padding-bottom: 14px;
+}
+
+/* Narrow enough for the smaller court, so a laptop shows all of it. */
+.final {
+  width: 100%;
+  max-width: 660px;
+  margin-inline: auto;
+}
+
+.court,
+.waiting {
+  overflow: hidden;
+  border-radius: var(--round);
+}
+
+.waiting {
+  display: grid;
+  height: 314px;
+  padding: 12px;
+  background: var(--court-edge);
+  color: var(--on-court);
+}
+
+.waiting p {
+  display: grid;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  background: linear-gradient(#fff, #fff) center / 4px 100% no-repeat var(--court);
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-align: center;
+}
+
+.final .actual {
+  margin-top: 8px;
+  font-size: var(--text-label);
+}
+
+/* Beside the draw */
+.panel {
+  padding: 16px 18px 18px;
+  border-radius: var(--round);
+  background: var(--soft);
+}
+
+.panel p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.panel .count {
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: var(--text-label);
+}
+
+.count b {
+  font-size: var(--text-page);
+  line-height: 48px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel dl {
+  margin: 6px 0 0;
+}
+
+.panel dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 0;
+}
+
+.panel dt {
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.panel dt small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+.panel dd {
+  margin: 0;
+  font-size: var(--text-figure);
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel [data-mine] dd {
+  color: var(--blue-text);
+}
+
+.champion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.champion > div {
+  display: grid;
+  min-width: 0;
+}
+
+.champion b {
+  font-size: var(--text-title);
+  line-height: 25px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.champion small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 20px;
+}
+
+.champion[data-out] > span {
+  filter: grayscale(1);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  margin-top: 16px;
+}
+
+.bold {
+  margin-top: 26px;
+}
+
+.bold h2 {
+  margin-bottom: 8px;
+  font-size: var(--text-lead);
+}
+
+.bold button {
+  display: block;
+  width: 100%;
+  padding: 9px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .bold button:hover {
+    background: var(--soft);
+  }
+}
+
+.bold b,
+.bold small {
+  display: block;
+  line-height: 1.35;
+}
+
+.bold b {
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.bold b[data-out] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.bold small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.practice {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+@media (pointer: coarse) {
+  .match > button,
+  .empty {
+    height: 44px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .game {
+    display: block;
+  }
+
+  .side {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-bottom: 36px;
+  }
+
+  .game {
+    padding-top: 12px;
+  }
+
+  .bar {
+    display: grid;
+    grid-template: "title title title" 32px "back meter next" 44px / 44px 1fr 44px;
+    margin-inline: -8px;
+  }
+
+  .bar h1 {
+    grid-area: title;
+    margin-left: 8px;
+  }
+
+  .meter {
+    grid-area: meter;
+    justify-content: center;
+  }
+
+  .meter button {
+    width: 28px;
+  }
+
+  .meter button:last-child {
+    width: 32px;
+  }
+
+  .step {
+    grid-area: next;
+    width: 44px;
+  }
+
+  .step:first-of-type {
+    grid-area: back;
+  }
+
+  .head h2 span,
+  .round b {
+    display: none;
+  }
+
+  .tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin: 4px 0 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tabs button {
+    min-height: 46px;
+    padding: 2px 0 4px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: var(--text-label);
+    line-height: 1.25;
+  }
+
+  .tabs button[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 0 -3px var(--ink);
+  }
+
+  .tabs small {
+    display: block;
+    font-size: var(--text-fine);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bracket,
+  .funnel {
+    display: block;
+  }
+
+  .column:not([data-shown]) {
+    display: none;
+  }
+
+  .bracket li {
+    flex: none;
+    padding-block: 5px;
+  }
+
+  .bracket .column li::before,
+  .bracket .column li::after {
+    display: none;
+  }
+
+  .funnel .column:not(.final) > ol {
+    grid-auto-flow: row;
+    gap: 10px;
+    padding: 0;
+  }
+
+  .match > button,
+  .match > .empty {
+    height: 44px;
+    padding-inline: 12px;
+    font-size: var(--text-body);
+  }
+
+  .match[data-photos] > button,
+  .match[data-photos] > .empty {
+    height: 52px;
+    font-size: var(--text-body);
+  }
+
+  .match > .actual {
+    position: static;
+    padding: 4px 12px 6px;
+    border: 0;
+  }
+
+  .share {
+    font-size: var(--text-label);
+  }
+}

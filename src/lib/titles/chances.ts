@@ -1,4 +1,4 @@
-import type { Tour } from "../types.ts";
+import type { BestOf, Tour } from "../types.ts";
 
 /**
  * How likely each player is to win a knockout tournament. It is worked out exactly from the
@@ -158,4 +158,4 @@ export function roundName(index: number, rounds: number, first = 1): string {
 export const QUALIFIER = 1640;
 
 /** ATP slams are best of 5; every other tour match is best of 3. */
-export const bestOfIn = (tour: Tour, slam: boolean) => (tour === "ATP" && slam ? 5 : 3);
+export const bestOfIn = (tour: Tour, slam: boolean): BestOf => (tour === "ATP" && slam ? 5 : 3);

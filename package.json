@@ -16,6 +16,7 @@
     "practice": "node scripts/build-practice-day.ts",
     "previews:compare": "node --env-file-if-exists=.env.local scripts/compare-previews.ts",
     "practice:titles": "node scripts/build-practice-titles.ts",
+    "practice:draw": "node scripts/build-practice-draw.ts",
     "titles:check": "node scripts/check-titles.ts",
     "trophies": "node scripts/draw-trophies.ts"
   },

@@ -40,7 +40,7 @@ export default function SharePage({ params }: Props) {
   );
 }
 
-const HEADINGS = { picks: "Think you know better?", result: "Think you’d beat that?", upset: "Did you see it coming?" };
+const HEADINGS = { picks: "Think you know better?", result: "Think you’d beat that?", upset: "Did you see it coming?", draw: "Think you know better?" };
 
 async function Shared({ params }: Pick<Props, "params">) {
   await connection();
@@ -62,10 +62,12 @@ async function Shared({ params }: Pick<Props, "params">) {
     <>
       <h1>{HEADINGS[card.kind]}</h1>
       <Image className={styles.card} src={imagePath(day, code, "wide")} alt={`${cardTitle(card)}. ${cardText(card)}`} {...CARD_SIZES.wide} unoptimized priority />
-      <p className={styles.text}>The day’s best matches, ATP and WTA. Pick your winners and see if you beat CourtTake AI. It’s free, and you don’t need an account.</p>
+      <p className={styles.text}>
+        {card.kind === "draw" ? "Call every match of the tournament, from round 1 to the champion, and see if your draw beats CourtTake AI’s." : "The day’s best matches, ATP and WTA. Pick your winners and see if you beat CourtTake AI."} It’s free, and you don’t need an account.
+      </p>
       <div className={styles.links}>
-        <Link href="/" className={button.main}>
-          Make my takes
+        <Link href={card.kind === "draw" ? "/my-draw" : "/"} className={button.main}>
+          {card.kind === "draw" ? "Make my own draw" : "Make my takes"}
           <Icon name="arrow" size={18} />
         </Link>
         {final && isDay(day) && (

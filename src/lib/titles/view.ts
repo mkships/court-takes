@@ -41,7 +41,8 @@ export function chanceText(chance: number) {
 }
 
 const IN: Record<string, string> = { Final: "the final", Semifinal: "the semifinals", Quarterfinal: "the quarterfinals" };
-const inRound = (name: string) => IN[name] ?? name.toLowerCase();
+/** "round 2" or "the quarterfinals", inside a sentence. */
+export const inRound = (name: string) => IN[name] ?? name.toLowerCase();
 
 /** One sentence from the draw and the ratings: where this player's run most likely ends. */
 export function whyOf(exit: Exit | undefined, opponent: string, rounds: number, first = 1) {

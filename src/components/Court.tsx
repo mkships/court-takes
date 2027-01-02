@@ -24,17 +24,34 @@ const factsOf = ({ rankA, rankB, winsA, winsB }: BoardMatch, side: Side) => {
   return facts;
 };
 
+/** A pick that isn't one of the day's: the final of a fan's whole draw. */
+export interface OwnPick {
+  side?: Side;
+  /** Made just now, so the ball drops. */
+  fresh?: boolean;
+  /** How it went, once the match is over. */
+  result?: "right" | "wrong";
+  points: Record<Side, number>;
+  onPick: (side: Side) => void;
+}
+
 /**
  * A match on one court seen from above, in the colour of its surface. Each player stands in their backcourt, with their
  * ranking and head-to-head wins, their name in one service box and their chance in the other. Tap a side to pick it, and a ball drops there.
+ * The pick is the fan's saved one, unless `own` brings another.
  */
-export function Court({ match, surface, state }: { match: BoardMatch; surface: Surface; state: MatchState }) {
-  const pick = useTakes().picks[match.id] as Side | undefined;
+export function Court({ match, surface, state, own }: { match: BoardMatch; surface: Surface; state: MatchState; own?: OwnPick }) {
+  const saved = useTakes().picks[match.id] as Side | undefined;
+  const pick = own ? own.side : saved;
+  const result = (side: Side) => {
+    if (!own) return settle(match, side).result;
+    return own.result ?? "pending";
+  };
 
   const half = (side: Side) => {
     const player = match[side];
     const chance = chanceOf(match, side);
-    const points = pointsFor(chance);
+    const points = own ? own.points[side] : pointsFor(chance);
     const picked = pick === side;
     const [first, last] = splitName(player);
     const facts = factsOf(match, side);
@@ -50,7 +67,7 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
         aria-label={`${state === "open" ? "Pick " : ""}${player.name}, ${chance}%, ${points} points${facts.map(({ label, value }) => `, ${label} ${value}`).join("")}${ended ? `, ${ended.toLowerCase()}` : ""}`}
         aria-pressed={picked}
         disabled={state !== "open"}
-        onClick={() => togglePick(match, side)}
+        onClick={() => (own ? own.onPick(side) : togglePick(match, side))}
       >
         <span className={styles.lines}>
           <i />
@@ -83,7 +100,7 @@ export function Court({ match, surface, state }: { match: BoardMatch; surface: S
           <small>{points} points</small>
         </span>
         <span className={styles.mark}>
-          {picked ? state === "over" ? <Mark result={settle(match, side).result} size={38} /> : <Ball size={38} drop={wasJustPicked(match.id)} /> : ended ? <b>{ended}</b> : <Ring size={38} hidden={state !== "open"} />}
+          {picked ? state === "over" ? <Mark result={result(side)} size={38} /> : <Ball size={38} drop={own ? own.fresh : wasJustPicked(match.id)} /> : ended ? <b>{ended}</b> : <Ring size={38} hidden={state !== "open"} />}
         </span>
       </button>
     );

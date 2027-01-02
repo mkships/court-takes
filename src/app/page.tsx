@@ -70,6 +70,11 @@ export default async function Today() {
                   <YourPlayers />
                 </Suspense>
                 <Arguments eight={eight} rest={rest} />
+                {day.practice && (
+                  <PillLink href="/my-draw" className={styles.toDraw}>
+                    Call the whole draw
+                  </PillLink>
+                )}
               </div>
             </div>
           </aside>
