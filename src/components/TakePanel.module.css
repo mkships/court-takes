@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 224px;
   gap: 0 24px;
-  padding: 16px var(--card-side) 8px;
+  padding: 12px var(--card-side) 4px;
 }
 
 .call {
@@ -27,31 +27,32 @@
   color: var(--ink);
 }
 
-.says,
-.fact {
-  margin: 0;
+.says {
+  margin: 4px 0 0;
   font-size: var(--text-body);
   line-height: 24px;
 }
 
-.says {
-  margin-top: 4px;
-}
-
-/* As high as the question with its choices, so nothing moves when a pick asks it. */
-.answer {
-  min-height: 72px;
-}
-
-.fact {
-  color: var(--muted);
-}
-
-.reason {
-  display: flex;
-  align-items: center;
+.note {
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: var(--text-label);
+  line-height: 20px;
+}
+
+/* The whole width, so a sentence rarely needs its second line. There is room for it. */
+.why {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.why > p {
+  margin: 0;
+  font-size: var(--text-body);
   line-height: 20px;
 }
 
@@ -123,20 +124,10 @@
   color: var(--muted);
 }
 
-/* With a mouse the last row needs less room, so a reason of two lines still fits a laptop's screen. */
+/* The title has said what kind of take it is, so the two reasons stand in the same rows as the points. */
 @media (min-width: 721px) {
-  .panel {
-    padding-bottom: 8px;
-  }
-
-  /* The title has said what kind of take it is, so the two reasons get this line too. */
   .panel[data-answered] .says {
     display: none;
-  }
-
-  .panel[data-answered] .answer {
-    min-height: 96px;
-    margin-top: 4px;
   }
 }
 
@@ -156,14 +147,9 @@
   }
 
   .worth {
-    margin-block: 12px;
+    margin-top: 12px;
     padding: 0;
     border: 0;
-  }
-
-  .answer {
-    order: 1;
-    min-height: 120px;
   }
 
   .worth > p {
@@ -183,5 +169,43 @@
 
   .worth li > span {
     gap: 6px;
+  }
+
+  .detail {
+    display: flex;
+    order: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 72px;
+  }
+
+  .note {
+    margin: 0;
+  }
+
+  .why {
+    order: 2;
+    min-height: 48px;
+    margin: 0;
+  }
+
+  /* The points have drawn the line over the first row. */
+  .detail dl > :first-child {
+    border: 0;
+  }
+
+  .panel[data-asking] .detail {
+    display: none;
+  }
+
+  .panel[data-asking] .why {
+    align-items: start;
+    min-height: 120px;
+    padding-top: 8px;
+    border: 0;
+  }
+
+  .panel[data-asking] .why > div {
+    width: 100%;
   }
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
+import type { ReactNode } from "react";
+import { Icon, type IconName } from "@/components/Icon";
 import { PillLink } from "@/components/Pill";
 import button from "@/components/Button.module.css";
 import { Mark } from "@/components/Mark";
@@ -119,37 +120,47 @@ function Highlights({ record }: { record: MyRecord }) {
     <section aria-labelledby="standout" className={styles.highlights}>
       <h2 id="standout">Where you stand out</h2>
       {hotTakes.of > 0 && (
-        <article>
+        <Standout icon="hotTake">
           <h3>{hotTakes.right ? `You landed ${hotTakes.right} of ${hotTakes.of} Hot Takes.` : `${hotTakes.of === 1 ? "Your one Hot Take hasn’t" : `None of your ${hotTakes.of} Hot Takes has`} landed yet.`}</h3>
           <p>{hotTakes.right ? "Each one is a match you read better than CourtTake AI." : "CourtTake AI has had the better of these."}</p>
-        </article>
+        </Standout>
       )}
       {best && (
-        <article>
+        <Standout icon="points">
           <h3>
             Your best call was {best.winner} over {best.loser}, for {best.points} points.
           </h3>
           <p>
             CourtTake AI gave {best.winner} {best.chance}% on {longDay(best.day)}.
           </p>
-        </article>
+        </Standout>
       )}
       {trusted && (
-        <article>
+        <Standout icon={trusted.reason}>
           <h3>
             You’re {trusted.right} of {trusted.of} when you {TRUSTING[trusted.reason]}.
           </h3>
           <p>{others.length ? `${others.map(({ reason, right, of }) => `${REASONS[reason]}: ${right} of ${of}`).join(". ")}.` : "Your other reasons show here after five results each."}</p>
-        </article>
+        </Standout>
       )}
       {better && (
-        <article>
+        <Standout icon="matches">
           <h3>You read the {better} better.</h3>
           <p>
             You have {tours[better].right} of {tours[better].of} right there, against {tours[other].right} of {tours[other].of} on the {other}.
           </p>
-        </article>
+        </Standout>
       )}
     </section>
+  );
+}
+
+/** One line of it, with the icon of what it is about: the same ones fans know from Today and the tabs. */
+function Standout({ icon, children }: { icon: IconName; children: ReactNode }) {
+  return (
+    <article>
+      <Icon name={icon} size={22} />
+      <div>{children}</div>
+    </article>
   );
 }
