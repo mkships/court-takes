@@ -3,7 +3,7 @@ import practice from "@/data/practice-day.json";
 import { whyOf } from "@/lib/predict/why";
 import type { MatchStats } from "@/lib/preview/facts";
 import { saysOf } from "@/lib/preview/says";
-import { aiAnswer, type AiReason } from "@/lib/takes/reasons";
+import { aiReason, reasonsThen, type AiReason } from "@/lib/takes/reasons";
 
 const player = (short: string, wins: number, serve: number) => ({
   id: short, name: short, short, recent: Array.from({ length: 10 }, (_, i) => i < wins), serve: { pct: serve, matches: 20 }, return: { pct: 40, matches: 20 },
@@ -45,18 +45,22 @@ describe("what CourtTake AI's reason rests on", () => {
 describe("the answer to a fan's reason", () => {
   const match = (chanceA: number, list?: AiReason[]) => ({ chanceA, says: list, a: stats.a, b: stats.b });
 
-  it("sets the two side by side and names the other player on a Hot Take", () => {
-    expect(aiAnswer(match(62, ["serve"]), "a", "form")).toBe("CourtTake AI says serve.");
-    expect(aiAnswer(match(62, ["serve"]), "a", "serve")).toBe("CourtTake AI says the same.");
-    expect(aiAnswer(match(62, ["serve", "return"]), "b", "form")).toBe("CourtTake AI says serve and return, for Kym.");
-    expect(aiAnswer(match(62, ["serve"]), "b", "serve")).toBe("CourtTake AI says serve too, but for Kym.");
-    expect(aiAnswer(match(38, ["record"]), "b", "gut")).toBe("CourtTake AI says the record here.");
+  it("names the player only when the two disagree on who wins", () => {
+    expect(aiReason(match(62, ["serve"]), "a")).toEqual({ says: "Serve" });
+    expect(aiReason(match(62, ["serve", "return"]), "b")).toEqual({ says: "Serve and return", for: "Kym" });
+    expect(aiReason(match(38, ["record"]), "b")).toEqual({ says: "The record here" });
   });
 
   it("claims no reason where there is none", () => {
-    expect(aiAnswer(match(62, []), "b", "form", true)).toBe("CourtTake AI went by the ratings, for Kym.");
-    expect(aiAnswer(match(50, ["serve"]), "a", "form")).toBe("CourtTake AI can’t split them.");
-    expect(aiAnswer(match(62), "a", "form")).toBe("");
+    expect(aiReason(match(62, []), "b")).toEqual({ says: "The ratings", for: "Kym" });
+    expect(aiReason(match(50, ["serve"]), "a")).toEqual({ says: "Can’t split them" });
+    expect(aiReason(match(62), "a")).toBeUndefined();
+  });
+
+  it("looks back in one sentence", () => {
+    expect(reasonsThen(match(62, ["serve"]), "b", "form")).toBe("You said form. CourtTake AI said serve, for Kym.");
+    expect(reasonsThen(match(50, []), "b", "gut")).toBe("You said gut feeling. CourtTake AI couldn’t split them.");
+    expect(reasonsThen(match(62), "b", "form")).toBe("You said form.");
   });
 
   it("has a comparison for every practice match", () => {

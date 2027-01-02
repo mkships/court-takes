@@ -318,6 +318,8 @@
 }
 
 .highlights article {
+  display: flex;
+  gap: 12px;
   padding: 16px 0;
   border-top: 1px solid var(--line);
 }
@@ -330,6 +332,7 @@
 }
 
 .highlights p {
+  text-wrap: pretty;
   margin-top: 4px;
   color: var(--muted);
   font-size: 14px;

@@ -33,17 +33,24 @@ export type AiReason = Exclude<Reason, "gut"> | "record";
 /** In a sentence: "You say form." */
 export const inWords = (reason: Reason | AiReason) => (reason === "record" ? "the record here" : REASONS[reason].toLowerCase());
 
-/** What CourtTake AI says, after the fan has given a reason. It names the player when that is not the one the fan picked. */
-export function aiAnswer(match: Pick<BoardMatch, "a" | "b" | "chanceA" | "says">, pick: Side, reason: Reason, past = false): string {
-  const say = past ? "said" : "says";
-  if (match.chanceA === 50) return `CourtTake AI ${past ? "couldn’t" : "can’t"} split them.`;
-  if (!match.says) return "";
+type Compared = Pick<BoardMatch, "a" | "b" | "chanceA" | "says">;
+
+/** CourtTake AI's reason as a label beside the fan's: "Form", and who for when that is not the player the fan picked. */
+export function aiReason(match: Compared, pick: Side): { says: string; for?: string } | undefined {
+  if (match.chanceA === 50) return { says: "Can’t split them" };
+  if (!match.says) return undefined;
   const fav: Side = match.chanceA > 50 ? "a" : "b";
-  const same = match.says.some((r) => r === reason);
-  const other = pick === fav ? "" : match[fav].short;
-  if (!match.says.length) return `CourtTake AI ${past ? "went" : "goes"} by the ratings${other && `, for ${other}`}.`;
-  if (same) return other ? `CourtTake AI ${say} ${inWords(reason)} too, but for ${other}.` : `CourtTake AI ${say} the same.`;
-  return `CourtTake AI ${say} ${match.says.map(inWords).join(" and ")}${other && `, for ${other}`}.`;
+  const says = match.says.length ? match.says.map(inWords).join(" and ") : "the ratings";
+  return { says: says[0].toUpperCase() + says.slice(1), ...(pick !== fav && { for: match[fav].short }) };
+}
+
+/** The same in one sentence, for a match that is over. */
+export function reasonsThen(match: Compared, pick: Side, reason: Reason): string {
+  const ai = aiReason(match, pick);
+  const mine = `You said ${inWords(reason)}.`;
+  if (!ai) return mine;
+  if (match.chanceA === 50) return `${mine} CourtTake AI couldn’t split them.`;
+  return `${mine} CourtTake AI said ${ai.says[0].toLowerCase()}${ai.says.slice(1)}${ai.for ? `, for ${ai.for}` : ""}.`;
 }
 
 export const isReason = (value: unknown): value is Reason => typeof value === "string" && Object.hasOwn(REASONS, value);
