@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/recap/[day]">): P
   const { day } = await params;
   if (day === PRACTICE) return { title: "Practice day recap", robots: { index: false } };
   const found = isDay(day) ? await loadDay(day) : null;
-  if (!found) return { title: "Daily recap" };
+  if (!found) return { title: "Daily recap", robots: { index: false } };
   const title = `Recap: ${longDay(day)}`;
   const upset = upsetOf(found.matches) && cardFor(found, UPSET);
   const description = upset ? `${cardTitle(upset)}. See how CourtTake AI and the fans did on the Daily Takes.` : "How CourtTake AI and the fans did on the Daily Takes.";

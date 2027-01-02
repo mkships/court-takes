@@ -261,7 +261,8 @@ MK, 1 January 2027: a bare underlined link that stands on its own is "a Claude t
 - `getToday` in `src/lib/today.ts` is the one place the Today page gets its matches. It gives a real day when there is one, however short, and the practice day otherwise. `withWins` adds the head-to-head wins from before each match, and leaves them out until every season of `past_results` is in.
 - `useDay` in `src/lib/today-state.ts` says whether a match is open, locked, under way or over. A match with `real` set saves its picks on the server. Without it they stay in the browser.
 - A change to the tables needs a new migration. Never edit one that is already on `main`.
-- Vercel puts `main` online after each push. Before each live build, `scripts/release.ts` runs the migrations and loads the players and ratings. Previews have no database. Search engines are asked not to list the site: remove `robots` in `src/app/layout.tsx` at launch.
+- Vercel puts `main` online after each push. Before each live build, `scripts/release.ts` runs the migrations and loads the players and ratings. Previews have no database.
+- **Search.** `src/app/robots.ts` lets every crawler in, AI ones by name, because MK wants the traffic they bring. Only `/api/` is blocked. A page that is private, empty or practice has `robots: { index: false }` and is not blocked, or crawlers could never read that. `src/app/sitemap.ts` lists what `listedPages` in `src/lib/search/pages.ts` finds: add a new public page there. Every address comes from `SITE_URL`, so a new domain needs only `NEXT_PUBLIC_SITE_URL` on Vercel and a redirect from the old one.
 - Before you push: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 
 <!-- BEGIN:nextjs-agent-rules -->

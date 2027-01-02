@@ -8,7 +8,7 @@ import { PlayerPicker } from "./PlayerPicker";
 import { WhatsNext } from "./WhatsNext";
 import styles from "./my-players.module.css";
 
-export const metadata: Metadata = { title: "My players", description: "Follow your favourite ATP and WTA players and see their matches first." };
+export const metadata: Metadata = { title: "My players", description: "Follow your favourite ATP and WTA players and see their matches first.", robots: { index: false } };
 
 export default function MyPlayers() {
   return (
